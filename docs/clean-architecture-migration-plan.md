@@ -1,93 +1,95 @@
-# Kế hoạch áp dụng Clean Architecture template
+# Clean Architecture template migration plan
+
+> English · [Tiếng Việt](clean-architecture-migration-plan_vi.md)
 
 > Template: [flutter-clean-architecture-template.md](flutter-clean-architecture-template.md)
-> Lập ngày: 2026-12-03 · Chấm độ lệch: 2026-12-10 · Trạng thái: **chưa bắt đầu**
+> Created: 2026-12-03 · Deviation scored: 2026-12-10 · Status: **not started**
 
-## Quyết định còn treo
+## Open decisions
 
-- [ ] **App GetX** (#5, #10–14, #17, #20): giữ GetX ở presentation (domain/data theo template), hay chuyển hẳn sang Cubit?
-- [ ] **App đang học dở** (`blog_app`, `education_app`, `ecommerce_clone`): refactor ngay, hay học hết khoá rồi mới refactor? (refactor sớm → code lệch video)
+- [ ] **GetX apps** (#5, #10–14, #17, #20): keep GetX in presentation (domain/data follow the template), or move fully to Cubit?
+- [ ] **Apps still being followed along a course** (`blog_app`, `education_app`, `ecommerce_clone`): refactor now, or after finishing the course? (refactoring early → code diverges from the videos)
 
-## Danh sách — dễ → khó
+## List — easiest → hardest
 
-Số dòng = số dòng Dart trong `lib/`. Thứ tự là ước lượng, chưa đọc kỹ từng app.
+Lines = lines of Dart in `lib/`. The order is an estimate; the apps have not been read in detail.
 
-**Độ lệch** = số tiêu chí template đã khớp (trên 11) · hạng từ lệch ít nhất (1) đến lệch nhiều nhất (11); `—` = chưa có kiến trúc. Cách chấm ở mục [Độ lệch so với template](#độ-lệch-so-với-template).
+**Deviation** = number of template criteria already met (out of 11) · rank from least deviating (1) to most deviating (11); `—` = no architecture yet. Scoring is explained in [Deviation from the template](#deviation-from-the-template).
 
-### Mức 1 — Đã có Clean Architecture, chỉ cần chỉnh theo template
+### Tier 1 — Already Clean Architecture, only needs aligning with the template
 
-| # | Xong | App | Dòng | Độ lệch | Việc cần làm |
+| # | Done | App | Lines | Deviation | To do |
 |---|---|---|---|---|---|
-| 1 | [ ] | `FlutterGuys/weather_clean_architecture_tdd` | 595 | ~5.5/11 · hạng 3 | dartz → fpdart, mockito → mocktail, Failure + Equatable, thêm interface `UseCase`, tách Model khỏi Entity. Có 7 test làm lưới an toàn |
-| 2 | [ ] | `FlutterGuys/movie_app` | 679 | ~5/11 · hạng 4 | Như trên, thêm nội dung cho `Failure` (đang rỗng). Có 6 test |
-| 3 | [ ] | `FlutterGuys/clean_architecture_v2` | 932 | ~4/11 · hạng 7 | **Layer-first** (`lib/src/{data,domain,presentation}`), không có UseCase, không có `Either`, cubit import `dio` |
-| 4 | [ ] | `FlutterGuys/netflix` | 1170 | ~2.5/11 · hạng 8 | Domain import Model của data, UseCase gọi `sl<>()` bên trong, 18 chỗ `Future<Either>` không ghi kiểu |
-| 5 | [ ] | `FlutterGuys/clean_architecture` | 1383 | ~4.5/11 · hạng 6 | `DataState` tự viết → `Either`, state đang import `dio`, gộp GetX + Bloc về Bloc |
-| 6 | [ ] | `RivaanRanawat/blog_app` | 2955 | ~6.5/11 · hạng 2 | UseCase bỏ `dynamic`/`params!`, Failure nhiều loại + Equatable, thêm typedef `ResultFuture`, viết test |
+| 1 | [ ] | `FlutterGuys/weather_clean_architecture_tdd` | 595 | ~5.5/11 · rank 3 | dartz → fpdart, mockito → mocktail, Failure + Equatable, add a `UseCase` interface, separate Model from Entity. 7 tests act as a safety net |
+| 2 | [ ] | `FlutterGuys/movie_app` | 679 | ~5/11 · rank 4 | Same as above, plus give `Failure` some content (currently empty). 6 tests |
+| 3 | [ ] | `FlutterGuys/clean_architecture_v2` | 932 | ~4/11 · rank 7 | **Layer-first** (`lib/src/{data,domain,presentation}`), no UseCase, no `Either`, cubit imports `dio` |
+| 4 | [ ] | `FlutterGuys/netflix` | 1170 | ~2.5/11 · rank 8 | Domain imports data Models, use cases call `sl<>()` internally, 18 untyped `Future<Either>` |
+| 5 | [ ] | `FlutterGuys/clean_architecture` | 1383 | ~4.5/11 · rank 6 | Hand-rolled `DataState` → `Either`, state imports `dio`, merge GetX + Bloc into Bloc |
+| 6 | [ ] | `RivaanRanawat/blog_app` | 2955 | ~6.5/11 · rank 2 | Drop `dynamic`/`params!` from use cases, Failure hierarchy + Equatable, add `ResultFuture` typedef, write tests |
 
-### Mức 2 — App nhỏ có gọi API, dựng kiến trúc từ đầu
+### Tier 2 — Small apps that call an API, build the architecture from scratch
 
-| # | Xong | App | Dòng | Độ lệch | Ghi chú |
+| # | Done | App | Lines | Deviation | Notes |
 |---|---|---|---|---|---|
-| 7 | [ ] | `Udemy/.../bitcoin_ticker_flutter_master` | 211 | — | http, 1 màn hình. **Nên làm đầu tiên** để luyện từ con số 0 |
+| 7 | [ ] | `Udemy/.../bitcoin_ticker_flutter_master` | 211 | — | http, 1 screen. **Do this first** to practise from zero |
 | 8 | [ ] | `NetNinja/world_time` | 251 | — | http |
-| 9 | [ ] | `Udemy/.../clima_flutter_master` | 472 | — | http + geolocator (2 nguồn dữ liệu) |
+| 9 | [ ] | `Udemy/.../clima_flutter_master` | 472 | — | http + geolocator (2 data sources) |
 | 10 | [ ] | `Example/getx_joke` | 442 | — | dio, GetX |
 | 11 | [ ] | `dbestech/flutter_payment_app` | 964 | — | http, GetX |
 
-### Mức 3 — Cỡ vừa, có lưu trữ local
+### Tier 3 — Medium size, local storage
 
-| # | Xong | App | Dòng | Độ lệch | Ghi chú |
+| # | Done | App | Lines | Deviation | Notes |
 |---|---|---|---|---|---|
-| 12 | [ ] | `Example/getx_clean_default` | 1345 | ~5/11 · hạng 5 | Đã có domain, GetX + sqflite. Thiếu `Either`, Failure, `Model extends Entity` |
-| 13 | [ ] | `FullstackSchool/getx_todo_list` | 1413 | — | GetX, lưu local |
+| 12 | [ ] | `Example/getx_clean_default` | 1345 | ~5/11 · rank 5 | Already has a domain layer, GetX + sqflite. Missing `Either`, Failure; `Model extends Entity` |
+| 13 | [ ] | `FullstackSchool/getx_todo_list` | 1413 | — | GetX, local storage |
 | 14 | [ ] | `dbestech/flutter_to_do_app` | 1646 | — | GetX + sqflite + shared_preferences |
 
-### Mức 4 — Lớn, dùng Firebase
+### Tier 4 — Large, Firebase
 
-| # | Xong | App | Dòng | Độ lệch | Ghi chú |
+| # | Done | App | Lines | Deviation | Notes |
 |---|---|---|---|---|---|
-| 15 | [ ] | `FlutterGuys/spotify_clone` | 2715 | ~2.5/11 · hạng 9 | Entity import Firestore, domain import data, 42 chỗ `Either` không ghi kiểu |
-| 16 | [ ] | `dbestech/education_app` | 4012 | ~8/11 · hạng 1 | Tách Model khỏi Entity, sửa UI đang ép kiểu sang Model và gọi Firebase (5 file), bỏ `dynamic userData` |
-| 17 | [ ] | `dbestech/flutter_study_app` | 2742 | — | GetX + Firebase, chưa có kiến trúc |
-| 18 | [ ] | `dbestech/ulearning_flutter_bloc_app` | 3720 | — | Bloc + Firebase + dio, chưa có domain |
-| 19 | [ ] | `FlutterGuys/ecommerce_clone` | 8374 | ~2.5/11 · hạng 10 | 8/31 file domain import data/Firestore, 108 chỗ `Either` không ghi kiểu, 21 chỗ `dynamic`/`params!`, layer-first → feature-first |
-| 20 | [ ] | `FlutterGuys/ecommerce_clone_getx` | 8141 | ~2/11 · hạng 11 | Bản GetX của #19 — làm sau #19 |
+| 15 | [ ] | `FlutterGuys/spotify_clone` | 2715 | ~2.5/11 · rank 9 | Entity imports Firestore, domain imports data, 42 untyped `Either` |
+| 16 | [ ] | `dbestech/education_app` | 4012 | ~8/11 · rank 1 | Separate Model from Entity, fix UI that casts to Model and calls Firebase (5 files), drop `dynamic userData` |
+| 17 | [ ] | `dbestech/flutter_study_app` | 2742 | — | GetX + Firebase, no architecture yet |
+| 18 | [ ] | `dbestech/ulearning_flutter_bloc_app` | 3720 | — | Bloc + Firebase + dio, no domain layer |
+| 19 | [ ] | `FlutterGuys/ecommerce_clone` | 8374 | ~2.5/11 · rank 10 | 8/31 domain files import data/Firestore, 108 untyped `Either`, 21 `dynamic`/`params!`, layer-first → feature-first |
+| 20 | [ ] | `FlutterGuys/ecommerce_clone_getx` | 8141 | ~2/11 · rank 11 | GetX version of #19 — do after #19 |
 
-## Độ lệch so với template
+## Deviation from the template
 
-Chấm ngày 2026-12-10 bằng grep (bắt dấu hiệu như import sai chiều, `extends`, `dynamic`; không đánh giá logic bên trong). Mỗi tiêu chí: đạt = 1, đạt một phần = 0.5.
+Scored on 2026-12-10 with grep (catches signals such as wrong-direction imports, `extends`, `dynamic`; does not judge the logic inside). Each criterion: met = 1, partly met = 0.5.
 
-1. Feature-first (`lib/features/<f>/` hoặc `lib/src/<f>/`)
-2. Domain thuần Dart: không import `data/`, `presentation/`, Flutter, Firebase, dio…
-3. Presentation không import `data/` hay thư viện hạ tầng
-4. Repository trả `Either` có ghi kiểu (không `Future<Either>` trơn)
-5. Typedef `ResultFuture` / `ResultVoid`
-6. Interface `UseCase<T, Params>` với Params bắt buộc, có kiểu (không `dynamic`, không `params!`)
-7. Failure nhiều loại + Equatable
-8. Model tách khỏi Entity + extension mapper (không `Model extends Entity`)
-9. Equatable / `sealed` cho Entity, Params, State
-10. DI bằng `get_it`
-11. Có test dùng mock
+1. Feature-first (`lib/features/<f>/` or `lib/src/<f>/`)
+2. Pure-Dart domain: no imports of `data/`, `presentation/`, Flutter, Firebase, dio…
+3. Presentation does not import `data/` or infrastructure libraries
+4. Repositories return a typed `Either` (no bare `Future<Either>`)
+5. `ResultFuture` / `ResultVoid` typedefs
+6. `UseCase<T, Params>` interface with required, typed Params (no `dynamic`, no `params!`)
+7. Failure hierarchy + Equatable
+8. Model separate from Entity + extension mapper (no `Model extends Entity`)
+9. Equatable / `sealed` for Entity, Params, State
+10. DI with `get_it`
+11. Tests using mocks
 
-Xếp hạng (lệch ít → nhiều): `education_app` → `blog_app` → `weather_clean_architecture_tdd` → `movie_app` → `getx_clean_default` → `clean_architecture` → `clean_architecture_v2` → `netflix` → `spotify_clone` → `ecommerce_clone` → `ecommerce_clone_getx`.
+Ranking (least → most deviating): `education_app` → `blog_app` → `weather_clean_architecture_tdd` → `movie_app` → `getx_clean_default` → `clean_architecture` → `clean_architecture_v2` → `netflix` → `spotify_clone` → `ecommerce_clone` → `ecommerce_clone_getx`.
 
-Ghi chú nghiên cứu thêm:
+Further research notes:
 
-- _(bổ sung tại đây)_
+- _(add here)_
 
-## Không áp dụng (21 app)
+## Not in scope (21 apps)
 
-- **Udemy, chỉ có UI:** `i_am_rich` · `i_am_poor` · `xylophone` · `magic_8_ball` · `dicee` · `mi_card` · `destini` · `quizzler` · `bmi_calculator`
-- **NetNinja:** `quotes` · `ninja_id` · `brew_crew` (khai báo Firebase nhưng `lib/` mới 115 dòng)
-- **Khác:** `twitter_clone` · `metatube` · `travo_app` · `sensor_demo` · `flutter_contest` · `flutter_video_player_app` · `getx_pattern_default` · `test_firebase_analytics`
-- **Không phải app Flutter:** `LearningDart/*`
-- **Không đụng tới:** `GoogleCodeLabs/samples` (code mẫu của Google), `dbestech/resources` (bản copy code tác giả)
+- **Udemy, UI only:** `i_am_rich` · `i_am_poor` · `xylophone` · `magic_8_ball` · `dicee` · `mi_card` · `destini` · `quizzler` · `bmi_calculator`
+- **NetNinja:** `quotes` · `ninja_id` · `brew_crew` (declares Firebase but `lib/` is only 115 lines)
+- **Other:** `twitter_clone` · `metatube` · `travo_app` · `sensor_demo` · `flutter_contest` · `flutter_video_player_app` · `getx_pattern_default` · `test_firebase_analytics`
+- **Not Flutter apps:** `LearningDart/*`
+- **Do not touch:** `GoogleCodeLabs/samples` (Google's sample code), `dbestech/resources` (copies of the author's code)
 
-## Quy trình cho mỗi app
+## Procedure per app
 
-1. `fvm flutter analyze` + `fvm flutter test` trước khi sửa (ghi lại kết quả gốc)
-2. Sửa theo checklist mục 9 của template
-3. Chạy lại analyze + test, chạy app thử một lần
+1. `fvm flutter analyze` + `fvm flutter test` before changing anything (record the baseline)
+2. Fix according to the checklist in section 9 of the template
+3. Re-run analyze + test, run the app once
 4. Commit: `<Course/Author> <app> Refactor to clean architecture template`
-5. Đánh dấu `[x]` ở cột **Xong**
+5. Tick `[x]` in the **Done** column

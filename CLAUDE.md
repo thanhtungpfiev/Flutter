@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+> English · [Tiếng Việt](CLAUDE_vi.md)
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## What this repo is
@@ -11,6 +13,8 @@ Layout: `Learning/<LearningFlutter|LearningDart>/<Course or Author>/<project>/`.
 Recent active work (check `git log` to confirm): `RivaanRanawat/blog_app`, `FlutterGuys/ecommerce_clone`, `dbestech/dbestech_ecomly`, `dbestech/education_app`.
 
 `dbestech/resources/education_app_code_along-*` are copies of the course author's reference code — read them for comparison, don't edit them.
+
+Repo-level docs live in `docs/`: `flutter-clean-architecture-template.md` (the target architecture for every app) and `clean-architecture-migration-plan.md` (ordered checklist of apps to refactor, with deviation scores).
 
 ## Commands
 
@@ -59,3 +63,4 @@ Firebase is the backend in `ecommerce_clone`, `education_app`, `brew_crew` and o
 
 - Commit messages: `<Course/Author> <app> <topic of the lesson>`, e.g. `Ranwat blog app Flutter Local Storage | Hive`, `Flutter_Guys ecommerce Improve log`, `dbestech ecomly server checkout`. One commit per lesson/step.
 - Projects are created with `flutter create` defaults (`analysis_options.yaml` = `flutter_lints`, package name = folder name), imports use `package:<app_name>/...`.
+- Repo-level Markdown docs (`README`, `CLAUDE`, everything in `docs/`) exist in two languages: `X.md` is English, `X_vi.md` is Vietnamese, each with a language-switch line under the title. Any edit to one must be applied to the other in the same commit. Per-project READMEs from `flutter create` or course authors are not translated.

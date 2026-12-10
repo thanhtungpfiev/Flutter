@@ -1,19 +1,21 @@
-# Flutter Clean Architecture – Template tối ưu
+# Flutter Clean Architecture – Optimized Template
 
-Tổng hợp từ 2 project trong repo (`dbestech/education_app`, `RivaanRanawat/blog_app`) và các nguồn:
+> English · [Tiếng Việt](flutter-clean-architecture-template_vi.md)
+
+Compiled from 2 projects in this repo (`dbestech/education_app`, `RivaanRanawat/blog_app`) and these sources:
 - Flutter official – [Architecture recommendations](https://docs.flutter.dev/app-architecture/recommendations), [Result pattern](https://docs.flutter.dev/app-architecture/design-patterns/result)
 - Very Good Ventures – [Feature-First Clean Architecture](https://verygood.ventures/blog/feature-first-clean-architecture/)
 - Code with Andrea – [Feature-first vs layer-first](https://codewithandrea.com/articles/flutter-project-structure)
 - Reso Coder – [Flutter TDD Clean Architecture](https://resocoder.com/flutter-clean-architecture-tdd)
 
-## 0. Nguyên tắc (đọc trước khi code)
+## 0. Principles (read before coding)
 
-1. **Feature-first**: `lib/features/<feature>/{data,domain,presentation}`. Layer-first chỉ ổn khi app có ≤ 3 feature.
-2. **Dependency rule**: `presentation → domain ← data`. Domain là **pure Dart** (không import Flutter, Firebase, Supabase, dio…). Presentation **không bao giờ** import `data/`.
-3. **Exception dừng ở repository**: data source ném `XxxException`, repository bắt rồi trả `Left(Failure)`. Từ domain trở lên chỉ có `Either`, không có `try/catch`.
-4. **Kiểu chặt**: không `Future<Either>` trơn, không `dynamic` params, không params nullable.
-5. **Mọi thứ so sánh được** (Entity, Params, Failure, State dùng `Equatable`), để test bằng `expect` / `bloc_test`.
-6. **Use case là tuỳ chọn** (Flutter team xếp "conditional"). Quy ước ở đây: luôn có use case cho nhất quán khi học; ở app thật, use case chỉ chuyển tiếp 1:1 thì có thể cho Bloc gọi thẳng repository.
+1. **Feature-first**: `lib/features/<feature>/{data,domain,presentation}`. Layer-first is only fine when the app has ≤ 3 features.
+2. **Dependency rule**: `presentation → domain ← data`. Domain is **pure Dart** (no Flutter, Firebase, Supabase, dio… imports). Presentation **never** imports `data/`.
+3. **Exceptions stop at the repository**: the data source throws `XxxException`, the repository catches it and returns `Left(Failure)`. From domain upward there is only `Either`, no `try/catch`.
+4. **Strict types**: no bare `Future<Either>`, no `dynamic` params, no nullable params.
+5. **Everything is comparable** (Entity, Params, Failure, State use `Equatable`), so they can be tested with `expect` / `bloc_test`.
+6. **Use cases are optional** (the Flutter team rates them "conditional"). Convention here: always have a use case for consistency while learning; in a real app, a use case that only forwards 1:1 can be skipped and the Bloc can call the repository directly.
 
 ## 1. Packages
 
@@ -22,18 +24,18 @@ fvm flutter pub add fpdart equatable flutter_bloc get_it
 fvm flutter pub add dev:mocktail dev:bloc_test
 ```
 
-- **fpdart** thay **dartz**: dartz gần như không còn bảo trì, fpdart hỗ trợ Dart 3 tốt hơn. API `Either/Left/Right/fold` giống hệt.
-- **mocktail** thay mockito: không cần `build_runner`.
-- Muốn bỏ hẳn package FP: dùng `sealed class Result<T>` tự viết theo hướng dẫn chính thức của Flutter (xem link trên). Các tầng khác giữ nguyên.
+- **fpdart** instead of **dartz**: dartz is barely maintained anymore, fpdart supports Dart 3 better. The `Either/Left/Right/fold` API is identical.
+- **mocktail** instead of mockito: no `build_runner` needed.
+- To drop the FP package entirely: write your own `sealed class Result<T>` following Flutter's official guide (see link above). The other layers stay the same.
 
-## 2. Cấu trúc thư mục
+## 2. Folder structure
 
 ```
 lib/
 ├── core/
 │   ├── error/
 │   │   ├── exceptions.dart        # ServerException, CacheException, NetworkException
-│   │   └── failures.dart          # sealed Failure + các subclass
+│   │   └── failures.dart          # sealed Failure + subclasses
 │   ├── network/
 │   │   └── connection_checker.dart
 │   ├── usecase/
@@ -52,13 +54,13 @@ lib/
 │       │   ├── mappers/user_mapper.dart      # extension toEntity()
 │       │   └── repositories/auth_repository_impl.dart
 │       └── presentation/
-│           ├── bloc/ (hoặc cubit/)
+│           ├── bloc/ (or cubit/)
 │           ├── pages/
 │           └── widgets/
-├── injection_container.dart       # get_it, mỗi feature 1 hàm _initXxx()
+├── injection_container.dart       # get_it, one _initXxx() function per feature
 └── main.dart
 
-test/                              # mirror y hệt lib/
+test/                              # exact mirror of lib/
 └── features/auth/{domain,data,presentation}/...
 ```
 
@@ -70,7 +72,7 @@ import 'package:fpdart/fpdart.dart';
 import '../error/failures.dart';
 
 typedef ResultFuture<T> = Future<Either<Failure, T>>;
-typedef ResultVoid = ResultFuture<Unit>;   // dùng unit thay vì null
+typedef ResultVoid = ResultFuture<Unit>;   // use unit instead of null
 typedef DataMap = Map<String, dynamic>;
 ```
 
@@ -126,7 +128,7 @@ final class NetworkFailure extends Failure {
       : super(message: message);
 }
 ```
-> `sealed` cho phép UI `switch (failure)` xét đủ mọi case, thiếu case là compiler báo.
+> `sealed` lets the UI `switch (failure)` exhaustively over every case; a missing case is a compiler error.
 
 ### `core/usecase/usecase.dart`
 ```dart
@@ -136,12 +138,12 @@ abstract interface class UseCase<T, Params> {
   ResultFuture<T> call(Params params);
 }
 
-/// Dùng khi use case không cần tham số: `UseCase<User, NoParams>`
+/// Use when the use case takes no parameters: `UseCase<User, NoParams>`
 final class NoParams {
   const NoParams();
 }
 ```
-> Một interface + `NoParams` thay vì hai lớp `WithParams/WithoutParams`: ít code hơn, Bloc gọi đồng nhất `useCase(params)`.
+> One interface + `NoParams` instead of two classes `WithParams/WithoutParams`: less code, and the Bloc always calls `useCase(params)` the same way.
 
 ## 4. Domain (pure Dart)
 
@@ -156,7 +158,7 @@ class User extends Equatable {
   final String name;
 
   @override
-  List<Object?> get props => [id, email, name];   // so sánh đủ field, không dùng .length
+  List<Object?> get props => [id, email, name];   // compare every field, don't use .length
 }
 ```
 
@@ -182,7 +184,7 @@ class SignIn implements UseCase<User, SignInParams> {
 
 class SignInParams extends Equatable {
   const SignInParams({required this.email, required this.password});
-  const SignInParams.empty() : this(email: '', password: '');   // cho registerFallbackValue
+  const SignInParams.empty() : this(email: '', password: '');   // for registerFallbackValue
   final String email;
   final String password;
   @override
@@ -192,7 +194,7 @@ class SignInParams extends Equatable {
 
 ## 5. Data
 
-### `models/user_model.dart`: chỉ lo JSON, **không** extends Entity
+### `models/user_model.dart`: handles JSON only, does **not** extend Entity
 ```dart
 class UserModel {
   const UserModel({required this.id, required this.email, required this.name});
@@ -237,8 +239,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       }
       return UserModel.fromJson(user.toJson());
     } on ServerException {
-      rethrow;                                         // không bọc lại exception của chính mình
-    } on AuthException catch (e) {                     // lỗi riêng của SDK
+      rethrow;                                         // don't re-wrap our own exception
+    } on AuthException catch (e) {                     // SDK-specific error
       throw ServerException(message: e.message, statusCode: e.statusCode);
     } catch (e) {
       throw ServerException(message: e.toString(), statusCode: '500');
@@ -270,7 +272,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
 ## 6. Presentation
 
-### Cubit (đủ cho đa số feature; dùng Bloc khi cần debounce/transformer hoặc trace event)
+### Cubit (enough for most features; use Bloc when you need debounce/transformers or event tracing)
 ```dart
 // auth_state.dart
 sealed class AuthState extends Equatable {
@@ -282,7 +284,7 @@ final class AuthInitial extends AuthState { const AuthInitial(); }
 final class AuthLoading extends AuthState { const AuthLoading(); }
 final class AuthSuccess extends AuthState {
   const AuthSuccess(this.user);
-  final User user;                                   // Entity, không phải Model
+  final User user;                                   // Entity, not Model
   @override
   List<Object?> get props => [user];
 }
@@ -311,7 +313,7 @@ class AuthCubit extends Cubit<AuthState> {
 }
 ```
 
-### Page: dùng `switch` trên sealed state
+### Page: use `switch` on the sealed state
 ```dart
 BlocConsumer<AuthCubit, AuthState>(
   listener: (context, state) {
@@ -324,7 +326,7 @@ BlocConsumer<AuthCubit, AuthState>(
   },
 );
 ```
-> ❌ Không `state.user as UserModel`, không gọi `FirebaseAuth.instance`/`Supabase.instance` trong widget.
+> ❌ No `state.user as UserModel`, no calling `FirebaseAuth.instance`/`Supabase.instance` inside widgets.
 
 ## 7. Dependency injection: `injection_container.dart`
 ```dart
@@ -339,7 +341,7 @@ Future<void> init() async {
 
 void _initAuth() {
   sl
-    // presentation: factory → mỗi lần lấy là instance mới
+    // presentation: factory → a new instance on every lookup
     ..registerFactory(() => AuthCubit(signIn: sl()))
     // domain
     ..registerLazySingleton(() => SignIn(sl()))
@@ -349,14 +351,14 @@ void _initAuth() {
 }
 ```
 
-## 8. Test (mirror `lib/`), mỗi tầng một kiểu
+## 8. Tests (mirror `lib/`), one style per layer
 
-| Tầng | Mock | Kiểm tra |
+| Layer | Mock | Verify |
 |---|---|---|
-| UseCase | Repository | gọi đúng repo với đúng tham số, trả nguyên `Either` |
-| Repository | DataSource, ConnectionChecker | exception → đúng `Failure`; model → entity; offline → `NetworkFailure` |
-| DataSource | SDK client | response → model; lỗi SDK → `ServerException` |
-| Model | — | `fromJson`/`toJson` với fixture JSON trong `test/fixtures/` |
+| UseCase | Repository | calls the right repo with the right arguments, returns the `Either` unchanged |
+| Repository | DataSource, ConnectionChecker | exception → correct `Failure`; model → entity; offline → `NetworkFailure` |
+| DataSource | SDK client | response → model; SDK error → `ServerException` |
+| Model | — | `fromJson`/`toJson` with JSON fixtures in `test/fixtures/` |
 | Cubit/Bloc | UseCase | `blocTest`: `[Loading, Success]` / `[Loading, Error]` |
 
 ```dart
@@ -386,28 +388,28 @@ void main() {
 }
 ```
 
-## 9. Checklist khi thêm 1 feature
+## 9. Checklist when adding a feature
 
 1. `domain/entities`: Entity + Equatable
-2. `domain/repositories`: `abstract interface class` trả `ResultFuture`
-3. `domain/usecases`: 1 file/1 use case, Params Equatable + `.empty()`
+2. `domain/repositories`: `abstract interface class` returning `ResultFuture`
+3. `domain/usecases`: 1 file per use case, Equatable Params + `.empty()`
 4. `data/models` + `data/mappers`
-5. `data/datasources`: interface + impl, chỉ ném `XxxException`
-6. `data/repositories`: check mạng, `try/catch` → `Left(Failure)`
-7. `presentation`: sealed state + Equatable, Cubit/Bloc chỉ phụ thuộc use case
-8. `injection_container.dart`: thêm `_initXxx()`
-9. Test theo bảng mục 8 (viết test domain trước: TDD)
-10. `fvm flutter analyze` sạch
+5. `data/datasources`: interface + impl, throws only `XxxException`
+6. `data/repositories`: check connectivity, `try/catch` → `Left(Failure)`
+7. `presentation`: sealed state + Equatable, Cubit/Bloc depends only on use cases
+8. `injection_container.dart`: add `_initXxx()`
+9. Tests per the table in section 8 (write domain tests first: TDD)
+10. `fvm flutter analyze` is clean
 
-## 10. Anti-patterns đã gặp trong repo này
+## 10. Anti-patterns found in this repo
 
-| Gặp ở | Vấn đề | Sửa |
+| Found in | Problem | Fix |
 |---|---|---|
-| ecommerce_clone | `Future<Either>`, `UseCase<Either, dynamic>` | `ResultFuture<T>` + Params có kiểu |
-| blog_app | `call({Params? params})` → `params!` | Params bắt buộc |
-| blog_app | 1 `Failure` chung, không Equatable | sealed Failure hierarchy |
-| blog_app | `catch (e)` bọc lại cả `ServerException` của chính mình | `on ServerException { rethrow; }` |
-| education_app | `Model extends Entity` | Model riêng + mapper |
-| education_app | UI `as LocalUserModel`, gọi `FirebaseAuth.instance` | UI chỉ biết Entity + Cubit |
-| education_app | `props` dùng `list.length` | so sánh cả list |
-| education_app | `dynamic userData` | tách use case / Params có kiểu |
+| ecommerce_clone | `Future<Either>`, `UseCase<Either, dynamic>` | `ResultFuture<T>` + typed Params |
+| blog_app | `call({Params? params})` → `params!` | Required Params |
+| blog_app | 1 generic `Failure`, not Equatable | sealed Failure hierarchy |
+| blog_app | `catch (e)` re-wraps even our own `ServerException` | `on ServerException { rethrow; }` |
+| education_app | `Model extends Entity` | Separate Model + mapper |
+| education_app | UI `as LocalUserModel`, calls `FirebaseAuth.instance` | UI only knows Entity + Cubit |
+| education_app | `props` uses `list.length` | compare the whole list |
+| education_app | `dynamic userData` | split use cases / typed Params |
