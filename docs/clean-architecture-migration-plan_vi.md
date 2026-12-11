@@ -5,10 +5,12 @@
 > Template: [flutter-clean-architecture-template_vi.md](flutter-clean-architecture-template_vi.md)
 > Lập ngày: 2026-12-03 · Chấm độ lệch: 2026-12-10 · Trạng thái: **chưa bắt đầu**
 
-## Quyết định còn treo
+## Quyết định
 
-- [ ] **App GetX** (#5, #10–14, #17, #20): giữ GetX ở presentation (domain/data theo template), hay chuyển hẳn sang Cubit?
-- [ ] **App đang học dở** (`blog_app`, `education_app`, `ecommerce_clone`): refactor ngay, hay học hết khoá rồi mới refactor? (refactor sớm → code lệch video)
+- [x] **App GetX** (#5, #10–14, #17, #20): giữ GetX ở presentation (domain/data theo template), hay chuyển hẳn sang Cubit?
+  - **Chốt 2026-12-11: chuyển hẳn sang Cubit, trừ #20.** Template để tham chiếu thì mọi app phải cùng một kiểu presentation; GetX còn kéo theo DI riêng (`Get.put`) và điều hướng riêng, sẽ chia DI làm hai giữa `get_it` và GetX. #20 cố ý giữ GetX ở presentation: nó là bản GetX của #19, nên cặp này chung domain/data và chỉ khác presentation, thành ví dụ sống cho dependency rule. Chuyển nó sang Cubit thì chỉ ra một bản sao của #19.
+- [x] **App đang học dở** (`blog_app`, `education_app`, `ecommerce_clone`): refactor ngay, hay học hết khoá rồi mới refactor? (refactor sớm → code lệch video)
+  - **Chốt 2026-12-11: refactor ngay.** Từ giờ video khoá học chỉ là tài liệu tham khảo về tính năng và tư tưởng code; kiến trúc luôn theo template. Chấp nhận code lệch video.
 
 ## Danh sách — dễ → khó
 
@@ -54,7 +56,7 @@ Số dòng = số dòng Dart trong `lib/`. Thứ tự là ước lượng, chưa
 | 17 | [ ] | `dbestech/flutter_study_app` | 2742 | — | GetX + Firebase, chưa có kiến trúc |
 | 18 | [ ] | `dbestech/ulearning_flutter_bloc_app` | 3720 | — | Bloc + Firebase + dio, chưa có domain |
 | 19 | [ ] | `FlutterGuys/ecommerce_clone` | 8374 | ~2.5/11 · hạng 10 | 8/31 file domain import data/Firestore, 108 chỗ `Either` không ghi kiểu, 21 chỗ `dynamic`/`params!`, layer-first → feature-first |
-| 20 | [ ] | `FlutterGuys/ecommerce_clone_getx` | 8141 | ~2/11 · hạng 11 | Bản GetX của #19 — làm sau #19 |
+| 20 | [ ] | `FlutterGuys/ecommerce_clone_getx` | 8141 | ~2/11 · hạng 11 | Bản GetX của #19 — làm sau #19. **Giữ GetX** ở presentation (xem mục Quyết định); domain/data phải khớp #19 |
 
 ## Độ lệch so với template
 

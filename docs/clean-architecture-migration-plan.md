@@ -5,10 +5,12 @@
 > Template: [flutter-clean-architecture-template.md](flutter-clean-architecture-template.md)
 > Created: 2026-12-03 · Deviation scored: 2026-12-10 · Status: **not started**
 
-## Open decisions
+## Decisions
 
-- [ ] **GetX apps** (#5, #10–14, #17, #20): keep GetX in presentation (domain/data follow the template), or move fully to Cubit?
-- [ ] **Apps still being followed along a course** (`blog_app`, `education_app`, `ecommerce_clone`): refactor now, or after finishing the course? (refactoring early → code diverges from the videos)
+- [x] **GetX apps** (#5, #10–14, #17, #20): keep GetX in presentation (domain/data follow the template), or move fully to Cubit?
+  - **Decided 2026-12-11: move fully to Cubit, except #20.** One presentation style across the apps is the point of a reference template; GetX also brings its own DI (`Get.put`) and navigation, which would split DI between `get_it` and GetX. #20 keeps GetX in presentation on purpose: it is the GetX twin of #19, so the pair shares the same domain/data and differs only in presentation, a living example of the dependency rule. Converting it to Cubit would just make a copy of #19.
+- [x] **Apps still being followed along a course** (`blog_app`, `education_app`, `ecommerce_clone`): refactor now, or after finishing the course? (refactoring early → code diverges from the videos)
+  - **Decided 2026-12-11: refactor now.** From here on, course videos are only a reference for features and coding ideas; the architecture always follows the template. Code diverging from the videos is accepted.
 
 ## List — easiest → hardest
 
@@ -54,7 +56,7 @@ Lines = lines of Dart in `lib/`. The order is an estimate; the apps have not bee
 | 17 | [ ] | `dbestech/flutter_study_app` | 2742 | — | GetX + Firebase, no architecture yet |
 | 18 | [ ] | `dbestech/ulearning_flutter_bloc_app` | 3720 | — | Bloc + Firebase + dio, no domain layer |
 | 19 | [ ] | `FlutterGuys/ecommerce_clone` | 8374 | ~2.5/11 · rank 10 | 8/31 domain files import data/Firestore, 108 untyped `Either`, 21 `dynamic`/`params!`, layer-first → feature-first |
-| 20 | [ ] | `FlutterGuys/ecommerce_clone_getx` | 8141 | ~2/11 · rank 11 | GetX version of #19 — do after #19 |
+| 20 | [ ] | `FlutterGuys/ecommerce_clone_getx` | 8141 | ~2/11 · rank 11 | GetX version of #19 — do after #19. **Keeps GetX** in presentation (see Decisions); domain/data must match #19 |
 
 ## Deviation from the template
 
