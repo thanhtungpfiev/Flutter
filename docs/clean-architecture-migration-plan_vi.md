@@ -3,7 +3,7 @@
 > [English](clean-architecture-migration-plan.md) · Tiếng Việt
 
 > Template: [flutter-clean-architecture-template_vi.md](flutter-clean-architecture-template_vi.md)
-> Lập ngày: 2026-12-03 · Chấm độ lệch: 2026-12-10 · Trạng thái: **chưa bắt đầu**
+> Lập ngày: 2026-12-03 · Chấm độ lệch: 2026-12-10 · Trạng thái: **đang làm** (1/20)
 
 ## Quyết định
 
@@ -33,7 +33,7 @@ Số dòng = số dòng Dart trong `lib/`. Thứ tự là ước lượng, chưa
 
 | # | Xong | App | Dòng | Độ lệch | Ghi chú |
 |---|---|---|---|---|---|
-| 7 | [ ] | `Udemy/.../bitcoin_ticker_flutter_master` | 211 | — | http, 1 màn hình. **Nên làm đầu tiên** để luyện từ con số 0 |
+| 7 | [x] | `Udemy/.../bitcoin_ticker_flutter_master` | 211 | — | http, 1 màn hình. **Nên làm đầu tiên** để luyện từ con số 0 |
 | 8 | [ ] | `NetNinja/world_time` | 251 | — | http |
 | 9 | [ ] | `Udemy/.../clima_flutter_master` | 472 | — | http + geolocator (2 nguồn dữ liệu) |
 | 10 | [ ] | `Example/getx_joke` | 442 | — | dio, GetX |
@@ -78,6 +78,7 @@ Xếp hạng (lệch ít → nhiều): `education_app` → `blog_app` → `weath
 
 Ghi chú nghiên cứu thêm:
 
+- **Kiểm tra mạng khi đi qua proxy** (phát hiện ở #7, 2026-12-14): `internet_connection_checker_plus` báo "mất mạng" trên mạng công ty (các URL kiểm tra bị timeout hoặc bị chặn, và DNS bên ngoài chỉ phân giải được qua proxy). Vì vậy `bitcoin_ticker` bỏ bước kiểm tra trước bằng `ConnectionChecker`: data source chuyển `ClientException`/`SocketException`/`TimeoutException` thành `NetworkException`, repository đổi nó thành `NetworkFailure`. Nên cân nhắc làm tương tự cho các app http khác.
 - _(bổ sung tại đây)_
 
 ## Không áp dụng (21 app)

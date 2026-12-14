@@ -3,7 +3,7 @@
 > English · [Tiếng Việt](clean-architecture-migration-plan_vi.md)
 
 > Template: [flutter-clean-architecture-template.md](flutter-clean-architecture-template.md)
-> Created: 2026-12-03 · Deviation scored: 2026-12-10 · Status: **not started**
+> Created: 2026-12-03 · Deviation scored: 2026-12-10 · Status: **in progress** (1/20)
 
 ## Decisions
 
@@ -33,7 +33,7 @@ Lines = lines of Dart in `lib/`. The order is an estimate; the apps have not bee
 
 | # | Done | App | Lines | Deviation | Notes |
 |---|---|---|---|---|---|
-| 7 | [ ] | `Udemy/.../bitcoin_ticker_flutter_master` | 211 | — | http, 1 screen. **Do this first** to practise from zero |
+| 7 | [x] | `Udemy/.../bitcoin_ticker_flutter_master` | 211 | — | http, 1 screen. **Do this first** to practise from zero |
 | 8 | [ ] | `NetNinja/world_time` | 251 | — | http |
 | 9 | [ ] | `Udemy/.../clima_flutter_master` | 472 | — | http + geolocator (2 data sources) |
 | 10 | [ ] | `Example/getx_joke` | 442 | — | dio, GetX |
@@ -78,6 +78,7 @@ Ranking (least → most deviating): `education_app` → `blog_app` → `weather_
 
 Further research notes:
 
+- **Connectivity check behind a proxy** (found in #7, 2026-12-14): `internet_connection_checker_plus` reports "offline" on the corporate network (its probe URLs time out or are blocked, and external DNS only resolves through the proxy). `bitcoin_ticker` therefore drops the `ConnectionChecker` pre-check: the data source maps `ClientException`/`SocketException`/`TimeoutException` to a `NetworkException`, which the repository turns into `NetworkFailure`. Consider the same for the other http apps.
 - _(add here)_
 
 ## Not in scope (21 apps)

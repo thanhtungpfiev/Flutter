@@ -1,0 +1,66 @@
+import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
+import 'package:bitcoin_ticker/features/coin_rates/presentation/cubit/coin_rates_cubit.dart';
+import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+class PriceScreen extends StatelessWidget {
+  const PriceScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('🤑 Coin Ticker')),
+      body: BlocConsumer<CoinRatesCubit, CoinRatesState>(
+        listener: (context, state) {
+          if (state case CoinRatesError(:final message)) {
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(message)));
+          }
+        },
+        builder: (context, state) => Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final crypto in cryptoList)
+                  CryptoCard(
+                    rate: _rateOf(state, crypto),
+                    selectedCurrency: state.currency,
+                    cryptoCurrency: crypto,
+                  ),
+              ],
+            ),
+            Container(
+              height: 150.0,
+              alignment: Alignment.center,
+              padding: const EdgeInsets.only(bottom: 30.0),
+              color: Colors.lightBlue,
+              child: DropdownButton<String>(
+                value: state.currency,
+                items: [
+                  for (final currency in currenciesList)
+                    DropdownMenuItem(value: currency, child: Text(currency)),
+                ],
+                onChanged: (currency) {
+                  if (currency != null) {
+                    context.read<CoinRatesCubit>().fetchRates(currency);
+                  }
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _rateOf(CoinRatesState state, String crypto) => switch (state) {
+    CoinRatesLoaded(:final rates) =>
+      rates.firstWhere((rate) => rate.crypto == crypto).rate.round().toString(),
+    _ => '?',
+  };
+}
