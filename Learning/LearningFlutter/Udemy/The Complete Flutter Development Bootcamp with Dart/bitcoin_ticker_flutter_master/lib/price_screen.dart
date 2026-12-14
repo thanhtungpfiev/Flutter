@@ -32,10 +32,7 @@ class _PriceScreenState extends State<PriceScreen> {
     isWaiting = true;
     coinValues.clear();
     try {
-      for (String crypto in cryptoList) {
-        String data = await coinData.getCoinData(crypto, selectedCurrency);
-        coinValues.add(data);
-      }
+      coinValues = await coinData.getCoinRates(selectedCurrency);
       setState(() {
         isWaiting = false;
       });
