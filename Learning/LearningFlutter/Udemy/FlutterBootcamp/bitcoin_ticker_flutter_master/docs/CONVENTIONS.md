@@ -1,0 +1,91 @@
+# Quy ước code — bitcoin_ticker
+
+Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart format` quyết định, lint do [analysis_options.yaml](../analysis_options.yaml) quyết định; hai thứ đó không lặp lại ở đây. Lý do của từng lựa chọn kiến trúc nằm ở [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## 1. Cấu trúc và đặt tên
+
+- Feature-first: `lib/features/<feature>/{domain,data,presentation}`. Thứ dùng chung cho nhiều feature mới đưa vào `lib/core/`.
+- Thư mục con cố định:
+
+  | Lớp | Thư mục |
+  | --- | --- |
+  | `domain` | `entities/`, `repositories/`, `usecases/`, `constants/` |
+  | `data` | `datasources/`, `models/`, `mappers/`, `repositories/` |
+  | `presentation` | `cubit/`, `pages/`, `widgets/`, `formatters/` |
+
+- Hậu tố class và tên file tương ứng:
+
+  | Thứ | Class | File |
+  | --- | --- | --- |
+  | Entity | `CoinRate` | `coin_rate.dart` |
+  | Model | `CoinRateModel` | `coin_rate_model.dart` |
+  | Interface repository | `CoinRateRepository` | `coin_rate_repository.dart` |
+  | Cài đặt repository | `CoinRateRepositoryImpl` | `coin_rate_repository_impl.dart` |
+  | Data source | `CoinRateRemoteDataSource` + `...Impl`, `...LocalDataSource` + `...Impl` | cùng một file |
+  | Use case | Động từ + danh từ: `GetCoinRates` | `get_coin_rates.dart` |
+  | Tham số use case | `GetCoinRatesParams` | cùng file với use case |
+  | Cubit và state | `CoinRatesCubit`, `CoinRates<Trạng thái>` | `coin_rates_cubit.dart`, `coin_rates_state.dart` (`part`) |
+  | Màn hình | `PriceScreen` | `pages/price_screen.dart` |
+
+- Trong `lib/` chỉ import dạng `package:bitcoin_ticker/...`.
+
+## 2. Quy tắc từng lớp
+
+### domain
+
+- Dart thuần. Chỉ được import `equatable`, `fpdart` và `core/`.
+- Entity bất biến, `const` constructor, `Equatable`.
+- Repository là `abstract interface class`, mọi hàm trả `ResultFuture<T>` (`Either<Failure, T>`).
+- Use case có đúng một hàm `call`, nhận một đối tượng `Params` (hoặc `NoParams`).
+- Thời gian hiện tại không lấy bằng `DateTime.now()` bên trong domain; nhận từ ngoài vào.
+
+### data
+
+- Model không kế thừa entity. Chuyển đổi bằng extension trong `mappers/` (`toEntity()`).
+- Data source **ném** exception (`ServerException`, `NetworkException`, …); repository **bắt** và trả `Failure`. Repository không để exception nào lọt ra ngoài.
+- Dữ liệu từ ngoài (JSON của API, dữ liệu đã lưu trên máy) phải kiểm tra kiểu tường minh (`is Map`, `is num`) trước khi dùng. Không ép `as` lên dữ liệu chưa kiểm.
+- Mọi thứ thuộc về nhà cung cấp (URL, id của coin, tên khoá lưu trữ) nằm trong data source, không rò lên domain.
+- Dependency ngoài (`http.Client`, timeout, kho lưu trữ) nhận qua constructor.
+
+### presentation
+
+- Cubit chỉ gọi use case. Không gọi repository, data source, `http`, hay kho lưu trữ.
+- State là `sealed class`, bất biến, `Equatable`. Mọi state đều mang đủ dữ liệu để vẽ lại cả màn hình (ví dụ `currency` đang chọn).
+- Sau mỗi `await` trong Cubit: kiểm tra `isClosed` và kết quả có còn ứng với lựa chọn hiện tại không, rồi mới `emit`.
+- Widget không chứa logic nghiệp vụ. Định dạng hiển thị đặt trong `formatters/` dưới dạng hàm thuần để test được.
+- Tài nguyên có vòng đời (`Timer`, `StreamSubscription`) phải huỷ trong `close()`.
+- Chuỗi trên UI bằng tiếng Anh.
+
+### DI
+
+- Đăng ký trong `injection_container.dart`, mỗi feature một hàm `_init<Feature>()`, theo thứ tự presentation → domain → data → external.
+- Cubit: `registerFactory`. Use case, repository, data source, client: `registerLazySingleton`.
+- `sl()` chỉ được gọi trong `injection_container.dart` và `main.dart`.
+
+## 3. Xử lý lỗi
+
+- Thêm một tình huống lỗi mới thì thêm một dòng vào bảng lỗi ở ARCHITECTURE.md mục 5, kèm message hiển thị.
+- Message cho người dùng: câu tiếng Anh ngắn, nói điều đã xảy ra hoặc việc nên làm. Không chứa tên exception, status code, URL, `e.toString()`.
+- Không dùng status code giả. `statusCode` chỉ có giá trị khi server thật sự trả về.
+- Lỗi lập trình (cấu hình sai, hai danh sách lệch nhau) phải bị một test bắt trước khi chạy app, không chỉ dựa vào xử lý lúc chạy.
+- Khối `catch` chung chỉ đặt ở ranh giới data source, để UI không kẹt ở trạng thái đang tải.
+
+## 4. Comment và tài liệu
+
+- Comment giải thích **tại sao** (ràng buộc của proxy, giới hạn của API, lý do loại một cách làm). Không mô tả lại code.
+- Comment và tên trong code bằng tiếng Anh. Tài liệu trong `docs/` bằng tiếng Việt.
+- Không để lại `TODO` không có mã mục backlog. Viết `// TODO(B12): ...`.
+- Không dùng `print`. App chưa có logging service (quyết định có chủ đích); cần log thì mở một mục backlog.
+
+## 5. Dependency
+
+- Thêm package phải có mục backlog nêu lý do. Trước khi dùng, tra tài liệu hiện hành của đúng phiên bản.
+- Ưu tiên thư viện đã có trong `pubspec.yaml` và trong SDK.
+- Package mới phải hỗ trợ Windows desktop.
+
+## 6. Không làm quá
+
+- Không thêm interface khi chỉ có một cài đặt và không cần thay thế trong test.
+- Không thêm tham số, cờ, lớp trừu tượng cho nhu cầu chưa có trong REQUIREMENTS.md.
+- Ba dòng lặp lại tốt hơn một lớp trừu tượng đoán trước.
+- Sửa trong phạm vi mục đang làm. Thấy thứ đáng sửa ở chỗ khác thì thêm mục vào BACKLOG.md.

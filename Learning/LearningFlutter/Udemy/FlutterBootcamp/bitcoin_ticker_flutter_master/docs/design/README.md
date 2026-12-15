@@ -1,0 +1,44 @@
+# Bản thiết kế
+
+Mỗi mục backlog loại `thiết kế + cài đặt` có một file `docs/design/<mã mục>-<tên-ngắn>.md`, ví dụ `B08-remember-currency.md`. Agent `designer` viết, agent `implementer` làm theo, agent `reviewer` đối chiếu.
+
+Bản thiết kế trả lời "làm thế nào" cho một yêu cầu đã duyệt. Nó không thêm, bớt hay nới yêu cầu. Tối đa khoảng 60 dòng: đủ để người cài đặt không phải tự quyết điều gì quan trọng, không đủ dài để chép lại code.
+
+## Mẫu
+
+```markdown
+# <Mã mục> — <Tên>
+
+Yêu cầu: F.. trong REQUIREMENTS.md · Trạng thái: nháp / đã chốt / đã cài đặt
+
+## Quyết định đáng chú ý
+Viết cho người dùng đọc lướt, 3–6 dòng. Package mới (tên, phiên bản, vì sao, đã kiểm tra hỗ trợ Windows).
+Thay đổi về state, về dữ liệu lưu trên máy, về hành vi người dùng nhìn thấy. Phương án đã loại và lý do.
+
+## Thay đổi theo lớp
+| Lớp | File | Thêm / sửa | Nội dung |
+| --- | --- | --- | --- |
+
+Chữ ký của interface và state mới viết ra đầy đủ. Không viết thân hàm.
+
+## Luồng
+Các bước đánh số cho từng tình huống: bình thường, lỗi, biên.
+
+## Test cần viết
+Theo tầng của TESTING.md. Mỗi dòng là tên một test (câu mô tả hành vi) và tiêu chí chấp nhận nó phủ.
+
+## Tài liệu phải cập nhật
+ARCHITECTURE (mục nào), SANITY_TEST (bước nào chuyển lên bảng chính), LESSONS nếu có.
+
+## Ngoài phạm vi
+Những thứ cố ý không làm, để người cài đặt không làm thừa.
+
+## Rủi ro và câu hỏi mở
+Điều chưa chắc. Nếu có câu hỏi mà câu trả lời làm đổi yêu cầu: dừng và hỏi người dùng.
+```
+
+## Danh sách
+
+| Mục | File | Trạng thái |
+| --- | --- | --- |
+| | | |

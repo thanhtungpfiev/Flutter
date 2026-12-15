@@ -1,0 +1,38 @@
+# Bài học — bitcoin_ticker
+
+Những điều đã trả giá mới biết. Agent đọc file này trước khi thiết kế, viết code hoặc sửa bug. Mỗi mục: quy tắc, lý do, nguồn.
+
+Quy tắc giữ file này:
+
+- Chỉ ghi điều **không suy ra được** từ code, lint hay tài liệu khác, và đã thật sự xảy ra.
+- Máy kiểm được thì thêm test hoặc lint, rồi ghi ở đây một dòng trỏ tới nó.
+- Mục nào không còn đúng thì xoá. File dài quá 60 dòng thì gộp hoặc bỏ bớt.
+
+Các mục dưới đây được rút từ lịch sử commit và báo cáo audit tính đến 2026-12-15; từ nay mục mới đi kèm một debug log trong [bugs/](bugs/README.md).
+
+## API CoinGecko
+
+- **Kết luận về API phải dựa trên response thật của đúng endpoint app gọi.** `supported_vs_currencies` không có `RON`, nhưng `/simple/price` vẫn trả giá cho `RON`; suy từ danh sách chính thức đã dẫn tới một phát hiện audit sai mức độ. *Nguồn: audit 4.3.*
+- **Response 200 chưa chắc dùng được.** Loại tiền không hỗ trợ trả `200 {"bitcoin":{}}`; coin không tồn tại thì khoá của nó biến mất khỏi response. Phải kiểm từng khoá, không ép kiểu. *Nguồn: audit 4.2; test `throws a plain "unexpected response"…`.*
+- **Một request cho mọi coin.** Mỗi coin một request thì dính 429 của gói miễn phí. *Nguồn: ARCHITECTURE mục 7.*
+
+## Mạng sau proxy công ty
+
+- **Không kiểm tra kết nối trước khi gọi.** `internet_connection_checker_plus` báo offline sai sau proxy. Nhận biết mất mạng từ chính lỗi của request. *Nguồn: ARCHITECTURE mục 7.*
+- **Timeout dưới 30 giây sẽ báo sai.** Request đầu tiên qua proxy có thể mất hơn 10 giây. *Nguồn: ARCHITECTURE mục 7.*
+
+## Dart và Flutter
+
+- **Ép `as` lên JSON biến lỗi dữ liệu thành `TypeError`**, rồi rơi vào `catch` chung và ra UI dưới dạng `500 Error: type 'Null' is not a subtype…`. `strict-casts` không bắt được `as` viết tường minh, nên đây vẫn là việc của người viết và của test. *Nguồn: audit 4.2.*
+- **Ký hiệu tiền tệ không phân biệt được các loại tiền.** `NumberFormat.simpleCurrency` cho `$` với 7 loại tiền của app, `¥` cho CNY và JPY, `kr` cho NOK và SEK. Dùng mã ISO. *Nguồn: commit "Format prices with decimals and grouping"; test trong `price_formatter_test.dart`.*
+- **`Expanded(ListView)` không đủ để chống tràn** khi cửa sổ thấp hơn phần cố định. Dùng `CustomScrollView` + `SliverFillRemaining(hasScrollBody: false)`. *Nguồn: commit "Make price screen scroll in small windows".*
+- **`package:flutter/material.dart` đã bị deprecated từ Flutter 3.47.** Dùng `package:material_ui/material_ui.dart`. Sau khi chạy `dart fix`, import mới nằm sai thứ tự và `directives_ordering` sẽ báo. *Nguồn: mục B03, B04.*
+
+## Công cụ
+
+- **Trong Git Bash phải gõ `fvm.bat`.** Bash không tự tìm file `.bat`. `fvm.bat use <phiên bản>` treo khi chạy không tương tác; sửa `.fvmrc` bằng tay. *Nguồn: mục B01.*
+- **`lcov.info` không chứa file chưa được test nào import**, nên tỉ lệ đọc thẳng từ nó cao hơn thật. `tool/check_coverage.dart` tính các file vắng mặt là 0%. *Nguồn: audit 7.3, mục B06.*
+- **`dart format --set-exit-if-changed .` vừa báo lỗi vừa ghi lại file.** Sau khi cổng đỏ ở bước format, cây làm việc đã bị sửa; xem `git diff` trước khi chạy lại. *Nguồn: mục B06.*
+- **Bộ lọc `if` của hook không đáng tin một mình.** Gặp lệnh phức tạp không phân tích được, Claude Code vẫn chạy hook; một hook chặn `git add .` đã chặn nhầm lệnh không có `git add`. Mỗi script trong `.claude/hooks/` tự kiểm lại nội dung lệnh (`lib.sh`). *Nguồn: lúc dựng hook, 2026-12-15.*
+- **`.claude/settings.json` chỉ được nạp từ thư mục mở phiên**, không dò lên thư mục cha (agent và skill thì có). Mở phiên ở gốc repo thì hook và luật quyền của project không chạy. *Nguồn: tài liệu Claude Code, 2026-12-15.*
+- **Số đếm trong tài liệu cũ đi sau code.** Audit ghi 3 cảnh báo deprecated, thực tế lúc sửa là 4 vì có file test thêm sau. Chạy lại lệnh, đừng tin con số đã ghi. *Nguồn: mục B02.*

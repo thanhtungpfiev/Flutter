@@ -2,7 +2,7 @@
 
 Làm từ trên xuống, mỗi mục một commit. Quy tắc làm việc ở [CLAUDE.md](../CLAUDE.md), yêu cầu ở [REQUIREMENTS.md](REQUIREMENTS.md). Mã trong ngoặc là mục tương ứng của [AUDIT_REPORT.md](AUDIT_REPORT.md).
 
-Cột **Loại** quyết định model: `cơ học` → model nhỏ, `cài đặt` → model trung, `thiết kế` → model lớn.
+Nhãn loại việc quyết định agent: `cơ học` → `chore`, `cài đặt` → `implementer`, `thiết kế + cài đặt` → `designer` rồi `implementer`. Mọi mục có code đều qua `reviewer`. Luồng đầy đủ ở [WORKFLOW.md](WORKFLOW.md); lệnh là `/next-item`.
 
 ## Giai đoạn 1 — Đóng audit và dựng cổng chất lượng
 
@@ -40,14 +40,36 @@ Cột **Loại** quyết định model: `cơ học` → model nhỏ, `cài đặ
   - AUDIT_CHECKLIST.md: thêm quyết định giữ `RON` vào mục "Quyết định có chủ đích"; ngưỡng coverage ở 7.3 đổi thành 90% và trỏ tới `tool/check.sh`.
   - Xong khi: không còn mục `Issue` nào chưa có trạng thái cuối trong AUDIT_REPORT.md; `bash tool/check.sh` xanh.
 
+## Giai đoạn 1b — Hạ tầng kiểm thử và phát hành
+
+Làm trước giai đoạn 2, để mọi tính năng mới đi qua đủ các tầng test của [TESTING.md](TESTING.md).
+
+- [ ] **B13 — Integration test trong `flutter test`** · cài đặt
+  - `test/integration/price_flow_test.dart`: dựng app bằng `init()` thật của `injection_container.dart`, chỉ thay `http.Client` bằng `MockClient`; `sl.reset()` trong `tearDown`.
+  - Các luồng: mở app thấy giá USD; đổi loại tiền thấy giá mới; API trả 429 thì thấy `Too many requests, try again in a minute` và nút Retry; bấm Retry khi API đã ổn thì thấy giá.
+  - Nếu `init()` chưa cho phép thay `http.Client`: sửa tối thiểu để thay được (ví dụ đăng ký đè sau `init()`), không đổi hành vi lúc chạy thật.
+  - Xong khi: bài test xanh và đã thấy nó đỏ khi cố ý đăng ký sai một dependency; cổng xanh; ARCHITECTURE.md mục 9 có dòng Integration; TESTING.md bỏ câu "chưa có" cho tầng này.
+
+- [ ] **B14 — End-to-end trên Windows** · cài đặt
+  - Thêm `integration_test` (SDK) vào `dev_dependencies`; `integration_test/app_test.dart` chạy `main()` thật, đợi tới khi thẻ BTC hiện một giá là số (không khẳng định giá trị), thời gian chờ đủ cho request đầu qua proxy.
+  - Xong khi: `fvm flutter test integration_test -d windows` xanh hai lần liên tiếp; bài này **không** nằm trong `tool/check.sh`; `tool/check.sh` vẫn xanh (analyze phủ cả `integration_test/`); TESTING.md bỏ câu "chưa có".
+  - Máy không build được Windows (thiếu Visual Studio toolchain): dừng và báo.
+
+- [ ] **B15 — Script phát hành `tool/release.sh`** · cài đặt
+  - Nhận phiên bản làm tham số; chạy `flutter build windows --release`; nén nội dung `build/windows/x64/runner/Release/` thành `dist/bitcoin_ticker-<phiên bản>-windows.zip`; in đường dẫn và kích thước. Không sửa `pubspec.yaml`, không commit, không gắn tag (việc của `/release`).
+  - Chạy được trong Git Bash, tự tìm `fvm` hoặc `fvm.bat`; nén bằng công cụ có sẵn trên Windows (PowerShell `Compress-Archive` hoặc `tar`), không thêm phụ thuộc.
+  - Xong khi: chạy script tạo ra file zip, giải nén ra thư mục ngoài project thì `bitcoin_ticker.exe` mở được và hiện giá; `dist/` không xuất hiện trong `git status`.
+
 ## Giai đoạn 2 — Tính năng mới
 
-Bắt đầu ở phiên mới sau khi giai đoạn 1 được duyệt. Mỗi mục cần một bản thiết kế ngắn (model lớn) trước khi giao cài đặt.
+Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản thiết kế trong [design/](design/README.md) trước khi cài đặt, và chuyển các bước sanity của nó lên bảng chính của [SANITY_TEST.md](SANITY_TEST.md) khi xong.
 
 - [ ] **B08 — F6: Nhớ loại tiền đã chọn** · thiết kế + cài đặt
 - [ ] **B09 — F7: Hiện giá đã lưu** · thiết kế + cài đặt
 - [ ] **B10 — F8: Tự làm mới mỗi 60 giây** · thiết kế + cài đặt
 - [ ] **B11 — Audit lại toàn bộ theo AUDIT_CHECKLIST.md** · thiết kế
-- [ ] **B12 — Rút template cho các app khác vào `docs/` cấp repo (song ngữ)** · thiết kế
+  - Sau B11: `/release 1.1.0` và người dùng chạy sanity test.
+- [ ] **B12 — Rút template cho các app khác vào `docs/` ở gốc repo (song ngữ)** · thiết kế
+  - Gồm bộ tài liệu trong `docs/`, `CLAUDE.md`, `tool/check*`, và `.claude/` (agent, skill, hook) đã được dùng thật qua ít nhất một bản phát hành.
 
 Tiêu chí chấp nhận của F6–F8 nằm ở REQUIREMENTS.md mục 2.

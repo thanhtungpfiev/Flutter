@@ -1,0 +1,87 @@
+# Kiểm thử — bitcoin_ticker
+
+Mô tả các tầng test, mỗi tầng kiểm cái gì và thay thế cái gì, và quy tắc viết test. Bảng liệt kê test hiện có nằm ở [ARCHITECTURE.md](ARCHITECTURE.md) mục 9.
+
+## 1. Các tầng
+
+| Tầng | Vị trí | Thứ thật | Thứ bị thay | Chạy khi nào |
+| --- | --- | --- | --- | --- |
+| Unit | `test/features/**`, mirror `lib/` | Một class | Mọi dependency của nó | Mỗi commit (`tool/check.sh`) |
+| Widget | `test/features/**/presentation/{pages,widgets}` | Một widget | Cubit (`MockCubit`) | Mỗi commit |
+| Integration | `test/integration/` | Màn hình + Cubit + use case + repository + data source | Chỉ biên ngoài: `http.Client`, kho lưu trữ, đồng hồ | Mỗi commit |
+| End-to-end | `integration_test/` | Cả app trên Windows, API thật | Không gì cả | Trước mỗi bản phát hành (`/release`) |
+| Sanity | [SANITY_TEST.md](SANITY_TEST.md) | Bản release, người dùng thao tác | Không gì cả | Trước mỗi bản phát hành |
+
+Tầng Integration và End-to-end chưa có; chúng nằm trong [BACKLOG.md](BACKLOG.md).
+
+Số lượng giảm dần từ trên xuống: nhiều unit test, vài integration test cho các luồng chính, một hai bài end-to-end.
+
+## 2. Unit test
+
+Mỗi lớp kiểm đúng trách nhiệm của nó:
+
+| Lớp | Kiểm | Thay bằng |
+| --- | --- | --- |
+| Data source (remote) | URL và tham số gửi đi; đổi response thành model; mỗi kiểu response hỏng và mỗi kiểu lỗi mạng ném đúng exception | `MockClient` của `package:http/testing.dart` |
+| Data source (local) | Ghi rồi đọc lại; dữ liệu hỏng hoặc sai kiểu được coi là không có | Kho lưu trữ giả trong bộ nhớ |
+| Model | `fromJson` / `toJson`, kể cả số nguyên và số thực | — |
+| Mapper | `toEntity()` mang đủ mọi trường | — |
+| Repository | Model thành entity; mỗi exception thành đúng `Failure`; phối hợp remote và local | `mocktail` cho data source |
+| Use case | Chuyển đúng tham số cho repository | `mocktail` cho repository |
+| Cubit | Chuỗi state phát ra; bỏ kết quả lỗi thời; không `emit` sau khi đóng | `mocktail` cho use case, `bloc_test` |
+| Formatter | Hàm thuần: đầu vào → chuỗi | — |
+
+Test mới cho một nhánh lỗi phải kiểm cả **message** người dùng sẽ thấy, không chỉ kiểu exception.
+
+## 3. Widget test
+
+- Bọc widget trong `MaterialApp` và `BlocProvider.value` với `MockCubit`; đặt state bằng `when(() => cubit.state)`.
+- Kiểm thứ người dùng thấy và làm được: chữ hiển thị, nút bật hay tắt, bấm thì gọi đúng hàm của Cubit.
+- Tìm widget bằng chữ, tooltip hoặc kiểu. Chỉ thêm `Key` khi không còn cách nào khác.
+- Bố cục: kiểm ở các kích thước cửa sổ trong ARCHITECTURE.md mục 9 và khẳng định không có lỗi tràn.
+
+## 4. Integration test (trong `flutter test`)
+
+Mục đích: bắt lỗi ở chỗ nối giữa các lớp mà unit test không thấy (đăng ký DI sai, state không tới được màn hình, message lỗi bị đổi dọc đường).
+
+- Dựng app bằng đúng `init()` của `injection_container.dart`, rồi ghi đè các biên ngoài bằng bản giả (`MockClient`, kho lưu trữ trong bộ nhớ). Gọi `sl.reset()` trong `tearDown`.
+- Mỗi luồng chính một bài, viết theo hành động của người dùng: mở app thấy giá → đổi loại tiền → API lỗi thì thấy message và Retry → Retry thành công thì thấy giá.
+- Không gọi mạng thật, không đọc ghi đĩa thật, không chờ thời gian thật.
+
+## 5. End-to-end (`integration_test/`)
+
+- Chạy app thật trên Windows với API CoinGecko thật: `fvm flutter test integration_test -d windows`.
+- Chỉ kiểm điều mà các tầng dưới không thể: app khởi động được, gọi được API qua mạng thật, hiện được giá là một con số.
+- Không khẳng định giá trị cụ thể của giá. Dùng thời gian chờ dài (request đầu qua proxy có thể hơn 10 giây).
+- Bài này có thể đỏ vì mạng hoặc vì CoinGecko giới hạn lượt gọi. Khi đỏ: chạy lại một lần sau một phút trước khi coi là lỗi của app.
+- Không nằm trong `tool/check.sh`.
+
+## 6. Quy tắc viết test
+
+- **Đỏ trước.** Viết test, chạy, thấy nó hỏng vì đúng lý do, rồi mới viết code. Test viết sau cho code đã có thì phải làm hỏng code tạm thời để thấy test đỏ.
+- **Tên test là một câu tiếng Anh mô tả hành vi**, đọc lên như yêu cầu: `drops the result when another currency was selected meanwhile`. Không đặt tên theo hàm (`test fetchRates`).
+- **Một hành vi một test.** Nhiều tình huống cùng dạng thì dùng bảng dữ liệu và vòng lặp trong `group`.
+- **Kiểm hành vi, không kiểm cài đặt.** Không khẳng định thứ tự gọi nội bộ hay tên hàm private; đổi cách cài đặt mà hành vi giữ nguyên thì test không được đỏ.
+- **Không phụ thuộc thời gian thật.** Timer, timeout, "bây giờ" đều tiêm từ ngoài vào; trong test dùng `fakeAsync` hoặc giá trị cố định. Không dùng `Future.delayed` để chờ.
+- **Fixture giống response thật.** File trong `test/fixtures/` có cấu trúc lấy từ đúng endpoint app gọi. Khi kết luận về hành vi API thì gọi thử API thật, không suy ra từ tài liệu.
+- **Dữ liệu lệch nhau có chủ ý.** Dùng giá trị khác nhau cho các trường cùng kiểu (`crypto: 'ETH', currency: 'EUR'`) để nhầm trường là test đỏ.
+- **Sửa bug thì thêm test tái hiện bug đó** và ghi mã debug log vào tên nhóm hoặc comment khi lý do không tự rõ.
+- Tên class giả: `Mock<Tên>` (mocktail), `Fake<Tên>` (cài đặt tay trong bộ nhớ).
+
+## 7. Độ phủ
+
+- `tool/check_coverage.dart` yêu cầu độ phủ dòng của `lib/features/*/domain` và `lib/features/*/data` từ 90% trở lên.
+- File trong hai thư mục đó không xuất hiện trong `lcov.info` bị tính 0%, trừ file thuần khai báo (interface trừu tượng, hằng số `const`). Quy tắc nhận diện ghi ở đầu script.
+- Độ phủ là sàn, không phải mục tiêu. Một dòng được chạy qua mà không có `expect` nào phụ thuộc vào nó thì chưa được kiểm.
+- `presentation` không có ngưỡng số; thay vào đó mỗi state và mỗi thao tác của người dùng phải có một widget test.
+
+## 8. Lệnh
+
+Trong Git Bash thay `fvm` bằng `fvm.bat`.
+
+```bash
+bash tool/check.sh                                   # toàn bộ cổng
+fvm flutter test test/path/file_test.dart            # một file
+fvm flutter test --plain-name "tên test"             # một test
+fvm flutter test integration_test -d windows         # end-to-end
+```

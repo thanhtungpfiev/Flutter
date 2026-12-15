@@ -35,6 +35,13 @@ Script chạy lần lượt: format, analyze (`--fatal-infos`), test có coverag
 
 | Tài liệu | Nội dung |
 | --- | --- |
+| [WORKFLOW.md](docs/WORKFLOW.md) | Các giai đoạn từ yêu cầu đến phát hành, ai làm gì |
+| [CONVENTIONS.md](docs/CONVENTIONS.md) | Quy ước code từng lớp |
+| [TESTING.md](docs/TESTING.md) | Các tầng test và quy tắc viết test |
+| [SANITY_TEST.md](docs/SANITY_TEST.md) | Checklist thủ công trước mỗi bản phát hành |
+| [LESSONS.md](docs/LESSONS.md) | Bài học rút ra từ bug và audit |
+| [bugs/](docs/bugs/README.md) | Quy trình sửa bug và các debug log |
+| [design/](docs/design/README.md) | Bản thiết kế của từng mục backlog |
 | [REQUIREMENTS.md](docs/REQUIREMENTS.md) | App phải làm gì và ngưỡng chất lượng |
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Các layer, luồng dữ liệu, xử lý lỗi, lý do thiết kế |
 | [BACKLOG.md](docs/BACKLOG.md) | Việc tiếp theo, làm từ trên xuống, mỗi mục một commit |
