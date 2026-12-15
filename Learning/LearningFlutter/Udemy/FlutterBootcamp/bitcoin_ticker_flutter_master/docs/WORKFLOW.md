@@ -40,6 +40,7 @@ Giai đoạn 2–4 lặp cho từng mục backlog (`/next-item`). Giai đoạn 5
 
 - Theo [CONVENTIONS.md](CONVENTIONS.md) và [TESTING.md](TESTING.md). Test trước, code sau.
 - Một mục backlog = một commit. Tài liệu liên quan (ARCHITECTURE, BACKLOG) sửa trong cùng commit.
+- Thay đổi người dùng nhìn thấy được thì trong cùng commit: thêm một dòng vào mục "Chưa phát hành" của [CHANGELOG.md](CHANGELOG.md) và sửa [USER_MANUAL.md](USER_MANUAL.md) cho khớp.
 - Bị chặn thì dừng và báo, không commit dở, không nới tiêu chí.
 
 ### 2.4 Review
@@ -50,8 +51,9 @@ Giai đoạn 2–4 lặp cho từng mục backlog (`/next-item`). Giai đoạn 5
 
 ### 2.5 Test, build, sanity, phát hành
 
-- `/release` chạy: cổng chất lượng → integration test trên Windows → tăng `version` trong `pubspec.yaml` → `flutter build windows --release` → nén thành `dist/bitcoin_ticker-<phiên bản>-windows.zip` → in checklist sanity.
-- Người dùng chạy [SANITY_TEST.md](SANITY_TEST.md) trên bản trong `dist/`, không phải bản debug.
+- `/release` chạy: cổng chất lượng → integration test trên Windows → tăng `version` trong `pubspec.yaml` → chuyển mục "Chưa phát hành" của CHANGELOG thành phiên bản mới → `flutter build windows --release` → nén thành `dist/bitcoin_ticker-<phiên bản>-windows.zip` → in checklist sanity.
+- File zip kèm `USER_MANUAL.md` và `CHANGELOG.md`.
+- Người dùng đọc mục của phiên bản trong CHANGELOG để biết cái gì mới, rồi chạy [SANITY_TEST.md](SANITY_TEST.md) trên bản trong `dist/`, không phải bản debug.
 - Sanity đạt: commit phiên bản, gắn tag. Sanity không đạt: mỗi bước hỏng là một bug, đi theo luồng ở mục 3, rồi build lại.
 - "Phát hành" của app này dừng ở file zip và tag. Không có trình cài đặt, không ký số, không đưa lên Store.
 
@@ -92,7 +94,7 @@ Một mục backlog xong khi đủ cả năm điều:
 1. Mọi tiêu chí "Xong khi" của mục đều đạt, có lệnh và kết quả làm bằng chứng.
 2. `bash tool/check.sh` xanh.
 3. Review không còn phát hiện High hoặc Medium.
-4. Tài liệu bị ảnh hưởng đã cập nhật trong cùng commit.
+4. Tài liệu bị ảnh hưởng đã cập nhật trong cùng commit, kể cả CHANGELOG và USER_MANUAL khi người dùng thấy được thay đổi.
 5. Mục đã được tick trong BACKLOG.md.
 
 Một bản phát hành xong khi mọi mục của nó xong, integration test xanh, và người dùng đã ghi "Đạt" vào bảng kết quả của SANITY_TEST.md.

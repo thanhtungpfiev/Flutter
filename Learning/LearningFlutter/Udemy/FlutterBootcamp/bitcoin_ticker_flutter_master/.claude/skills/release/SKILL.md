@@ -27,8 +27,8 @@ Lệnh này có hai lượt. Lượt một tạo bản build và dừng lại ch
 2. **Điều kiện đầu vào.** Cây làm việc sạch. Mọi mục backlog thuộc bản này đã tick. Nếu không: dừng và nêu rõ còn gì.
 3. **Cổng chất lượng**: `bash tool/check.sh` phải xanh.
 4. **End-to-end**: nếu có thư mục `integration_test/`, chạy `fvm.bat flutter test integration_test -d windows`. Đỏ thì đợi một phút, chạy lại một lần; vẫn đỏ thì dừng và coi là bug (`/fix-bug`).
-5. **Tăng phiên bản** trong `pubspec.yaml` (`version: <phiên bản>+<số build tăng 1>`). Chưa commit.
-6. **Build**: nếu có `tool/release.sh` thì chạy nó. Nếu chưa có: `fvm.bat flutter build windows --release`, rồi nén toàn bộ nội dung `build/windows/x64/runner/Release/` thành `dist/bitcoin_ticker-<phiên bản>-windows.zip`. `dist/` không được đưa vào git.
+5. **Tăng phiên bản** trong `pubspec.yaml` (`version: <phiên bản>+<số build tăng 1>`). Trong `docs/CHANGELOG.md`: đổi tiêu đề "Chưa phát hành" thành `<phiên bản> — chờ sanity test`, thêm dòng nêu các bước sanity cần kiểm, và mở lại một mục "Chưa phát hành" rỗng phía trên. Sửa dòng "Áp dụng cho phiên bản" ở đầu `docs/USER_MANUAL.md`. Đối chiếu nhanh USER_MANUAL với CHANGELOG: mục nào trong CHANGELOG mà hướng dẫn chưa phản ánh thì dừng và báo. Chưa commit.
+6. **Build**: nếu có `tool/release.sh` thì chạy nó. Nếu chưa có: `fvm.bat flutter build windows --release`, rồi nén toàn bộ nội dung `build/windows/x64/runner/Release/` thành `dist/bitcoin_ticker-<phiên bản>-windows.zip`, kèm bản sao `docs/USER_MANUAL.md` và `docs/CHANGELOG.md` ở gốc file zip. `dist/` không được đưa vào git.
 7. **Kiểm bản build**: file zip tồn tại, bên trong có `bitcoin_ticker.exe` và thư mục `data/`. In kích thước file.
 8. **Giao cho người dùng** và dừng:
    - Đường dẫn đầy đủ của file zip.
@@ -40,11 +40,11 @@ Lệnh này có hai lượt. Lượt một tạo bản build và dừng lại ch
 
 Chỉ làm khi người dùng đã nói rõ sanity đạt trong hội thoại này.
 
-1. Ghi một dòng vào bảng Kết quả của `docs/SANITY_TEST.md` (ngày, phiên bản, Đạt, người chạy) theo lời người dùng.
-2. Commit `pubspec.yaml` và `docs/SANITY_TEST.md`: `Udemy bitcoin ticker Release <phiên bản>`.
+1. Ghi một dòng vào bảng Kết quả của `docs/SANITY_TEST.md` (ngày, phiên bản, Đạt, người chạy) theo lời người dùng. Trong `docs/CHANGELOG.md` thay "chờ sanity test" bằng ngày hôm nay.
+2. Commit `pubspec.yaml`, `docs/SANITY_TEST.md`, `docs/CHANGELOG.md` và `docs/USER_MANUAL.md`: `Udemy bitcoin ticker Release <phiên bản>`.
 3. Hỏi người dùng xác nhận rồi mới gắn tag có chú thích: `git tag -a bitcoin_ticker-v<phiên bản> -m "bitcoin_ticker <phiên bản>"`.
 4. Không push commit hay tag trừ khi người dùng yêu cầu.
 
 ## Khi sanity không đạt
 
-Hoàn lại thay đổi phiên bản trong `pubspec.yaml`. Mỗi bước hỏng là một bug: chạy `/fix-bug <số bước>`. Sửa xong thì chạy lại lượt một từ đầu với cùng phiên bản.
+Hoàn lại thay đổi phiên bản trong `pubspec.yaml`, `docs/CHANGELOG.md` và `docs/USER_MANUAL.md`. Mỗi bước hỏng là một bug: chạy `/fix-bug <số bước>`. Sửa xong thì chạy lại lượt một từ đầu với cùng phiên bản.

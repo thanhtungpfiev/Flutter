@@ -1,0 +1,43 @@
+# Nhật ký thay đổi — bitcoin_ticker
+
+Ghi những gì **người dùng nhìn thấy** đổi qua từng phiên bản, và cần kiểm lại bước nào của [SANITY_TEST.md](SANITY_TEST.md). Thay đổi nội bộ (tái cấu trúc, test, công cụ) không ghi ở đây; chúng nằm trong lịch sử git.
+
+Quy tắc:
+
+- Mỗi thay đổi một dòng, viết theo góc nhìn người dùng, kèm mã yêu cầu `F..` hoặc mã debug log.
+- Nhóm theo: **Thêm**, **Đổi**, **Sửa**, **Bỏ**.
+- Thay đổi vừa làm xong ghi vào mục "Chưa phát hành", trong cùng commit với code. `/release` chuyển mục đó thành phiên bản mới.
+- Số phiên bản `A.B.C`: tính năng mới tăng `B`; chỉ sửa lỗi tăng `C`; thay đổi làm mất dữ liệu đã lưu hoặc bỏ tính năng tăng `A`.
+
+## Chưa phát hành
+
+Chưa có thay đổi nào.
+
+## 1.0.0 — chờ sanity test
+
+Phiên bản đầu tiên. Kiểm toàn bộ bước 1–10 của SANITY_TEST.md.
+
+So với bài tập gốc của khoá học, phiên bản này:
+
+### Thêm
+
+- Thanh tiến trình trong lúc tải giá (F3).
+- Nút **Refresh** để tải lại giá bất cứ lúc nào (F4).
+- Nút **Retry** trên thanh thông báo lỗi (F4).
+- Cuộn được khi cửa sổ thấp hơn nội dung; trước đây nội dung bị tràn và không tới được thanh chọn loại tiền (F1).
+
+### Đổi
+
+- Giá hiện đủ phần thập phân, có dấu phẩy hàng nghìn và mã loại tiền: `1 BTC = 46,942.50 USD`. Trước đây giá bị làm tròn thành số nguyên, nên coin giá thấp hiện sai (F1).
+- Nguồn giá là CoinGecko, không cần khoá API.
+- Giá của cả ba coin được tải trong một lần hỏi, ít bị giới hạn lượt hơn.
+- Đổi loại tiền liên tiếp không còn làm giá của loại tiền cũ đè lên loại tiền mới (F2).
+
+### Sửa
+
+- Thông báo lỗi không còn hiện mã lỗi và chữ kỹ thuật như `500 Error: type 'Null' is not a subtype…`; thay bằng câu dễ hiểu cho từng tình huống (F5).
+
+### Giới hạn đã biết
+
+- Giá không tự cập nhật; phải bấm Refresh.
+- Không nhớ loại tiền đã chọn và không lưu giá để xem khi mất mạng.

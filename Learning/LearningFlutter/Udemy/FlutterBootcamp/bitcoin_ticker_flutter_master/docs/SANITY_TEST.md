@@ -6,7 +6,8 @@ Checklist thủ công do **người dùng** chạy trên bản release trước 
 
 1. Chạy `/release` (hoặc `bash tool/release.sh`) để có bản build trong `dist/`.
 2. Giải nén file zip ra một thư mục **ngoài** project và chạy `bitcoin_ticker.exe` từ đó.
-3. Máy có mạng. Chuẩn bị sẵn cách ngắt mạng nhanh (tắt Wi-Fi hoặc rút cáp).
+3. Đọc mục của phiên bản này trong [CHANGELOG.md](CHANGELOG.md) để biết cái gì mới; dùng [USER_MANUAL.md](USER_MANUAL.md) làm mô tả hành vi đúng.
+4. Máy có mạng. Chuẩn bị sẵn cách ngắt mạng nhanh (tắt Wi-Fi hoặc rút cáp).
 
 ## Cách ghi
 

@@ -18,6 +18,7 @@ Chỉ đọc file cần cho việc đang làm.
 | Cách sửa bug và mẫu debug log | [bugs/README.md](docs/bugs/README.md) |
 | Mẫu bản thiết kế | [design/README.md](docs/design/README.md) |
 | Checklist người dùng chạy trước phát hành | [SANITY_TEST.md](docs/SANITY_TEST.md) |
+| Hành vi mô tả cho người dùng; thay đổi theo phiên bản | [USER_MANUAL.md](docs/USER_MANUAL.md), [CHANGELOG.md](docs/CHANGELOG.md) — sửa khi người dùng thấy được thay đổi |
 | Tiêu chí rà soát, kết quả audit | [AUDIT_CHECKLIST.md](docs/AUDIT_CHECKLIST.md), [AUDIT_REPORT.md](docs/AUDIT_REPORT.md) |
 
 Không đọc `build/`, `.dart_tool/`, `coverage/`, `dist/` (đã bị chặn trong `.claude/settings.json`). Sửa `windows/`, `tool/check*` hay `analysis_options.yaml` sẽ hỏi người dùng.

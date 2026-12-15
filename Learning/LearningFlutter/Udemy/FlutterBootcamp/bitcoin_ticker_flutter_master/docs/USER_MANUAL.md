@@ -1,0 +1,73 @@
+# Hướng dẫn sử dụng — Coin Ticker
+
+Áp dụng cho phiên bản **1.0.0**. Những gì đổi qua từng phiên bản nằm ở [CHANGELOG.md](CHANGELOG.md).
+
+Coin Ticker là ứng dụng Windows hiển thị giá hiện tại của Bitcoin (BTC), Ethereum (ETH) và Litecoin (LTC) theo loại tiền bạn chọn. Giá lấy từ CoinGecko. Ứng dụng chỉ để xem giá; không mua bán, không cần tài khoản.
+
+## 1. Cài đặt và chạy
+
+1. Giải nén file `bitcoin_ticker-<phiên bản>-windows.zip` vào một thư mục bất kỳ.
+2. Chạy `bitcoin_ticker.exe`. Giữ nguyên các file và thư mục `data` nằm cạnh nó; thiếu chúng thì ứng dụng không mở được.
+3. Máy cần có kết nối Internet. Không cần cài thêm gì.
+
+Gỡ bỏ: đóng ứng dụng rồi xoá thư mục đã giải nén.
+
+## 2. Màn hình
+
+Giao diện bằng tiếng Anh. Từ trên xuống:
+
+| Vùng | Nội dung |
+| --- | --- |
+| Thanh tiêu đề | Tên ứng dụng và nút **Refresh** (mũi tên tròn) ở góc phải. Ngay dưới là thanh tiến trình, chỉ hiện khi đang tải |
+| Ba thẻ giá | Mỗi thẻ một coin, dạng `1 BTC = 46,942.50 USD` |
+| Thanh chọn loại tiền | Ở đáy cửa sổ, một danh sách thả xuống với 21 loại tiền |
+
+## 3. Cách dùng
+
+### Xem giá
+
+Mở ứng dụng là giá được tải ngay, theo đô la Mỹ (USD). Trong lúc tải, thẻ hiện `?` thay cho giá.
+
+Cách đọc giá: `1 BTC = 46,942.50 USD` nghĩa là một Bitcoin đổi được 46.942,50 đô la Mỹ. Dấu phẩy ngăn hàng nghìn, dấu chấm ngăn phần thập phân. Loại tiền không dùng số lẻ (yên Nhật, rupiah Indonesia) thì giá không có phần thập phân.
+
+### Đổi loại tiền
+
+Bấm vào danh sách ở đáy cửa sổ và chọn mã loại tiền. Giá được tải lại theo loại tiền mới.
+
+Các loại tiền: AUD, BRL, CAD, CNY, EUR, GBP, HKD, IDR, ILS, INR, JPY, MXN, NOK, NZD, PLN, RON, RUB, SEK, SGD, USD, ZAR.
+
+### Cập nhật giá
+
+Giá **không** tự cập nhật. Bấm nút **Refresh** để tải giá mới nhất. Nút mờ đi trong lúc đang tải.
+
+### Đổi kích thước cửa sổ
+
+Cửa sổ kéo to nhỏ tuỳ ý. Khi cửa sổ thấp hơn nội dung, cuộn xuống để tới thanh chọn loại tiền.
+
+## 4. Khi có lỗi
+
+Lỗi hiện trong một thanh thông báo ở đáy cửa sổ, kèm nút **Retry** để thử lại. Giá trên thẻ trở về `?` cho tới khi tải lại thành công.
+
+| Thông báo | Ý nghĩa | Nên làm gì |
+| --- | --- | --- |
+| `No internet connection` | Không kết nối được tới CoinGecko | Kiểm tra mạng, rồi bấm Retry |
+| `Request timed out` | Chờ quá 30 giây không có trả lời | Mạng chậm hoặc bị chặn; thử lại sau |
+| `Too many requests, try again in a minute` | CoinGecko giới hạn số lần hỏi giá | Đợi khoảng một phút rồi bấm Retry; đừng bấm Refresh liên tục |
+| `Failed to load coin rates` | CoinGecko báo lỗi | Thử lại sau vài phút |
+| `Unexpected response from CoinGecko` | CoinGecko trả dữ liệu ứng dụng không đọc được, hoặc đã ngừng hỗ trợ loại tiền đang chọn | Chọn loại tiền khác; nếu loại nào cũng lỗi thì thử lại sau |
+
+## 5. Câu hỏi thường gặp
+
+**Giá lệch so với sàn tôi đang dùng?** Giá là mức tổng hợp của CoinGecko từ nhiều sàn, nên lệch nhẹ so với từng sàn là bình thường.
+
+**Mở lại ứng dụng thì loại tiền quay về USD?** Đúng với phiên bản này. Ứng dụng chưa ghi nhớ lựa chọn.
+
+**Không có mạng thì có xem được giá cũ không?** Chưa. Phiên bản này không lưu giá.
+
+**Ứng dụng có lưu hay gửi dữ liệu gì của tôi không?** Không lưu gì trên máy. Thứ duy nhất gửi đi là yêu cầu hỏi giá tới CoinGecko, gồm mã ba coin và mã loại tiền đang chọn.
+
+## 6. Giới hạn đã biết
+
+- Chỉ chạy trên Windows.
+- Chỉ ba coin BTC, ETH, LTC; không thêm bớt được.
+- Dùng gói miễn phí của CoinGecko nên có lúc bị giới hạn lượt hỏi giá.
