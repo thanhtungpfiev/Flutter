@@ -15,7 +15,7 @@ App một màn hình hiển thị giá của **BTC, ETH, LTC** theo một loại
 | Kết quả có lỗi | `fpdart` `Either<Failure, T>` |
 | DI | `get_it` (`sl`), composition root ở `injection_container.dart` |
 | HTTP | `package:http`, `http.Client` được inject |
-| Test | `mocktail`, `bloc_test` — 18 test cho data, domain, cubit |
+| Test | `mocktail`, `bloc_test` — 24 test cho data, domain, cubit |
 
 ## 2. Các layer và hướng phụ thuộc
 
@@ -133,9 +133,10 @@ Data source ném exception; repository bắt và đổi thành `Failure`; Cubit 
 | `ClientException`, `SocketException` | `NetworkException` | `NetworkFailure` | `No internet connection` |
 | Quá timeout (30s) | `NetworkException` | `NetworkFailure` | `Request timed out` |
 | Coin không có trong `coinGeckoIds` | `ServerException` (không status) | `ServerFailure` | `Unsupported coin: …` |
-| Lỗi khác (JSON sai format, …) | `ServerException('500')` | `ServerFailure` | `500 Error: <e.toString()>` |
+| Response 200 nhưng không dùng được (không phải JSON, thiếu coin, thiếu currency, giá không phải số) | `ServerException` (không status) | `ServerFailure` | `Unexpected response from CoinGecko` |
+| Lỗi không lường trước (bug) | `ServerException` (không status) | `ServerFailure` | `Failed to load coin rates` |
 
-Dòng cuối là điểm yếu đã biết: status `500` là giả và message lộ chi tiết kỹ thuật. Xem `AUDIT_CHECKLIST.md`, mục *Known issues*.
+Response được kiểm tra tường minh (`_decodeObject`, `_coinEntry`) chứ không dựa vào ép kiểu `as`. Khối `catch` chung cuối cùng chỉ là lớp chặn an toàn: nó giữ cho Cubit không kẹt ở Loading và không đưa chi tiết lỗi ra UI. Đổi lại, bug ở đây không hiện trong console; khi thấy `Failed to load coin rates` với status 200, hãy debug data source.
 
 ## 6. Dependency injection
 
@@ -177,7 +178,7 @@ Dòng cuối là điểm yếu đã biết: status `500` là giả và message l
 
 | Layer | File test | Kiểm tra |
 | --- | --- | --- |
-| Data source | `coin_rate_remote_data_source_test.dart` | một request cho mọi coin + đúng thứ tự, coin không hỗ trợ, 429, non-200, body sai, lỗi mạng, timeout |
+| Data source | `coin_rate_remote_data_source_test.dart` | một request cho mọi coin + đúng thứ tự, coin không hỗ trợ, 429, non-200, 6 kiểu response 200 không dùng được, lỗi không lường trước, lỗi mạng, timeout |
 | Model | `coin_rate_model_test.dart` | `fromJson` (cả số nguyên), `toJson` |
 | Repository | `coin_rate_repository_impl_test.dart` | map entity, `NetworkException` → `NetworkFailure`, `ServerException` → `ServerFailure` |
 | Use case | `get_coin_rates_test.dart` | chuyển tiếp sang repository |

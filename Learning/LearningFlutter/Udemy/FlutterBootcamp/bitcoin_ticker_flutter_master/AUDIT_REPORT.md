@@ -36,7 +36,7 @@ FVM `stable` → Flutter 3.50.1. Nền tảng mục tiêu: Windows.
 
 Thứ tự sửa đề xuất (mỗi bước một commit):
 
-1. 4.2, kèm sửa test `wraps unexpected response bodies…` (7.2) đang khẳng định hành vi sai (`statusCode: '500'`).
+1. ~~4.2, kèm sửa test `wraps unexpected response bodies…` (7.2) đang khẳng định hành vi sai (`statusCode: '500'`).~~ **Đã sửa**: response không dùng được → `Unexpected response from CoinGecko`, không status; 6 test thay cho test cũ, phủ luôn hai case còn thiếu của 7.2 (currency không hỗ trợ, body không phải JSON).
 2. 4.4.
 3. 1.4.
 4. 6.1 → 6.2 → 6.3.

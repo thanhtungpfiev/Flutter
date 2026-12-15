@@ -95,16 +95,48 @@ void main() {
     },
   );
 
-  test('wraps unexpected response bodies in a ServerException', () {
-    final dataSource = dataSourceReturning(200, body: '{}');
-
-    expect(
-      () => dataSource.getCoinRates(cryptos: ['BTC'], currency: 'USD'),
-      throwsA(
-        isA<ServerException>().having((e) => e.statusCode, 'statusCode', '500'),
-      ),
+  group('throws a plain "unexpected response" ServerException when', () {
+    // No status code: the request succeeded, so a fake one would mislead,
+    // and the raw TypeError/FormatException text must not reach the UI.
+    const unexpected = ServerException(
+      message: 'Unexpected response from CoinGecko',
     );
+
+    final cases = {
+      'the body is not JSON': '<html>Bad gateway</html>',
+      'the body is not a JSON object': '[]',
+      'the coin is missing': '{}',
+      'the coin entry is not an object': '{"bitcoin": 1}',
+      // CoinGecko answers an unsupported currency this way.
+      'the currency is missing': '{"bitcoin": {}}',
+      'the rate is not a number': '{"bitcoin": {"usd": "46942.5"}}',
+    };
+
+    for (final MapEntry(key: description, value: body) in cases.entries) {
+      test(description, () {
+        final dataSource = dataSourceReturning(200, body: body);
+
+        expect(
+          () => dataSource.getCoinRates(cryptos: ['BTC'], currency: 'USD'),
+          throwsA(unexpected),
+        );
+      });
+    }
   });
+
+  test(
+    'hides details of unforeseen errors behind a generic ServerException',
+    () {
+      final dataSource = CoinRateRemoteDataSourceImpl(
+        MockClient((_) => throw StateError('internal detail')),
+      );
+
+      expect(
+        () => dataSource.getCoinRates(cryptos: ['BTC'], currency: 'USD'),
+        throwsA(const ServerException(message: 'Failed to load coin rates')),
+      );
+    },
+  );
 
   test('throws NetworkException when the request cannot be sent', () {
     final dataSource = CoinRateRemoteDataSourceImpl(

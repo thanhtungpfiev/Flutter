@@ -25,6 +25,12 @@ class CoinRateRemoteDataSourceImpl implements CoinRateRemoteDataSource {
   final Duration _timeout;
 
   static const _offlineMessage = 'No internet connection';
+  static const _failedMessage = 'Failed to load coin rates';
+
+  // No status code: the request itself succeeded, only its body is unusable.
+  static const _unexpectedResponse = ServerException(
+    message: 'Unexpected response from CoinGecko',
+  );
 
   // CoinGecko identifies coins by id rather than ticker symbol.
   static const Map<String, String> coinGeckoIds = {
@@ -51,16 +57,16 @@ class CoinRateRemoteDataSourceImpl implements CoinRateRemoteDataSource {
         throw ServerException(
           message: response.statusCode == 429
               ? 'Too many requests, try again in a minute'
-              : 'Failed to load coin rates',
+              : _failedMessage,
           statusCode: '${response.statusCode}',
         );
       }
 
-      final json = jsonDecode(response.body) as DataMap;
+      final json = _decodeObject(response.body);
       return [
         for (var i = 0; i < cryptos.length; i++)
           CoinRateModel.fromJson(
-            json[coinIds[i]] as DataMap,
+            _coinEntry(json, coinIds[i], currency),
             crypto: cryptos[i],
             currency: currency,
           ),
@@ -73,10 +79,30 @@ class CoinRateRemoteDataSourceImpl implements CoinRateRemoteDataSource {
       throw const NetworkException(message: _offlineMessage);
     } on TimeoutException {
       throw const NetworkException(message: 'Request timed out');
-    } catch (e) {
-      throw ServerException(message: e.toString(), statusCode: '500');
+    } catch (_) {
+      // Last line of defence: anything unforeseen still ends as a Failure
+      // instead of leaving the Cubit stuck in Loading, and its details
+      // stay out of the UI.
+      throw const ServerException(message: _failedMessage);
     }
   }
+
+  DataMap _decodeObject(String body) {
+    try {
+      if (jsonDecode(body) case final DataMap json) return json;
+    } on FormatException {
+      // Not JSON at all, e.g. an HTML error page from a proxy.
+    }
+    throw _unexpectedResponse;
+  }
+
+  /// Returns `json[coinId]` only if it holds a numeric rate for [currency];
+  /// CoinGecko answers 200 with `{}` for unknown coins and currencies.
+  DataMap _coinEntry(DataMap json, String coinId, String currency) =>
+      switch (json[coinId]) {
+        final DataMap entry when entry[currency.toLowerCase()] is num => entry,
+        _ => throw _unexpectedResponse,
+      };
 
   String _coinIdOf(String crypto) =>
       coinGeckoIds[crypto] ??
