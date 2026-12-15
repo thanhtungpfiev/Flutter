@@ -9,12 +9,31 @@ Chỉ đọc file cần cho việc đang làm.
 | Cần | Đọc |
 | --- | --- |
 | Việc tiếp theo và tiêu chí "xong" | [BACKLOG.md](docs/BACKLOG.md) — chỉ mục đang làm |
+| Giai đoạn, vai trò, định nghĩa "xong" | [WORKFLOW.md](docs/WORKFLOW.md) |
 | App phải làm gì, ngưỡng chất lượng | [REQUIREMENTS.md](docs/REQUIREMENTS.md) |
 | Lớp, luồng dữ liệu, bảng lỗi, lý do thiết kế | [ARCHITECTURE.md](docs/ARCHITECTURE.md) |
-| Tiêu chí rà soát, quyết định có chủ đích | [AUDIT_CHECKLIST.md](docs/AUDIT_CHECKLIST.md) |
-| Kết quả audit đã qua | [AUDIT_REPORT.md](docs/AUDIT_REPORT.md) |
+| Quy ước code từng lớp | [CONVENTIONS.md](docs/CONVENTIONS.md) — trước khi viết code |
+| Tầng test, quy tắc viết test | [TESTING.md](docs/TESTING.md) — trước khi viết test |
+| Điều đã trả giá mới biết | [LESSONS.md](docs/LESSONS.md) — trước khi thiết kế, code, sửa bug |
+| Cách sửa bug và mẫu debug log | [bugs/README.md](docs/bugs/README.md) |
+| Mẫu bản thiết kế | [design/README.md](docs/design/README.md) |
+| Checklist người dùng chạy trước phát hành | [SANITY_TEST.md](docs/SANITY_TEST.md) |
+| Tiêu chí rà soát, kết quả audit | [AUDIT_CHECKLIST.md](docs/AUDIT_CHECKLIST.md), [AUDIT_REPORT.md](docs/AUDIT_REPORT.md) |
 
-Không đọc và không sửa `build/`, `.dart_tool/`, `windows/`, `coverage/`.
+Không đọc `build/`, `.dart_tool/`, `coverage/`, `dist/` (đã bị chặn trong `.claude/settings.json`). Sửa `windows/`, `tool/check*` hay `analysis_options.yaml` sẽ hỏi người dùng.
+
+## Quy trình
+
+Phiên phải mở tại thư mục project này thì lệnh, agent và hook mới có hiệu lực.
+
+| Lệnh | Việc |
+| --- | --- |
+| `/requirement <ý tưởng>` | Chốt yêu cầu với người dùng: REQUIREMENTS + bước sanity + mục backlog |
+| `/next-item [mã mục]` | Làm một mục backlog: `designer` → `implementer` (hoặc `chore`) → `reviewer` |
+| `/fix-bug <triệu chứng>` | Debug log → test đỏ → nguyên nhân gốc → sửa → bài học |
+| `/release [phiên bản]`, `/release tag` | Cổng + build Windows + zip; gắn tag sau khi sanity đạt |
+
+Hook chạy `tool/check.sh` trước mọi `git commit` và chặn nếu đỏ; chặn `git add -A`/`--all`/`.` và `--no-verify`; hỏi người dùng trước `git push`.
 
 ## Lệnh
 
@@ -38,7 +57,7 @@ fvm flutter run -d windows
 - **Dữ liệu ngoài** (API, dữ liệu đã lưu): kiểm tra kiểu tường minh, không ép `as` trực tiếp.
 - **Import**: `package:bitcoin_ticker/...` trong `lib/`.
 - **Không over-engineer**: không thêm tầng, interface, package khi mục backlog không yêu cầu.
-- **Tài liệu**: hành vi hoặc cấu trúc đổi thì sửa docs/ARCHITECTURE.md trong cùng commit; xong mục nào thì tick mục đó trong BACKLOG.md. Tài liệu viết bằng tiếng Việt; code, comment và chuỗi trên UI bằng tiếng Anh.
+- **Tài liệu**: hành vi hoặc cấu trúc đổi thì sửa docs/ARCHITECTURE.md trong cùng commit; xong mục nào thì tick mục đó trong docs/BACKLOG.md. Tài liệu viết bằng tiếng Việt; code, comment và chuỗi trên UI bằng tiếng Anh.
 - **Thư viện**: trước khi dùng API của một package mới hoặc mới nâng cấp, tra tài liệu hiện hành (Context7), không dựa vào trí nhớ.
 
 ## Commit

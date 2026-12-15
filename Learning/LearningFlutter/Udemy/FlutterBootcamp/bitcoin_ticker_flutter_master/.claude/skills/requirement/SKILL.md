@@ -1,0 +1,35 @@
+---
+name: requirement
+description: Chốt một yêu cầu mới cho bitcoin_ticker cùng người dùng - hỏi, viết mục F.. vào REQUIREMENTS, viết bước sanity cùng mã, chia thành mục backlog. Giai đoạn 1 của docs/WORKFLOW.md.
+argument-hint: "[mô tả ý tưởng]"
+disable-model-invocation: true
+---
+
+# Chốt yêu cầu
+
+Ý tưởng của người dùng: $ARGUMENTS
+
+Đây là một trong hai cổng người dùng trực tiếp tham gia. Mục tiêu: sau bước này, một agent chưa từng nói chuyện với người dùng vẫn làm đúng, và người dùng biết trước mình sẽ kiểm gì ở cuối.
+
+## Các bước
+
+1. Đọc `docs/REQUIREMENTS.md`, phần đầu của `docs/SANITY_TEST.md`, `docs/BACKLOG.md` và `docs/LESSONS.md`. Đọc `docs/ARCHITECTURE.md` mục 1 và mục 8 để biết thay đổi rơi vào đâu.
+2. Nếu không có ý tưởng nào được truyền vào, hỏi người dùng muốn gì.
+3. Hỏi người dùng bằng AskUserQuestion, mỗi lượt tối đa bốn câu, cho tới khi không còn điểm nào phải đoán. Luôn làm rõ:
+   - Người dùng nhìn thấy gì, ở trạng thái bình thường, đang tải, lỗi, và chưa có dữ liệu.
+   - Con số: chu kỳ, giới hạn, ngưỡng. Không chấp nhận "nhanh", "an toàn".
+   - Cái gì cố ý không làm.
+   - Tương tác với các yêu cầu đã có (liệt kê cụ thể yêu cầu nào bị ảnh hưởng).
+   Mỗi câu hỏi đưa sẵn phương án, phương án khuyên dùng đặt đầu. Không hỏi thứ đã có câu trả lời trong tài liệu.
+4. Phát hiện yêu cầu mâu thuẫn với phạm vi ở REQUIREMENTS mục 1 hoặc với một quyết định có chủ đích: nói rõ và hỏi người dùng có muốn đổi phạm vi không.
+5. Viết ra, chưa commit:
+   - `docs/REQUIREMENTS.md`: một dòng `F<số kế tiếp>` với tiêu chí chấp nhận kiểm được. Yêu cầu phi chức năng mới thì thêm vào mục 3 kèm số đo.
+   - `docs/SANITY_TEST.md`: một hoặc nhiều bước mang cùng mã, trong bảng "Thêm khi tính năng tương ứng đã làm xong". Mỗi bước là thao tác người dùng làm được trên bản release và kết quả nhìn thấy được.
+   - `docs/BACKLOG.md`: các mục `B<số kế tiếp>` đủ nhỏ cho một commit, ghi loại việc (`cơ học`, `cài đặt`, `thiết kế + cài đặt`) và tiêu chí "Xong khi".
+6. Trình bày cho người dùng: tiêu chí chấp nhận, các bước sanity, danh sách mục backlog. Hỏi duyệt.
+7. Chỉ sau khi người dùng duyệt: commit ba file với tiêu đề `Udemy bitcoin ticker Add requirement F<số>: <tên>`.
+
+## Không làm
+
+- Không thiết kế, không viết code, không chọn package ở bước này.
+- Không sửa yêu cầu đã duyệt trước đó khi chưa hỏi.

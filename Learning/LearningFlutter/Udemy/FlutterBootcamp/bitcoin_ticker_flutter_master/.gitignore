@@ -84,3 +84,6 @@ app.*.map.json
 
 # Test coverage output (flutter test --coverage)
 /coverage/
+
+# Release artifacts (tool/release.sh, /release)
+/dist/
