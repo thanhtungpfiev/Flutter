@@ -1,0 +1,190 @@
+# Kiến trúc — bitcoin_ticker
+
+Tài liệu mô tả kiến trúc hiện tại của app `bitcoin_ticker`: các layer, luồng dữ liệu, xử lý lỗi, DI và các quyết định thiết kế. Template chung của repo nằm ở `docs/flutter-clean-architecture-template.md`; tài liệu này chỉ ghi phần riêng của app.
+
+## 1. Tổng quan
+
+App một màn hình hiển thị giá của **BTC, ETH, LTC** theo một loại tiền pháp định chọn từ dropdown (21 loại, mặc định `USD`).
+
+| Thành phần | Lựa chọn |
+| --- | --- |
+| Nền tảng | Windows desktop |
+| Nguồn dữ liệu | CoinGecko `GET /api/v3/simple/price` (không cần API key) |
+| Kiến trúc | Clean Architecture, feature-first (`lib/features/coin_rates`) |
+| State management | `flutter_bloc` — một `Cubit`, state sealed |
+| Kết quả có lỗi | `fpdart` `Either<Failure, T>` |
+| DI | `get_it` (`sl`), composition root ở `injection_container.dart` |
+| HTTP | `package:http`, `http.Client` được inject |
+| Test | `mocktail`, `bloc_test` — 18 test cho data, domain, cubit |
+
+## 2. Các layer và hướng phụ thuộc
+
+```mermaid
+flowchart LR
+  subgraph presentation
+    PS[PriceScreen] --> CC[CryptoCard]
+    PS --> CU[CoinRatesCubit]
+  end
+  subgraph domain
+    UC[GetCoinRates] --> RI{{CoinRateRepository}}
+    E[CoinRate]
+    K[coin_constants]
+  end
+  subgraph data
+    RP[CoinRateRepositoryImpl] --> DS{{CoinRateRemoteDataSource}}
+    DSI[CoinRateRemoteDataSourceImpl] --> M[CoinRateModel]
+    MP[mapper toEntity]
+  end
+  CU --> UC
+  RP -. implements .-> RI
+  DSI -. implements .-> DS
+  DSI --> API[(CoinGecko)]
+```
+
+- `presentation → domain ← data`. `domain` không import `flutter`, `http`, hay bất kỳ thứ gì trong `data`.
+- Các khối `{{…}}` là interface (`abstract interface class`). Cubit chỉ biết use case; use case chỉ biết interface repository.
+- `core/` dùng chung cho mọi layer: `Failure`/exception, `UseCase<T, Params>`, typedef `ResultFuture<T>` và `DataMap`.
+
+### Cấu trúc thư mục
+
+```text
+lib/
+├── main.dart                         # init DI, BlocProvider, MaterialApp
+├── injection_container.dart          # get_it: _initCoinRates()
+├── core/
+│   ├── error/exceptions.dart         # ServerException, NetworkException
+│   ├── error/failures.dart           # sealed Failure: ServerFailure, NetworkFailure
+│   ├── usecase/usecase.dart          # UseCase<T, Params>, NoParams
+│   └── utils/typedefs.dart           # ResultFuture, ResultVoid, DataMap
+└── features/coin_rates/
+    ├── domain/
+    │   ├── constants/coin_constants.dart   # cryptoList, currenciesList, defaultCurrency
+    │   ├── entities/coin_rate.dart
+    │   ├── repositories/coin_rate_repository.dart
+    │   └── usecases/get_coin_rates.dart
+    ├── data/
+    │   ├── datasources/coin_rate_remote_data_source.dart
+    │   ├── models/coin_rate_model.dart
+    │   ├── mappers/coin_rate_mapper.dart    # extension CoinRateModelX.toEntity()
+    │   └── repositories/coin_rate_repository_impl.dart
+    └── presentation/
+        ├── cubit/coin_rates_cubit.dart (+ coin_rates_state.dart)
+        ├── pages/price_screen.dart
+        └── widgets/crypto_card.dart
+```
+
+`test/` mirror đúng cấu trúc trên; fixture JSON ở `test/fixtures/`.
+
+## 3. Luồng dữ liệu
+
+```mermaid
+sequenceDiagram
+  actor U as User
+  participant PS as PriceScreen
+  participant C as CoinRatesCubit
+  participant UC as GetCoinRates
+  participant R as CoinRateRepositoryImpl
+  participant DS as RemoteDataSourceImpl
+  participant API as CoinGecko
+
+  U->>PS: chọn currency (vd. EUR)
+  PS->>C: fetchRates("EUR")
+  C-->>PS: CoinRatesLoading(EUR)
+  C->>UC: call(cryptos: [BTC, ETH, LTC], currency: EUR)
+  UC->>R: getCoinRates(...)
+  R->>DS: getCoinRates(...)
+  DS->>API: GET /simple/price?ids=bitcoin,ethereum,litecoin&vs_currencies=eur
+  API-->>DS: {"bitcoin":{"eur":…}, …}
+  DS-->>R: List<CoinRateModel>
+  R-->>UC: Right(List<CoinRate>)
+  UC-->>C: Right(...)
+  C-->>PS: CoinRatesLoaded(EUR, rates)
+```
+
+1. Khi app khởi động, `main.dart` tạo Cubit và gọi ngay `fetchRates(defaultCurrency)`.
+2. Data source đổi ticker (`BTC`) sang id của CoinGecko (`bitcoin`) qua map `coinGeckoIds`, rồi gửi **một request duy nhất** cho cả ba coin.
+3. Response được parse theo đúng thứ tự `cryptos`; repository map model → entity bằng extension `toEntity()`.
+4. `PriceScreen` hiển thị giá đã làm tròn; khi chưa có dữ liệu (initial / loading / error) hiển thị `?`.
+
+## 4. State
+
+```mermaid
+stateDiagram-v2
+  [*] --> Initial
+  Initial --> Loading: fetchRates
+  Loading --> Loaded: Right
+  Loading --> Error: Left
+  Loaded --> Loading: đổi currency
+  Error --> Loading: đổi currency
+```
+
+- Mọi state mang `currency` đang chọn, nên dropdown luôn hiển thị đúng giá trị kể cả khi lỗi.
+- **Chặn kết quả lỗi thời**: sau `await`, Cubit bỏ kết quả nếu đã `close` hoặc nếu `state.currency` khác currency của request. Đổi USD → EUR nhanh thì response USD về muộn không ghi đè EUR.
+- `CoinRatesError` được hiển thị bằng `SnackBar` (trong `listener` của `BlocConsumer`), không thay thế layout.
+
+## 5. Xử lý lỗi
+
+Data source ném exception; repository bắt và đổi thành `Failure`; Cubit đổi `Failure.errorMessage` thành `CoinRatesError`.
+
+| Tình huống | Data source ném | Repository trả | Message hiển thị |
+| --- | --- | --- | --- |
+| HTTP 429 | `ServerException('429')` | `ServerFailure` | `429 Error: Too many requests, try again in a minute` |
+| HTTP ≠ 200 khác | `ServerException(code)` | `ServerFailure` | `<code> Error: Failed to load coin rates` |
+| `ClientException`, `SocketException` | `NetworkException` | `NetworkFailure` | `No internet connection` |
+| Quá timeout (30s) | `NetworkException` | `NetworkFailure` | `Request timed out` |
+| Coin không có trong `coinGeckoIds` | `ServerException` (không status) | `ServerFailure` | `Unsupported coin: …` |
+| Lỗi khác (JSON sai format, …) | `ServerException('500')` | `ServerFailure` | `500 Error: <e.toString()>` |
+
+Dòng cuối là điểm yếu đã biết: status `500` là giả và message lộ chi tiết kỹ thuật. Xem `AUDIT_CHECKLIST.md`, mục *Known issues*.
+
+## 6. Dependency injection
+
+`init()` trong `injection_container.dart` được `await` trong `main()` trước `runApp`.
+
+| Đăng ký | Kiểu | Lý do |
+| --- | --- | --- |
+| `http.Client` | lazy singleton | dùng chung một connection pool |
+| `CoinRateRemoteDataSource` → `Impl` | lazy singleton | không có state |
+| `CoinRateRepository` → `Impl` | lazy singleton | không có state |
+| `GetCoinRates` | lazy singleton | không có state |
+| `CoinRatesCubit` | factory | mỗi `BlocProvider` một instance, `BlocProvider` tự `close` |
+
+`sl()` chỉ được gọi ở `injection_container.dart` và `main.dart`. Mọi class khác nhận dependency qua constructor, nên test thay bằng mock mà không cần `get_it`.
+
+## 7. Quyết định thiết kế
+
+| Quyết định | Lý do | Phương án đã loại |
+| --- | --- | --- |
+| CoinGecko thay CoinAPI | Key CoinAPI hết credit (403); CoinGecko không cần key | — |
+| Một request cho mọi coin | Nằm trong rate limit của gói free | Mỗi coin một request: dễ dính 429 |
+| Không kiểm tra kết nối trước (`ConnectionChecker`) | Sau proxy công ty, `internet_connection_checker_plus` báo offline sai. Lỗi mạng được nhận ra từ chính request | Probe URL riêng: vẫn bị proxy chặn |
+| Timeout 30s | Request đầu tiên qua proxy có thể > 10s | 10s: báo timeout sai |
+| `fpdart` thay `dartz` | Theo template repo: `dartz` gần như không còn bảo trì | — |
+| Mapper bằng extension | Theo template repo: model không phụ thuộc entity | `Model extends Entity` |
+| Không có logging service | App một màn hình, chưa có nhu cầu | `LoggingService` như các app lớn |
+
+## 8. Mở rộng
+
+| Muốn | Sửa ở đâu |
+| --- | --- |
+| Thêm coin | `cryptoList` (domain) **và** `coinGeckoIds` (data source) — hai nơi phải khớp |
+| Thêm currency | `currenciesList`; kiểm tra CoinGecko có hỗ trợ trong `vs_currencies` |
+| Đổi nhà cung cấp giá | Viết `CoinRateRemoteDataSource` mới, đổi đăng ký trong `injection_container.dart`; domain và presentation không đổi |
+| Thêm cache / retry | Bọc data source (decorator) hoặc thêm local data source trong repository; Cubit không đổi |
+| Thêm nền tảng Web | Bỏ `dart:io` (`SocketException`) khỏi data source; `ClientException` đã đủ để nhận lỗi mạng |
+
+## 9. Testing
+
+| Layer | File test | Kiểm tra |
+| --- | --- | --- |
+| Data source | `coin_rate_remote_data_source_test.dart` | một request cho mọi coin + đúng thứ tự, coin không hỗ trợ, 429, non-200, body sai, lỗi mạng, timeout |
+| Model | `coin_rate_model_test.dart` | `fromJson` (cả số nguyên), `toJson` |
+| Repository | `coin_rate_repository_impl_test.dart` | map entity, `NetworkException` → `NetworkFailure`, `ServerException` → `ServerFailure` |
+| Use case | `get_coin_rates_test.dart` | chuyển tiếp sang repository |
+| Cubit | `coin_rates_cubit_test.dart` | state ban đầu, loading → loaded / error, bỏ kết quả lỗi thời |
+
+Chưa có test cho mapper và widget (`PriceScreen`, `CryptoCard`).
+
+```bash
+fvm flutter test
+```
