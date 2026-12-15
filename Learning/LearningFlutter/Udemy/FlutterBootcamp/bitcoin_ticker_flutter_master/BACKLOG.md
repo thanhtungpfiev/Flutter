@@ -10,7 +10,7 @@ Cột **Loại** quyết định model: `cơ học` → model nhỏ, `cài đặ
   - `.fvmrc` ghi phiên bản cụ thể mà `fvm flutter --version` đang báo, thay cho `stable`.
   - Xong khi: `fvm flutter --version` vẫn báo đúng phiên bản đó; `fvm flutter test` xanh.
 
-- [ ] **B02 — Bỏ `cupertino_icons`** (8.1) · cơ học
+- [x] **B02 — Bỏ `cupertino_icons`** (8.1) · cơ học
   - Xoá khỏi `pubspec.yaml`, chạy `fvm flutter pub get`.
   - Xong khi: không còn tham chiếu nào trong `lib/` và `pubspec.yaml`; analyze không thêm thông báo; test xanh.
 
