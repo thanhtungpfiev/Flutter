@@ -28,7 +28,7 @@ Cột **Loại** quyết định model: `cơ học` → model nhỏ, `cài đặ
   - Widget test `CryptoCard`: hiện đúng chuỗi `1 <coin> = <giá>`. Unit test `coin_rate_mapper.dart`: `toEntity()` giữ nguyên mọi trường.
   - Xong khi: hai file test mới nằm đúng vị trí mirror `lib/`; test xanh; ARCHITECTURE.md mục 9 cập nhật.
 
-- [ ] **B06 — Cổng chất lượng `tool/check.sh`** · cài đặt
+- [x] **B06 — Cổng chất lượng `tool/check.sh`** · cài đặt
   - Script chạy lần lượt và dừng ở bước đầu tiên hỏng: `fvm dart format --set-exit-if-changed .` → `fvm flutter analyze --fatal-infos` → `fvm flutter test --coverage` → kiểm tra độ phủ.
   - Script phải chạy được trong Git Bash: tự tìm `fvm` hoặc `fvm.bat`.
   - Kiểm tra độ phủ bằng `tool/check_coverage.dart` (Dart thuần, không thêm package): đọc `coverage/lcov.info`, tính độ phủ dòng của mọi file `.dart` dưới `lib/features/*/domain/` và `lib/features/*/data/`; file không có trong `lcov.info` tính là 0%; thoát mã khác 0 nếu dưới 90%, in tỉ lệ và các file kéo điểm xuống.

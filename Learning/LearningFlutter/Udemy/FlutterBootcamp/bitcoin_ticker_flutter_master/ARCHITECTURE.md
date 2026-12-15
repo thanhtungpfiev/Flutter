@@ -195,5 +195,7 @@ Response được kiểm tra tường minh (`_decodeObject`, `_coinEntry`) chứ
 | Widget | `crypto_card_test.dart` | hiện `1 <coin> = <giá>`, giữ nguyên giá placeholder `? EUR` |
 
 ```bash
-fvm flutter test
+bash tool/check.sh    # format → analyze --fatal-infos → test --coverage → độ phủ
 ```
+
+`tool/check_coverage.dart` đòi độ phủ dòng ≥ 90% cho `lib/features/*/domain/` và `lib/features/*/data/`. File không có trong `lcov.info` chỉ được bỏ qua khi nó chỉ chứa khai báo (abstract interface, hằng `const`); quy tắc ghi ở đầu script.

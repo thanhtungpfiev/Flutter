@@ -27,8 +27,6 @@ fvm flutter test test/path/file_test.dart --plain-name "tên test"
 fvm flutter run -d windows
 ```
 
-Trước khi có `tool/check.sh` (mục B05), chạy tay: `fvm dart format --set-exit-if-changed .`, `fvm flutter analyze`, `fvm flutter test`.
-
 ## Quy tắc bắt buộc
 
 - **Một mục backlog = một commit.** Không gộp mục, không sửa ngoài phạm vi của mục.
