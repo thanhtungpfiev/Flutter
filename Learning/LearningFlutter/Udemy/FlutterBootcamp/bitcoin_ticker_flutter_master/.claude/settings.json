@@ -2,10 +2,8 @@
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
     "deny": [
-      "Read(./build/**)",
       "Read(./.dart_tool/**)",
-      "Read(./coverage/**)",
-      "Read(./dist/**)"
+      "Read(./coverage/**)"
     ],
     "ask": [
       "Edit(./windows/**)",

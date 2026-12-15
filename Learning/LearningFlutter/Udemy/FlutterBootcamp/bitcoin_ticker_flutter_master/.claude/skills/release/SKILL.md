@@ -1,6 +1,6 @@
 ---
 name: release
-description: Chuẩn bị một bản phát hành Windows của bitcoin_ticker - cổng chất lượng, integration test, build release, nén zip vào dist/, rồi đưa checklist sanity cho người dùng; gắn tag sau khi người dùng báo sanity đạt. Giai đoạn 5-8 của docs/WORKFLOW.md.
+description: Chuẩn bị một bản phát hành Windows của bitcoin_ticker - cổng chất lượng, đồng bộ tài liệu, audit, test end-to-end, build release, nén zip vào dist/, rồi đưa checklist sanity cho người dùng; gắn tag sau khi người dùng báo sanity đạt. Giai đoạn 6-11 của docs/WORKFLOW.md.
 argument-hint: "[phiên bản, ví dụ 1.1.0] hoặc: tag"
 disable-model-invocation: true
 ---
@@ -26,11 +26,13 @@ Lệnh này có hai lượt. Lượt một tạo bản build và dừng lại ch
 1. **Xác định phiên bản.** Dùng phiên bản được truyền vào. Nếu không có: đề xuất theo thay đổi kể từ tag gần nhất (tính năng mới tăng số giữa, chỉ sửa lỗi tăng số cuối) và hỏi người dùng xác nhận.
 2. **Điều kiện đầu vào.** Cây làm việc sạch. Mọi mục backlog thuộc bản này đã tick. Nếu không: dừng và nêu rõ còn gì.
 3. **Cổng chất lượng**: `bash tool/check.sh` phải xanh.
-4. **End-to-end**: nếu có thư mục `integration_test/`, chạy `fvm.bat flutter test integration_test -d windows`. Đỏ thì đợi một phút, chạy lại một lần; vẫn đỏ thì dừng và coi là bug (`/fix-bug`).
-5. **Tăng phiên bản** trong `pubspec.yaml` (`version: <phiên bản>+<số build tăng 1>`). Trong `docs/CHANGELOG.md`: đổi tiêu đề "Chưa phát hành" thành `<phiên bản> — chờ sanity test`, thêm dòng nêu các bước sanity cần kiểm, và mở lại một mục "Chưa phát hành" rỗng phía trên. Sửa dòng "Áp dụng cho phiên bản" ở đầu `docs/USER_MANUAL.md`. Đối chiếu nhanh USER_MANUAL với CHANGELOG: mục nào trong CHANGELOG mà hướng dẫn chưa phản ánh thì dừng và báo. Chưa commit.
-6. **Build**: nếu có `tool/release.sh` thì chạy nó. Nếu chưa có: `fvm.bat flutter build windows --release`, rồi nén toàn bộ nội dung `build/windows/x64/runner/Release/` thành `dist/bitcoin_ticker-<phiên bản>-windows.zip`, kèm bản sao `docs/USER_MANUAL.md` và `docs/CHANGELOG.md` ở gốc file zip. `dist/` không được đưa vào git.
-7. **Kiểm bản build**: file zip tồn tại, bên trong có `bitcoin_ticker.exe` và thư mục `data/`. In kích thước file.
-8. **Giao cho người dùng** và dừng:
+4. **Đồng bộ tài liệu**: giao agent `doc-writer`. Nó báo có chỗ code lệch REQUIREMENTS thì dừng, đó là bug (`/fix-bug`).
+5. **Audit**: bản có tính năng mới thì giao agent `auditor` (như lệnh `/audit`) và commit báo cáo. Nó báo `CHƯA SẴN SÀNG` thì dừng: các phát hiện đã thành mục backlog, làm xong rồi chạy lại `/release`. Bản chỉ sửa lỗi được bỏ qua bước này nếu lần audit gần nhất chưa quá một bản phát hành.
+6. **End-to-end**: nếu có thư mục `integration_test/`, chạy `fvm.bat flutter test integration_test -d windows`. Đỏ thì đợi một phút, chạy lại một lần; vẫn đỏ thì dừng và coi là bug (`/fix-bug`).
+7. **Tăng phiên bản** trong `pubspec.yaml` (`version: <phiên bản>+<số build tăng 1>`). Trong `docs/CHANGELOG.md`: đổi tiêu đề "Chưa phát hành" thành `<phiên bản> — chờ sanity test`, thêm dòng nêu các bước sanity cần kiểm, và mở lại một mục "Chưa phát hành" rỗng phía trên. Sửa dòng "Áp dụng cho phiên bản" ở đầu `docs/USER_MANUAL.md`. Đối chiếu nhanh USER_MANUAL với CHANGELOG: mục nào trong CHANGELOG mà hướng dẫn chưa phản ánh thì dừng và báo. Chưa commit.
+8. **Build**: nếu có `tool/release.sh` thì chạy nó. Nếu chưa có: `fvm.bat flutter build windows --release`, rồi nén toàn bộ nội dung `build/windows/x64/runner/Release/` thành `dist/bitcoin_ticker-<phiên bản>-windows.zip`, kèm bản sao `docs/USER_MANUAL.md` và `docs/CHANGELOG.md` ở gốc file zip. `dist/` không được đưa vào git.
+9. **Kiểm bản build**: file zip tồn tại, bên trong có `bitcoin_ticker.exe` và thư mục `data/`. In kích thước file.
+10. **Giao cho người dùng** và dừng:
    - Đường dẫn đầy đủ của file zip.
    - Những gì thay đổi kể từ tag trước (`git log --oneline <tag trước>..HEAD -- .`), gom theo yêu cầu `F..`.
    - Những bước nào trong `docs/SANITY_TEST.md` là mới hoặc đã đổi ở bản này.

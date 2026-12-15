@@ -9,15 +9,34 @@ App một màn hình hiển thị giá của **BTC, ETH, LTC** theo một loại
 | Thành phần | Lựa chọn |
 | --- | --- |
 | Nền tảng | Windows desktop |
-| UI | `material_ui` (`package:material_ui/material_ui.dart`) — thư viện Material tách khỏi SDK từ Flutter 3.47 |
 | Nguồn dữ liệu | CoinGecko `GET /api/v3/simple/price` (không cần API key) |
 | Kiến trúc | Clean Architecture, feature-first (`lib/features/coin_rates`) |
-| State management | `flutter_bloc` — một `Cubit`, state sealed |
-| Kết quả có lỗi | `fpdart` `Either<Failure, T>` |
-| DI | `get_it` (`sl`), composition root ở `injection_container.dart` |
-| HTTP | `package:http`, `http.Client` được inject |
-| Format số | `intl` (`NumberFormat.currency`) |
-| Test | `mocktail`, `bloc_test` — 43 test cho data, domain, cubit, page, widget, formatter |
+| State management | Một `Cubit`, state sealed |
+| Kết quả có lỗi | `Either<Failure, T>` |
+| DI | Service locator `sl`, composition root ở `injection_container.dart` |
+| Test | 43 test cho data, domain, cubit, page, widget, formatter |
+
+### Tech stack
+
+Phiên bản lấy từ `.fvmrc` và `pubspec.lock`; hai file đó là chuẩn, bảng này phải khớp với chúng. Thêm, bỏ hay nâng major một dòng là quyết định kiến trúc (xem [WORKFLOW.md](WORKFLOW.md) mục 3.2) và phải có một dòng trong mục 7.
+
+| Tầng | Công nghệ | Phiên bản | Dùng để | Dùng ở lớp |
+| --- | --- | --- | --- | --- |
+| Ngôn ngữ, SDK | Dart / Flutter (qua FVM) | Dart 3.14.0 / Flutter 3.50.1 | Toàn bộ app | — |
+| Nền tảng đích | Windows desktop (runner C++/CMake do Flutter sinh) | — | Chạy app | `windows/` |
+| UI | `material_ui` | 1.14.0 | Widget Material; thay `package:flutter/material.dart` đã deprecated từ Flutter 3.47 | presentation |
+| State | `flutter_bloc` (`bloc`) | 9.1.3 (9.2.3) | `Cubit`, `BlocProvider`, `BlocConsumer` | presentation |
+| So sánh giá trị | `equatable` | 3.0.0 | Entity, state, failure so sánh theo giá trị | domain, presentation, core |
+| Kết quả có lỗi | `fpdart` | 1.2.0 | `Either<Failure, T>` | domain, data, core |
+| DI | `get_it` | 9.3.0 | Service locator `sl` | `injection_container.dart`, `main.dart` |
+| HTTP | `http` | 1.7.0 | Gọi CoinGecko; `MockClient` trong test | data |
+| Định dạng số | `intl` | 0.20.3 | `NumberFormat.currency` cho giá | presentation |
+| Lưu trữ cục bộ | Chưa có | — | Sẽ cần cho F6, F7 | data |
+| Logging | Chưa có (quyết định có chủ đích, mục 7) | — | — | — |
+| Test | `flutter_test` (SDK), `bloc_test`, `mocktail` | SDK, 10.0.2, 1.0.5 | Unit, widget, cubit, mock | `test/` |
+| Lint | `flutter_lints` + chế độ strict của analyzer | 6.0.0 | Phân tích tĩnh | `analysis_options.yaml` |
+| Cổng chất lượng | `tool/check.sh`, `tool/check_coverage.dart` | — | Format, analyze, test, độ phủ ≥ 90% cho domain + data | `tool/` |
+| Dịch vụ ngoài | CoinGecko API v3, gói miễn phí | — | Nguồn giá; có giới hạn lượt gọi (HTTP 429) | data |
 
 ## 2. Các layer và hướng phụ thuộc
 

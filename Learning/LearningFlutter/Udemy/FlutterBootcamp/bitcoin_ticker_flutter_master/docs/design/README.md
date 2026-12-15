@@ -1,6 +1,6 @@
 # Bản thiết kế
 
-Mỗi mục backlog loại `thiết kế + cài đặt` có một file `docs/design/<mã mục>-<tên-ngắn>.md`, ví dụ `B08-remember-currency.md`. Agent `designer` viết, agent `implementer` làm theo, agent `reviewer` đối chiếu.
+Mỗi mục backlog loại `thiết kế + cài đặt` có một file `docs/design/<mã mục>-<tên-ngắn>.md`, ví dụ `B08-remember-currency.md`. Agent `designer` viết, agent `architect` soát khi thiết kế đụng cấu trúc chung, agent `implementer` làm theo, agent `reviewer` đối chiếu.
 
 Bản thiết kế trả lời "làm thế nào" cho một yêu cầu đã duyệt. Nó không thêm, bớt hay nới yêu cầu. Tối đa khoảng 60 dòng: đủ để người cài đặt không phải tự quyết điều gì quan trọng, không đủ dài để chép lại code.
 
@@ -9,7 +9,7 @@ Bản thiết kế trả lời "làm thế nào" cho một yêu cầu đã duy�
 ```markdown
 # <Mã mục> — <Tên>
 
-Yêu cầu: F.. trong REQUIREMENTS.md · Trạng thái: nháp / đã chốt / đã cài đặt
+Yêu cầu: F.. trong REQUIREMENTS.md · Trạng thái: nháp / đã chốt / đã cài đặt · Ảnh hưởng kiến trúc: có / không
 
 ## Quyết định đáng chú ý
 Viết cho người dùng đọc lướt, 3–6 dòng. Package mới (tên, phiên bản, vì sao, đã kiểm tra hỗ trợ Windows).
@@ -35,6 +35,7 @@ Những thứ cố ý không làm, để người cài đặt không làm thừa
 
 ## Rủi ro và câu hỏi mở
 Điều chưa chắc. Nếu có câu hỏi mà câu trả lời làm đổi yêu cầu: dừng và hỏi người dùng.
+Khi "Ảnh hưởng kiến trúc: có", agent `architect` ghi kết luận soát ở đây.
 ```
 
 ## Danh sách

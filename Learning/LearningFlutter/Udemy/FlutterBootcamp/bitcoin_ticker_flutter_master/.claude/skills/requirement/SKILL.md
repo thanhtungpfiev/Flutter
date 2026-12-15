@@ -1,6 +1,6 @@
 ---
 name: requirement
-description: Chốt một yêu cầu mới cho bitcoin_ticker cùng người dùng - hỏi, viết mục F.. vào REQUIREMENTS, viết bước sanity cùng mã, chia thành mục backlog. Giai đoạn 1 của docs/WORKFLOW.md.
+description: Chốt một yêu cầu mới cho bitcoin_ticker cùng người dùng - hỏi, viết mục F.. vào REQUIREMENTS, viết bước sanity cùng mã, chia thành mục backlog. Giai đoạn Yêu cầu của docs/WORKFLOW.md.
 argument-hint: "[mô tả ý tưởng]"
 disable-model-invocation: true
 ---
@@ -25,7 +25,7 @@ disable-model-invocation: true
 5. Viết ra, chưa commit:
    - `docs/REQUIREMENTS.md`: một dòng `F<số kế tiếp>` với tiêu chí chấp nhận kiểm được. Yêu cầu phi chức năng mới thì thêm vào mục 3 kèm số đo.
    - `docs/SANITY_TEST.md`: một hoặc nhiều bước mang cùng mã, trong bảng "Thêm khi tính năng tương ứng đã làm xong". Mỗi bước là thao tác người dùng làm được trên bản release và kết quả nhìn thấy được.
-   - `docs/BACKLOG.md`: các mục `B<số kế tiếp>` đủ nhỏ cho một commit, ghi loại việc (`cơ học`, `cài đặt`, `thiết kế + cài đặt`) và tiêu chí "Xong khi".
+   - `docs/BACKLOG.md`: các mục `B<số kế tiếp>` đủ nhỏ cho một commit, ghi loại việc (`cơ học`, `cài đặt`, `thiết kế + cài đặt`) và tiêu chí "Xong khi". Mục nào cần thứ kiến trúc hiện tại chưa có (package mới, loại hạ tầng mới, sửa `lib/core/`) thì ghi thêm "cần architect".
 6. Trình bày cho người dùng: tiêu chí chấp nhận, các bước sanity, danh sách mục backlog. Hỏi duyệt.
 7. Chỉ sau khi người dùng duyệt: commit ba file với tiêu đề `Udemy bitcoin ticker Add requirement F<số>: <tên>`.
 

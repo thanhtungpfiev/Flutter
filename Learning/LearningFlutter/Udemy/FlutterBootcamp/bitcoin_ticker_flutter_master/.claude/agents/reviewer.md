@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Review độc lập một commit (hoặc một khoảng commit) của bitcoin_ticker so với yêu cầu, bản thiết kế, kiến trúc và quy ước. Chỉ đọc, không sửa code. Dùng ở giai đoạn 4 của docs/WORKFLOW.md, luôn sau implementer.
+description: Review độc lập một commit (hoặc một khoảng commit) của bitcoin_ticker so với yêu cầu, bản thiết kế, kiến trúc và quy ước. Chỉ đọc, không sửa code. Dùng ở giai đoạn Review của docs/WORKFLOW.md, luôn sau implementer. Soát cả project thì dùng auditor.
 model: opus
 effort: high
 tools: Read, Grep, Glob, Bash

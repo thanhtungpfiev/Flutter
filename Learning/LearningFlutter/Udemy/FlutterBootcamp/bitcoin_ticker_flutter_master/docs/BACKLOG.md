@@ -2,7 +2,7 @@
 
 Làm từ trên xuống, mỗi mục một commit. Quy tắc làm việc ở [CLAUDE.md](../CLAUDE.md), yêu cầu ở [REQUIREMENTS.md](REQUIREMENTS.md). Mã trong ngoặc là mục tương ứng của [AUDIT_REPORT.md](AUDIT_REPORT.md).
 
-Nhãn loại việc quyết định agent: `cơ học` → `chore`, `cài đặt` → `implementer`, `thiết kế + cài đặt` → `designer` rồi `implementer`. Mọi mục có code đều qua `reviewer`. Luồng đầy đủ ở [WORKFLOW.md](WORKFLOW.md); lệnh là `/next-item`.
+Nhãn loại việc quyết định agent: `cơ học` → `chore`, `cài đặt` → `implementer`, `thiết kế + cài đặt` → `designer` (và `architect` khi đụng cấu trúc chung) rồi `implementer`. Mọi mục có code đều qua `reviewer`. Luồng đầy đủ ở [WORKFLOW.md](WORKFLOW.md); lệnh là `/next-item`.
 
 ## Giai đoạn 1 — Đóng audit và dựng cổng chất lượng
 
@@ -64,11 +64,11 @@ Làm trước giai đoạn 2, để mọi tính năng mới đi qua đủ các t
 
 Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản thiết kế trong [design/](design/README.md) trước khi cài đặt, và chuyển các bước sanity của nó lên bảng chính của [SANITY_TEST.md](SANITY_TEST.md) khi xong.
 
-- [ ] **B08 — F6: Nhớ loại tiền đã chọn** · thiết kế + cài đặt
+- [ ] **B08 — F6: Nhớ loại tiền đã chọn** · thiết kế + cài đặt · cần architect (lần đầu có lưu trữ cục bộ)
 - [ ] **B09 — F7: Hiện giá đã lưu** · thiết kế + cài đặt
-- [ ] **B10 — F8: Tự làm mới mỗi 60 giây** · thiết kế + cài đặt
-- [ ] **B11 — Audit lại toàn bộ theo AUDIT_CHECKLIST.md** · thiết kế
-  - Sau B11: `/release 1.1.0` và người dùng chạy sanity test.
+- [ ] **B10 — F8: Tự làm mới mỗi 60 giây** · thiết kế + cài đặt · cần architect (lần đầu có tác vụ định kỳ)
+- [ ] **B11 — Phát hành 1.1.0** · `/release 1.1.0`
+  - Gồm đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build, rồi người dùng chạy sanity test.
 - [ ] **B12 — Rút template cho các app khác vào `docs/` ở gốc repo (song ngữ)** · thiết kế
   - Gồm bộ tài liệu trong `docs/`, `CLAUDE.md`, `tool/check*`, và `.claude/` (agent, skill, hook) đã được dùng thật qua ít nhất một bản phát hành.
 

@@ -30,9 +30,12 @@ Phiên phải mở tại thư mục project này thì lệnh, agent và hook m�
 | Lệnh | Việc |
 | --- | --- |
 | `/requirement <ý tưởng>` | Chốt yêu cầu với người dùng: REQUIREMENTS + bước sanity + mục backlog |
-| `/next-item [mã mục]` | Làm một mục backlog: `designer` → `implementer` (hoặc `chore`) → `reviewer` |
+| `/next-item [mã mục]` | Làm một mục backlog: (`architect`) → `designer` → `implementer` hoặc `chore` → `reviewer` |
 | `/fix-bug <triệu chứng>` | Debug log → test đỏ → nguyên nhân gốc → sửa → bài học |
-| `/release [phiên bản]`, `/release tag` | Cổng + build Windows + zip; gắn tag sau khi sanity đạt |
+| `/audit` | `auditor` soát cả project theo checklist; phát hiện thành mục backlog |
+| `/release [phiên bản]`, `/release tag` | Cổng → `doc-writer` → `auditor` → end-to-end → build + zip; gắn tag sau khi sanity đạt |
+
+Vai trò và tài liệu mỗi vai trò làm chủ: bảng ở docs/WORKFLOW.md mục 1. Không sửa tài liệu của vai trò khác; thấy sai thì báo.
 
 Hook chạy `tool/check.sh` trước mọi `git commit` và chặn nếu đỏ; chặn `git add -A`/`--all`/`.` và `--no-verify`; hỏi người dùng trước `git push`.
 
