@@ -1,11 +1,11 @@
-# Kết quả sanity — 1.0.0 — 2026-12-15
+# Kết quả smoke test — 1.0.0 — 2026-12-15
 
 | | |
 | --- | --- |
 | Bản build | `dist/bitcoin_ticker-1.0.0-windows.zip`, code tại commit `e015738` |
 | Môi trường | Windows 11 (10.0.26200), mạng: |
 | Người chạy | |
-| Đặc tả | [SANITY_TEST.md](../SANITY_TEST.md), 10 ca đang áp dụng |
+| Đặc tả | [MANUAL_TEST.md](../MANUAL_TEST.md), 10 ca đang áp dụng |
 
 | Ca | Ưu tiên | Kết quả | Thực tế (chỉ ghi khi không đạt hoặc không chạy được) | Bug |
 | --- | --- | --- | --- | --- |

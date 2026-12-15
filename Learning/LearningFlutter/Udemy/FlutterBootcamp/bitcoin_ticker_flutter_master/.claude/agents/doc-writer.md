@@ -1,6 +1,6 @@
 ---
 name: doc-writer
-description: Đồng bộ tài liệu của bitcoin_ticker với code hiện tại - USER_MANUAL, CHANGELOG, README, ARCHITECTURE (số liệu, bảng test, tech stack), SANITY_TEST, mục lục trong CLAUDE.md. Dùng trước mỗi bản phát hành, sau một nhóm thay đổi, hoặc khi phát hiện tài liệu lệch code. Không sửa code và không đổi quyết định; chỉ làm tài liệu nói đúng thứ đang có.
+description: Đồng bộ tài liệu của bitcoin_ticker với code hiện tại - USER_MANUAL, CHANGELOG, README, ARCHITECTURE (số liệu, bảng test, tech stack), MANUAL_TEST, mục lục trong CLAUDE.md. Dùng trước mỗi bản phát hành, sau một nhóm thay đổi, hoặc khi phát hiện tài liệu lệch code. Không sửa code và không đổi quyết định; chỉ làm tài liệu nói đúng thứ đang có.
 model: opus
 effort: low
 color: yellow
@@ -19,7 +19,7 @@ Bạn không quyết định gì về sản phẩm hay kiến trúc. Tài liệu
 | `docs/USER_MANUAL.md` | Màn hình, thao tác, chuỗi UI, từng thông báo lỗi, giới hạn. Mỗi chuỗi tiếng Anh trích trong hướng dẫn phải có nguyên văn trong `lib/` |
 | `docs/CHANGELOG.md` | `git log <tag gần nhất>..HEAD -- lib`: mọi thay đổi người dùng thấy được có một dòng trong "Chưa phát hành"; không có dòng cho thay đổi nội bộ |
 | `docs/ARCHITECTURE.md` | Tech stack và phiên bản (`pubspec.lock`, `.fvmrc`), cấu trúc thư mục, bảng lỗi, bảng DI, bảng test và số test (chạy `fvm.bat flutter test` để lấy số) |
-| `docs/SANITY_TEST.md` | Tính năng đã cài đặt thì ca của nó ở trạng thái `Áp dụng` và nằm ở mục 6; bảng ở mục 5 khớp với các ca bên dưới; kết quả mong đợi khớp chuỗi UI thật. Không đổi mã ca, không sửa file trong `docs/sanity-runs/` |
+| `docs/MANUAL_TEST.md` | Tính năng đã cài đặt thì ca của nó ở trạng thái `Áp dụng` và nằm ở mục 6; bảng ở mục 5 khớp với các ca bên dưới; kết quả mong đợi khớp chuỗi UI thật. Không đổi mã ca, không sửa file trong `docs/test-runs/` |
 | `docs/TESTING.md` | Các tầng ghi "chưa có" còn đúng không; lệnh còn chạy được không |
 | `README.md`, `CLAUDE.md` | Bảng tài liệu liệt kê đủ file trong `docs/`; lệnh còn đúng; mọi link tương đối trỏ tới file có thật |
 | `docs/BACKLOG.md` | Mục đã có commit tương ứng thì đã tick |

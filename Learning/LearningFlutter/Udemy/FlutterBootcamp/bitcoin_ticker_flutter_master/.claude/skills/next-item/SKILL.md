@@ -26,7 +26,7 @@ Bạn là người điều phối. Bạn không tự viết code của mục; b�
    - `cơ học` → giao agent `chore`, bỏ qua bước 3, 5 và 6.
    - `cài đặt` → bỏ qua bước 3 và 5.
    - `thiết kế + cài đặt` hoặc `thiết kế` → làm đủ.
-   - Mục phát hành (`Phát hành <phiên bản>`) → dừng, đề nghị người dùng chạy `/release`. Dòng có nhãn **người dùng** thì không làm thay và không tick: nhắc người dùng việc đang chờ họ.
+   - Mục phát hành (`Phát hành <phiên bản>`) → dừng, đề nghị người dùng chạy `/release`. Dòng có nhãn **người dùng** thì không làm thay và không tick khi họ chưa báo kết quả. Dòng `Sanity` chưa tick của mục trước không chặn mục này: nhắc một câu rồi làm tiếp.
    Mục chưa có tiêu chí "Xong khi" hoặc yêu cầu `F..` chưa được duyệt: dừng, đề nghị người dùng chạy `/requirement`.
 3. **Thiết kế.** Giao agent `designer` với mã mục. Đọc bản thiết kế nó viết. Nếu có câu hỏi mở làm đổi yêu cầu: dừng và hỏi người dùng.
    - **Kiến trúc.** Bản thiết kế ghi `Ảnh hưởng kiến trúc: có`, hoặc mục có dấu hiệu ở `docs/WORKFLOW.md` mục 3.2: giao agent `architect` soát bản thiết kế và cập nhật `docs/ARCHITECTURE.md`. Nó yêu cầu sửa thì giao lại `designer` một lần; vẫn chưa đạt thì dừng và báo người dùng. Thay đổi của `architect` chưa commit, đi cùng commit cài đặt.
@@ -39,7 +39,11 @@ Bạn là người điều phối. Bạn không tự viết code của mục; b�
 6. **Review.** Giao agent `reviewer` với khoảng commit của mục (cài đặt, test, sửa) và mã mục.
    - `ĐẠT`: sang bước 7. Phát hiện Low đáng làm thì thêm thành mục mới cuối `docs/BACKLOG.md`.
    - `CẦN SỬA`: giao lại `implementer` danh sách High và Medium, yêu cầu một commit riêng `Udemy bitcoin ticker Address review of <mã mục>`. Rồi review lại. Tối đa hai vòng; vẫn chưa đạt thì dừng và báo người dùng.
-7. **Báo cáo** cho người dùng: mục đã làm, các commit, kết quả cổng, kết quả kiểm thử độc lập, phát hiện review và cách xử lý, ca sanity nào đã chuyển sang `Áp dụng`, mục kế tiếp là gì.
+7. **Gợi ý sanity test.** Bỏ qua bước này nếu mục không đổi gì người dùng thấy được (không đụng `lib/`, hoặc chỉ tái cấu trúc). Ngược lại, chọn ca trong `docs/MANUAL_TEST.md`:
+   - mọi ca `ST-F..` của yêu cầu mà mục này cài đặt hoặc sửa;
+   - thêm ca của yêu cầu khác nếu commit đụng code dùng chung với nó (xem `git show --stat` của các commit của mục: cubit, repository, màn hình mà yêu cầu khác cũng đi qua). Không quá 5 ca; nếu thấy cần nhiều hơn thì chọn theo ưu tiên Cao trước. Không bao giờ chọn `ST-NF-01`.
+   Thêm ngay dưới mục trong `docs/BACKLOG.md` một dòng `  - [ ] **người dùng** — Sanity: <các mã ca>` và commit riêng file đó: `Udemy bitcoin ticker Suggest sanity cases for <mã mục>`. Không chờ người dùng chạy.
+8. **Báo cáo** cho người dùng: mục đã làm, các commit, kết quả cổng, kết quả kiểm thử độc lập, phát hiện review và cách xử lý, mục kế tiếp là gì. Kết thúc bằng phần sanity: lệnh `fvm flutter run -d windows`, bảng các ca gợi ý (mã, tên, vì sao chọn ca này), và lời nhắc rằng đây là tuỳ chọn, báo lại kết quả thì phiên chính tick dòng `Sanity`, ca không đạt thì chạy `/fix-bug <mã ca>`.
 
 ## Quy tắc
 

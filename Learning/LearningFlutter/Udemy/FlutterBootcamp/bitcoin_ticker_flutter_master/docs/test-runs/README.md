@@ -1,20 +1,20 @@
-# Kết quả sanity test
+# Kết quả smoke test
 
-Mỗi lần chạy [SANITY_TEST.md](../SANITY_TEST.md) để lại một file ở đây: `<phiên bản>-<YYYY-MM-DD>.md`. File đã ghi thì không sửa lại; chạy lại sau khi sửa bug là một file mới (cùng phiên bản, ngày mới, hoặc thêm hậu tố `-2` nếu cùng ngày).
+Mỗi lần chạy smoke test (toàn bộ ca đang áp dụng của [MANUAL_TEST.md](../MANUAL_TEST.md) trên một bản release) để lại một file ở đây: `smoke-<phiên bản>-<YYYY-MM-DD>.md`. Sanity test sau từng mục backlog không có file; kết quả của nó là dòng `Sanity` đã tick trong [BACKLOG.md](../BACKLOG.md). File đã ghi thì không sửa lại; chạy lại sau khi sửa bug là một file mới (cùng phiên bản, ngày mới, hoặc thêm hậu tố `-2` nếu cùng ngày).
 
 `/release` tạo file với mọi ca đang `Áp dụng`, cột kết quả để trống. Người dùng điền trực tiếp, hoặc nói kết quả để phiên chính điền thay. `/release tag` đọc file này để quyết định có gắn tag không.
 
 ## Mẫu
 
 ```markdown
-# Kết quả sanity — <phiên bản> — <YYYY-MM-DD>
+# Kết quả smoke test — <phiên bản> — <YYYY-MM-DD>
 
 | | |
 | --- | --- |
 | Bản build | `dist/bitcoin_ticker-<phiên bản>-windows.zip`, build từ commit `<mã>` |
 | Môi trường | Windows <phiên bản>, mạng <công ty qua proxy / nhà> |
 | Người chạy | |
-| Đặc tả | SANITY_TEST.md tại commit `<mã>` |
+| Đặc tả | MANUAL_TEST.md tại commit `<mã>` |
 
 | Ca | Ưu tiên | Kết quả | Thực tế (chỉ ghi khi không đạt hoặc không chạy được) | Bug |
 | --- | --- | --- | --- | --- |
@@ -35,4 +35,4 @@ Kết quả ghi một trong ba: `Đạt`, `Không đạt` (kèm số thao tác s
 
 | Ngày | Phiên bản | Kết luận | File |
 | --- | --- | --- | --- |
-| 2026-12-15 | 1.0.0 | Chưa chạy | [1.0.0-2026-12-15.md](1.0.0-2026-12-15.md) |
+| 2026-12-15 | 1.0.0 | Chưa chạy | [smoke-1.0.0-2026-12-15.md](smoke-1.0.0-2026-12-15.md) |

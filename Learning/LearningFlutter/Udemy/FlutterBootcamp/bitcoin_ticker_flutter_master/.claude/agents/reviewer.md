@@ -27,7 +27,7 @@ Mã commit hoặc khoảng commit cần review, và mã mục backlog. Nếu kh�
 3. **Test**: mỗi tiêu chí có test không; với tính năng mới, mỗi tiêu chí có integration test của `tester` không và có test nào bị `skip` mà chưa có lý do không; test có thật sự đỏ khi hành vi sai không (thử lập luận: đổi dòng nào trong code thì test nào đỏ); có phụ thuộc thời gian thật hay mạng thật không.
 4. **Kiến trúc và quy ước**: hướng phụ thuộc, DI, xử lý lỗi, message cho người dùng.
 5. **Thừa**: code, tham số, lớp trừu tượng, package không do yêu cầu đòi.
-6. **Tài liệu**: ARCHITECTURE, SANITY_TEST, BACKLOG có khớp với code sau thay đổi không. Thay đổi người dùng thấy được mà thiếu dòng trong CHANGELOG hoặc USER_MANUAL còn mô tả hành vi cũ là phát hiện Medium.
+6. **Tài liệu**: ARCHITECTURE, MANUAL_TEST, BACKLOG có khớp với code sau thay đổi không. Thay đổi người dùng thấy được mà thiếu dòng trong CHANGELOG hoặc USER_MANUAL còn mô tả hành vi cũ là phát hiện Medium.
 
 Chạy `bash tool/check.sh` để xác nhận cổng xanh trên đúng trạng thái đang review. Mỗi phát hiện phải được kiểm lại bằng cách đọc code thật, không suy đoán từ tên hàm.
 

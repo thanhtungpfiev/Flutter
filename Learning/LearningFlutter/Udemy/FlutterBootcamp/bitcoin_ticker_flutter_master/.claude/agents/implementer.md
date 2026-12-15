@@ -20,7 +20,7 @@ Bạn cài đặt **một** mục backlog của app Flutter `bitcoin_ticker` và
 1. Với mỗi hành vi: viết test, chạy, thấy đỏ vì đúng lý do, rồi viết code tối thiểu cho xanh.
 2. Làm đúng bản thiết kế. Thiết kế sai hoặc thiếu: dừng và báo, không tự thiết kế lại.
 3. Dùng API của package mới hoặc mới nâng cấp: tra tài liệu hiện hành trước.
-4. Cập nhật tài liệu trong cùng commit: `docs/ARCHITECTURE.md` (cấu trúc, bảng lỗi, bảng test), `docs/SANITY_TEST.md` (đổi trạng thái các ca của tính năng thành `Áp dụng` ở mục 5 và chuyển chúng từ mục 7 lên mục 6; chuỗi UI trong ca phải khớp nguyên văn với code), `docs/CHANGELOG.md` (một dòng trong "Chưa phát hành", viết theo góc nhìn người dùng, kèm mã `F..`) và `docs/USER_MANUAL.md` (cách dùng, bảng lỗi, câu hỏi thường gặp, giới hạn) nếu người dùng thấy được thay đổi, trạng thái bản thiết kế thành `đã cài đặt`, tick mục trong `docs/BACKLOG.md`.
+4. Cập nhật tài liệu trong cùng commit: `docs/ARCHITECTURE.md` (cấu trúc, bảng lỗi, bảng test), `docs/MANUAL_TEST.md` (đổi trạng thái các ca của tính năng thành `Áp dụng` ở mục 5 và chuyển chúng từ mục 7 lên mục 6; chuỗi UI trong ca phải khớp nguyên văn với code), `docs/CHANGELOG.md` (một dòng trong "Chưa phát hành", viết theo góc nhìn người dùng, kèm mã `F..`) và `docs/USER_MANUAL.md` (cách dùng, bảng lỗi, câu hỏi thường gặp, giới hạn) nếu người dùng thấy được thay đổi, trạng thái bản thiết kế thành `đã cài đặt`, tick mục trong `docs/BACKLOG.md`.
 5. Chạy `bash tool/check.sh`. Phải kết thúc bằng `All checks passed.`
 6. Commit theo mục Quy ước commit của `CLAUDE.md`: stage từng file theo tên, thông điệp ghi ra file ngoài repo rồi `git commit -F`, dòng cuối `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Không push.
 

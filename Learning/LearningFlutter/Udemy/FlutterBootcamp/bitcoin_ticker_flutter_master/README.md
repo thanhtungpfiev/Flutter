@@ -40,8 +40,8 @@ Script chạy lần lượt: format, analyze (`--fatal-infos`), test có coverag
 | [WORKFLOW.md](docs/WORKFLOW.md) | Các giai đoạn từ yêu cầu đến phát hành, ai làm gì |
 | [CONVENTIONS.md](docs/CONVENTIONS.md) | Quy ước code từng lớp |
 | [TESTING.md](docs/TESTING.md) | Các tầng test và quy tắc viết test |
-| [SANITY_TEST.md](docs/SANITY_TEST.md) | Các ca kiểm thử thủ công trước mỗi bản phát hành |
-| [sanity-runs/](docs/sanity-runs/README.md) | Kết quả từng lần chạy sanity test |
+| [MANUAL_TEST.md](docs/MANUAL_TEST.md) | Các ca kiểm thử thủ công: sanity sau từng thay đổi, smoke trước mỗi bản phát hành |
+| [test-runs/](docs/test-runs/README.md) | Kết quả từng lần chạy smoke test |
 | [LESSONS.md](docs/LESSONS.md) | Bài học rút ra từ bug và audit |
 | [bugs/](docs/bugs/README.md) | Quy trình sửa bug và các debug log |
 | [design/](docs/design/README.md) | Bản thiết kế của từng mục backlog |

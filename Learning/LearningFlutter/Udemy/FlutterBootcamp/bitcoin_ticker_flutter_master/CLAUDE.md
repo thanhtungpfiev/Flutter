@@ -17,7 +17,7 @@ Chỉ đọc file cần cho việc đang làm.
 | Điều đã trả giá mới biết | [LESSONS.md](docs/LESSONS.md) — trước khi thiết kế, code, sửa bug |
 | Cách sửa bug và mẫu debug log | [bugs/README.md](docs/bugs/README.md) |
 | Mẫu bản thiết kế | [design/README.md](docs/design/README.md) |
-| Ca kiểm thử người dùng chạy trước phát hành; kết quả từng lần | [SANITY_TEST.md](docs/SANITY_TEST.md), [sanity-runs/](docs/sanity-runs/README.md) |
+| Ca kiểm thử thủ công (sanity sau từng mục, smoke trước phát hành); kết quả smoke | [MANUAL_TEST.md](docs/MANUAL_TEST.md), [test-runs/](docs/test-runs/README.md) |
 | Hành vi mô tả cho người dùng; thay đổi theo phiên bản | [USER_MANUAL.md](docs/USER_MANUAL.md), [CHANGELOG.md](docs/CHANGELOG.md) — sửa khi người dùng thấy được thay đổi |
 | Tiêu chí rà soát, kết quả audit | [AUDIT_CHECKLIST.md](docs/AUDIT_CHECKLIST.md), [AUDIT_REPORT.md](docs/AUDIT_REPORT.md) |
 
@@ -29,11 +29,11 @@ Phiên phải mở tại thư mục project này thì lệnh, agent và hook m�
 
 | Lệnh | Việc |
 | --- | --- |
-| `/requirement <ý tưởng>` | Chốt yêu cầu với người dùng: REQUIREMENTS + ca sanity + mục backlog |
-| `/next-item [mã mục]` | Làm một mục backlog: (`architect`) → `designer` → `implementer` hoặc `chore` → (`tester`) → `reviewer` |
+| `/requirement <ý tưởng>` | Chốt yêu cầu với người dùng: REQUIREMENTS + ca kiểm thử thủ công + mục backlog |
+| `/next-item [mã mục]` | Làm một mục backlog: (`architect`) → `designer` → `implementer` hoặc `chore` → (`tester`) → `reviewer` → gợi ý sanity |
 | `/fix-bug <triệu chứng>` | Debug log → test đỏ → nguyên nhân gốc → sửa → bài học |
 | `/audit` | `auditor` soát cả project theo checklist; phát hiện thành mục backlog |
-| `/release [phiên bản]`, `/release tag` | Cổng → `doc-writer` → `auditor` → end-to-end → build + zip; gắn tag sau khi sanity đạt |
+| `/release [phiên bản]`, `/release tag` | Cổng → `doc-writer` → `auditor` → end-to-end → build + zip; gắn tag sau khi smoke test đạt |
 
 Vai trò và tài liệu mỗi vai trò làm chủ: bảng ở docs/WORKFLOW.md mục 1. Không sửa tài liệu của vai trò khác; thấy sai thì báo.
 
@@ -82,6 +82,7 @@ Skill `commit` (nếu phiên có) cho phần chung; mục này là phần riêng
   | Test của `tester` | `... Add integration tests for <mã mục>` |
   | Sửa code theo test của `tester` | `... Fix <mã mục> to meet acceptance tests` |
   | Sửa bug | `... Fix <triệu chứng>` |
+  | Gợi ý sanity cho một mục; ghi kết quả người dùng báo | `... Suggest sanity cases for <mã mục>`; `... Record sanity result for <mã mục>` |
   | Yêu cầu mới | `... Add requirement F<số>: <tên>` |
   | Đồng bộ tài liệu | `... Sync docs with code` |
   | Audit | `... Audit <YYYY-MM-DD>` |
@@ -90,7 +91,7 @@ Skill `commit` (nếu phiên có) cho phần chung; mục này là phần riêng
 - **Stage** từng file theo tên, chỉ file của project này và của ý đang commit. Việc dở của người dùng để nguyên, không stage.
 - **Thông điệp** ghi ra file ngoài repo rồi `git commit -F <file>`; không dùng `-m` nhiều dòng hay heredoc (hook đọc nội dung lệnh và có thể chặn nhầm).
 - **Không** push, không `--no-verify`, không amend commit đã push, không viết lại lịch sử. Amend commit chưa push chỉ để sửa chính commit vừa tạo.
-- **Tag** chỉ do `/release tag` tạo, dạng `bitcoin_ticker-v<phiên bản>`, sau khi người dùng báo sanity đạt.
+- **Tag** chỉ do `/release tag` tạo, dạng `bitcoin_ticker-v<phiên bản>`, sau khi người dùng báo smoke test đạt.
 
 ## Khi bị chặn
 

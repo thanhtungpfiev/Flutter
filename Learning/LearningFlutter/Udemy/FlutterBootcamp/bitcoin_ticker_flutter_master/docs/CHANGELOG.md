@@ -1,6 +1,6 @@
 # Nhật ký thay đổi — bitcoin_ticker
 
-Ghi những gì **người dùng nhìn thấy** đổi qua từng phiên bản, và cần chạy lại ca nào của [SANITY_TEST.md](SANITY_TEST.md). Thay đổi nội bộ (tái cấu trúc, test, công cụ) không ghi ở đây; chúng nằm trong lịch sử git.
+Ghi những gì **người dùng nhìn thấy** đổi qua từng phiên bản, và cần chạy lại ca nào của [MANUAL_TEST.md](MANUAL_TEST.md). Thay đổi nội bộ (tái cấu trúc, test, công cụ) không ghi ở đây; chúng nằm trong lịch sử git.
 
 Quy tắc:
 
@@ -13,9 +13,9 @@ Quy tắc:
 
 Chưa có thay đổi nào.
 
-## 1.0.0 — chờ sanity test
+## 1.0.0 — chờ smoke test
 
-Phiên bản đầu tiên. Chạy toàn bộ 10 ca đang áp dụng của SANITY_TEST.md.
+Phiên bản đầu tiên. Smoke test: toàn bộ 10 ca đang áp dụng của MANUAL_TEST.md.
 
 So với bài tập gốc của khoá học, phiên bản này:
 

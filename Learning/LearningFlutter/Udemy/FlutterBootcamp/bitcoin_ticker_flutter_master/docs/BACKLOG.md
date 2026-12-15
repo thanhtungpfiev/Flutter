@@ -4,7 +4,10 @@ Làm từ trên xuống, mỗi mục một commit. Quy tắc làm việc ở [CL
 
 Nhãn loại việc quyết định agent: `cơ học` → `chore`, `cài đặt` → `implementer`, `thiết kế + cài đặt` → `designer` (và `architect` khi đụng cấu trúc chung), `implementer`, rồi `tester`. Mọi mục có code đều qua `reviewer`. Luồng đầy đủ ở [WORKFLOW.md](WORKFLOW.md); lệnh là `/next-item`.
 
-Mục có nhãn **người dùng** là việc chỉ người dùng làm được; agent không tick thay và `/next-item` dừng lại khi gặp. Mỗi bản phát hành là một mục riêng, có dòng sanity test của người dùng.
+Dòng có nhãn **người dùng** là việc chỉ người dùng làm được; agent không tự tick khi người dùng chưa báo kết quả. Có hai loại (định nghĩa ở [MANUAL_TEST.md](MANUAL_TEST.md)):
+
+- **Sanity**: `/next-item` và `/fix-bug` thêm dòng này dưới mục vừa làm, kèm các ca gợi ý. Không bắt buộc và không chặn mục kế tiếp.
+- **Smoke**: nằm trong mục phát hành; bắt buộc, `/release tag` chỉ chạy khi dòng này đạt.
 
 ## Giai đoạn 1 — Đóng audit và dựng cổng chất lượng
 
@@ -50,8 +53,8 @@ Bản đầu tiên, gồm F1–F5. Không chặn giai đoạn 1b: B13–B15 làm
   - [x] Cổng chất lượng xanh; audit đã đóng (xem [AUDIT_REPORT.md](AUDIT_REPORT.md)).
   - [x] [USER_MANUAL.md](USER_MANUAL.md) và mục 1.0.0 của [CHANGELOG.md](CHANGELOG.md).
   - [x] Build và đóng gói: `dist/bitcoin_ticker-1.0.0-windows.zip` (build tay, vì `tool/release.sh` chưa có).
-  - [ ] **người dùng** — Chạy 10 ca đang áp dụng của [SANITY_TEST.md](SANITY_TEST.md) trên bản giải nén từ file zip; ghi kết quả vào [sanity-runs/1.0.0-2026-12-15.md](sanity-runs/1.0.0-2026-12-15.md) hoặc nói kết quả để phiên chính ghi.
-  - [ ] Sanity đạt: `/release tag` ghi kết quả, điền ngày vào CHANGELOG, gắn tag `bitcoin_ticker-v1.0.0`. Ca ưu tiên Cao không đạt: `/fix-bug <mã ca>`, build lại, chạy lại toàn bộ.
+  - [ ] **người dùng** — Smoke test: chạy 10 ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) trên bản giải nén từ file zip; ghi kết quả vào [test-runs/smoke-1.0.0-2026-12-15.md](test-runs/smoke-1.0.0-2026-12-15.md) hoặc nói kết quả để phiên chính ghi.
+  - [ ] Smoke đạt: `/release tag` ghi kết quả, điền ngày vào CHANGELOG, gắn tag `bitcoin_ticker-v1.0.0`. Ca ưu tiên Cao không đạt: `/fix-bug <mã ca>`, build lại, chạy lại toàn bộ.
 
 ## Giai đoạn 1b — Hạ tầng kiểm thử và phát hành
 
@@ -76,15 +79,15 @@ Làm trước giai đoạn 2, để mọi tính năng mới đi qua đủ các t
 
 ## Giai đoạn 2 — Tính năng mới
 
-Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản thiết kế trong [design/](design/README.md) trước khi cài đặt, và chuyển các ca sanity của nó sang trạng thái `Áp dụng` trong [SANITY_TEST.md](SANITY_TEST.md) khi xong.
+Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản thiết kế trong [design/](design/README.md) trước khi cài đặt, và chuyển các ca kiểm thử thủ công của nó sang trạng thái `Áp dụng` trong [MANUAL_TEST.md](MANUAL_TEST.md) khi xong.
 
 - [ ] **B08 — F6: Nhớ loại tiền đã chọn** · thiết kế + cài đặt · cần architect (lần đầu có lưu trữ cục bộ)
 - [ ] **B09 — F7: Hiện giá đã lưu** · thiết kế + cài đặt
 - [ ] **B10 — F8: Tự làm mới mỗi 60 giây** · thiết kế + cài đặt · cần architect (lần đầu có tác vụ định kỳ)
 - [ ] **B11 — Phát hành 1.1.0** · `/release 1.1.0`
   - [ ] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
-  - [ ] **người dùng** — Chạy toàn bộ [SANITY_TEST.md](SANITY_TEST.md) (lúc đó gồm cả các ca `ST-F6-*`, `ST-F7-*`, `ST-F8-*`) trên bản giải nén từ file zip.
-  - [ ] Sanity đạt: `/release tag`.
+  - [ ] **người dùng** — Smoke test: chạy toàn bộ [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F6-*`, `ST-F7-*`, `ST-F8-*`) trên bản giải nén từ file zip.
+  - [ ] Smoke đạt: `/release tag`.
 - [ ] **B12 — Rút template cho các app khác vào `docs/` ở gốc repo (song ngữ)** · thiết kế
   - Gồm bộ tài liệu trong `docs/`, `CLAUDE.md`, `tool/check*`, và `.claude/` (agent, skill, hook) đã được dùng thật qua ít nhất một bản phát hành.
 

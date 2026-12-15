@@ -28,7 +28,7 @@ Các bước đánh số cho từng tình huống: bình thường, lỗi, biên
 Theo tầng của TESTING.md. Mỗi dòng là tên một test (câu mô tả hành vi) và tiêu chí chấp nhận nó phủ.
 
 ## Tài liệu phải cập nhật
-ARCHITECTURE (mục nào), SANITY_TEST (ca nào chuyển sang `Áp dụng`), LESSONS nếu có.
+ARCHITECTURE (mục nào), MANUAL_TEST (ca nào chuyển sang `Áp dụng`), LESSONS nếu có.
 
 ## Ngoài phạm vi
 Những thứ cố ý không làm, để người cài đặt không làm thừa.
