@@ -6,7 +6,7 @@ Cột **Loại** quyết định model: `cơ học` → model nhỏ, `cài đặ
 
 ## Giai đoạn 1 — Đóng audit và dựng cổng chất lượng
 
-- [ ] **B01 — Ghim phiên bản Flutter** (8.2) · cơ học
+- [x] **B01 — Ghim phiên bản Flutter** (8.2) · cơ học
   - `.fvmrc` ghi phiên bản cụ thể mà `fvm flutter --version` đang báo, thay cho `stable`.
   - Xong khi: `fvm flutter --version` vẫn báo đúng phiên bản đó; `fvm flutter test` xanh.
 
