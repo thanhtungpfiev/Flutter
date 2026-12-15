@@ -1,7 +1,7 @@
 ---
 name: fix-bug
-description: Sửa một bug của bitcoin_ticker theo luồng ở docs/bugs/README.md - mở debug log, tái hiện bằng test đỏ, tìm nguyên nhân gốc, sửa, rút bài học vào docs/LESSONS.md. Dùng khi người dùng báo hành vi sai, khi một bước sanity hỏng, hoặc khi test đỏ mà nguyên nhân chưa rõ.
-argument-hint: "[triệu chứng, hoặc số bước sanity bị hỏng]"
+description: Sửa một bug của bitcoin_ticker theo luồng ở docs/bugs/README.md - mở debug log, tái hiện bằng test đỏ, tìm nguyên nhân gốc, sửa, rút bài học vào docs/LESSONS.md. Dùng khi người dùng báo hành vi sai, khi một ca sanity không đạt, hoặc khi test đỏ mà nguyên nhân chưa rõ.
+argument-hint: "[triệu chứng, hoặc mã ca sanity bị hỏng, ví dụ ST-F5-01]"
 ---
 
 # Sửa bug
@@ -10,7 +10,7 @@ Triệu chứng được báo: $ARGUMENTS
 
 ## Các bước
 
-1. Đọc `docs/bugs/README.md` (quy trình, mẫu), `docs/LESSONS.md`, và yêu cầu `F..` bị ảnh hưởng trong `docs/REQUIREMENTS.md`. Nếu phiên có skill `debug-log`, dùng nó để giữ log.
+1. Đọc `docs/bugs/README.md` (quy trình, mẫu), `docs/LESSONS.md`, và yêu cầu `F..` bị ảnh hưởng trong `docs/REQUIREMENTS.md`. Nếu được cho mã ca sanity: đọc ca đó trong `docs/SANITY_TEST.md` và dòng của nó trong file kết quả mới nhất ở `docs/sanity-runs/`; đó là triệu chứng và cách tái hiện. Nếu phiên có skill `debug-log`, dùng nó để giữ log.
 2. **Mở log** `docs/bugs/<ngày hôm nay>-<tên-ngắn>.md` theo mẫu. Điền Triệu chứng và Cách tái hiện **trước khi đọc code**. Thiếu thông tin để tái hiện (bản build, thao tác, thông báo nguyên văn) thì hỏi người dùng.
 3. **Tái hiện.** Chưa tái hiện ổn định thì chưa đoán nguyên nhân. Bug chỉ thấy trên bản release: tái hiện trên bản release.
 4. **Viết test đỏ** ở tầng thấp nhất còn thấy triệu chứng (`docs/TESTING.md`). Chạy và xác nhận nó đỏ vì đúng triệu chứng đã ghi.
@@ -20,7 +20,7 @@ Triệu chứng được báo: $ARGUMENTS
 8. **Đầu ra** (mục 7 của log), làm từng dòng hoặc ghi rõ vì sao không cần:
    - Bài học vào `docs/LESSONS.md`: một quy tắc, lý do, nguồn trỏ về log. Chỉ thêm khi nó giúp agent sau tránh được lỗi cùng loại và không suy ra được từ code.
    - Lint hoặc test chặn cả lớp lỗi, nếu làm được.
-   - Bước sanity mới hoặc sửa trong `docs/SANITY_TEST.md`, nếu bug đã tới tay người dùng.
+   - Ca sanity mới hoặc siết lại trong `docs/SANITY_TEST.md`, nếu bug đã tới tay người dùng. Ghi đường dẫn debug log vào cột Bug của file kết quả trong `docs/sanity-runs/`.
    - Bảng lỗi ở `docs/ARCHITECTURE.md` mục 5, nếu message hoặc cách xử lý đổi.
    - Một dòng vào bảng Danh sách của `docs/bugs/README.md`.
 9. **Commit** bản sửa, test, log và tài liệu trong một commit: `Udemy bitcoin ticker Fix <triệu chứng ngắn gọn>`. Thân commit theo mục Quy ước commit của `CLAUDE.md`.

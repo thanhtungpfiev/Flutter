@@ -23,7 +23,7 @@ Bạn chỉ được ghi vào `docs/AUDIT_REPORT.md` và `docs/BACKLOG.md`. Khô
 4. Bằng chứng: kết luận về hành vi API phải từ response thật của đúng endpoint app gọi. Kết luận về hành vi app phải tái hiện được (test tạm, xoá sau khi dùng).
 5. Không báo lại các "Quyết định có chủ đích" là lỗi. Nếu lý do của một quyết định không còn đúng, ghi đó là phát hiện và nêu vì sao.
 6. Ngoài checklist, soát thêm:
-   - Mỗi yêu cầu `F..` có test tự động và có bước trong `docs/SANITY_TEST.md` không.
+   - Mỗi yêu cầu `F..` có test tự động và có ít nhất một ca `ST-F..` trong `docs/SANITY_TEST.md` không; ca nào không thể đạt hoặc không thể hỏng với code hiện tại.
    - `docs/ARCHITECTURE.md`, `docs/USER_MANUAL.md`, `docs/CHANGELOG.md` có mô tả đúng code hiện tại không.
    - Mục nào trong `docs/LESSONS.md` đã hết đúng.
    Ghép các phát hiện này vào mục gần nhất của checklist. Nếu một loại phát hiện lặp lại mà checklist chưa có mục, đề xuất thêm mục trong báo cáo cuối, không tự thêm mã.

@@ -8,7 +8,7 @@ Người dùng tham gia ở **hai cổng**: duyệt yêu cầu ở đầu và ch
 
 | Vai trò | Ai | Trách nhiệm | Tài liệu làm chủ |
 | --- | --- | --- | --- |
-| Chủ sản phẩm | **Người dùng** | Quyết định app làm gì; chấp nhận bản phát hành | — |
+| Chủ sản phẩm | **Người dùng** | Quyết định app làm gì; chấp nhận bản phát hành | `sanity-runs/` |
 | Phân tích yêu cầu | Phiên chính (`/requirement`) | Hỏi, viết yêu cầu kiểm được, chia mục backlog | REQUIREMENTS, SANITY_TEST, BACKLOG |
 | Kiến trúc sư | Agent `architect` | Cấu trúc chung, tech stack, quyết định xuyên suốt nhiều mục | ARCHITECTURE, CONVENTIONS |
 | Thiết kế | Agent `designer` | Cách cài đặt một mục backlog | `design/` |
@@ -28,7 +28,7 @@ Bốn vai trò soát lỗi khác nhau về phạm vi và nhịp: kiểm thử th
 
 | # | Giai đoạn | Vai trò | Đầu ra | Cổng để đi tiếp |
 | --- | --- | --- | --- | --- |
-| 1 | Yêu cầu | Người dùng + phân tích | Mục `F..` trong [REQUIREMENTS.md](REQUIREMENTS.md), bước sanity cùng mã, mục `B..` trong [BACKLOG.md](BACKLOG.md) | **Người dùng duyệt** |
+| 1 | Yêu cầu | Người dùng + phân tích | Mục `F..` trong [REQUIREMENTS.md](REQUIREMENTS.md), ca sanity `ST-F..` tương ứng, mục `B..` trong [BACKLOG.md](BACKLOG.md) | **Người dùng duyệt** |
 | 2 | Kiến trúc | `architect` — chỉ khi thay đổi đụng cấu trúc chung | Quyết định ghi trong [ARCHITECTURE.md](ARCHITECTURE.md) mục Quyết định thiết kế | Không mâu thuẫn yêu cầu phi chức năng |
 | 3 | Thiết kế | `designer` | Bản thiết kế trong [design/](design/README.md) | Không vi phạm ARCHITECTURE và [CONVENTIONS.md](CONVENTIONS.md) |
 | 4 | Code | `implementer` hoặc `chore` | Code + test + tài liệu, một commit | `bash tool/check.sh` xanh (hook chặn commit nếu đỏ) |
@@ -43,7 +43,7 @@ Bốn vai trò soát lỗi khác nhau về phạm vi và nhịp: kiểm thử th
 | 8 | Audit | `auditor` | [AUDIT_REPORT.md](AUDIT_REPORT.md) mới; phát hiện thành mục backlog | Không còn High hoặc Medium |
 | 9 | Test end-to-end | Tự động | Kết quả `integration_test` trên Windows | Xanh |
 | 10 | Build | Tự động | `dist/bitcoin_ticker-<phiên bản>-windows.zip` kèm USER_MANUAL và CHANGELOG | Build thành công |
-| 11 | Sanity | **Người dùng** | [SANITY_TEST.md](SANITY_TEST.md) đã tick, một dòng trong bảng kết quả | **Người dùng chấp nhận** |
+| 11 | Sanity | **Người dùng** | Một file kết quả trong [sanity-runs/](sanity-runs/README.md), mỗi ca của [SANITY_TEST.md](SANITY_TEST.md) một dòng | **Người dùng chấp nhận** |
 | 12 | Phát hành | Phiên chính | Commit phiên bản, tag `bitcoin_ticker-v<phiên bản>` | — |
 
 Bản chỉ sửa lỗi (tăng số cuối của phiên bản) được bỏ qua giai đoạn 8 nếu lần audit gần nhất chưa quá một bản phát hành.
@@ -53,7 +53,7 @@ Bản chỉ sửa lỗi (tăng số cuối của phiên bản) được bỏ qua
 ### 3.1 Yêu cầu
 
 - Mỗi yêu cầu có mã `F<số>` và **tiêu chí chấp nhận kiểm được**: một người chưa đọc code vẫn nói được đạt hay không đạt.
-- Viết bước sanity cùng mã **ngay lúc này**, trước khi có code. Khi duyệt yêu cầu, người dùng đã thấy mình sẽ kiểm gì ở cuối.
+- Viết ca sanity `ST-F<số>-<số>` **ngay lúc này**, trước khi có code, theo đúng cấu trúc trong SANITY_TEST (mục tiêu, ưu tiên, điều kiện trước, thao tác, kết quả mong đợi), ở trạng thái `Chờ <mã mục>`. Khi duyệt yêu cầu, người dùng đã thấy mình sẽ kiểm gì ở cuối.
 - Yêu cầu phi chức năng phải có số đo, không dùng từ "nhanh", "an toàn".
 - Chia thành mục backlog đủ nhỏ để làm trong một phiên và một commit.
 - Yêu cầu đã duyệt chỉ đổi khi người dùng duyệt lại.
@@ -80,7 +80,7 @@ Mỗi quyết định để lại một dòng trong bảng Quyết định thi�
 ### 3.4 Code
 
 - Theo [CONVENTIONS.md](CONVENTIONS.md) và [TESTING.md](TESTING.md). Test trước, code sau.
-- Một mục backlog = một commit. Tài liệu của chính thay đổi đó sửa trong cùng commit: ARCHITECTURE (cấu trúc, bảng lỗi, bảng test), SANITY_TEST (chuyển bước lên bảng chính), BACKLOG (tick).
+- Một mục backlog = một commit. Tài liệu của chính thay đổi đó sửa trong cùng commit: ARCHITECTURE (cấu trúc, bảng lỗi, bảng test), SANITY_TEST (chuyển ca sang `Áp dụng`), BACKLOG (tick).
 - Thay đổi người dùng nhìn thấy được: thêm một dòng vào mục "Chưa phát hành" của [CHANGELOG.md](CHANGELOG.md) và sửa [USER_MANUAL.md](USER_MANUAL.md) cho khớp.
 - Bị chặn thì dừng và báo, không commit dở, không nới tiêu chí.
 
@@ -112,8 +112,8 @@ Mỗi quyết định để lại một dòng trong bảng Quyết định thi�
 ### 3.9 Test, build, sanity, phát hành
 
 - `/release` chạy lần lượt: cổng chất lượng → đồng bộ tài liệu → audit → end-to-end → tăng `version` trong `pubspec.yaml` và chuyển mục "Chưa phát hành" của CHANGELOG thành phiên bản mới → build → nén zip → dừng chờ người dùng.
-- Người dùng đọc mục của phiên bản trong CHANGELOG, rồi chạy SANITY_TEST trên bản trong `dist/`, không phải bản debug.
-- Sanity đạt: `/release tag` commit phiên bản và gắn tag. Sanity không đạt: mỗi bước hỏng là một bug theo mục 4, rồi build lại.
+- Người dùng đọc mục của phiên bản trong CHANGELOG, rồi chạy các ca đang áp dụng của SANITY_TEST trên bản giải nén từ `dist/`, ghi kết quả vào file trong `sanity-runs/`.
+- Đạt khi mọi ca ưu tiên Cao đạt và người dùng đã quyết định về từng ca Trung bình không đạt (SANITY_TEST mục 4). Khi đó `/release tag` commit phiên bản và gắn tag. Ca Cao không đạt: mỗi ca là một bug theo mục 4, rồi build lại và chạy lại toàn bộ.
 - Mỗi bản phát hành là một mục trong BACKLOG, trong đó sanity test là một dòng mang nhãn **người dùng**; việc đang chờ người dùng luôn nhìn thấy được ở đó.
 - "Phát hành" của app này dừng ở file zip và tag. Không có trình cài đặt, không ký số, không đưa lên Store.
 
@@ -126,7 +126,7 @@ Dùng `/fix-bug`. Chi tiết và mẫu ghi chép ở [bugs/README.md](bugs/READM
 3. **Tìm nguyên nhân gốc**: ghi lại cả giả thuyết sai.
 4. **Sửa**: thay đổi nhỏ nhất làm test xanh; cổng chất lượng xanh. Bug do thiết kế hoặc cấu trúc thì quay lại giai đoạn 2 hoặc 3.
 5. **Rút bài học**: thêm một dòng vào [LESSONS.md](LESSONS.md) nếu agent sau cần biết. Máy kiểm được thì thêm lint hoặc test thay vì viết lời dặn.
-6. **Bổ sung sanity và CHANGELOG**: bug đã tới tay người dùng thì thêm hoặc sửa một bước trong SANITY_TEST và ghi một dòng **Sửa** trong CHANGELOG.
+6. **Bổ sung sanity và CHANGELOG**: bug đã tới tay người dùng thì thêm hoặc siết một ca trong SANITY_TEST và ghi một dòng **Sửa** trong CHANGELOG.
 
 ## 5. Model của từng vai trò
 
@@ -159,4 +159,4 @@ Một mục backlog xong khi đủ cả năm điều:
 4. Tài liệu bị ảnh hưởng đã cập nhật trong cùng commit, kể cả CHANGELOG và USER_MANUAL khi người dùng thấy được thay đổi.
 5. Mục đã được tick trong BACKLOG.md.
 
-Một bản phát hành xong khi mọi mục của nó xong, tài liệu khớp code, audit không còn High hoặc Medium, test end-to-end xanh, và người dùng đã ghi "Đạt" vào bảng kết quả của SANITY_TEST.md.
+Một bản phát hành xong khi mọi mục của nó xong, tài liệu khớp code, audit không còn High hoặc Medium, test end-to-end xanh, và file kết quả trong `sanity-runs/` có kết luận `ĐẠT`.

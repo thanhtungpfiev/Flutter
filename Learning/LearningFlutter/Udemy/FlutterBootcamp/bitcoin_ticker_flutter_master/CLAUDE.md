@@ -17,7 +17,7 @@ Chỉ đọc file cần cho việc đang làm.
 | Điều đã trả giá mới biết | [LESSONS.md](docs/LESSONS.md) — trước khi thiết kế, code, sửa bug |
 | Cách sửa bug và mẫu debug log | [bugs/README.md](docs/bugs/README.md) |
 | Mẫu bản thiết kế | [design/README.md](docs/design/README.md) |
-| Checklist người dùng chạy trước phát hành | [SANITY_TEST.md](docs/SANITY_TEST.md) |
+| Ca kiểm thử người dùng chạy trước phát hành; kết quả từng lần | [SANITY_TEST.md](docs/SANITY_TEST.md), [sanity-runs/](docs/sanity-runs/README.md) |
 | Hành vi mô tả cho người dùng; thay đổi theo phiên bản | [USER_MANUAL.md](docs/USER_MANUAL.md), [CHANGELOG.md](docs/CHANGELOG.md) — sửa khi người dùng thấy được thay đổi |
 | Tiêu chí rà soát, kết quả audit | [AUDIT_CHECKLIST.md](docs/AUDIT_CHECKLIST.md), [AUDIT_REPORT.md](docs/AUDIT_REPORT.md) |
 
@@ -29,7 +29,7 @@ Phiên phải mở tại thư mục project này thì lệnh, agent và hook m�
 
 | Lệnh | Việc |
 | --- | --- |
-| `/requirement <ý tưởng>` | Chốt yêu cầu với người dùng: REQUIREMENTS + bước sanity + mục backlog |
+| `/requirement <ý tưởng>` | Chốt yêu cầu với người dùng: REQUIREMENTS + ca sanity + mục backlog |
 | `/next-item [mã mục]` | Làm một mục backlog: (`architect`) → `designer` → `implementer` hoặc `chore` → (`tester`) → `reviewer` |
 | `/fix-bug <triệu chứng>` | Debug log → test đỏ → nguyên nhân gốc → sửa → bài học |
 | `/audit` | `auditor` soát cả project theo checklist; phát hiện thành mục backlog |

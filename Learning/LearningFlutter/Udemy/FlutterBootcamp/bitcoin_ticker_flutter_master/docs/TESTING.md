@@ -10,7 +10,7 @@ Mô tả các tầng test, mỗi tầng kiểm cái gì và thay thế cái gì,
 | Widget | `test/features/**/presentation/{pages,widgets}` | Một widget | Cubit (`MockCubit`) | Mỗi commit |
 | Integration | `test/integration/` | Màn hình + Cubit + use case + repository + data source | Chỉ biên ngoài: `http.Client`, kho lưu trữ, đồng hồ | Mỗi commit |
 | End-to-end | `integration_test/` | Cả app trên Windows, API thật | Không gì cả | Trước mỗi bản phát hành (`/release`) |
-| Sanity | [SANITY_TEST.md](SANITY_TEST.md) | Bản release, người dùng thao tác | Không gì cả | Trước mỗi bản phát hành |
+| Sanity | [SANITY_TEST.md](SANITY_TEST.md), kết quả ở [sanity-runs/](sanity-runs/README.md) | Bản release, người dùng thao tác | Không gì cả | Trước mỗi bản phát hành |
 
 Tầng Integration và End-to-end chưa có; chúng nằm trong [BACKLOG.md](BACKLOG.md).
 

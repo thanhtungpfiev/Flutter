@@ -1,51 +1,333 @@
-# Sanity test — bitcoin_ticker
+# Đặc tả sanity test — bitcoin_ticker
 
-Checklist thủ công do **người dùng** chạy trên bản release trước mỗi lần phát hành. Mất khoảng 10 phút. Mỗi bước mang mã của yêu cầu trong [REQUIREMENTS.md](REQUIREMENTS.md) mà nó kiểm.
+Bộ ca kiểm thử thủ công do **người dùng** chạy trên bản release trước mỗi lần phát hành. Cấu trúc ca kiểm thử theo ISO/IEC/IEEE 29119-3: mỗi ca có mã, mục tiêu, truy vết về yêu cầu, độ ưu tiên, điều kiện trước, thao tác và kết quả mong đợi. Kết quả của từng lần chạy **không** ghi ở đây mà ở [sanity-runs/](sanity-runs/README.md).
 
-## Chuẩn bị
+Về tên gọi: đây là thứ ISTQB gọi là smoke test (kiểm bản build có đủ ổn để dùng không), cộng với kiểm chấp nhận từng yêu cầu. Project giữ tên "sanity test".
 
-1. Chạy `/release` (hoặc `bash tool/release.sh`) để có bản build trong `dist/`.
-2. Giải nén file zip ra một thư mục **ngoài** project và chạy `bitcoin_ticker.exe` từ đó.
-3. Đọc mục của phiên bản này trong [CHANGELOG.md](CHANGELOG.md) để biết cái gì mới; dùng [USER_MANUAL.md](USER_MANUAL.md) làm mô tả hành vi đúng.
-4. Máy có mạng. Chuẩn bị sẵn cách ngắt mạng nhanh (tắt Wi-Fi hoặc rút cáp).
+## 1. Phạm vi
 
-## Cách ghi
+- **Kiểm**: mọi yêu cầu chức năng `F..` trong [REQUIREMENTS.md](REQUIREMENTS.md) trên bản release Windows, qua thao tác của người dùng thật.
+- **Không kiểm**: chi tiết đã có test tự động phủ (từng kiểu response hỏng của API, từng loại tiền), hiệu năng đo bằng công cụ, mã nguồn.
+- Hành vi đúng được mô tả ở [USER_MANUAL.md](USER_MANUAL.md); cái gì mới ở bản này xem [CHANGELOG.md](CHANGELOG.md).
 
-Tick từng bước đạt. Bước nào không đạt: ghi ngắn gọn thấy gì vào cột Ghi chú và dừng phát hành; mỗi bước hỏng là một bug theo [bugs/README.md](bugs/README.md). Xong thì thêm một dòng vào bảng Kết quả ở cuối file, rồi bỏ tick để dùng cho lần sau.
+## 2. Điều kiện bắt đầu
 
-## Các bước
+Chỉ chạy khi đủ cả bốn điều:
 
-### Bản hiện tại
+1. Có file `dist/bitcoin_ticker-<phiên bản>-windows.zip` do `/release` tạo; cổng chất lượng và audit của bản đó đã qua.
+2. File zip đã được giải nén ra một thư mục **ngoài** project. Chạy `bitcoin_ticker.exe` từ thư mục đó, không chạy bản trong `build/`.
+3. Máy Windows có mạng, và có cách ngắt mạng nhanh (tắt Wi-Fi hoặc rút cáp).
+4. Đã có file kết quả của lần chạy này trong `docs/sanity-runs/` (`/release` tạo sẵn).
 
-| # | Mã | Thao tác | Kết quả mong đợi | Đạt | Ghi chú |
-| --- | --- | --- | --- | --- | --- |
-| 1 | F1, F3 | Mở app | Trong lúc tải có thanh tiến trình dưới thanh tiêu đề. Sau đó ba thẻ BTC, ETH, LTC hiện giá theo USD dạng `1 BTC = 46,942.50 USD` | [ ] | |
-| 2 | F1 | So giá BTC với coingecko.com | Lệch không quá vài phần trăm | [ ] | |
-| 3 | F2 | Chọn `EUR` trong dropdown | Ba thẻ đổi sang giá kết thúc bằng `EUR`; dropdown hiện `EUR` | [ ] | |
-| 4 | F1 | Chọn `JPY` | Giá không có phần thập phân, có dấu phẩy hàng nghìn, ví dụ `7,139,729 JPY` | [ ] | |
-| 5 | F2 | Đổi nhanh liên tiếp `USD` → `GBP` → `EUR` | Kết thúc ở giá `EUR`; không có lúc nào dropdown và đơn vị trên thẻ lệch nhau | [ ] | |
-| 6 | F3, F4 | Bấm nút Refresh trên thanh tiêu đề | Thanh tiến trình hiện, nút Refresh mờ đi trong lúc tải, rồi giá hiện lại | [ ] | |
-| 7 | F5 | Ngắt mạng, bấm Refresh | Thanh thông báo ở đáy hiện `No internet connection` hoặc `Request timed out`, có nút `Retry`. Không có mã lỗi, không có chữ kỹ thuật | [ ] | |
-| 8 | F4 | Bật mạng lại, bấm `Retry` trên thanh thông báo | Giá hiện lại | [ ] | |
-| 9 | F1 | Thu nhỏ cửa sổ hết mức theo cả hai chiều, rồi phóng to toàn màn hình | Không có sọc vàng đen báo tràn; cửa sổ nhỏ thì cuộn được tới dropdown; cửa sổ lớn thì dropdown nằm sát đáy | [ ] | |
-| 10 | — | Đóng app bằng nút X | App thoát hẳn, không còn tiến trình `bitcoin_ticker.exe` trong Task Manager | [ ] | |
+## 3. Cách chạy và ghi kết quả
 
-### Thêm khi tính năng tương ứng đã làm xong
+- Chạy các ca có trạng thái **Áp dụng** theo thứ tự trong bảng ở mục 5. Mỗi ca tự đủ: làm đúng "Điều kiện trước" là chạy được, không phụ thuộc ca khác.
+- Với mỗi ca, ghi vào file kết quả một trong ba giá trị: `Đạt`, `Không đạt`, `Không chạy được` (kèm lý do).
+- Một ca `Đạt` khi **mọi** dòng kết quả mong đợi đều đúng. Chỉ cần một dòng sai là `Không đạt`: ghi số thao tác bị sai và nguyên văn thứ đã thấy.
+- Gặp `Too many requests, try again in a minute` trong lúc chạy: đó là giới hạn của CoinGecko, không phải lỗi của ca đang chạy. Đợi một phút rồi làm lại thao tác đó. (Trừ khi ca đang kiểm chính thông báo lỗi.)
+- Thấy điều bất thường ngoài các ca: ghi vào mục "Quan sát khác" của file kết quả.
 
-Các bước dưới đây đã được chốt cùng yêu cầu. Chuyển từng bước lên bảng trên khi mục backlog của nó hoàn thành.
+## 4. Điều kiện đạt
 
-| # | Mã | Thao tác | Kết quả mong đợi | Đạt | Ghi chú |
-| --- | --- | --- | --- | --- | --- |
-| 11 | F6 | Chọn `GBP`, đợi giá hiện, đóng app, mở lại | Dropdown hiện `GBP` và giá theo `GBP`, không quay về `USD` | [ ] | |
-| 12 | F7 | Ngay sau bước 11, để ý lúc app vừa mở | Giá lần trước hiện ngay kèm nhãn `Prices from HH:mm`; khi tải xong thì giá cập nhật và nhãn biến mất | [ ] | |
-| 13 | F7 | Đóng app, ngắt mạng, mở lại | Giá lần trước và nhãn `Prices from HH:mm` vẫn hiện; có thông báo lỗi mạng; không có dấu `?` | [ ] | |
-| 14 | F7 | Vẫn ngắt mạng, chọn một loại tiền chưa từng chọn | Thẻ hiện `?` kèm đơn vị mới; có thông báo lỗi mạng | [ ] | |
-| 15 | F8 | Bật mạng, để app mở hơn 2 phút, không chạm vào | Thanh tiến trình tự hiện khoảng mỗi phút một lần và giá được cập nhật | [ ] | |
-| 16 | F8 | Ngắt mạng, để app mở hơn 2 phút, không chạm vào | Giá cũ vẫn hiện kèm nhãn thời điểm; **không** có thanh thông báo lỗi nào bật lên | [ ] | |
-| 17 | F8 | Vẫn ngắt mạng, bấm Refresh | Lần này thanh thông báo lỗi có bật lên | [ ] | |
+| Ưu tiên | Ý nghĩa | Khi không đạt |
+| --- | --- | --- |
+| **Cao** | Chức năng chính hoặc sai dữ liệu | Không phát hành. Mỗi ca là một bug (`/fix-bug <mã ca>`), sửa xong build lại và chạy lại **toàn bộ** |
+| **Trung bình** | Trải nghiệm kém nhưng vẫn dùng được | Người dùng quyết định: sửa trước, hoặc phát hành và ghi vào "Giới hạn đã biết" của CHANGELOG |
+| **Thấp** | Trình bày | Phát hành được; thành mục backlog |
 
-## Kết quả
+Bản phát hành **đạt** khi mọi ca Cao đều `Đạt` và người dùng đã quyết định về từng ca Trung bình không đạt.
 
-| Ngày | Phiên bản | Kết quả | Bước hỏng | Người chạy |
+## 5. Danh sách ca
+
+| Mã | Tên | Yêu cầu | Ưu tiên | Trạng thái |
 | --- | --- | --- | --- | --- |
-| | | | | |
+| ST-NF-01 | Cài từ file zip và khởi động | Phạm vi | Cao | Áp dụng |
+| ST-F1-01 | Xem giá ba coin khi mở app | F1, F3 | Cao | Áp dụng |
+| ST-F1-02 | Định dạng giá theo loại tiền | F1 | Cao | Áp dụng |
+| ST-F2-01 | Đổi loại tiền | F2 | Cao | Áp dụng |
+| ST-F2-02 | Đổi loại tiền liên tiếp | F2 | Trung bình | Áp dụng |
+| ST-F4-01 | Tải lại bằng nút Refresh | F3, F4 | Cao | Áp dụng |
+| ST-F5-01 | Báo lỗi dễ hiểu khi mất mạng | F5 | Cao | Áp dụng |
+| ST-F4-02 | Thử lại sau lỗi bằng Retry | F4 | Cao | Áp dụng |
+| ST-F1-03 | Đổi kích thước cửa sổ | F1 | Trung bình | Áp dụng |
+| ST-NF-02 | Đóng app | Phạm vi | Trung bình | Áp dụng |
+| ST-F6-01 | Nhớ loại tiền đã chọn | F6 | Cao | Chờ B08 |
+| ST-F7-01 | Hiện giá đã lưu khi mở app | F7 | Cao | Chờ B09 |
+| ST-F7-02 | Giữ giá đã lưu khi mất mạng | F7 | Cao | Chờ B09 |
+| ST-F7-03 | Loại tiền chưa từng tải khi mất mạng | F7 | Trung bình | Chờ B09 |
+| ST-F8-01 | Tự làm mới giá | F8 | Cao | Chờ B10 |
+| ST-F8-02 | Tự làm mới bị lỗi thì im lặng | F8 | Cao | Chờ B10 |
+| ST-F8-03 | Lỗi do người dùng bấm vẫn được báo | F8 | Trung bình | Chờ B10 |
+
+Quy tắc giữ danh sách:
+
+- Mã ca `ST-<mã yêu cầu>-<số>` không bao giờ đổi và không dùng lại. Ca bị bỏ thì ghi trạng thái `Đã bỏ` kèm lý do, không xoá dòng.
+- Ca mới được viết cùng lúc với yêu cầu (`/requirement`), ở trạng thái `Chờ <mã mục backlog>`. Người cài đặt chuyển thành `Áp dụng` trong cùng commit làm xong tính năng.
+- Hành vi đổi thì sửa ca trong cùng commit đổi hành vi.
+- Mọi yêu cầu `F..` phải có ít nhất một ca. Bug đã tới tay người dùng thì thêm hoặc siết một ca.
+
+## 6. Các ca đang áp dụng
+
+### ST-NF-01 — Cài từ file zip và khởi động
+
+| | |
+| --- | --- |
+| Mục tiêu | Bản đóng gói tự đủ để chạy trên máy không có môi trường phát triển |
+| Yêu cầu | REQUIREMENTS mục 1 (Windows desktop) |
+| Ưu tiên | Cao |
+| Điều kiện trước | File zip đã giải nén ra thư mục ngoài project. App chưa chạy |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Mở thư mục vừa giải nén | Có `bitcoin_ticker.exe`, thư mục `data`, `USER_MANUAL.md`, `CHANGELOG.md` |
+| 2 | Chạy `bitcoin_ticker.exe` | Cửa sổ app mở ra trong vòng 5 giây, thanh trên cùng bên trong app có chữ `Coin Ticker`. Không có hộp thoại báo thiếu file `.dll` |
+| 3 | Mở `CHANGELOG.md` trong thư mục đó | Có một mục mang đúng số phiên bản trong tên file zip |
+
+### ST-F1-01 — Xem giá ba coin khi mở app
+
+| | |
+| --- | --- |
+| Mục tiêu | Mở app là thấy giá hiện tại của BTC, ETH, LTC theo USD, và biết app đang tải |
+| Yêu cầu | F1, F3 |
+| Ưu tiên | Cao |
+| Điều kiện trước | Máy có mạng. App chưa chạy |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Chạy `bitcoin_ticker.exe` và nhìn ngay vào cửa sổ | Trong lúc tải: thanh tiến trình chạy ngay dưới thanh tiêu đề; ba thẻ hiện `1 BTC = ? USD`, `1 ETH = ? USD`, `1 LTC = ? USD` |
+| 2 | Đợi tối đa 35 giây | Thanh tiến trình biến mất. Ba thẻ hiện giá dạng `1 BTC = 46,942.50 USD`: có dấu phẩy hàng nghìn, đúng hai chữ số thập phân, kết thúc bằng `USD` |
+| 3 | Nhìn danh sách chọn loại tiền ở đáy cửa sổ | Đang hiện `USD` |
+| 4 | Mở coingecko.com, so giá Bitcoin theo USD | Giá trong app lệch không quá 2% |
+
+### ST-F1-02 — Định dạng giá theo loại tiền
+
+| | |
+| --- | --- |
+| Mục tiêu | Giá hiện đúng số chữ số thập phân của từng loại tiền và luôn kèm mã loại tiền |
+| Yêu cầu | F1 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang mở và đang hiện giá |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Chọn `JPY` | Ba thẻ kết thúc bằng `JPY`. Giá **không** có phần thập phân, có dấu phẩy hàng nghìn, ví dụ `7,139,729 JPY` |
+| 2 | Chọn `EUR` | Ba thẻ kết thúc bằng `EUR`. Giá có đúng hai chữ số thập phân |
+| 3 | Nhìn thẻ LTC | Giá LTC có phần thập phân khác `.00` ở phần lớn thời điểm, tức là không bị làm tròn thành số nguyên |
+
+### ST-F2-01 — Đổi loại tiền
+
+| | |
+| --- | --- |
+| Mục tiêu | Chọn loại tiền khác thì giá được tải lại theo loại tiền đó |
+| Yêu cầu | F2 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang mở, đang hiện giá theo `USD` |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Bấm vào danh sách ở đáy cửa sổ | Danh sách mở ra, có 21 mã loại tiền từ `AUD` đến `ZAR` |
+| 2 | Chọn `GBP` | Danh sách đóng lại và hiện `GBP`. Thanh tiến trình chạy. Ba thẻ đổi sang `? GBP` rồi sang giá kết thúc bằng `GBP` |
+| 3 | So con số của BTC với lúc còn là USD | Con số khác đi (giá theo bảng Anh thấp hơn theo đô la Mỹ) |
+
+### ST-F2-02 — Đổi loại tiền liên tiếp
+
+| | |
+| --- | --- |
+| Mục tiêu | Kết quả về muộn của loại tiền cũ không đè lên loại tiền đang chọn |
+| Yêu cầu | F2 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang mở, đang hiện giá |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Chọn lần lượt `CAD`, `SEK`, `EUR`, mỗi lần cách nhau dưới 1 giây, không đợi giá hiện | — |
+| 2 | Đợi tối đa 35 giây cho tới khi thanh tiến trình biến mất | Danh sách hiện `EUR` và cả ba thẻ kết thúc bằng `EUR` |
+| 3 | Quan sát thêm 10 giây | Ba thẻ không tự đổi sang `CAD` hay `SEK` |
+
+### ST-F4-01 — Tải lại bằng nút Refresh
+
+| | |
+| --- | --- |
+| Mục tiêu | Người dùng chủ động lấy được giá mới và thấy app đang tải |
+| Yêu cầu | F3, F4 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang mở, đang hiện giá, không đang tải. Máy có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Di chuột lên nút mũi tên tròn ở góc phải thanh tiêu đề | Hiện chú thích `Refresh` |
+| 2 | Bấm nút đó | Thanh tiến trình chạy. Nút mờ đi và bấm không có tác dụng trong lúc tải |
+| 3 | Đợi tối đa 35 giây | Thanh tiến trình biến mất, nút sáng lại, ba thẻ hiện giá theo đúng loại tiền đang chọn |
+
+### ST-F5-01 — Báo lỗi dễ hiểu khi mất mạng
+
+| | |
+| --- | --- |
+| Mục tiêu | Khi không có mạng, app báo bằng câu người dùng hiểu được và cho thử lại |
+| Yêu cầu | F5 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang mở, đang hiện giá theo `USD`. Máy đang có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Ngắt mạng (tắt Wi-Fi hoặc rút cáp) | Giá trên ba thẻ chưa đổi |
+| 2 | Bấm nút Refresh | Thanh tiến trình chạy |
+| 3 | Đợi tối đa 35 giây | Thanh thông báo ở đáy hiện đúng một trong hai câu `No internet connection` hoặc `Request timed out`, kèm nút `Retry` |
+| 4 | Đọc kỹ thanh thông báo | Không có con số mã lỗi; không có các chữ `Exception`, `Error:`, `null`, `type`; không có địa chỉ web |
+| 5 | Nhìn ba thẻ và danh sách loại tiền | Ba thẻ hiện `?` kèm `USD`. Danh sách vẫn hiện `USD` |
+
+Sau ca này: bật mạng lại.
+
+### ST-F4-02 — Thử lại sau lỗi bằng Retry
+
+| | |
+| --- | --- |
+| Mục tiêu | Sau lỗi, người dùng phục hồi được mà không phải mở lại app |
+| Yêu cầu | F4 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang mở. Máy đang **không** có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Bấm nút Refresh, đợi thanh thông báo lỗi hiện | Có thanh thông báo kèm nút `Retry` |
+| 2 | Bật mạng lại, đợi Windows báo đã kết nối | — |
+| 3 | Bấm `Retry` trên thanh thông báo. Nếu thanh đã tự ẩn thì bấm Refresh, và ghi điều đó vào kết quả | Thanh tiến trình chạy, rồi ba thẻ hiện giá |
+| 4 | Nhìn đáy cửa sổ | Không còn thanh thông báo lỗi |
+
+### ST-F1-03 — Đổi kích thước cửa sổ
+
+| | |
+| --- | --- |
+| Mục tiêu | Mọi phần của màn hình luôn tới được ở mọi kích thước cửa sổ |
+| Yêu cầu | F1 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang mở, đang hiện giá |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Kéo góc cửa sổ cho nhỏ hết mức Windows cho phép, theo cả hai chiều | Không có dải sọc vàng đen báo tràn ở bất kỳ cạnh nào |
+| 2 | Cuộn xuống trong cửa sổ | Tới được danh sách chọn loại tiền và chọn được một loại tiền |
+| 3 | Phóng to cửa sổ toàn màn hình | Ba thẻ nằm phía trên; thanh chọn loại tiền nằm sát đáy cửa sổ; không có sọc báo tràn |
+
+### ST-NF-02 — Đóng app
+
+| | |
+| --- | --- |
+| Mục tiêu | App thoát sạch, không để lại tiến trình |
+| Yêu cầu | REQUIREMENTS mục 1 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang mở |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Bấm nút X của cửa sổ | Cửa sổ đóng ngay |
+| 2 | Mở Task Manager, tab Details, tìm `bitcoin_ticker.exe` | Không còn tiến trình nào tên đó |
+
+## 7. Các ca chờ tính năng
+
+Đã chốt cùng yêu cầu F6–F8. Chưa chạy cho tới khi trạng thái ở mục 5 thành `Áp dụng`; lúc đó chuyển ca lên mục 6.
+
+### ST-F6-01 — Nhớ loại tiền đã chọn
+
+| | |
+| --- | --- |
+| Mục tiêu | Mở lại app thì dùng loại tiền của lần trước |
+| Yêu cầu | F6 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang mở, máy có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Chọn `GBP`, đợi giá hiện | Ba thẻ kết thúc bằng `GBP` |
+| 2 | Đóng app, rồi chạy lại `bitcoin_ticker.exe` | Danh sách hiện `GBP` ngay từ đầu, không hiện `USD` lúc nào |
+| 3 | Đợi tải xong | Ba thẻ hiện giá kết thúc bằng `GBP` |
+
+### ST-F7-01 — Hiện giá đã lưu khi mở app
+
+| | |
+| --- | --- |
+| Mục tiêu | Mở app là thấy ngay giá lần trước, có ghi rõ thời điểm, rồi được thay bằng giá mới |
+| Yêu cầu | F7 |
+| Ưu tiên | Cao |
+| Điều kiện trước | Đã từng tải giá `USD` thành công ở lần chạy trước. App đang đóng. Máy có mạng. Ghi lại giờ hiện tại |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Chạy app và nhìn ngay vào ba thẻ | Ba thẻ hiện giá (không phải `?`) kèm nhãn `Prices from HH:mm`, với `HH:mm` là giờ của lần tải trước. Thanh tiến trình đang chạy |
+| 2 | Đợi tải xong | Nhãn `Prices from …` biến mất. Giá có thể đã đổi |
+
+### ST-F7-02 — Giữ giá đã lưu khi mất mạng
+
+| | |
+| --- | --- |
+| Mục tiêu | Mất mạng vẫn xem được giá lần trước và biết nó cũ |
+| Yêu cầu | F7 |
+| Ưu tiên | Cao |
+| Điều kiện trước | Đã từng tải giá `USD` thành công. App đang đóng. Máy **không** có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Chạy app | Ba thẻ hiện giá lần trước kèm nhãn `Prices from HH:mm` |
+| 2 | Đợi tối đa 35 giây | Có thanh thông báo lỗi mạng. Ba thẻ **vẫn** hiện giá và nhãn; không thẻ nào đổi thành `?` |
+
+Sau ca này: bật mạng lại.
+
+### ST-F7-03 — Loại tiền chưa từng tải khi mất mạng
+
+| | |
+| --- | --- |
+| Mục tiêu | Không có giá đã lưu thì app nói thật là chưa có, không hiện giá của loại tiền khác |
+| Yêu cầu | F7 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang mở. Máy **không** có mạng. Chọn sẵn một loại tiền chưa từng chọn trên máy này (ví dụ `ILS`) |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Chọn loại tiền đó, đợi tối đa 35 giây | Ba thẻ hiện `?` kèm mã loại tiền vừa chọn. Không có nhãn `Prices from …`. Có thanh thông báo lỗi mạng |
+
+Sau ca này: bật mạng lại.
+
+### ST-F8-01 — Tự làm mới giá
+
+| | |
+| --- | --- |
+| Mục tiêu | Giá tự cập nhật mỗi 60 giây mà người dùng không phải bấm gì |
+| Yêu cầu | F8 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang mở, đang hiện giá, máy có mạng. Có đồng hồ bấm giây |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Không chạm vào app trong 3 phút, bấm giờ mỗi lần thanh tiến trình tự hiện | Thanh tiến trình tự hiện ít nhất 2 lần; hai lần liên tiếp cách nhau từ 55 đến 70 giây |
+| 2 | Ngay sau một lần tự làm mới, bấm Refresh, rồi bấm giờ tới lần tự làm mới kế tiếp | Lần kế tiếp đến sau khoảng 60 giây tính từ lúc bấm Refresh, không sớm hơn |
+
+### ST-F8-02 — Tự làm mới bị lỗi thì im lặng
+
+| | |
+| --- | --- |
+| Mục tiêu | Mất mạng trong lúc để app mở không làm bật thông báo lỗi lặp đi lặp lại |
+| Yêu cầu | F8 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang mở, đang hiện giá vừa tải. Máy đang có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Ngắt mạng. Không chạm vào app trong 3 phút | **Không** có thanh thông báo lỗi nào bật lên |
+| 2 | Nhìn ba thẻ | Vẫn hiện giá cũ, kèm nhãn `Prices from HH:mm` |
+
+Sau ca này: bật mạng lại.
+
+### ST-F8-03 — Lỗi do người dùng bấm vẫn được báo
+
+| | |
+| --- | --- |
+| Mục tiêu | Việc im lặng ở ST-F8-02 không nuốt mất lỗi của thao tác người dùng chủ động làm |
+| Yêu cầu | F8 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang mở, đang hiện giá. Máy **không** có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Bấm Refresh, đợi tối đa 35 giây | Có thanh thông báo lỗi mạng kèm nút `Retry` |
+
+Sau ca này: bật mạng lại.

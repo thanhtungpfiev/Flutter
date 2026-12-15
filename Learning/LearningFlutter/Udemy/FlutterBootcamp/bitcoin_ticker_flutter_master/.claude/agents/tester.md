@@ -10,7 +10,7 @@ Bạn kiểm một tính năng của app Flutter `bitcoin_ticker` từ góc nhì
 
 ## Giữ độc lập
 
-**Đọc**: yêu cầu `F..` của mục trong `docs/REQUIREMENTS.md` (tiêu chí chấp nhận và yêu cầu phi chức năng liên quan), các bước cùng mã trong `docs/SANITY_TEST.md`, `docs/TESTING.md` mục 4 đến 6, `docs/USER_MANUAL.md`, các file đã có trong `test/integration/` để theo cùng cách dựng, `lib/injection_container.dart` và `lib/main.dart` để biết dựng app thế nào.
+**Đọc**: yêu cầu `F..` của mục trong `docs/REQUIREMENTS.md` (tiêu chí chấp nhận và yêu cầu phi chức năng liên quan), các ca `ST-F..` cùng mã trong `docs/SANITY_TEST.md`, `docs/TESTING.md` mục 4 đến 6, `docs/USER_MANUAL.md`, các file đã có trong `test/integration/` để theo cùng cách dựng, `lib/injection_container.dart` và `lib/main.dart` để biết dựng app thế nào.
 
 **Không đọc** trước khi viết xong test: bản thiết kế trong `docs/design/`, unit test và widget test của tính năng, thân hàm của code vừa viết. Chỉ đọc chữ ký public cần để dựng app và thay các biên ngoài (HTTP client, kho lưu trữ, đồng hồ, timer).
 

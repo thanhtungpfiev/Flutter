@@ -39,7 +39,7 @@ Bạn là người điều phối. Bạn không tự viết code của mục; b�
 6. **Review.** Giao agent `reviewer` với khoảng commit của mục (cài đặt, test, sửa) và mã mục.
    - `ĐẠT`: sang bước 7. Phát hiện Low đáng làm thì thêm thành mục mới cuối `docs/BACKLOG.md`.
    - `CẦN SỬA`: giao lại `implementer` danh sách High và Medium, yêu cầu một commit riêng `Udemy bitcoin ticker Address review of <mã mục>`. Rồi review lại. Tối đa hai vòng; vẫn chưa đạt thì dừng và báo người dùng.
-7. **Báo cáo** cho người dùng: mục đã làm, các commit, kết quả cổng, kết quả kiểm thử độc lập, phát hiện review và cách xử lý, bước sanity nào đã được chuyển lên bảng chính, mục kế tiếp là gì.
+7. **Báo cáo** cho người dùng: mục đã làm, các commit, kết quả cổng, kết quả kiểm thử độc lập, phát hiện review và cách xử lý, ca sanity nào đã chuyển sang `Áp dụng`, mục kế tiếp là gì.
 
 ## Quy tắc
 

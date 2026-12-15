@@ -27,7 +27,7 @@ Bảy mục, theo skill `debug-log` nếu phiên có skill đó.
 ```markdown
 # <Triệu chứng trong một câu>
 
-- Ngày: YYYY-MM-DD · Phát hiện bởi: người dùng / sanity bước N / agent · Mức độ: High / Medium / Low
+- Ngày: YYYY-MM-DD · Phát hiện bởi: người dùng / sanity ca ST-.. / agent · Mức độ: High / Medium / Low
 - Yêu cầu bị ảnh hưởng: F..
 
 ## 1. Triệu chứng
@@ -53,7 +53,7 @@ Cơ chế gây ra lỗi, chỉ tới file và dòng. Vì sao test hiện có kh�
 - [ ] Test tái hiện: `test/...`
 - [ ] Bài học trong LESSONS.md (hoặc ghi "không có gì mới")
 - [ ] Lint hoặc test mới chặn cả lớp lỗi này (nếu làm được)
-- [ ] Bước sanity mới hoặc sửa (nếu bug đã lọt tới người dùng)
+- [ ] Ca sanity mới hoặc siết lại (nếu bug đã lọt tới người dùng)
 - [ ] Bảng lỗi trong ARCHITECTURE.md mục 5 (nếu message hoặc cách xử lý đổi)
 ```
 
