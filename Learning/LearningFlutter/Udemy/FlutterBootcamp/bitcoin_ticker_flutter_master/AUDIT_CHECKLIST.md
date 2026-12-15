@@ -11,7 +11,7 @@ Bộ tiêu chí audit cho project `bitcoin_ticker` (1 feature `coin_rates`, Clea
 
 ## Cách ghi kết quả
 
-Kết quả ghi vào `AUDIT_REPORT.md` (cùng thư mục), mỗi mục một dòng:
+Kết quả ghi vào `AUDIT_REPORT.md` (cùng thư mục), mỗi mục của checklist đúng một dòng, dùng đúng mã mục (`4.2`, …). Phát hiện không thuộc mục nào thì ghép vào mục gần nhất, không tự thêm mã mới.
 
 | Mục | Trạng thái | Mức độ | Vị trí | Đề xuất |
 | --- | --- | --- | --- | --- |
@@ -22,7 +22,8 @@ Kết quả ghi vào `AUDIT_REPORT.md` (cùng thư mục), mỗi mục một dò
   - **High** — sai dữ liệu hiển thị, crash, lỗi không thể phục hồi, lộ secret.
   - **Medium** — UX kém (thông báo lỗi khó hiểu, thiếu retry), khó bảo trì, thiếu test cho nhánh lỗi.
   - **Low** — style, đặt tên, lint, tài liệu.
-- **Thứ tự sửa**: High → Medium → Low; trong cùng mức, ưu tiên mục đã có test bảo vệ hoặc dễ viết test trước.
+- **Thứ tự sửa**: High → Medium → Low; trong cùng mức, ưu tiên mục đã có test bảo vệ hoặc dễ viết test trước. Mỗi bước sửa là một ý (một commit); không gộp các mục độc lập.
+- **Bằng chứng**: kết luận về hành vi của API phải dựa trên response thật của đúng endpoint app gọi, không suy ra từ tài liệu hay endpoint khác. Tái hiện bằng response giả trong test chỉ chứng minh app xử lý ra sao *nếu* API trả như vậy.
 
 ## Quyết định có chủ đích (không báo là lỗi)
 
@@ -43,12 +44,12 @@ Xác nhận lại khi audit, rồi chuyển vào report:
 
 ## 1. Kiến trúc & Clean Architecture
 
-- [ ] Hướng phụ thuộc đúng: `presentation → domain ← data`; `domain` không import `flutter`, `http`, model của `data`.
-- [ ] Mỗi layer chỉ giao tiếp qua abstraction (repository interface, data source interface).
-- [ ] `domain/constants/coin_constants.dart` có đúng là dữ liệu nghiệp vụ hay là config/UI?
-- [ ] Danh sách coin ở `domain` và map id ở data source có cơ chế đảm bảo đồng bộ không (test, assert, hoặc gộp về một nguồn)?
-- [ ] Đối chiếu với `docs/flutter-clean-architecture-template.md` của repo: mapper bằng extension, `injection_container.dart` với `_initXxx()` mỗi feature, `fpdart` thay `dartz`.
-- [ ] Pattern đang dùng có đúng chỗ:
+- [ ] **1.1** Hướng phụ thuộc đúng: `presentation → domain ← data`; `domain` không import `flutter`, `http`, model của `data`.
+- [ ] **1.2** Mỗi layer chỉ giao tiếp qua abstraction (repository interface, data source interface).
+- [ ] **1.3** `domain/constants/coin_constants.dart` có đúng là dữ liệu nghiệp vụ hay là config/UI?
+- [ ] **1.4** Danh sách coin ở `domain` và map id ở data source có cơ chế đảm bảo đồng bộ không (test, assert, hoặc gộp về một nguồn)?
+- [ ] **1.5** Đối chiếu với `docs/flutter-clean-architecture-template.md` của repo: mapper bằng extension, `injection_container.dart` với `_initXxx()` mỗi feature, `fpdart` thay `dartz`.
+- [ ] **1.6** Pattern đang dùng có đúng chỗ:
   - **Repository** — che nguồn dữ liệu, trả `Either<Failure, T>`.
   - **Use case** — `UseCase<Type, Params>` với một `call()` duy nhất.
   - **Mapper** — model ↔ entity, cô lập format API khỏi domain.
@@ -56,64 +57,64 @@ Xác nhận lại khi audit, rồi chuyển vào report:
 
 ## 2. Thiết kế (SOLID, ở mức vừa đủ)
 
-- [ ] **Single Responsibility**: data source đang build URL + map coin id + parse JSON + map lỗi — có class nào đủ phức tạp để đáng tách không? `PriceScreen` có ôm logic nghiệp vụ không?
-- [ ] **Dependency Inversion**: dependency inject qua constructor (`http.Client`, timeout), không tự `new` bên trong.
-- [ ] **Điểm mở rộng** — chỉ ghi nhận, *không* đề xuất làm khi chưa có nhu cầu thật:
+- [ ] **2.1** **Single Responsibility**: data source đang build URL + map coin id + parse JSON + map lỗi — có class nào đủ phức tạp để đáng tách không? `PriceScreen` có ôm logic nghiệp vụ không?
+- [ ] **2.2** **Dependency Inversion**: dependency inject qua constructor (`http.Client`, timeout), không tự `new` bên trong.
+- [ ] **2.3** **Điểm mở rộng** — chỉ ghi nhận, *không* đề xuất làm khi chưa có nhu cầu thật:
   - Thêm coin / currency mới phải sửa những file nào?
   - Đổi nhà cung cấp giá (Strategy), thêm cache / retry (Decorator) có làm được mà không sửa domain không?
 
 ## 3. Coding convention
 
-- [ ] Có quy ước được ghi rõ (README hoặc `analysis_options.yaml`).
-- [ ] Lint: hiện chỉ dùng `flutter_lints` — cân nhắc bật thêm:
+- [ ] **3.1** Có quy ước được ghi rõ (README hoặc `analysis_options.yaml`).
+- [ ] **3.2** Lint: hiện chỉ dùng `flutter_lints` — cân nhắc bật thêm:
   - `analyzer.language`: `strict-casts`, `strict-inference`, `strict-raw-types`.
   - Rules: `prefer_single_quotes`, `always_declare_return_types`, `prefer_final_locals`, `directives_ordering`, `avoid_dynamic_calls`, `unawaited_futures`.
   - **Không** bật `require_trailing_commas`: xung đột với formatter "tall style" (Dart ≥ 3.7), formatter tự quản lý dấu phẩy cuối.
-- [ ] Format: pass `fvm dart format --set-exit-if-changed .` (dùng SDK của FVM — style format phụ thuộc phiên bản Dart).
-- [ ] Đặt tên: file `snake_case`, class `PascalCase`, biến/hàm `camelCase`, private `_prefix`; hậu tố nhất quán (`*Model`, `*RepositoryImpl`, `*RemoteDataSource`, `*Cubit`, `*State`, `*Screen`).
-- [ ] Import: dùng `package:bitcoin_ticker/...`, không trộn import tương đối.
-- [ ] Cấu trúc thư mục test mirror `lib/`.
-- [ ] Comment chỉ giải thích *tại sao*, không lặp lại *cái gì*.
+- [ ] **3.3** Format: pass `fvm dart format --set-exit-if-changed .` (dùng SDK của FVM — style format phụ thuộc phiên bản Dart).
+- [ ] **3.4** Đặt tên: file `snake_case`, class `PascalCase`, biến/hàm `camelCase`, private `_prefix`; hậu tố nhất quán (`*Model`, `*RepositoryImpl`, `*RemoteDataSource`, `*Cubit`, `*State`, `*Screen`).
+- [ ] **3.5** Import: dùng `package:bitcoin_ticker/...`, không trộn import tương đối.
+- [ ] **3.6** Cấu trúc thư mục test mirror `lib/`.
+- [ ] **3.7** Comment chỉ giải thích *tại sao*, không lặp lại *cái gì*.
 
 ## 4. Xử lý lỗi
 
-- [ ] Mỗi loại exception được map đúng sang `Failure` (`ServerException` → `ServerFailure`, `NetworkException` → `NetworkFailure`).
-- [ ] JSON không đúng format (thiếu key coin, thiếu key currency, giá trị không phải số) được xử lý thế nào?
-- [ ] Currency không được CoinGecko hỗ trợ → response trả gì, app hiển thị gì?
-- [ ] Message hiển thị cho user thân thiện; không lộ `e.toString()` hay status code giả lên UI.
-- [ ] HTTP 429 — thông báo đủ chưa, có cần retry/backoff không?
+- [ ] **4.1** Mỗi loại exception được map đúng sang `Failure` (`ServerException` → `ServerFailure`, `NetworkException` → `NetworkFailure`).
+- [ ] **4.2** JSON không đúng format (thiếu key coin, thiếu key currency, giá trị không phải số) được xử lý thế nào?
+- [ ] **4.3** Currency không được CoinGecko hỗ trợ → response trả gì, app hiển thị gì? Gọi thử `/simple/price` với từng currency trong `currenciesList` — danh sách `supported_vs_currencies` có thể lệch với endpoint này.
+- [ ] **4.4** Message hiển thị cho user thân thiện; không lộ `e.toString()` hay status code giả lên UI.
+- [ ] **4.5** HTTP 429 — thông báo đủ chưa, có cần retry/backoff không?
 
 ## 5. State management (Cubit)
 
-- [ ] Đủ state: initial / loading / success / failure; state sealed + immutable + `Equatable`.
-- [ ] Response lỗi thời: đã chặn bằng so sánh `state.currency` — còn lọt trường hợp đổi A → B → A nhanh (hai request A đều được nhận)? Có đáng xử lý không?
-- [ ] Không `emit` sau khi Cubit đã `close`.
+- [ ] **5.1** Đủ state: initial / loading / success / failure; state sealed + immutable + `Equatable`.
+- [ ] **5.2** Response lỗi thời: đã chặn bằng so sánh `state.currency` — còn lọt trường hợp đổi A → B → A nhanh (hai request A đều được nhận)? Có đáng xử lý không?
+- [ ] **5.3** Không `emit` sau khi Cubit đã `close`.
 
 ## 6. UI/UX (`presentation/pages`, `presentation/widgets`)
 
-- [ ] Hiển thị loading, lỗi kèm nút retry, refresh thủ công.
-- [ ] Layout ổn khi resize cửa sổ Windows (hẹp / rộng).
-- [ ] Format số theo locale và ký hiệu tiền tệ.
-- [ ] `const` đúng chỗ, tránh rebuild thừa (`buildWhen`, `BlocSelector`) — chỉ khi đo được rebuild thừa.
-- [ ] Accessibility: semantics, text scale lớn không vỡ layout.
+- [ ] **6.1** Hiển thị loading, lỗi kèm nút retry, refresh thủ công.
+- [ ] **6.2** Layout ổn khi resize cửa sổ Windows (hẹp / rộng).
+- [ ] **6.3** Format số theo locale và ký hiệu tiền tệ.
+- [ ] **6.4** `const` đúng chỗ, tránh rebuild thừa (`buildWhen`, `BlocSelector`) — chỉ khi đo được rebuild thừa.
+- [ ] **6.5** Accessibility: semantics, text scale lớn không vỡ layout.
 
 ## 7. Testing
 
-- [ ] Mỗi layer có test: data source, model, mapper, repository, use case, cubit, widget (`PriceScreen`, `CryptoCard`).
-- [ ] Case biên: 429, timeout, mất mạng, JSON thiếu key, coin không hỗ trợ, currency không hỗ trợ.
-- [ ] Coverage: `fvm flutter test --coverage` tạo `coverage/lcov.info`; Windows không có sẵn `genhtml`, nên đọc bằng extension VS Code (vd. Coverage Gutters) hoặc tự tính tỉ lệ từ `lcov.info`. Mục tiêu: ≥ 80% cho `domain` + `data`.
-- [ ] Fixture khớp response thật của CoinGecko.
+- [ ] **7.1** Mỗi layer có test: data source, model, mapper, repository, use case, cubit, widget (`PriceScreen`, `CryptoCard`).
+- [ ] **7.2** Case biên: 429, timeout, mất mạng, JSON thiếu key, coin không hỗ trợ, currency không hỗ trợ.
+- [ ] **7.3** Coverage: `fvm flutter test --coverage` tạo `coverage/lcov.info`; Windows không có sẵn `genhtml`, nên đọc bằng extension VS Code (vd. Coverage Gutters) hoặc tự tính tỉ lệ từ `lcov.info`. Mục tiêu: ≥ 80% cho `domain` + `data`.
+- [ ] **7.4** Fixture khớp response thật của CoinGecko.
 
 ## 8. Dependencies & bảo mật
 
-- [ ] `fvm flutter pub outdated` — package lỗi thời; `cupertino_icons` có thực sự dùng?
-- [ ] `sdk: ^3.10.0` khớp với version trong `.fvmrc`.
-- [ ] Không có secret/API key trong code; nếu dùng key thì qua `.env` / `--dart-define`.
-- [ ] (`N/A` nếu chỉ Windows) `dart:io` (`SocketException`) chặn build Web; Android cần quyền `INTERNET`, macOS cần network entitlement.
+- [ ] **8.1** `fvm flutter pub outdated` — package lỗi thời; `cupertino_icons` có thực sự dùng?
+- [ ] **8.2** `sdk: ^3.10.0` khớp với version trong `.fvmrc`.
+- [ ] **8.3** Không có secret/API key trong code; nếu dùng key thì qua `.env` / `--dart-define`.
+- [ ] **8.4** (`N/A` nếu chỉ Windows) `dart:io` (`SocketException`) chặn build Web; Android cần quyền `INTERNET`, macOS cần network entitlement.
 
 ## 9. Tài liệu
 
-- [ ] README: cách chạy, API dùng, kiến trúc, cách chạy test, coding convention, các quyết định có chủ đích ở trên.
+- [ ] **9.1** README: cách chạy, API dùng, kiến trúc, cách chạy test, coding convention, các quyết định có chủ đích ở trên.
 
 ---
 
