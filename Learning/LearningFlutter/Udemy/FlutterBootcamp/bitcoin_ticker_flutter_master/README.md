@@ -1,28 +1,47 @@
-![App Brewery Banner](https://github.com/londonappbrewery/Images/blob/master/AppBreweryBanner.png)
+# Bitcoin Ticker
 
+App Windows một màn hình, xem giá BTC, ETH và LTC theo loại tiền pháp định bạn chọn trong dropdown. Dữ liệu lấy từ CoinGecko `GET /api/v3/simple/price`, không cần API key. Dự án gốc là bài tập của khoá Complete Flutter Development Bootcamp (The App Brewery); phần hiện tại được viết lại theo Clean Architecture và là app mẫu cho quy trình làm việc của repo.
 
-# Bitcoin Ticker 🤑
+## Chạy
 
-## Our Goal
+```bash
+fvm flutter pub get
+fvm flutter run -d windows
+```
 
-The objective of this tutorial is to learn about using Cupertino and Material Widgets in parallel and providing a different user interface depending on the platform.
+Trong Git Bash gõ `fvm.bat` thay cho `fvm`, vì bash không tự tìm file `.bat`. PowerShell và cmd dùng `fvm`. Phiên bản Flutter được ghim trong `.fvmrc`.
 
+Chạy một file test:
 
-## What you will create
+```bash
+fvm flutter test test/path/to/file_test.dart
+```
 
-We’re going to make a crypto currency price checking app. By the end of the module, you'll be able to monitor your bitcoin investents on the move!
+## Kiểm tra chất lượng
 
-![Finished App](https://github.com/londonappbrewery/Images/blob/master/bitcoin-flutter-demo.gif)
+```bash
+bash tool/check.sh
+```
 
-## What you will learn
+Script chạy lần lượt: format, analyze (`--fatal-infos`), test có coverage, rồi kiểm tra độ phủ dòng của `domain` và `data` đạt ít nhất 90%. Bước nào hỏng thì dừng ngay.
 
-- How to use the DropdownButton Widget from Material design.
-- How to loop through code using Dart for and for-in loops.
-- How to use Cupertino Widgets in your app.
-- How to check the platform your app is being run on to customise the UI for that platform.
-- Revise previous concepts by completing the challenges.
+## Nguồn dữ liệu
 
+- Mỗi lần tải, app gửi một request cho cả ba coin và loại tiền đang chọn, nằm trong giới hạn của gói miễn phí CoinGecko.
+- Khi bị giới hạn tần suất (HTTP 429), app báo riêng; khi response không đúng định dạng, app báo `Unexpected response from CoinGecko`.
+- Danh sách coin và loại tiền nằm ở `lib/features/coin_rates/domain/constants/coin_constants.dart`.
 
->This is a companion project to The App Brewery's Complete Flutter Development Bootcamp, check out the full course at [www.appbrewery.co](https://www.appbrewery.co/)
+## Tài liệu
 
-![End Banner](https://github.com/londonappbrewery/Images/blob/master/readme-end-banner.png)
+| Tài liệu | Nội dung |
+| --- | --- |
+| [REQUIREMENTS.md](REQUIREMENTS.md) | App phải làm gì và ngưỡng chất lượng |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Các layer, luồng dữ liệu, xử lý lỗi, lý do thiết kế |
+| [BACKLOG.md](BACKLOG.md) | Việc tiếp theo, làm từ trên xuống, mỗi mục một commit |
+| [CLAUDE.md](CLAUDE.md) | Quy tắc làm việc và định dạng commit |
+| [AUDIT_CHECKLIST.md](AUDIT_CHECKLIST.md) | Tiêu chí rà soát và các quyết định có chủ đích |
+| [AUDIT_REPORT.md](AUDIT_REPORT.md) | Kết quả audit và trạng thái từng phát hiện |
+
+## Quy ước
+
+Quy tắc làm việc và định dạng commit: xem [CLAUDE.md](CLAUDE.md). Quy tắc lint: xem [analysis_options.yaml](analysis_options.yaml).

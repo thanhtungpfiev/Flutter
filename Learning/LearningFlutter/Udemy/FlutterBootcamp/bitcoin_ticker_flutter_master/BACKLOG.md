@@ -34,7 +34,7 @@ Cột **Loại** quyết định model: `cơ học` → model nhỏ, `cài đặ
   - Kiểm tra độ phủ bằng `tool/check_coverage.dart` (Dart thuần, không thêm package): đọc `coverage/lcov.info`, tính độ phủ dòng của mọi file `.dart` dưới `lib/features/*/domain/` và `lib/features/*/data/`; file không có trong `lcov.info` tính là 0%; thoát mã khác 0 nếu dưới 90%, in tỉ lệ và các file kéo điểm xuống.
   - Xong khi: `bash tool/check.sh` xanh trên cây hiện tại; thử hạ tạm ngưỡng/đổi một test để chắc script đỏ đúng lúc (rồi hoàn lại); CLAUDE.md bỏ dòng "Trước khi có `tool/check.sh`".
 
-- [ ] **B07 — Viết lại README và đóng audit** (9.1, 3.1, 1.3, 4.3) · cơ học
+- [x] **B07 — Viết lại README và đóng audit** (9.1, 3.1, 1.3, 4.3) · cơ học
   - README.md mới, tiếng Việt, ngắn: app làm gì, cách chạy, API dùng, cách chạy cổng chất lượng, bảng link tới các tài liệu, quy ước (trỏ sang CLAUDE.md, không chép lại).
   - AUDIT_REPORT.md: đánh dấu các mục đã sửa ở B01–B06; 1.3 và 4.3 chuyển `Won't fix` (1.3: giữ hằng số ở `domain` là chấp nhận được; 4.3: giữ `RON`, nếu CoinGecko ngừng hỗ trợ thì người dùng thấy `Unexpected response from CoinGecko`).
   - AUDIT_CHECKLIST.md: thêm quyết định giữ `RON` vào mục "Quyết định có chủ đích"; ngưỡng coverage ở 7.3 đổi thành 90% và trỏ tới `tool/check.sh`.

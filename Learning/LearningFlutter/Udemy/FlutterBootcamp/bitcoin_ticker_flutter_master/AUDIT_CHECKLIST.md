@@ -31,6 +31,7 @@ Kết quả ghi vào `AUDIT_REPORT.md` (cùng thư mục), mỗi mục của che
 - **Timeout 30s**: request đầu tiên qua proxy công ty có thể > 10s.
 - **Một request cho mọi coin** (`/simple/price?ids=...`): để nằm trong rate limit của gói free.
 - **Không có logging service**: app một màn hình, chưa cần `LoggingService` / `AppLogger`.
+- **Giữ `RON` dù không có trong `supported_vs_currencies`**: `/simple/price` vẫn trả giá cho RON, nên giữ. Nếu sau này endpoint ngừng trả, người dùng thấy `Unexpected response from CoinGecko` thay vì lỗi kỹ thuật (xem AUDIT_REPORT.md, 4.3).
 
 ## Known issues (đã phát hiện trước khi audit)
 
@@ -39,6 +40,8 @@ Xác nhận lại khi audit, rồi chuyển vào report:
 - `json[coinIds[i]] as DataMap` — API thiếu key → `TypeError` rơi vào `catch (e)` chung, bị gắn `statusCode: '500'` giả và lộ `e.toString()` lên UI.
 - `cryptoList` (domain) và `coinGeckoIds` (data source) là hai danh sách tách rời, không có gì đảm bảo đồng bộ. Coin thiếu id → `_coinIdOf` ném `ServerException`, trong khi đây là lỗi cấu hình chứ không phải lỗi server.
 - Chưa có widget test cho `PriceScreen`, `CryptoCard`; chưa có test cho `coin_rate_mapper.dart`.
+
+Cả ba đã được sửa, xem [AUDIT_REPORT.md](AUDIT_REPORT.md).
 
 ---
 
@@ -66,7 +69,7 @@ Xác nhận lại khi audit, rồi chuyển vào report:
 ## 3. Coding convention
 
 - [ ] **3.1** Có quy ước được ghi rõ (README hoặc `analysis_options.yaml`).
-- [ ] **3.2** Lint: hiện chỉ dùng `flutter_lints` — cân nhắc bật thêm:
+- [ ] **3.2** Lint: đã bật trong `analysis_options.yaml`, ngoài `flutter_lints`:
   - `analyzer.language`: `strict-casts`, `strict-inference`, `strict-raw-types`.
   - Rules: `prefer_single_quotes`, `always_declare_return_types`, `prefer_final_locals`, `directives_ordering`, `avoid_dynamic_calls`, `unawaited_futures`.
   - **Không** bật `require_trailing_commas`: xung đột với formatter "tall style" (Dart ≥ 3.7), formatter tự quản lý dấu phẩy cuối.
@@ -102,7 +105,7 @@ Xác nhận lại khi audit, rồi chuyển vào report:
 
 - [ ] **7.1** Mỗi layer có test: data source, model, mapper, repository, use case, cubit, widget (`PriceScreen`, `CryptoCard`).
 - [ ] **7.2** Case biên: 429, timeout, mất mạng, JSON thiếu key, coin không hỗ trợ, currency không hỗ trợ.
-- [ ] **7.3** Coverage: `fvm flutter test --coverage` tạo `coverage/lcov.info`; Windows không có sẵn `genhtml`, nên đọc bằng extension VS Code (vd. Coverage Gutters) hoặc tự tính tỉ lệ từ `lcov.info`. Mục tiêu: ≥ 80% cho `domain` + `data`.
+- [ ] **7.3** Coverage: `bash tool/check.sh` chạy `tool/check_coverage.dart`, tự tính độ phủ dòng của `domain` + `data` từ `coverage/lcov.info` và thoát lỗi nếu dưới 90%. Mục tiêu: ≥ 90% cho `domain` + `data`.
 - [ ] **7.4** Fixture khớp response thật của CoinGecko.
 
 ## 8. Dependencies & bảo mật
@@ -123,9 +126,7 @@ Xác nhận lại khi audit, rồi chuyển vào report:
 Chạy trong thư mục project:
 
 ```bash
+bash tool/check.sh                # format + analyze + test + coverage
 fvm flutter pub get
-fvm flutter analyze
-fvm dart format --set-exit-if-changed .
-fvm flutter test --coverage
 fvm flutter pub outdated
 ```
