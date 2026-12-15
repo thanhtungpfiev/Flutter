@@ -2,7 +2,7 @@ import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constan
 import 'package:bitcoin_ticker/features/coin_rates/presentation/cubit/coin_rates_cubit.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/pages/price_screen.dart';
 import 'package:bitcoin_ticker/injection_container.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 Future<void> main() async {

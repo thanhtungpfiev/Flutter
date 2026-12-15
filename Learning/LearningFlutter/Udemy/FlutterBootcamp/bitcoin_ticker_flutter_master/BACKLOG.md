@@ -14,7 +14,7 @@ Cột **Loại** quyết định model: `cơ học` → model nhỏ, `cài đặ
   - Xoá khỏi `pubspec.yaml`, chạy `fvm flutter pub get`.
   - Xong khi: không còn tham chiếu nào trong `lib/` và `pubspec.yaml`; analyze không thêm thông báo; test xanh.
 
-- [ ] **B03 — Hết cảnh báo deprecated của `material.dart`** (3.2) · cài đặt
+- [x] **B03 — Hết cảnh báo deprecated của `material.dart`** (3.2) · cài đặt
   - `fvm flutter analyze` đang báo 3 `info` `deprecated_member_use` cho `package:flutter/material.dart`. Làm theo đúng hướng dẫn trong thông báo của analyzer và tài liệu Flutter của phiên bản đã ghim.
   - Xong khi: `fvm flutter analyze` báo `No issues found`; test xanh; ARCHITECTURE.md cập nhật nếu có dependency mới.
   - Nếu package thay thế không tải được qua proxy: dừng và báo, không tắt lint.

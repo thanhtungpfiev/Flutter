@@ -9,6 +9,7 @@ App một màn hình hiển thị giá của **BTC, ETH, LTC** theo một loại
 | Thành phần | Lựa chọn |
 | --- | --- |
 | Nền tảng | Windows desktop |
+| UI | `material_ui` (`package:material_ui/material_ui.dart`) — thư viện Material tách khỏi SDK từ Flutter 3.47 |
 | Nguồn dữ liệu | CoinGecko `GET /api/v3/simple/price` (không cần API key) |
 | Kiến trúc | Clean Architecture, feature-first (`lib/features/coin_rates`) |
 | State management | `flutter_bloc` — một `Cubit`, state sealed |
@@ -167,6 +168,7 @@ Response được kiểm tra tường minh (`_decodeObject`, `_coinEntry`) chứ
 | `fpdart` thay `dartz` | Theo template repo: `dartz` gần như không còn bảo trì | — |
 | Mapper bằng extension | Theo template repo: model không phụ thuộc entity | `Model extends Entity` |
 | Không có logging service | App một màn hình, chưa có nhu cầu | `LoggingService` như các app lớn |
+| Import `package:material_ui/material_ui.dart` thay `package:flutter/material.dart` | `material.dart` bị deprecate từ Flutter 3.47, analyzer và `flutter create` của bản đã ghim đều trỏ sang `material_ui`; đổi bằng `dart fix --code=migrate_design_widgets`. Icon vẫn dùng font `MaterialIcons` do `uses-material-design: true` đóng gói, nên giữ nguyên dòng đó. Không dependency nào khác của app import `material.dart`, nên không cần `MaterialUiCompatibilityBridge` | Tắt `deprecated_member_use`: chỉ hoãn việc phải làm |
 
 ## 8. Mở rộng
 

@@ -121,6 +121,14 @@ packages:
       url: "https://rb-artifactory.bosch.com/artifactory/api/pub/pub-dev-remote/"
     source: hosted
     version: "3.0.8"
+  cupertino_ui:
+    dependency: transitive
+    description:
+      name: cupertino_ui
+      sha256: "97e193a476a8aae209594f9378dfffe4912ab9a4fe9616a8caacdcb788a8133f"
+      url: "https://rb-artifactory.bosch.com/artifactory/api/pub/pub-dev-remote/"
+    source: hosted
+    version: "1.1.8"
   diff_match_patch:
     dependency: transitive
     description:
@@ -182,6 +190,11 @@ packages:
       url: "https://rb-artifactory.bosch.com/artifactory/api/pub/pub-dev-remote/"
     source: hosted
     version: "6.0.0"
+  flutter_localizations:
+    dependency: transitive
+    description: flutter
+    source: sdk
+    version: "0.0.0"
   flutter_test:
     dependency: "direct dev"
     description: flutter
@@ -323,6 +336,14 @@ packages:
       url: "https://rb-artifactory.bosch.com/artifactory/api/pub/pub-dev-remote/"
     source: hosted
     version: "0.13.0"
+  material_ui:
+    dependency: "direct main"
+    description:
+      name: material_ui
+      sha256: "78e38fa3f51c5210da9f4880a5ced6104286d03bec9852bc36339f204e80c626"
+      url: "https://rb-artifactory.bosch.com/artifactory/api/pub/pub-dev-remote/"
+    source: hosted
+    version: "1.14.0"
   meta:
     dependency: transitive
     description:
@@ -594,4 +615,4 @@ packages:
     version: "3.1.4"
 sdks:
   dart: ">=3.14.0 <4.0.0"
-  flutter: ">=3.18.0-18.0.pre.54"
+  flutter: ">=3.47.0"
