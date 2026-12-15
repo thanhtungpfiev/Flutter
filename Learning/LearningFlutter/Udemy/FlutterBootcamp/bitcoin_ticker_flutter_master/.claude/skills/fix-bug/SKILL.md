@@ -23,7 +23,7 @@ Triệu chứng được báo: $ARGUMENTS
    - Bước sanity mới hoặc sửa trong `docs/SANITY_TEST.md`, nếu bug đã tới tay người dùng.
    - Bảng lỗi ở `docs/ARCHITECTURE.md` mục 5, nếu message hoặc cách xử lý đổi.
    - Một dòng vào bảng Danh sách của `docs/bugs/README.md`.
-9. **Commit** bản sửa, test, log và tài liệu trong một commit: `Udemy bitcoin ticker Fix <triệu chứng ngắn gọn>`. Thân commit theo mục Commit của `CLAUDE.md`.
+9. **Commit** bản sửa, test, log và tài liệu trong một commit: `Udemy bitcoin ticker Fix <triệu chứng ngắn gọn>`. Thân commit theo mục Quy ước commit của `CLAUDE.md`.
 10. Báo người dùng: nguyên nhân gốc trong hai câu, đã sửa gì, test nào bảo vệ, bài học đã ghi, và cần chạy lại bước sanity nào.
 
 ## Phân công

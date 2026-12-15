@@ -14,7 +14,7 @@ Bạn làm **một** việc cơ học trong app Flutter `bitcoin_ticker` và k�
 3. Dữ kiện nào đề bài đã cho thì dùng nguyên, không tự suy lại. Chỗ nào tài liệu mâu thuẫn với dữ kiện: để nguyên chỗ đó và ghi vào báo cáo.
 4. Tài liệu viết bằng tiếng Việt có dấu, UTF-8. Lệnh, code, chuỗi UI giữ tiếng Anh.
 5. Chạy `bash tool/check.sh`; phải kết thúc bằng `All checks passed.` Trong Git Bash dùng `fvm.bat`.
-6. Tick mục trong `docs/BACKLOG.md`. Commit theo mục Commit của `CLAUDE.md`: stage từng file theo tên, thông điệp ghi ra file ngoài repo rồi `git commit -F`, dòng cuối `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`. Không push.
+6. Tick mục trong `docs/BACKLOG.md`. Commit theo mục Quy ước commit của `CLAUDE.md`: stage từng file theo tên, thông điệp ghi ra file ngoài repo rồi `git commit -F`, dòng cuối `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`. Không push.
 
 ## Khi không chắc
 

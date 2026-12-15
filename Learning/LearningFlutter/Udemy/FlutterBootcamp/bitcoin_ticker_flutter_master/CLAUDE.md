@@ -21,7 +21,7 @@ Chỉ đọc file cần cho việc đang làm.
 | Hành vi mô tả cho người dùng; thay đổi theo phiên bản | [USER_MANUAL.md](docs/USER_MANUAL.md), [CHANGELOG.md](docs/CHANGELOG.md) — sửa khi người dùng thấy được thay đổi |
 | Tiêu chí rà soát, kết quả audit | [AUDIT_CHECKLIST.md](docs/AUDIT_CHECKLIST.md), [AUDIT_REPORT.md](docs/AUDIT_REPORT.md) |
 
-Không đọc `build/`, `.dart_tool/`, `coverage/`, `dist/` (đã bị chặn trong `.claude/settings.json`). Sửa `windows/`, `tool/check*` hay `analysis_options.yaml` sẽ hỏi người dùng.
+Không đọc `build/`, `.dart_tool/`, `coverage/`, `dist/`; hai thư mục giữa bị chặn trong `.claude/settings.json`. Sửa `windows/`, `tool/check*` hay `analysis_options.yaml` sẽ hỏi người dùng.
 
 ## Quy trình
 
@@ -64,9 +64,33 @@ fvm flutter run -d windows
 - **Tài liệu**: hành vi hoặc cấu trúc đổi thì sửa docs/ARCHITECTURE.md trong cùng commit; xong mục nào thì tick mục đó trong docs/BACKLOG.md. Tài liệu viết bằng tiếng Việt; code, comment và chuỗi trên UI bằng tiếng Anh.
 - **Thư viện**: trước khi dùng API của một package mới hoặc mới nâng cấp, tra tài liệu hiện hành (Context7), không dựa vào trí nhớ.
 
-## Commit
+## Quy ước commit
 
-Tiêu đề: `Udemy bitcoin ticker <việc đã làm>` (tiếng Anh, thì hiện tại, không dấu chấm cuối). Thân commit nêu vấn đề → cách giải quyết → hệ quả. Chỉ `git add` file thuộc project này.
+Skill `commit` (nếu phiên có) cho phần chung; mục này là phần riêng của project và được ưu tiên khi lệch nhau.
+
+- **Ngôn ngữ**: tiếng Anh, cả tiêu đề lẫn thân.
+- **Tiêu đề**: `Udemy bitcoin ticker <việc đã làm>`, động từ nguyên thể viết hoa chữ đầu, không dấu chấm cuối, tối đa 72 ký tự. Không ghi mã mục `B..` trong tiêu đề; ghi mã yêu cầu `F..` hoặc mục audit trong thân nếu có.
+- **Thân**: các đoạn có nhãn `- Problem:`, `- Solution:`, `- Implications:`, cách nhau một dòng trống, ngắt dòng khoảng 76 ký tự. Bỏ nhãn nào không có gì để nói. Viết vì sao, không kể lại diff; phương án đã loại chỉ ghi khi thật sự đã cân nhắc. Thay đổi hiển nhiên (chính tả, đổi tên) chỉ cần tiêu đề.
+- **Dòng cuối**: `Co-Authored-By: Claude <tên model đã làm việc đó> <noreply@anthropic.com>`.
+- **Một ý một commit**, và cây sau mỗi commit phải qua được `bash tool/check.sh`. Tài liệu của thay đổi đi cùng commit với thay đổi.
+- **Tiêu đề theo loại việc**:
+
+  | Loại | Tiêu đề |
+  | --- | --- |
+  | Mục backlog | `... <việc đã làm>` |
+  | Sửa theo review | `... Address review of <mã mục>` |
+  | Test của `tester` | `... Add integration tests for <mã mục>` |
+  | Sửa code theo test của `tester` | `... Fix <mã mục> to meet acceptance tests` |
+  | Sửa bug | `... Fix <triệu chứng>` |
+  | Yêu cầu mới | `... Add requirement F<số>: <tên>` |
+  | Đồng bộ tài liệu | `... Sync docs with code` |
+  | Audit | `... Audit <YYYY-MM-DD>` |
+  | Phát hành | `... Release <phiên bản>` |
+
+- **Stage** từng file theo tên, chỉ file của project này và của ý đang commit. Việc dở của người dùng để nguyên, không stage.
+- **Thông điệp** ghi ra file ngoài repo rồi `git commit -F <file>`; không dùng `-m` nhiều dòng hay heredoc (hook đọc nội dung lệnh và có thể chặn nhầm).
+- **Không** push, không `--no-verify`, không amend commit đã push, không viết lại lịch sử. Amend commit chưa push chỉ để sửa chính commit vừa tạo.
+- **Tag** chỉ do `/release tag` tạo, dạng `bitcoin_ticker-v<phiên bản>`, sau khi người dùng báo sanity đạt.
 
 ## Khi bị chặn
 
