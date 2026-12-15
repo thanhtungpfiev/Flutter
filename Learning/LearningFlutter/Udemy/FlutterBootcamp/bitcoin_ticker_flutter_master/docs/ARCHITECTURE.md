@@ -1,6 +1,6 @@
 # Kiến trúc — bitcoin_ticker
 
-Tài liệu mô tả kiến trúc hiện tại của app `bitcoin_ticker`: các layer, luồng dữ liệu, xử lý lỗi, DI và các quyết định thiết kế. Template chung của repo nằm ở `docs/flutter-clean-architecture-template.md`; tài liệu này chỉ ghi phần riêng của app.
+Tài liệu mô tả kiến trúc hiện tại của app `bitcoin_ticker`: các layer, luồng dữ liệu, xử lý lỗi, DI và các quyết định thiết kế. Template chung của repo nằm ở `docs/flutter-clean-architecture-template.md` ở gốc repo; tài liệu này chỉ ghi phần riêng của app.
 
 ## 1. Tổng quan
 

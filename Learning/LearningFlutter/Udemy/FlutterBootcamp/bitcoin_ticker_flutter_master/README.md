@@ -35,12 +35,12 @@ Script chạy lần lượt: format, analyze (`--fatal-infos`), test có coverag
 
 | Tài liệu | Nội dung |
 | --- | --- |
-| [REQUIREMENTS.md](REQUIREMENTS.md) | App phải làm gì và ngưỡng chất lượng |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Các layer, luồng dữ liệu, xử lý lỗi, lý do thiết kế |
-| [BACKLOG.md](BACKLOG.md) | Việc tiếp theo, làm từ trên xuống, mỗi mục một commit |
+| [REQUIREMENTS.md](docs/REQUIREMENTS.md) | App phải làm gì và ngưỡng chất lượng |
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Các layer, luồng dữ liệu, xử lý lỗi, lý do thiết kế |
+| [BACKLOG.md](docs/BACKLOG.md) | Việc tiếp theo, làm từ trên xuống, mỗi mục một commit |
 | [CLAUDE.md](CLAUDE.md) | Quy tắc làm việc và định dạng commit |
-| [AUDIT_CHECKLIST.md](AUDIT_CHECKLIST.md) | Tiêu chí rà soát và các quyết định có chủ đích |
-| [AUDIT_REPORT.md](AUDIT_REPORT.md) | Kết quả audit và trạng thái từng phát hiện |
+| [AUDIT_CHECKLIST.md](docs/AUDIT_CHECKLIST.md) | Tiêu chí rà soát và các quyết định có chủ đích |
+| [AUDIT_REPORT.md](docs/AUDIT_REPORT.md) | Kết quả audit và trạng thái từng phát hiện |
 
 ## Quy ước
 

@@ -1,6 +1,6 @@
 # Backlog — bitcoin_ticker
 
-Làm từ trên xuống, mỗi mục một commit. Quy tắc làm việc ở [CLAUDE.md](CLAUDE.md), yêu cầu ở [REQUIREMENTS.md](REQUIREMENTS.md). Mã trong ngoặc là mục tương ứng của [AUDIT_REPORT.md](AUDIT_REPORT.md).
+Làm từ trên xuống, mỗi mục một commit. Quy tắc làm việc ở [CLAUDE.md](../CLAUDE.md), yêu cầu ở [REQUIREMENTS.md](REQUIREMENTS.md). Mã trong ngoặc là mục tương ứng của [AUDIT_REPORT.md](AUDIT_REPORT.md).
 
 Cột **Loại** quyết định model: `cơ học` → model nhỏ, `cài đặt` → model trung, `thiết kế` → model lớn.
 

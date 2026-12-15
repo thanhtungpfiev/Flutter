@@ -8,11 +8,11 @@ Chỉ đọc file cần cho việc đang làm.
 
 | Cần | Đọc |
 | --- | --- |
-| Việc tiếp theo và tiêu chí "xong" | [BACKLOG.md](BACKLOG.md) — chỉ mục đang làm |
-| App phải làm gì, ngưỡng chất lượng | [REQUIREMENTS.md](REQUIREMENTS.md) |
-| Lớp, luồng dữ liệu, bảng lỗi, lý do thiết kế | [ARCHITECTURE.md](ARCHITECTURE.md) |
-| Tiêu chí rà soát, quyết định có chủ đích | [AUDIT_CHECKLIST.md](AUDIT_CHECKLIST.md) |
-| Kết quả audit đã qua | [AUDIT_REPORT.md](AUDIT_REPORT.md) |
+| Việc tiếp theo và tiêu chí "xong" | [BACKLOG.md](docs/BACKLOG.md) — chỉ mục đang làm |
+| App phải làm gì, ngưỡng chất lượng | [REQUIREMENTS.md](docs/REQUIREMENTS.md) |
+| Lớp, luồng dữ liệu, bảng lỗi, lý do thiết kế | [ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| Tiêu chí rà soát, quyết định có chủ đích | [AUDIT_CHECKLIST.md](docs/AUDIT_CHECKLIST.md) |
+| Kết quả audit đã qua | [AUDIT_REPORT.md](docs/AUDIT_REPORT.md) |
 
 Không đọc và không sửa `build/`, `.dart_tool/`, `windows/`, `coverage/`.
 
@@ -38,7 +38,7 @@ fvm flutter run -d windows
 - **Dữ liệu ngoài** (API, dữ liệu đã lưu): kiểm tra kiểu tường minh, không ép `as` trực tiếp.
 - **Import**: `package:bitcoin_ticker/...` trong `lib/`.
 - **Không over-engineer**: không thêm tầng, interface, package khi mục backlog không yêu cầu.
-- **Tài liệu**: hành vi hoặc cấu trúc đổi thì sửa ARCHITECTURE.md trong cùng commit; xong mục nào thì tick mục đó trong BACKLOG.md. Tài liệu viết bằng tiếng Việt; code, comment và chuỗi trên UI bằng tiếng Anh.
+- **Tài liệu**: hành vi hoặc cấu trúc đổi thì sửa docs/ARCHITECTURE.md trong cùng commit; xong mục nào thì tick mục đó trong BACKLOG.md. Tài liệu viết bằng tiếng Việt; code, comment và chuỗi trên UI bằng tiếng Anh.
 - **Thư viện**: trước khi dùng API của một package mới hoặc mới nâng cấp, tra tài liệu hiện hành (Context7), không dựa vào trí nhớ.
 
 ## Commit

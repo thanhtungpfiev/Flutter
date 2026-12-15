@@ -27,7 +27,7 @@ Kết quả ghi vào `AUDIT_REPORT.md` (cùng thư mục), mỗi mục của che
 
 ## Quyết định có chủ đích (không báo là lỗi)
 
-- **Không dùng `ConnectionChecker`**: `internet_connection_checker_plus` báo "offline" sai sau proxy công ty. Data source tự map `ClientException` / `SocketException` / `TimeoutException` → `NetworkException` → `NetworkFailure`. Xem `docs/clean-architecture-migration-plan.md` (mục "Connectivity check behind a proxy").
+- **Không dùng `ConnectionChecker`**: `internet_connection_checker_plus` báo "offline" sai sau proxy công ty. Data source tự map `ClientException` / `SocketException` / `TimeoutException` → `NetworkException` → `NetworkFailure`. Xem `docs/clean-architecture-migration-plan.md` ở gốc repo (mục "Connectivity check behind a proxy").
 - **Timeout 30s**: request đầu tiên qua proxy công ty có thể > 10s.
 - **Một request cho mọi coin** (`/simple/price?ids=...`): để nằm trong rate limit của gói free.
 - **Không có logging service**: app một màn hình, chưa cần `LoggingService` / `AppLogger`.
@@ -51,7 +51,7 @@ Cả ba đã được sửa, xem [AUDIT_REPORT.md](AUDIT_REPORT.md).
 - [ ] **1.2** Mỗi layer chỉ giao tiếp qua abstraction (repository interface, data source interface).
 - [ ] **1.3** `domain/constants/coin_constants.dart` có đúng là dữ liệu nghiệp vụ hay là config/UI?
 - [ ] **1.4** Danh sách coin ở `domain` và map id ở data source có cơ chế đảm bảo đồng bộ không (test, assert, hoặc gộp về một nguồn)?
-- [ ] **1.5** Đối chiếu với `docs/flutter-clean-architecture-template.md` của repo: mapper bằng extension, `injection_container.dart` với `_initXxx()` mỗi feature, `fpdart` thay `dartz`.
+- [ ] **1.5** Đối chiếu với `docs/flutter-clean-architecture-template.md` ở gốc repo: mapper bằng extension, `injection_container.dart` với `_initXxx()` mỗi feature, `fpdart` thay `dartz`.
 - [ ] **1.6** Pattern đang dùng có đúng chỗ:
   - **Repository** — che nguồn dữ liệu, trả `Either<Failure, T>`.
   - **Use case** — `UseCase<Type, Params>` với một `call()` duy nhất.
