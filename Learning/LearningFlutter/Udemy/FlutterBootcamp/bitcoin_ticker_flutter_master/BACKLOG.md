@@ -24,7 +24,7 @@ Cột **Loại** quyết định model: `cơ học` → model nhỏ, `cài đặ
   - Sửa code cho hết thông báo, không dùng `// ignore`. Không đổi hành vi.
   - Xong khi: analyze `No issues found`; format không đổi file nào; test xanh.
 
-- [ ] **B05 — Test cho `CryptoCard` và mapper** (7.1) · cài đặt
+- [x] **B05 — Test cho `CryptoCard` và mapper** (7.1) · cài đặt
   - Widget test `CryptoCard`: hiện đúng chuỗi `1 <coin> = <giá>`. Unit test `coin_rate_mapper.dart`: `toEntity()` giữ nguyên mọi trường.
   - Xong khi: hai file test mới nằm đúng vị trí mirror `lib/`; test xanh; ARCHITECTURE.md mục 9 cập nhật.
 

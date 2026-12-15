@@ -17,7 +17,7 @@ App một màn hình hiển thị giá của **BTC, ETH, LTC** theo một loại
 | DI | `get_it` (`sl`), composition root ở `injection_container.dart` |
 | HTTP | `package:http`, `http.Client` được inject |
 | Format số | `intl` (`NumberFormat.currency`) |
-| Test | `mocktail`, `bloc_test` — 40 test cho data, domain, cubit, page, formatter |
+| Test | `mocktail`, `bloc_test` — 43 test cho data, domain, cubit, page, widget, formatter |
 
 ## 2. Các layer và hướng phụ thuộc
 
@@ -186,13 +186,13 @@ Response được kiểm tra tường minh (`_decodeObject`, `_coinEntry`) chứ
 | --- | --- | --- |
 | Data source | `coin_rate_remote_data_source_test.dart` | `cryptoList` khớp `coinGeckoIds`, một request cho mọi coin + đúng thứ tự, coin không hỗ trợ, 429, non-200, 6 kiểu response 200 không dùng được, lỗi không lường trước, lỗi mạng, timeout |
 | Model | `coin_rate_model_test.dart` | `fromJson` (cả số nguyên), `toJson` |
+| Mapper | `coin_rate_mapper_test.dart` | `toEntity()` giữ nguyên `crypto`, `currency`, `rate` |
 | Repository | `coin_rate_repository_impl_test.dart` | map entity, `NetworkException` → `NetworkFailure`, `ServerException` → `ServerFailure` |
 | Use case | `get_coin_rates_test.dart` | chuyển tiếp sang repository |
 | Cubit | `coin_rates_cubit_test.dart` | state ban đầu, loading → loaded / error, bỏ kết quả lỗi thời |
 | Formatter | `price_formatter_test.dart` | thập phân, phân cách hàng nghìn, JPY không thập phân, currency trùng ký hiệu vẫn phân biệt được |
 | Page | `price_screen_test.dart` | giá đã format, `?` khi chưa có giá, thanh tiến trình khi loading, nút Refresh (tắt khi loading), Retry trên SnackBar lỗi, không tràn ở 500×400 / 300×300 / 300×200, dropdown sát đáy ở 1280×720. Cubit được mock bằng `MockCubit` |
-
-Chưa có test cho mapper và `CryptoCard`.
+| Widget | `crypto_card_test.dart` | hiện `1 <coin> = <giá>`, giữ nguyên giá placeholder `? EUR` |
 
 ```bash
 fvm flutter test
