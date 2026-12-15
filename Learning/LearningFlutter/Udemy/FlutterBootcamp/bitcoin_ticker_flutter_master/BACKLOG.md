@@ -19,7 +19,7 @@ Cột **Loại** quyết định model: `cơ học` → model nhỏ, `cài đặ
   - Xong khi: `fvm flutter analyze` báo `No issues found`; test xanh; ARCHITECTURE.md cập nhật nếu có dependency mới.
   - Nếu package thay thế không tải được qua proxy: dừng và báo, không tắt lint.
 
-- [ ] **B04 — Siết lint** (3.2) · cài đặt
+- [x] **B04 — Siết lint** (3.2) · cài đặt
   - `analysis_options.yaml`: bật `strict-casts`, `strict-inference`, `strict-raw-types`; thêm rule `prefer_single_quotes`, `always_declare_return_types`, `prefer_final_locals`, `directives_ordering`, `avoid_dynamic_calls`, `unawaited_futures`. **Không** bật `require_trailing_commas`.
   - Sửa code cho hết thông báo, không dùng `// ignore`. Không đổi hành vi.
   - Xong khi: analyze `No issues found`; format không đổi file nào; test xanh.
