@@ -1,5 +1,6 @@
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/cubit/coin_rates_cubit.dart';
+import 'package:bitcoin_ticker/features/coin_rates/presentation/formatters/price_formatter.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -60,9 +61,8 @@ class PriceScreen extends StatelessWidget {
                     children: [
                       for (final crypto in cryptoList)
                         CryptoCard(
-                          rate: _rateOf(state, crypto),
-                          selectedCurrency: state.currency,
                           cryptoCurrency: crypto,
+                          price: _priceOf(state, crypto),
                         ),
                     ],
                   ),
@@ -97,9 +97,11 @@ class PriceScreen extends StatelessWidget {
   void _fetch(BuildContext context, String currency) =>
       context.read<CoinRatesCubit>().fetchRates(currency);
 
-  String _rateOf(CoinRatesState state, String crypto) => switch (state) {
-    CoinRatesLoaded(:final rates) =>
-      rates.firstWhere((rate) => rate.crypto == crypto).rate.round().toString(),
-    _ => '?',
+  String _priceOf(CoinRatesState state, String crypto) => switch (state) {
+    CoinRatesLoaded(:final rates, :final currency) => formatPrice(
+      rates.firstWhere((rate) => rate.crypto == crypto).rate,
+      currency,
+    ),
+    _ => '? ${state.currency}',
   };
 }

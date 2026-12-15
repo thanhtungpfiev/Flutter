@@ -15,7 +15,8 @@ App một màn hình hiển thị giá của **BTC, ETH, LTC** theo một loại
 | Kết quả có lỗi | `fpdart` `Either<Failure, T>` |
 | DI | `get_it` (`sl`), composition root ở `injection_container.dart` |
 | HTTP | `package:http`, `http.Client` được inject |
-| Test | `mocktail`, `bloc_test` — 34 test cho data, domain, cubit, page |
+| Format số | `intl` (`NumberFormat.currency`) |
+| Test | `mocktail`, `bloc_test` — 40 test cho data, domain, cubit, page, formatter |
 
 ## 2. Các layer và hướng phụ thuộc
 
@@ -69,6 +70,7 @@ lib/
     │   └── repositories/coin_rate_repository_impl.dart
     └── presentation/
         ├── cubit/coin_rates_cubit.dart (+ coin_rates_state.dart)
+        ├── formatters/price_formatter.dart  # formatPrice: 46,942.50 USD
         ├── pages/price_screen.dart
         └── widgets/crypto_card.dart
 ```
@@ -104,7 +106,7 @@ sequenceDiagram
 1. Khi app khởi động, `main.dart` tạo Cubit và gọi ngay `fetchRates(defaultCurrency)`.
 2. Data source đổi ticker (`BTC`) sang id của CoinGecko (`bitcoin`) qua map `coinGeckoIds`, rồi gửi **một request duy nhất** cho cả ba coin.
 3. Response được parse theo đúng thứ tự `cryptos`; repository map model → entity bằng extension `toEntity()`.
-4. `PriceScreen` hiển thị giá đã làm tròn; khi chưa có dữ liệu (initial / loading / error) hiển thị `?`. Khi đang tải, `AppBar` có thanh tiến trình và nút Refresh bị tắt.
+4. `PriceScreen` hiển thị giá qua `formatPrice` (`1 BTC = 46,942.50 USD`): giữ số thập phân theo từng loại tiền (JPY, IDR không có), có dấu phân cách hàng nghìn, kết thúc bằng mã ISO thay vì ký hiệu vì nhiều currency trùng ký hiệu (`$`, `¥`, `kr`). Khi chưa có dữ liệu (initial / loading / error) hiển thị `? EUR`. Khi đang tải, `AppBar` có thanh tiến trình và nút Refresh bị tắt.
 
 ## 4. State
 
@@ -185,7 +187,8 @@ Response được kiểm tra tường minh (`_decodeObject`, `_coinEntry`) chứ
 | Repository | `coin_rate_repository_impl_test.dart` | map entity, `NetworkException` → `NetworkFailure`, `ServerException` → `ServerFailure` |
 | Use case | `get_coin_rates_test.dart` | chuyển tiếp sang repository |
 | Cubit | `coin_rates_cubit_test.dart` | state ban đầu, loading → loaded / error, bỏ kết quả lỗi thời |
-| Page | `price_screen_test.dart` | thanh tiến trình khi loading, nút Refresh (tắt khi loading), Retry trên SnackBar lỗi, không tràn ở 500×400 / 300×300 / 300×200, dropdown sát đáy ở 1280×720. Cubit được mock bằng `MockCubit` |
+| Formatter | `price_formatter_test.dart` | thập phân, phân cách hàng nghìn, JPY không thập phân, currency trùng ký hiệu vẫn phân biệt được |
+| Page | `price_screen_test.dart` | giá đã format, `?` khi chưa có giá, thanh tiến trình khi loading, nút Refresh (tắt khi loading), Retry trên SnackBar lỗi, không tràn ở 500×400 / 300×300 / 300×200, dropdown sát đáy ở 1280×720. Cubit được mock bằng `MockCubit` |
 
 Chưa có test cho mapper và `CryptoCard`.
 

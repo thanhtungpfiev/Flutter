@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 class CryptoCard extends StatelessWidget {
   const CryptoCard({
     super.key,
-    required this.rate,
-    required this.selectedCurrency,
     required this.cryptoCurrency,
+    required this.price,
   });
 
-  final String rate;
-  final String selectedCurrency;
   final String cryptoCurrency;
+
+  /// Already formatted, currency included, e.g. `€41,080.00` or `? EUR`.
+  final String price;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +25,7 @@ class CryptoCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 15.0, horizontal: 28.0),
           child: Text(
-            '1 $cryptoCurrency = $rate $selectedCurrency',
+            '1 $cryptoCurrency = $price',
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 20.0, color: Colors.white),
           ),

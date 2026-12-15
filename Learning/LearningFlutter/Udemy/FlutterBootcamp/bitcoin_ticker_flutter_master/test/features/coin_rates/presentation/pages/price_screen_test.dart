@@ -36,6 +36,19 @@ void main() {
     );
   }
 
+  testWidgets('shows each rate as a formatted price', (tester) async {
+    await pumpScreen(tester, const CoinRatesLoaded('EUR', eurRates));
+
+    expect(find.text('1 BTC = 40,000.00 EUR'), findsOneWidget);
+    expect(find.text('1 LTC = 35.00 EUR'), findsOneWidget);
+  });
+
+  testWidgets('shows a placeholder until rates are loaded', (tester) async {
+    await pumpScreen(tester, const CoinRatesLoading('EUR'));
+
+    expect(find.text('1 BTC = ? EUR'), findsOneWidget);
+  });
+
   testWidgets('shows a progress bar while loading', (tester) async {
     await pumpScreen(tester, const CoinRatesLoading('EUR'));
 
