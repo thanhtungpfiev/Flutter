@@ -45,35 +45,47 @@ class PriceScreen extends StatelessWidget {
                 : const SizedBox(height: 4),
           ),
         ),
-        body: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final crypto in cryptoList)
-                  CryptoCard(
-                    rate: _rateOf(state, crypto),
-                    selectedCurrency: state.currency,
-                    cryptoCurrency: crypto,
+        // Fills the window and pins the picker to the bottom when there is
+        // room; scrolls instead of overflowing when the window is shorter.
+        body: CustomScrollView(
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final crypto in cryptoList)
+                        CryptoCard(
+                          rate: _rateOf(state, crypto),
+                          selectedCurrency: state.currency,
+                          cryptoCurrency: crypto,
+                        ),
+                    ],
                   ),
-              ],
-            ),
-            Container(
-              height: 150.0,
-              alignment: Alignment.center,
-              padding: const EdgeInsets.only(bottom: 30.0),
-              color: Colors.lightBlue,
-              child: DropdownButton<String>(
-                value: state.currency,
-                items: [
-                  for (final currency in currenciesList)
-                    DropdownMenuItem(value: currency, child: Text(currency)),
+                  Container(
+                    height: 150.0,
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.only(bottom: 30.0),
+                    color: Colors.lightBlue,
+                    child: DropdownButton<String>(
+                      value: state.currency,
+                      items: [
+                        for (final currency in currenciesList)
+                          DropdownMenuItem(
+                            value: currency,
+                            child: Text(currency),
+                          ),
+                      ],
+                      onChanged: (currency) {
+                        if (currency != null) _fetch(context, currency);
+                      },
+                    ),
+                  ),
                 ],
-                onChanged: (currency) {
-                  if (currency != null) _fetch(context, currency);
-                },
               ),
             ),
           ],

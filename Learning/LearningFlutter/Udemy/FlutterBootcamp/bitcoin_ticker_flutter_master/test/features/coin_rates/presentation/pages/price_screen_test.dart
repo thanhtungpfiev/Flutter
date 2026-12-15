@@ -66,6 +66,51 @@ void main() {
     verifyNever(() => cubit.fetchRates(any()));
   });
 
+  group('window size', () {
+    void resizeWindow(WidgetTester tester, double width, double height) {
+      tester.view
+        ..physicalSize = Size(width, height)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+    }
+
+    final currencyPicker = find.byType(DropdownButton<String>);
+
+    for (final (width, height) in [
+      (500.0, 400.0),
+      (300.0, 300.0),
+      (300.0, 200.0),
+    ]) {
+      testWidgets(
+        '${width.toInt()}x${height.toInt()}: no overflow, picker reachable',
+        (tester) async {
+          resizeWindow(tester, width, height);
+
+          // A RenderFlex overflow is reported as a test failure by itself.
+          await pumpScreen(tester, const CoinRatesLoaded('EUR', eurRates));
+          await tester.scrollUntilVisible(currencyPicker, 50);
+          await tester.pumpAndSettle();
+
+          expect(currencyPicker.hitTestable(), findsOneWidget);
+        },
+      );
+    }
+
+    testWidgets('1280x720: keeps the picker pinned to the bottom', (
+      tester,
+    ) async {
+      resizeWindow(tester, 1280, 720);
+
+      await pumpScreen(tester, const CoinRatesLoaded('EUR', eurRates));
+
+      final pickerBar = find.ancestor(
+        of: currencyPicker,
+        matching: find.byType(Container),
+      );
+      expect(tester.getBottomLeft(pickerBar.first).dy, 720);
+    });
+  });
+
   testWidgets('offers Retry on the error SnackBar', (tester) async {
     whenListen(
       cubit,

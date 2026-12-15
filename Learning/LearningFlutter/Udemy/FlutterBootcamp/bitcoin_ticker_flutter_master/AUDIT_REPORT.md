@@ -39,7 +39,7 @@ Thứ tự sửa đề xuất (mỗi bước một commit):
 1. ~~4.2, kèm sửa test `wraps unexpected response bodies…` (7.2) đang khẳng định hành vi sai (`statusCode: '500'`).~~ **Đã sửa**: response không dùng được → `Unexpected response from CoinGecko`, không status; 6 test thay cho test cũ, phủ luôn hai case còn thiếu của 7.2 (currency không hỗ trợ, body không phải JSON).
 2. ~~4.4.~~ **Đã sửa**: Cubit dùng `Failure.message`; bỏ getter `errorMessage`, `statusCode` chỉ còn để debug.
 3. ~~1.4.~~ **Đã sửa**: test `knows the CoinGecko id of every coin the app shows` kiểm tra `cryptoList` ⊆ `coinGeckoIds`. Giữ `ServerException` trong `_coinIdOf` (không đổi sang `StateError`): khối `catch` chung sẽ gói `StateError` thành message chung, mất tên coin; mà lệch danh sách giờ đã bị test bắt từ trước khi chạy app.
-4. ~~6.1~~ → 6.2 → 6.3. 6.1 **đã sửa**: `LinearProgressIndicator` dưới `AppBar` khi loading, nút Refresh trên `AppBar` (tắt khi loading), `SnackBarAction('Retry')` trên SnackBar lỗi; có widget test, nên 7.1 chỉ còn thiếu test cho `CryptoCard` và mapper.
+4. ~~6.1~~ → ~~6.2~~ → 6.3. 6.2 **đã sửa**: body là `CustomScrollView` + `SliverFillRemaining(hasScrollBody: false)` — cuộn được khi cửa sổ thấp, vẫn giữ dropdown sát đáy khi đủ cao; widget test ở 500×400, 300×300, 300×200 và 1280×720. 6.1 **đã sửa**: `LinearProgressIndicator` dưới `AppBar` khi loading, nút Refresh trên `AppBar` (tắt khi loading), `SnackBarAction('Retry')` trên SnackBar lỗi; có widget test, nên 7.1 chỉ còn thiếu test cho `CryptoCard` và mapper.
 5. 7.1, phần còn lại của 7.2.
 6. Các mục Low; 3.2 (phần deprecated) làm cùng lúc với 8.2.
 

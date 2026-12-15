@@ -15,7 +15,7 @@ App một màn hình hiển thị giá của **BTC, ETH, LTC** theo một loại
 | Kết quả có lỗi | `fpdart` `Either<Failure, T>` |
 | DI | `get_it` (`sl`), composition root ở `injection_container.dart` |
 | HTTP | `package:http`, `http.Client` được inject |
-| Test | `mocktail`, `bloc_test` — 30 test cho data, domain, cubit, page |
+| Test | `mocktail`, `bloc_test` — 34 test cho data, domain, cubit, page |
 
 ## 2. Các layer và hướng phụ thuộc
 
@@ -122,6 +122,7 @@ stateDiagram-v2
 - **Chặn kết quả lỗi thời**: sau `await`, Cubit bỏ kết quả nếu đã `close` hoặc nếu `state.currency` khác currency của request. Đổi USD → EUR nhanh thì response USD về muộn không ghi đè EUR.
 - `CoinRatesError` được hiển thị bằng `SnackBar` có nút **Retry** (trong `listener` của `BlocConsumer`), không thay thế layout. Retry và nút **Refresh** trên `AppBar` đều gọi lại `fetchRates` với currency đang chọn.
 - `BlocConsumer` bọc cả `Scaffold`, để `AppBar` (thanh tiến trình, nút Refresh) cũng đọc được state.
+- Body là `CustomScrollView` + `SliverFillRemaining(hasScrollBody: false)`: cửa sổ đủ cao thì dropdown nằm sát đáy như thiết kế gốc; cửa sổ thấp hơn nội dung thì cả màn hình cuộn được thay vì tràn.
 
 ## 5. Xử lý lỗi
 
@@ -184,7 +185,7 @@ Response được kiểm tra tường minh (`_decodeObject`, `_coinEntry`) chứ
 | Repository | `coin_rate_repository_impl_test.dart` | map entity, `NetworkException` → `NetworkFailure`, `ServerException` → `ServerFailure` |
 | Use case | `get_coin_rates_test.dart` | chuyển tiếp sang repository |
 | Cubit | `coin_rates_cubit_test.dart` | state ban đầu, loading → loaded / error, bỏ kết quả lỗi thời |
-| Page | `price_screen_test.dart` | thanh tiến trình khi loading, nút Refresh (tắt khi loading), Retry trên SnackBar lỗi. Cubit được mock bằng `MockCubit` |
+| Page | `price_screen_test.dart` | thanh tiến trình khi loading, nút Refresh (tắt khi loading), Retry trên SnackBar lỗi, không tràn ở 500×400 / 300×300 / 300×200, dropdown sát đáy ở 1280×720. Cubit được mock bằng `MockCubit` |
 
 Chưa có test cho mapper và `CryptoCard`.
 
