@@ -9,17 +9,43 @@ class PriceScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('🤑 Coin Ticker')),
-      body: BlocConsumer<CoinRatesCubit, CoinRatesState>(
-        listener: (context, state) {
-          if (state case CoinRatesError(:final message)) {
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(SnackBar(content: Text(message)));
-          }
-        },
-        builder: (context, state) => Column(
+    return BlocConsumer<CoinRatesCubit, CoinRatesState>(
+      listener: (context, state) {
+        if (state case CoinRatesError(:final currency, :final message)) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                content: Text(message),
+                action: SnackBarAction(
+                  label: 'Retry',
+                  onPressed: () => _fetch(context, currency),
+                ),
+              ),
+            );
+        }
+      },
+      builder: (context, state) => Scaffold(
+        appBar: AppBar(
+          title: const Text('🤑 Coin Ticker'),
+          actions: [
+            IconButton(
+              tooltip: 'Refresh',
+              icon: const Icon(Icons.refresh),
+              onPressed: state is CoinRatesLoading
+                  ? null
+                  : () => _fetch(context, state.currency),
+            ),
+          ],
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(4),
+            // Keeps the AppBar height fixed whether or not the bar shows.
+            child: state is CoinRatesLoading
+                ? const LinearProgressIndicator()
+                : const SizedBox(height: 4),
+          ),
+        ),
+        body: Column(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -46,9 +72,7 @@ class PriceScreen extends StatelessWidget {
                     DropdownMenuItem(value: currency, child: Text(currency)),
                 ],
                 onChanged: (currency) {
-                  if (currency != null) {
-                    context.read<CoinRatesCubit>().fetchRates(currency);
-                  }
+                  if (currency != null) _fetch(context, currency);
                 },
               ),
             ),
@@ -57,6 +81,9 @@ class PriceScreen extends StatelessWidget {
       ),
     );
   }
+
+  void _fetch(BuildContext context, String currency) =>
+      context.read<CoinRatesCubit>().fetchRates(currency);
 
   String _rateOf(CoinRatesState state, String crypto) => switch (state) {
     CoinRatesLoaded(:final rates) =>

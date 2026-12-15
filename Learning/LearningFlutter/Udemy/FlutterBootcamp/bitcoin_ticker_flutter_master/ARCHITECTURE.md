@@ -15,7 +15,7 @@ App một màn hình hiển thị giá của **BTC, ETH, LTC** theo một loại
 | Kết quả có lỗi | `fpdart` `Either<Failure, T>` |
 | DI | `get_it` (`sl`), composition root ở `injection_container.dart` |
 | HTTP | `package:http`, `http.Client` được inject |
-| Test | `mocktail`, `bloc_test` — 25 test cho data, domain, cubit |
+| Test | `mocktail`, `bloc_test` — 30 test cho data, domain, cubit, page |
 
 ## 2. Các layer và hướng phụ thuộc
 
@@ -104,7 +104,7 @@ sequenceDiagram
 1. Khi app khởi động, `main.dart` tạo Cubit và gọi ngay `fetchRates(defaultCurrency)`.
 2. Data source đổi ticker (`BTC`) sang id của CoinGecko (`bitcoin`) qua map `coinGeckoIds`, rồi gửi **một request duy nhất** cho cả ba coin.
 3. Response được parse theo đúng thứ tự `cryptos`; repository map model → entity bằng extension `toEntity()`.
-4. `PriceScreen` hiển thị giá đã làm tròn; khi chưa có dữ liệu (initial / loading / error) hiển thị `?`.
+4. `PriceScreen` hiển thị giá đã làm tròn; khi chưa có dữ liệu (initial / loading / error) hiển thị `?`. Khi đang tải, `AppBar` có thanh tiến trình và nút Refresh bị tắt.
 
 ## 4. State
 
@@ -120,7 +120,8 @@ stateDiagram-v2
 
 - Mọi state mang `currency` đang chọn, nên dropdown luôn hiển thị đúng giá trị kể cả khi lỗi.
 - **Chặn kết quả lỗi thời**: sau `await`, Cubit bỏ kết quả nếu đã `close` hoặc nếu `state.currency` khác currency của request. Đổi USD → EUR nhanh thì response USD về muộn không ghi đè EUR.
-- `CoinRatesError` được hiển thị bằng `SnackBar` (trong `listener` của `BlocConsumer`), không thay thế layout.
+- `CoinRatesError` được hiển thị bằng `SnackBar` có nút **Retry** (trong `listener` của `BlocConsumer`), không thay thế layout. Retry và nút **Refresh** trên `AppBar` đều gọi lại `fetchRates` với currency đang chọn.
+- `BlocConsumer` bọc cả `Scaffold`, để `AppBar` (thanh tiến trình, nút Refresh) cũng đọc được state.
 
 ## 5. Xử lý lỗi
 
@@ -183,8 +184,9 @@ Response được kiểm tra tường minh (`_decodeObject`, `_coinEntry`) chứ
 | Repository | `coin_rate_repository_impl_test.dart` | map entity, `NetworkException` → `NetworkFailure`, `ServerException` → `ServerFailure` |
 | Use case | `get_coin_rates_test.dart` | chuyển tiếp sang repository |
 | Cubit | `coin_rates_cubit_test.dart` | state ban đầu, loading → loaded / error, bỏ kết quả lỗi thời |
+| Page | `price_screen_test.dart` | thanh tiến trình khi loading, nút Refresh (tắt khi loading), Retry trên SnackBar lỗi. Cubit được mock bằng `MockCubit` |
 
-Chưa có test cho mapper và widget (`PriceScreen`, `CryptoCard`).
+Chưa có test cho mapper và `CryptoCard`.
 
 ```bash
 fvm flutter test
