@@ -47,6 +47,7 @@ Mục đích: bắt lỗi ở chỗ nối giữa các lớp mà unit test không
 - Dựng app bằng đúng `init()` của `injection_container.dart`, rồi ghi đè các biên ngoài bằng bản giả (`MockClient`, kho lưu trữ trong bộ nhớ). Gọi `sl.reset()` trong `tearDown`.
 - Mỗi luồng chính một bài, viết theo hành động của người dùng: mở app thấy giá → đổi loại tiền → API lỗi thì thấy message và Retry → Retry thành công thì thấy giá.
 - Không gọi mạng thật, không đọc ghi đĩa thật, không chờ thời gian thật.
+- Với tính năng mới, tầng này do agent `tester` viết, không phải người cài đặt: đi từ tiêu chí chấp nhận trong REQUIREMENTS, không đọc bản thiết kế và unit test. Mỗi tiêu chí chấp nhận có ít nhất một bài; tên nhóm mang mã yêu cầu (`group('F7 cached prices', ...)`).
 
 ## 5. End-to-end (`integration_test/`)
 

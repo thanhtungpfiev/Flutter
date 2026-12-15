@@ -1,6 +1,6 @@
 ---
 name: release
-description: Chuẩn bị một bản phát hành Windows của bitcoin_ticker - cổng chất lượng, đồng bộ tài liệu, audit, test end-to-end, build release, nén zip vào dist/, rồi đưa checklist sanity cho người dùng; gắn tag sau khi người dùng báo sanity đạt. Giai đoạn 6-11 của docs/WORKFLOW.md.
+description: Chuẩn bị một bản phát hành Windows của bitcoin_ticker - cổng chất lượng, đồng bộ tài liệu, audit, test end-to-end, build release, nén zip vào dist/, rồi đưa checklist sanity cho người dùng; gắn tag sau khi người dùng báo sanity đạt. Giai đoạn 7-12 của docs/WORKFLOW.md.
 argument-hint: "[phiên bản, ví dụ 1.1.0] hoặc: tag"
 disable-model-invocation: true
 ---

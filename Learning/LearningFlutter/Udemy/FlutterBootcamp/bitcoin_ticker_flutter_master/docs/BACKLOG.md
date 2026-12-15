@@ -2,7 +2,7 @@
 
 Làm từ trên xuống, mỗi mục một commit. Quy tắc làm việc ở [CLAUDE.md](../CLAUDE.md), yêu cầu ở [REQUIREMENTS.md](REQUIREMENTS.md). Mã trong ngoặc là mục tương ứng của [AUDIT_REPORT.md](AUDIT_REPORT.md).
 
-Nhãn loại việc quyết định agent: `cơ học` → `chore`, `cài đặt` → `implementer`, `thiết kế + cài đặt` → `designer` (và `architect` khi đụng cấu trúc chung) rồi `implementer`. Mọi mục có code đều qua `reviewer`. Luồng đầy đủ ở [WORKFLOW.md](WORKFLOW.md); lệnh là `/next-item`.
+Nhãn loại việc quyết định agent: `cơ học` → `chore`, `cài đặt` → `implementer`, `thiết kế + cài đặt` → `designer` (và `architect` khi đụng cấu trúc chung), `implementer`, rồi `tester`. Mọi mục có code đều qua `reviewer`. Luồng đầy đủ ở [WORKFLOW.md](WORKFLOW.md); lệnh là `/next-item`.
 
 ## Giai đoạn 1 — Đóng audit và dựng cổng chất lượng
 
@@ -46,6 +46,7 @@ Làm trước giai đoạn 2, để mọi tính năng mới đi qua đủ các t
 
 - [ ] **B13 — Integration test trong `flutter test`** · cài đặt
   - `test/integration/price_flow_test.dart`: dựng app bằng `init()` thật của `injection_container.dart`, chỉ thay `http.Client` bằng `MockClient`; `sl.reset()` trong `tearDown`.
+  - Mục này dựng khung và phủ F1–F5 đã có; từ B08 trở đi agent `tester` thêm bài cho từng tính năng mới.
   - Các luồng: mở app thấy giá USD; đổi loại tiền thấy giá mới; API trả 429 thì thấy `Too many requests, try again in a minute` và nút Retry; bấm Retry khi API đã ổn thì thấy giá.
   - Nếu `init()` chưa cho phép thay `http.Client`: sửa tối thiểu để thay được (ví dụ đăng ký đè sau `init()`), không đổi hành vi lúc chạy thật.
   - Xong khi: bài test xanh và đã thấy nó đỏ khi cố ý đăng ký sai một dependency; cổng xanh; ARCHITECTURE.md mục 9 có dòng Integration; TESTING.md bỏ câu "chưa có" cho tầng này.

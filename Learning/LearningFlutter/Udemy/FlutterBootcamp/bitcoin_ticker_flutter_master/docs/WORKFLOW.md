@@ -13,13 +13,14 @@ Người dùng tham gia ở **hai cổng**: duyệt yêu cầu ở đầu và ch
 | Kiến trúc sư | Agent `architect` | Cấu trúc chung, tech stack, quyết định xuyên suốt nhiều mục | ARCHITECTURE, CONVENTIONS |
 | Thiết kế | Agent `designer` | Cách cài đặt một mục backlog | `design/` |
 | Lập trình | Agent `implementer`, `chore` | Code, test, tài liệu của chính thay đổi đó | code, `test/`, CHANGELOG (mục "Chưa phát hành") |
+| Kiểm thử | Agent `tester` | Viết integration test từ yêu cầu, độc lập với người cài đặt | `test/integration/`, `integration_test/` |
 | Review | Agent `reviewer` | Soát **một commit** so với yêu cầu và thiết kế | — (chỉ đọc) |
 | Tài liệu | Agent `doc-writer` | Soát **mọi tài liệu** so với code, sửa chỗ lệch | USER_MANUAL, README, phần số liệu của ARCHITECTURE |
 | Audit | Agent `auditor` (`/audit`) | Soát **cả project** theo checklist | AUDIT_REPORT |
 | Sửa bug | Phiên chính (`/fix-bug`) | Tái hiện, tìm nguyên nhân gốc, rút bài học | `bugs/`, LESSONS |
 | Phát hành | Phiên chính (`/release`) | Đi qua các cổng cuối, đóng gói, gắn tag | CHANGELOG (mục phiên bản) |
 
-Ba vai trò soát lỗi khác nhau về phạm vi và nhịp: review theo từng commit, tài liệu và audit theo từng bản phát hành. Người soát không bao giờ là phiên đã viết ra thứ đang được soát.
+Bốn vai trò soát lỗi khác nhau về phạm vi và nhịp: kiểm thử theo từng tính năng, review theo từng commit, tài liệu và audit theo từng bản phát hành. Người soát không bao giờ là phiên đã viết ra thứ đang được soát.
 
 ## 2. Các giai đoạn
 
@@ -31,20 +32,21 @@ Ba vai trò soát lỗi khác nhau về phạm vi và nhịp: review theo từng
 | 2 | Kiến trúc | `architect` — chỉ khi thay đổi đụng cấu trúc chung | Quyết định ghi trong [ARCHITECTURE.md](ARCHITECTURE.md) mục Quyết định thiết kế | Không mâu thuẫn yêu cầu phi chức năng |
 | 3 | Thiết kế | `designer` | Bản thiết kế trong [design/](design/README.md) | Không vi phạm ARCHITECTURE và [CONVENTIONS.md](CONVENTIONS.md) |
 | 4 | Code | `implementer` hoặc `chore` | Code + test + tài liệu, một commit | `bash tool/check.sh` xanh (hook chặn commit nếu đỏ) |
-| 5 | Review | `reviewer` | Danh sách phát hiện | Không còn High hoặc Medium |
+| 5 | Kiểm thử độc lập | `tester` — chỉ cho mục `thiết kế + cài đặt` | Integration test viết từ tiêu chí chấp nhận, một commit | Mọi tiêu chí có test xanh |
+| 6 | Review | `reviewer` | Danh sách phát hiện | Không còn High hoặc Medium |
 
 ### Theo từng bản phát hành (`/release`)
 
 | # | Giai đoạn | Vai trò | Đầu ra | Cổng để đi tiếp |
 | --- | --- | --- | --- | --- |
-| 6 | Đồng bộ tài liệu | `doc-writer` | Tài liệu khớp code; commit nếu có chỗ lệch | Báo `KHỚP` hoặc đã sửa hết |
-| 7 | Audit | `auditor` | [AUDIT_REPORT.md](AUDIT_REPORT.md) mới; phát hiện thành mục backlog | Không còn High hoặc Medium |
-| 8 | Test end-to-end | Tự động | Kết quả `integration_test` trên Windows | Xanh |
-| 9 | Build | Tự động | `dist/bitcoin_ticker-<phiên bản>-windows.zip` kèm USER_MANUAL và CHANGELOG | Build thành công |
-| 10 | Sanity | **Người dùng** | [SANITY_TEST.md](SANITY_TEST.md) đã tick, một dòng trong bảng kết quả | **Người dùng chấp nhận** |
-| 11 | Phát hành | Phiên chính | Commit phiên bản, tag `bitcoin_ticker-v<phiên bản>` | — |
+| 7 | Đồng bộ tài liệu | `doc-writer` | Tài liệu khớp code; commit nếu có chỗ lệch | Báo `KHỚP` hoặc đã sửa hết |
+| 8 | Audit | `auditor` | [AUDIT_REPORT.md](AUDIT_REPORT.md) mới; phát hiện thành mục backlog | Không còn High hoặc Medium |
+| 9 | Test end-to-end | Tự động | Kết quả `integration_test` trên Windows | Xanh |
+| 10 | Build | Tự động | `dist/bitcoin_ticker-<phiên bản>-windows.zip` kèm USER_MANUAL và CHANGELOG | Build thành công |
+| 11 | Sanity | **Người dùng** | [SANITY_TEST.md](SANITY_TEST.md) đã tick, một dòng trong bảng kết quả | **Người dùng chấp nhận** |
+| 12 | Phát hành | Phiên chính | Commit phiên bản, tag `bitcoin_ticker-v<phiên bản>` | — |
 
-Bản chỉ sửa lỗi (tăng số cuối của phiên bản) được bỏ qua giai đoạn 7 nếu lần audit gần nhất chưa quá một bản phát hành.
+Bản chỉ sửa lỗi (tăng số cuối của phiên bản) được bỏ qua giai đoạn 8 nếu lần audit gần nhất chưa quá một bản phát hành.
 
 ## 3. Chi tiết
 
@@ -82,25 +84,32 @@ Mỗi quyết định để lại một dòng trong bảng Quyết định thi�
 - Thay đổi người dùng nhìn thấy được: thêm một dòng vào mục "Chưa phát hành" của [CHANGELOG.md](CHANGELOG.md) và sửa [USER_MANUAL.md](USER_MANUAL.md) cho khớp.
 - Bị chặn thì dừng và báo, không commit dở, không nới tiêu chí.
 
-### 3.5 Review
+### 3.5 Kiểm thử độc lập
+
+- Người cài đặt viết cả code lẫn unit test; hiểu sai một tiêu chí thì cả hai sai cùng hướng và cổng vẫn xanh. `tester` viết integration test từ REQUIREMENTS, **không đọc** bản thiết kế, unit test hay thân hàm của code mới.
+- Chỉ chạy cho tính năng mới (mục `thiết kế + cài đặt`). Việc cơ học, sửa nhỏ và sửa bug không qua giai đoạn này.
+- `tester` không sửa `lib/`. Test đỏ vì code sai thì quay lại giai đoạn 4; vì yêu cầu mơ hồ thì quay lại giai đoạn 1 để người dùng làm rõ.
+- Quy tắc viết ở [TESTING.md](TESTING.md) mục 4 đến 6.
+
+### 3.6 Review
 
 - Soát theo thứ tự: đúng yêu cầu chưa → có lỗi logic không → test có kiểm hành vi thật không → có vi phạm kiến trúc, quy ước không → có thừa không → tài liệu có khớp không.
 - Mức độ dùng thang của [AUDIT_CHECKLIST.md](AUDIT_CHECKLIST.md). High và Medium phải sửa (commit riêng `... Address review of <mục>`), Low ghi vào BACKLOG nếu đáng làm.
 
-### 3.6 Đồng bộ tài liệu
+### 3.7 Đồng bộ tài liệu
 
 - Người viết code cập nhật tài liệu của thay đổi mình làm; `doc-writer` bắt chỗ sót và chỗ lệch dần qua nhiều commit.
 - Chuẩn là code và REQUIREMENTS. Tài liệu lệch thì sửa tài liệu; code lệch REQUIREMENTS là bug, không sửa tài liệu cho khớp bug.
 - `doc-writer` không sửa REQUIREMENTS, AUDIT_REPORT, LESSONS và các quyết định trong ARCHITECTURE.
 
-### 3.7 Audit
+### 3.8 Audit
 
 - Theo [AUDIT_CHECKLIST.md](AUDIT_CHECKLIST.md), đi qua mọi mục, mỗi mục một dòng trong báo cáo.
 - Tìm thứ chỉ lộ ra khi nhìn cả project: lệch dần khỏi kiến trúc, quy ước áp không đều, yêu cầu thiếu test hoặc thiếu bước sanity, bài học đã hết đúng.
-- Phát hiện High và Medium thành mục backlog và đi lại qua giai đoạn 3–5. Còn High hoặc Medium thì chưa phát hành.
+- Phát hiện High và Medium thành mục backlog và đi lại qua giai đoạn 3–6. Còn High hoặc Medium thì chưa phát hành.
 - Cổng chất lượng không phải audit: `tool/check.sh` chỉ đo format, lint, test và độ phủ.
 
-### 3.8 Test, build, sanity, phát hành
+### 3.9 Test, build, sanity, phát hành
 
 - `/release` chạy lần lượt: cổng chất lượng → đồng bộ tài liệu → audit → end-to-end → tăng `version` trong `pubspec.yaml` và chuyển mục "Chưa phát hành" của CHANGELOG thành phiên bản mới → build → nén zip → dừng chờ người dùng.
 - Người dùng đọc mục của phiên bản trong CHANGELOG, rồi chạy SANITY_TEST trên bản trong `dist/`, không phải bản debug.
@@ -125,7 +134,7 @@ Dùng `/fix-bug`. Chi tiết và mẫu ghi chép ở [bugs/README.md](bugs/READM
 | Chốt yêu cầu, điều phối, điều tra bug khó | Model của phiên chính | — |
 | Kiến trúc, thiết kế | Opus, effort `xhigh` | `architect`, `designer` |
 | Review, audit | Opus, effort `high` | `reviewer`, `auditor` |
-| Viết code và test theo thiết kế đã có | Opus, effort `medium` | `implementer` |
+| Viết code và test theo thiết kế đã có; kiểm thử độc lập | Opus, effort `medium` | `implementer`, `tester` |
 | Đồng bộ tài liệu | Opus, effort `low` | `doc-writer` |
 | Đổi tên, chuyển file, tăng phiên bản | Haiku | `chore` |
 
@@ -145,7 +154,7 @@ Một mục backlog xong khi đủ cả năm điều:
 
 1. Mọi tiêu chí "Xong khi" của mục đều đạt, có lệnh và kết quả làm bằng chứng.
 2. `bash tool/check.sh` xanh.
-3. Review không còn phát hiện High hoặc Medium.
+3. Với tính năng mới: mọi tiêu chí chấp nhận có integration test xanh do `tester` viết. Review không còn phát hiện High hoặc Medium.
 4. Tài liệu bị ảnh hưởng đã cập nhật trong cùng commit, kể cả CHANGELOG và USER_MANUAL khi người dùng thấy được thay đổi.
 5. Mục đã được tick trong BACKLOG.md.
 
