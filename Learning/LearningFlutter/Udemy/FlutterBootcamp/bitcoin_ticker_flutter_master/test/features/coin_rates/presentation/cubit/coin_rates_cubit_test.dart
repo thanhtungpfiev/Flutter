@@ -48,7 +48,7 @@ void main() {
   );
 
   blocTest<CoinRatesCubit, CoinRatesState>(
-    'emits [Loading, Error] with the failure message when fetching fails',
+    'emits [Loading, Error] with the failure message, without the status code',
     build: buildCubit,
     setUp: () => when(() => getCoinRates(any())).thenAnswer(
       (_) async => const Left(
@@ -58,7 +58,7 @@ void main() {
     act: (cubit) => cubit.fetchRates('EUR'),
     expect: () => const [
       CoinRatesLoading('EUR'),
-      CoinRatesError('EUR', '429 Error: Too many requests'),
+      CoinRatesError('EUR', 'Too many requests'),
     ],
   );
 

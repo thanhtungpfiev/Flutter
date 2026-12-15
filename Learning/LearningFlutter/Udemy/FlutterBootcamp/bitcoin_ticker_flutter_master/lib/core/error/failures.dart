@@ -4,11 +4,11 @@ import 'package:equatable/equatable.dart';
 sealed class Failure extends Equatable {
   const Failure({required this.message, this.statusCode});
 
+  /// Shown to the user as is.
   final String message;
-  final String? statusCode;
 
-  String get errorMessage =>
-      statusCode == null ? message : '$statusCode Error: $message';
+  /// HTTP status, for debugging only; never part of the user-facing text.
+  final String? statusCode;
 
   @override
   List<Object?> get props => [message, statusCode];

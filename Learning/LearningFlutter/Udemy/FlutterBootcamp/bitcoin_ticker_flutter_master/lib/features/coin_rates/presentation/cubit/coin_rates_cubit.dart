@@ -22,7 +22,7 @@ class CoinRatesCubit extends Cubit<CoinRatesState> {
     if (isClosed || state.currency != currency) return;
     emit(
       result.fold(
-        (failure) => CoinRatesError(currency, failure.errorMessage),
+        (failure) => CoinRatesError(currency, failure.message),
         (rates) => CoinRatesLoaded(currency, rates),
       ),
     );

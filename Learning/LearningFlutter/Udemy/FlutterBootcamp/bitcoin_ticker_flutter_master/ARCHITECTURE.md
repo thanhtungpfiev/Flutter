@@ -124,19 +124,19 @@ stateDiagram-v2
 
 ## 5. Xử lý lỗi
 
-Data source ném exception; repository bắt và đổi thành `Failure`; Cubit đổi `Failure.errorMessage` thành `CoinRatesError`.
+Data source ném exception; repository bắt và đổi thành `Failure`; Cubit đưa `Failure.message` vào `CoinRatesError`. `Failure.statusCode` chỉ để debug, không bao giờ xuất hiện trong message cho người dùng.
 
 | Tình huống | Data source ném | Repository trả | Message hiển thị |
 | --- | --- | --- | --- |
-| HTTP 429 | `ServerException('429')` | `ServerFailure` | `429 Error: Too many requests, try again in a minute` |
-| HTTP ≠ 200 khác | `ServerException(code)` | `ServerFailure` | `<code> Error: Failed to load coin rates` |
+| HTTP 429 | `ServerException('429')` | `ServerFailure` | `Too many requests, try again in a minute` |
+| HTTP ≠ 200 khác | `ServerException(code)` | `ServerFailure` | `Failed to load coin rates` |
 | `ClientException`, `SocketException` | `NetworkException` | `NetworkFailure` | `No internet connection` |
 | Quá timeout (30s) | `NetworkException` | `NetworkFailure` | `Request timed out` |
 | Coin không có trong `coinGeckoIds` | `ServerException` (không status) | `ServerFailure` | `Unsupported coin: …` |
 | Response 200 nhưng không dùng được (không phải JSON, thiếu coin, thiếu currency, giá không phải số) | `ServerException` (không status) | `ServerFailure` | `Unexpected response from CoinGecko` |
 | Lỗi không lường trước (bug) | `ServerException` (không status) | `ServerFailure` | `Failed to load coin rates` |
 
-Response được kiểm tra tường minh (`_decodeObject`, `_coinEntry`) chứ không dựa vào ép kiểu `as`. Khối `catch` chung cuối cùng chỉ là lớp chặn an toàn: nó giữ cho Cubit không kẹt ở Loading và không đưa chi tiết lỗi ra UI. Đổi lại, bug ở đây không hiện trong console; khi thấy `Failed to load coin rates` với status 200, hãy debug data source.
+Response được kiểm tra tường minh (`_decodeObject`, `_coinEntry`) chứ không dựa vào ép kiểu `as`. Khối `catch` chung cuối cùng chỉ là lớp chặn an toàn: nó giữ cho Cubit không kẹt ở Loading và không đưa chi tiết lỗi ra UI. Đổi lại, bug ở đây không hiện trong console. Người dùng thấy cùng một câu `Failed to load coin rates` cho cả HTTP lỗi lẫn bug; khi debug, phân biệt bằng `Failure.statusCode`: có giá trị là lỗi HTTP, `null` là bug trong data source.
 
 ## 6. Dependency injection
 
