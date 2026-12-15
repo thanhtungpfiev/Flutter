@@ -4,6 +4,8 @@ Làm từ trên xuống, mỗi mục một commit. Quy tắc làm việc ở [CL
 
 Nhãn loại việc quyết định agent: `cơ học` → `chore`, `cài đặt` → `implementer`, `thiết kế + cài đặt` → `designer` (và `architect` khi đụng cấu trúc chung), `implementer`, rồi `tester`. Mọi mục có code đều qua `reviewer`. Luồng đầy đủ ở [WORKFLOW.md](WORKFLOW.md); lệnh là `/next-item`.
 
+Mục có nhãn **người dùng** là việc chỉ người dùng làm được; agent không tick thay và `/next-item` dừng lại khi gặp. Mỗi bản phát hành là một mục riêng, có dòng sanity test của người dùng.
+
 ## Giai đoạn 1 — Đóng audit và dựng cổng chất lượng
 
 - [x] **B01 — Ghim phiên bản Flutter** (8.2) · cơ học
@@ -40,6 +42,17 @@ Nhãn loại việc quyết định agent: `cơ học` → `chore`, `cài đặt
   - AUDIT_CHECKLIST.md: thêm quyết định giữ `RON` vào mục "Quyết định có chủ đích"; ngưỡng coverage ở 7.3 đổi thành 90% và trỏ tới `tool/check.sh`.
   - Xong khi: không còn mục `Issue` nào chưa có trạng thái cuối trong AUDIT_REPORT.md; `bash tool/check.sh` xanh.
 
+## Phát hành 1.0.0
+
+Bản đầu tiên, gồm F1–F5. Không chặn giai đoạn 1b: B13–B15 làm song song được, nhưng phải xong mục này trước khi phát hành 1.1.0.
+
+- [ ] **B16 — Phát hành 1.0.0**
+  - [x] Cổng chất lượng xanh; audit đã đóng (xem [AUDIT_REPORT.md](AUDIT_REPORT.md)).
+  - [x] [USER_MANUAL.md](USER_MANUAL.md) và mục 1.0.0 của [CHANGELOG.md](CHANGELOG.md).
+  - [x] Build và đóng gói: `dist/bitcoin_ticker-1.0.0-windows.zip` (build tay, vì `tool/release.sh` chưa có).
+  - [ ] **người dùng** — Chạy bước 1–10 của [SANITY_TEST.md](SANITY_TEST.md) trên bản giải nén từ file zip, rồi báo đạt hoặc bước nào hỏng.
+  - [ ] Sanity đạt: `/release tag` ghi kết quả, điền ngày vào CHANGELOG, gắn tag `bitcoin_ticker-v1.0.0`. Không đạt: `/fix-bug <số bước>`, build lại.
+
 ## Giai đoạn 1b — Hạ tầng kiểm thử và phát hành
 
 Làm trước giai đoạn 2, để mọi tính năng mới đi qua đủ các tầng test của [TESTING.md](TESTING.md).
@@ -69,7 +82,9 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
 - [ ] **B09 — F7: Hiện giá đã lưu** · thiết kế + cài đặt
 - [ ] **B10 — F8: Tự làm mới mỗi 60 giây** · thiết kế + cài đặt · cần architect (lần đầu có tác vụ định kỳ)
 - [ ] **B11 — Phát hành 1.1.0** · `/release 1.1.0`
-  - Gồm đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build, rồi người dùng chạy sanity test.
+  - [ ] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
+  - [ ] **người dùng** — Chạy toàn bộ [SANITY_TEST.md](SANITY_TEST.md) (lúc đó gồm cả bước 11–17 của F6–F8) trên bản giải nén từ file zip.
+  - [ ] Sanity đạt: `/release tag`.
 - [ ] **B12 — Rút template cho các app khác vào `docs/` ở gốc repo (song ngữ)** · thiết kế
   - Gồm bộ tài liệu trong `docs/`, `CLAUDE.md`, `tool/check*`, và `.claude/` (agent, skill, hook) đã được dùng thật qua ít nhất một bản phát hành.
 

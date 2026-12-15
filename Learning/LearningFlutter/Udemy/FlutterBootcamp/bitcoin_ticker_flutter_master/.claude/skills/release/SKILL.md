@@ -24,7 +24,7 @@ Lệnh này có hai lượt. Lượt một tạo bản build và dừng lại ch
 ## Lượt một: tạo bản build
 
 1. **Xác định phiên bản.** Dùng phiên bản được truyền vào. Nếu không có: đề xuất theo thay đổi kể từ tag gần nhất (tính năng mới tăng số giữa, chỉ sửa lỗi tăng số cuối) và hỏi người dùng xác nhận.
-2. **Điều kiện đầu vào.** Cây làm việc sạch. Mọi mục backlog thuộc bản này đã tick. Nếu không: dừng và nêu rõ còn gì.
+2. **Điều kiện đầu vào.** `docs/BACKLOG.md` phải có mục `Phát hành <phiên bản>` với một dòng sanity mang nhãn **người dùng**; chưa có thì thêm. Tick từng dòng con của mục đó khi bước tương ứng xong; dòng **người dùng** chỉ tick sau khi người dùng nói kết quả. Cây làm việc sạch. Mọi mục backlog khác thuộc bản này đã tick. Nếu không: dừng và nêu rõ còn gì.
 3. **Cổng chất lượng**: `bash tool/check.sh` phải xanh.
 4. **Đồng bộ tài liệu**: giao agent `doc-writer`. Nó báo có chỗ code lệch REQUIREMENTS thì dừng, đó là bug (`/fix-bug`).
 5. **Audit**: bản có tính năng mới thì giao agent `auditor` (như lệnh `/audit`) và commit báo cáo. Nó báo `CHƯA SẴN SÀNG` thì dừng: các phát hiện đã thành mục backlog, làm xong rồi chạy lại `/release`. Bản chỉ sửa lỗi được bỏ qua bước này nếu lần audit gần nhất chưa quá một bản phát hành.

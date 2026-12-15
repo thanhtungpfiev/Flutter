@@ -26,7 +26,7 @@ Bạn là người điều phối. Bạn không tự viết code của mục; b�
    - `cơ học` → giao agent `chore`, bỏ qua bước 3, 5 và 6.
    - `cài đặt` → bỏ qua bước 3 và 5.
    - `thiết kế + cài đặt` hoặc `thiết kế` → làm đủ.
-   - Mục audit (`Audit lại toàn bộ…`) → dừng, đề nghị người dùng chạy `/audit`.
+   - Mục phát hành (`Phát hành <phiên bản>`) → dừng, đề nghị người dùng chạy `/release`. Dòng có nhãn **người dùng** thì không làm thay và không tick: nhắc người dùng việc đang chờ họ.
    Mục chưa có tiêu chí "Xong khi" hoặc yêu cầu `F..` chưa được duyệt: dừng, đề nghị người dùng chạy `/requirement`.
 3. **Thiết kế.** Giao agent `designer` với mã mục. Đọc bản thiết kế nó viết. Nếu có câu hỏi mở làm đổi yêu cầu: dừng và hỏi người dùng.
    - **Kiến trúc.** Bản thiết kế ghi `Ảnh hưởng kiến trúc: có`, hoặc mục có dấu hiệu ở `docs/WORKFLOW.md` mục 3.2: giao agent `architect` soát bản thiết kế và cập nhật `docs/ARCHITECTURE.md`. Nó yêu cầu sửa thì giao lại `designer` một lần; vẫn chưa đạt thì dừng và báo người dùng. Thay đổi của `architect` chưa commit, đi cùng commit cài đặt.

@@ -114,6 +114,7 @@ Mỗi quyết định để lại một dòng trong bảng Quyết định thi�
 - `/release` chạy lần lượt: cổng chất lượng → đồng bộ tài liệu → audit → end-to-end → tăng `version` trong `pubspec.yaml` và chuyển mục "Chưa phát hành" của CHANGELOG thành phiên bản mới → build → nén zip → dừng chờ người dùng.
 - Người dùng đọc mục của phiên bản trong CHANGELOG, rồi chạy SANITY_TEST trên bản trong `dist/`, không phải bản debug.
 - Sanity đạt: `/release tag` commit phiên bản và gắn tag. Sanity không đạt: mỗi bước hỏng là một bug theo mục 4, rồi build lại.
+- Mỗi bản phát hành là một mục trong BACKLOG, trong đó sanity test là một dòng mang nhãn **người dùng**; việc đang chờ người dùng luôn nhìn thấy được ở đó.
 - "Phát hành" của app này dừng ở file zip và tag. Không có trình cài đặt, không ký số, không đưa lên Store.
 
 ## 4. Luồng sửa bug
