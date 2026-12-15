@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bitcoin_ticker/core/error/exceptions.dart';
 import 'package:bitcoin_ticker/features/coin_rates/data/datasources/coin_rate_remote_data_source.dart';
 import 'package:bitcoin_ticker/features/coin_rates/data/models/coin_rate_model.dart';
+import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -20,6 +21,19 @@ void main() {
       return http.Response(body, statusCode);
     }),
   );
+
+  // cryptoList (domain) and coinGeckoIds (data) are kept by hand in two
+  // places; a coin added to one only fails at runtime, on every fetch.
+  test('knows the CoinGecko id of every coin the app shows', () {
+    expect(
+      cryptoList.where(
+        (coin) => !CoinRateRemoteDataSourceImpl.coinGeckoIds.containsKey(coin),
+      ),
+      isEmpty,
+      reason:
+          'add the missing coins to CoinRateRemoteDataSourceImpl.coinGeckoIds',
+    );
+  });
 
   test(
     'requests every coin at once and returns models in request order',

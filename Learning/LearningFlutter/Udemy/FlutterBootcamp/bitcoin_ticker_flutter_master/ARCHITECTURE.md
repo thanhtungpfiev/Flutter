@@ -15,7 +15,7 @@ App một màn hình hiển thị giá của **BTC, ETH, LTC** theo một loại
 | Kết quả có lỗi | `fpdart` `Either<Failure, T>` |
 | DI | `get_it` (`sl`), composition root ở `injection_container.dart` |
 | HTTP | `package:http`, `http.Client` được inject |
-| Test | `mocktail`, `bloc_test` — 24 test cho data, domain, cubit |
+| Test | `mocktail`, `bloc_test` — 25 test cho data, domain, cubit |
 
 ## 2. Các layer và hướng phụ thuộc
 
@@ -168,7 +168,7 @@ Response được kiểm tra tường minh (`_decodeObject`, `_coinEntry`) chứ
 
 | Muốn | Sửa ở đâu |
 | --- | --- |
-| Thêm coin | `cryptoList` (domain) **và** `coinGeckoIds` (data source) — hai nơi phải khớp |
+| Thêm coin | `cryptoList` (domain) **và** `coinGeckoIds` (data source) — hai nơi phải khớp; test `knows the CoinGecko id of every coin the app shows` báo đỏ nếu quên nơi thứ hai |
 | Thêm currency | `currenciesList`; kiểm tra CoinGecko có hỗ trợ trong `vs_currencies` |
 | Đổi nhà cung cấp giá | Viết `CoinRateRemoteDataSource` mới, đổi đăng ký trong `injection_container.dart`; domain và presentation không đổi |
 | Thêm cache / retry | Bọc data source (decorator) hoặc thêm local data source trong repository; Cubit không đổi |
@@ -178,7 +178,7 @@ Response được kiểm tra tường minh (`_decodeObject`, `_coinEntry`) chứ
 
 | Layer | File test | Kiểm tra |
 | --- | --- | --- |
-| Data source | `coin_rate_remote_data_source_test.dart` | một request cho mọi coin + đúng thứ tự, coin không hỗ trợ, 429, non-200, 6 kiểu response 200 không dùng được, lỗi không lường trước, lỗi mạng, timeout |
+| Data source | `coin_rate_remote_data_source_test.dart` | `cryptoList` khớp `coinGeckoIds`, một request cho mọi coin + đúng thứ tự, coin không hỗ trợ, 429, non-200, 6 kiểu response 200 không dùng được, lỗi không lường trước, lỗi mạng, timeout |
 | Model | `coin_rate_model_test.dart` | `fromJson` (cả số nguyên), `toJson` |
 | Repository | `coin_rate_repository_impl_test.dart` | map entity, `NetworkException` → `NetworkFailure`, `ServerException` → `ServerFailure` |
 | Use case | `get_coin_rates_test.dart` | chuyển tiếp sang repository |
