@@ -29,14 +29,16 @@ Lệnh này có hai lượt. Lượt một tạo bản build và dừng lại ch
 4. **Đồng bộ tài liệu**: giao agent `doc-writer`. Nó báo có chỗ code lệch REQUIREMENTS thì dừng, đó là bug (`/fix-bug`).
 5. **Audit**: bản có tính năng mới thì giao agent `auditor` (như lệnh `/audit`) và commit báo cáo. Nó báo `CHƯA SẴN SÀNG` thì dừng: các phát hiện đã thành mục backlog, làm xong rồi chạy lại `/release`. Bản chỉ sửa lỗi được bỏ qua bước này nếu lần audit gần nhất chưa quá một bản phát hành.
 6. **End-to-end**: nếu có thư mục `integration_test/`, chạy `fvm.bat flutter test integration_test -d windows`. Đỏ thì đợi một phút, chạy lại một lần; vẫn đỏ thì dừng và coi là bug (`/fix-bug`).
-7. **Tăng phiên bản** trong `pubspec.yaml` (`version: <phiên bản>+<số build tăng 1>`). Trong `docs/CHANGELOG.md`: đổi tiêu đề "Chưa phát hành" thành `<phiên bản> — chờ smoke test`, thêm dòng nêu số ca smoke test cần chạy, và mở lại một mục "Chưa phát hành" rỗng phía trên. Sửa dòng "Áp dụng cho phiên bản" ở đầu `docs/USER_MANUAL.md`. Đối chiếu nhanh USER_MANUAL với CHANGELOG: mục nào trong CHANGELOG mà hướng dẫn chưa phản ánh thì dừng và báo. Chưa commit.
-8. **Build**: nếu có `tool/release.sh` thì chạy nó. Nếu chưa có: `fvm.bat flutter build windows --release`, rồi nén toàn bộ nội dung `build/windows/x64/runner/Release/` thành `dist/bitcoin_ticker-<phiên bản>-windows.zip`, kèm bản sao `docs/USER_MANUAL.md` và `docs/CHANGELOG.md` ở gốc file zip. `dist/` không được đưa vào git.
-9. **Kiểm bản build**: file zip tồn tại, bên trong có `bitcoin_ticker.exe` và thư mục `data/`. In kích thước file.
+7. **Tăng phiên bản** trong `pubspec.yaml` (`version: <phiên bản>+<số build tăng 1>`). Trong `docs/CHANGELOG.md`: đổi tiêu đề "Chưa phát hành" thành `<phiên bản> — chờ smoke test`, thêm dòng nêu số ca smoke test cần chạy, và mở lại một mục "Chưa phát hành" rỗng phía trên. Sửa dòng "Áp dụng cho phiên bản" ở đầu `docs/USER_MANUAL.md`. Đối chiếu nhanh USER_MANUAL với CHANGELOG: mục nào trong CHANGELOG mà hướng dẫn chưa phản ánh thì dừng và báo.
+   **Release note song ngữ**: viết `docs/release-notes/<phiên bản>.md` theo mẫu ở cuối file. Nguồn: mục vừa đổi tên của CHANGELOG, phần cài đặt của USER_MANUAL. Bỏ mọi chi tiết nội bộ: mã `F..`/`B..`/`ST-..`, smoke test, audit, tên agent. Bản tiếng Anh dịch sát bản tiếng Việt, không thêm hay bớt ý; chuỗi trên UI (`Refresh`, `Retry`, message lỗi) giữ nguyên tiếng Anh ở cả hai bản. Đây là file người dùng nhận trong zip và thấy trên GitHub; CHANGELOG là lịch sử cho người phát triển và không vào zip. Chưa commit.
+8. **Build**: nếu có `tool/release.sh` thì chạy nó. Nếu chưa có: `fvm.bat flutter build windows --release`, rồi nén toàn bộ nội dung `build/windows/x64/runner/Release/` thành `dist/bitcoin_ticker-<phiên bản>-windows.zip`, kèm ở gốc file zip: bản sao `docs/USER_MANUAL.md`, và bản sao `docs/release-notes/<phiên bản>.md` đổi tên thành `RELEASE_NOTES.md`. `dist/` không được đưa vào git.
+9. **Kiểm bản build**: file zip tồn tại, bên trong có `bitcoin_ticker.exe`, thư mục `data/`, `USER_MANUAL.md` và `RELEASE_NOTES.md`, không có `CHANGELOG.md`. In kích thước file.
    Tạo file kết quả `docs/test-runs/smoke-<phiên bản>-<ngày hôm nay>.md` theo mẫu ở `docs/test-runs/README.md`: một dòng cho mỗi ca đang `Áp dụng`, cột kết quả để trống; thêm một dòng vào bảng "Các lần chạy". Chưa commit.
 10. **Giao cho người dùng** và dừng:
    - Đường dẫn đầy đủ của file zip.
    - Những gì thay đổi kể từ tag trước (`git log --oneline <tag trước>..HEAD -- .`), gom theo yêu cầu `F..`.
    - Đường dẫn file kết quả vừa tạo trong `docs/test-runs/`.
+   - Đường dẫn `docs/release-notes/<phiên bản>.md`: người dùng đọc nó như một phần của bản build (ca ST-NF-01). Release note sai là smoke test không đạt, vì nó nằm trong zip.
    - Những ca nào trong `docs/MANUAL_TEST.md` là mới hoặc đã đổi ở bản này, và số ca theo từng mức ưu tiên.
    - Lời nhắc: giải nén ra ngoài project, chạy các ca đang áp dụng, điền file kết quả (hoặc quay lại nói kết quả từng ca).
 
@@ -45,17 +47,17 @@ Lệnh này có hai lượt. Lượt một tạo bản build và dừng lại ch
 Chỉ làm khi người dùng đã điền file kết quả hoặc đã nói kết quả từng ca trong hội thoại này.
 
 1. Hoàn tất file kết quả trong `docs/test-runs/` theo lời người dùng: không tự điền `Đạt` cho ca họ chưa nhắc tới, hỏi lại. Áp điều kiện đạt ở `docs/MANUAL_TEST.md` mục 4: còn ca Cao không đạt thì ghi kết luận `KHÔNG ĐẠT`, commit file kết quả (`Udemy bitcoin ticker Record smoke test of <phiên bản>`) và chuyển sang mục "Khi smoke test không đạt". Ca Trung bình không đạt thì hỏi người dùng quyết định từng ca và ghi quyết định vào kết luận. Đạt: ghi kết luận `ĐẠT`, cập nhật bảng "Các lần chạy", và trong `docs/CHANGELOG.md` thay "chờ smoke test" bằng ngày hôm nay.
-2. Commit `pubspec.yaml`, file kết quả và `docs/test-runs/README.md`, `docs/CHANGELOG.md` và `docs/USER_MANUAL.md`: `Udemy bitcoin ticker Release <phiên bản>`.
+2. Commit `pubspec.yaml`, file kết quả và `docs/test-runs/README.md`, `docs/CHANGELOG.md`, `docs/USER_MANUAL.md` và `docs/release-notes/<phiên bản>.md`: `Udemy bitcoin ticker Release <phiên bản>`.
 3. Hỏi người dùng xác nhận rồi mới gắn tag có chú thích: `git tag -a bitcoin_ticker-v<phiên bản> -m "bitcoin_ticker <phiên bản>"`.
-4. **Release note song ngữ.** Viết ra một file ngoài repo (thư mục scratchpad của phiên), theo mẫu ở cuối mục này. Nguồn: mục của phiên bản trong `docs/CHANGELOG.md`, phần cài đặt của `docs/USER_MANUAL.md`. Bỏ mọi chi tiết nội bộ: mã `F..`/`B..`/`ST-..`, smoke test, audit, tên agent. Bản tiếng Anh dịch sát bản tiếng Việt, không thêm hay bớt ý; chuỗi trên UI (`Refresh`, `Retry`, message lỗi) giữ nguyên tiếng Anh ở cả hai bản. Đưa nội dung cho người dùng duyệt.
+4. **Release note**: dùng nguyên `docs/release-notes/<phiên bản>.md` đã viết ở lượt một và đã nằm trong zip. Không viết lại, không sửa: GitHub phải hiện đúng thứ người dùng đã kiểm.
 5. **Đẩy lên GitHub**, chỉ khi người dùng đồng ý, và hỏi riêng từng bước vì đây là việc ra bên ngoài:
    1. Push nhánh hiện tại và tag: `git push origin <nhánh>` rồi `git push origin refs/tags/bitcoin_ticker-v<phiên bản>`. Phải push tag trước bước sau, nếu không `gh` sẽ tự tạo một tag nhẹ khác ở đầu nhánh.
-   2. Tạo release **nháp**: `gh release create bitcoin_ticker-v<phiên bản> dist/bitcoin_ticker-<phiên bản>-windows.zip --verify-tag --draft --title "bitcoin_ticker <phiên bản>" --notes-file <file release note>`. Đưa link cho người dùng xem.
+   2. Tạo release **nháp**: `gh release create bitcoin_ticker-v<phiên bản> dist/bitcoin_ticker-<phiên bản>-windows.zip --verify-tag --draft --title "bitcoin_ticker <phiên bản>" --notes-file docs/release-notes/<phiên bản>.md`. Đưa link cho người dùng xem.
    3. Kiểm bằng `gh api repos/<owner>/<repo>/releases`: tag đúng, file đính kèm cùng kích thước với file trong `dist/`.
    4. Người dùng duyệt thì publish: `gh release edit bitcoin_ticker-v<phiên bản> --draft=false`. Repo chứa nhiều app: hỏi người dùng bản này có được gắn nhãn "Latest" không; không thì thêm `--latest=false`.
 6. Không push hay tạo release nào ngoài các bước người dùng đã đồng ý ở trên.
 
-Mẫu release note: mỗi ngôn ngữ một khối `<details>` thu gọn được, tiếng Anh mở sẵn. GitHub không có tab, và tiêu đề trong release note không có mã neo, nên link kiểu `#tiếng-việt` không nhảy được; đừng dùng. Giữ một dòng trống sau `<summary>` và trước `</details>`, thiếu thì Markdown bên trong không được hiển thị.
+Mẫu release note (`docs/release-notes/<phiên bản>.md`): mỗi ngôn ngữ một khối `<details>` thu gọn được, tiếng Anh mở sẵn. GitHub không có tab, và tiêu đề trong release note không có mã neo, nên link kiểu `#tiếng-việt` không nhảy được; đừng dùng. Giữ một dòng trống sau `<summary>` và trước `</details>`, thiếu thì Markdown bên trong không được hiển thị.
 
 ```markdown
 <details open>
@@ -65,9 +67,8 @@ Mẫu release note: mỗi ngôn ngữ một khối `<details>` thu gọn đượ
 
 ### Installation
 
-1. Download `bitcoin_ticker-<phiên bản>-windows.zip` from Assets below.
-2. Unzip it anywhere and run `bitcoin_ticker.exe`. Keep the files and the `data` folder next to it.
-3. An Internet connection is required. Nothing else to install.
+1. Unzip `bitcoin_ticker-<phiên bản>-windows.zip` anywhere and run `bitcoin_ticker.exe`. Keep the files and the `data` folder next to it.
+2. An Internet connection is required. Nothing else to install.
 
 The full user guide (Vietnamese) is `USER_MANUAL.md` inside the zip.
 
@@ -91,4 +92,4 @@ The full user guide (Vietnamese) is `USER_MANUAL.md` inside the zip.
 
 ## Khi smoke test không đạt
 
-Hoàn lại thay đổi phiên bản trong `pubspec.yaml`, `docs/CHANGELOG.md` và `docs/USER_MANUAL.md`. File kết quả đã commit giữ nguyên làm bản ghi. Mỗi ca Cao không đạt là một bug: chạy `/fix-bug <mã ca>`. Sửa xong thì chạy lại lượt một từ đầu với cùng phiên bản; lần chạy lại có file kết quả mới và phải chạy toàn bộ các ca.
+Hoàn lại thay đổi phiên bản trong `pubspec.yaml`, `docs/CHANGELOG.md` và `docs/USER_MANUAL.md`, và bỏ `docs/release-notes/<phiên bản>.md` chưa commit. File kết quả đã commit giữ nguyên làm bản ghi. Mỗi ca Cao không đạt là một bug: chạy `/fix-bug <mã ca>`. Sửa xong thì chạy lại lượt một từ đầu với cùng phiên bản; lần chạy lại có file kết quả mới và phải chạy toàn bộ các ca.

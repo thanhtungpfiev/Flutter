@@ -36,7 +36,8 @@ Script chạy lần lượt: format, analyze (`--fatal-infos`), test có coverag
 | Tài liệu | Nội dung |
 | --- | --- |
 | [USER_MANUAL.md](docs/USER_MANUAL.md) | Hướng dẫn sử dụng cho người dùng cuối |
-| [CHANGELOG.md](docs/CHANGELOG.md) | Thay đổi theo từng phiên bản |
+| [CHANGELOG.md](docs/CHANGELOG.md) | Thay đổi theo từng phiên bản, cho người phát triển |
+| [release-notes/](docs/release-notes/) | Release note song ngữ của từng bản, đi kèm file zip và GitHub Release |
 | [WORKFLOW.md](docs/WORKFLOW.md) | Các giai đoạn từ yêu cầu đến phát hành, ai làm gì |
 | [CONVENTIONS.md](docs/CONVENTIONS.md) | Quy ước code từng lớp |
 | [TESTING.md](docs/TESTING.md) | Các tầng test và quy tắc viết test |

@@ -18,7 +18,7 @@ Chỉ đọc file cần cho việc đang làm.
 | Cách sửa bug và mẫu debug log | [bugs/README.md](docs/bugs/README.md) |
 | Mẫu bản thiết kế | [design/README.md](docs/design/README.md) |
 | Ca kiểm thử thủ công (sanity sau từng mục, smoke trước phát hành); kết quả smoke | [MANUAL_TEST.md](docs/MANUAL_TEST.md), [test-runs/](docs/test-runs/README.md) |
-| Hành vi mô tả cho người dùng; thay đổi theo phiên bản | [USER_MANUAL.md](docs/USER_MANUAL.md), [CHANGELOG.md](docs/CHANGELOG.md) — sửa khi người dùng thấy được thay đổi |
+| Hành vi mô tả cho người dùng; thay đổi theo phiên bản | [USER_MANUAL.md](docs/USER_MANUAL.md), [CHANGELOG.md](docs/CHANGELOG.md) — sửa khi người dùng thấy được thay đổi; release note song ngữ ở [release-notes/](docs/release-notes/) do `/release` viết |
 | Tiêu chí rà soát, kết quả audit | [AUDIT_CHECKLIST.md](docs/AUDIT_CHECKLIST.md), [AUDIT_REPORT.md](docs/AUDIT_REPORT.md) |
 
 Không đọc `build/`, `.dart_tool/`, `coverage/`, `dist/`; hai thư mục giữa bị chặn trong `.claude/settings.json`. Sửa `windows/`, `tool/check*` hay `analysis_options.yaml` sẽ hỏi người dùng.

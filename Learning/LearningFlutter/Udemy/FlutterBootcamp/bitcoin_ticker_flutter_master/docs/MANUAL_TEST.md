@@ -18,7 +18,7 @@ Cùng một bộ ca, chạy theo hai cách:
 
 - **Kiểm**: mọi yêu cầu chức năng `F..` trong [REQUIREMENTS.md](REQUIREMENTS.md) trên Windows, qua thao tác của người dùng thật.
 - **Không kiểm**: chi tiết đã có test tự động phủ (từng kiểu response hỏng của API, từng loại tiền), hiệu năng đo bằng công cụ, mã nguồn.
-- Hành vi đúng được mô tả ở [USER_MANUAL.md](USER_MANUAL.md); cái gì mới ở bản này xem [CHANGELOG.md](CHANGELOG.md).
+- Hành vi đúng được mô tả ở [USER_MANUAL.md](USER_MANUAL.md); cái gì mới ở bản này xem release note của bản đó trong [release-notes/](release-notes/).
 
 ## 2. Điều kiện bắt đầu
 
@@ -108,9 +108,9 @@ Quy tắc giữ danh sách:
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Mở thư mục vừa giải nén | Có `bitcoin_ticker.exe`, thư mục `data`, `USER_MANUAL.md`, `CHANGELOG.md` |
+| 1 | Mở thư mục vừa giải nén | Có `bitcoin_ticker.exe`, thư mục `data`, `USER_MANUAL.md`, `RELEASE_NOTES.md` |
 | 2 | Chạy `bitcoin_ticker.exe` | Cửa sổ app mở ra trong vòng 5 giây, thanh trên cùng bên trong app có chữ `Coin Ticker`. Không có hộp thoại báo thiếu file `.dll` |
-| 3 | Mở `CHANGELOG.md` trong thư mục đó | Có một mục mang đúng số phiên bản trong tên file zip |
+| 3 | Mở `RELEASE_NOTES.md` trong thư mục đó | Có phần tiếng Anh và phần tiếng Việt, cùng nội dung; nói về đúng số phiên bản trong tên file zip; không có mã nội bộ (`F..`, `B..`, `ST-..`) |
 
 ### ST-F1-01 — Xem giá ba coin khi mở app
 
