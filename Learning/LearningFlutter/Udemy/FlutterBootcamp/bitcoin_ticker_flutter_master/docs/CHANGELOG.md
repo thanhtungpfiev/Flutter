@@ -13,9 +13,9 @@ Quy tắc:
 
 Chưa có thay đổi nào.
 
-## 1.0.0 — chờ smoke test
+## 1.0.0 — 2026-12-21
 
-Phiên bản đầu tiên. Smoke test: toàn bộ 10 ca đang áp dụng của MANUAL_TEST.md.
+Phiên bản đầu tiên. Smoke test: đạt 10/10 ca đang áp dụng của MANUAL_TEST.md.
 
 So với bài tập gốc của khoá học, phiên bản này:
 

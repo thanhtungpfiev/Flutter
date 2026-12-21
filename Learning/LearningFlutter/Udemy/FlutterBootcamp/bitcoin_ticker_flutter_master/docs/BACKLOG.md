@@ -49,12 +49,12 @@ Dòng có nhãn **người dùng** là việc chỉ người dùng làm được
 
 Bản đầu tiên, gồm F1–F5. Không chặn giai đoạn 1b: B13–B15 làm song song được, nhưng phải xong mục này trước khi phát hành 1.1.0.
 
-- [ ] **B16 — Phát hành 1.0.0**
+- [x] **B16 — Phát hành 1.0.0**
   - [x] Cổng chất lượng xanh; audit đã đóng (xem [AUDIT_REPORT.md](AUDIT_REPORT.md)).
   - [x] [USER_MANUAL.md](USER_MANUAL.md) và mục 1.0.0 của [CHANGELOG.md](CHANGELOG.md).
   - [x] Build và đóng gói: `dist/bitcoin_ticker-1.0.0-windows.zip` (build tay, vì `tool/release.sh` chưa có).
-  - [ ] **người dùng** — Smoke test: chạy 10 ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) trên bản giải nén từ file zip; ghi kết quả vào [test-runs/smoke-1.0.0-2026-12-15.md](test-runs/smoke-1.0.0-2026-12-15.md) hoặc nói kết quả để phiên chính ghi.
-  - [ ] Smoke đạt: `/release tag` ghi kết quả, điền ngày vào CHANGELOG, gắn tag `bitcoin_ticker-v1.0.0`. Ca ưu tiên Cao không đạt: `/fix-bug <mã ca>`, build lại, chạy lại toàn bộ.
+  - [x] **người dùng** — Smoke test: chạy 10 ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) trên bản giải nén từ file zip; ghi kết quả vào [test-runs/smoke-1.0.0-2026-12-15.md](test-runs/smoke-1.0.0-2026-12-15.md) hoặc nói kết quả để phiên chính ghi.
+  - [x] Smoke đạt: `/release tag` ghi kết quả, điền ngày vào CHANGELOG, gắn tag `bitcoin_ticker-v1.0.0`. Ca ưu tiên Cao không đạt: `/fix-bug <mã ca>`, build lại, chạy lại toàn bộ.
 
 ## Giai đoạn 1b — Hạ tầng kiểm thử và phát hành
 
