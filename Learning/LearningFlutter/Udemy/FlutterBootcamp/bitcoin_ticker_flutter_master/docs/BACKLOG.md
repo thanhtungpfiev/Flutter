@@ -47,7 +47,7 @@ Dòng có nhãn **người dùng** là việc chỉ người dùng làm được
 
 ## Phát hành 1.0.0
 
-Bản đầu tiên, gồm F1–F5. Không chặn giai đoạn 1b: B13–B15 làm song song được, nhưng phải xong mục này trước khi phát hành 1.1.0.
+Bản đầu tiên, gồm F1–F5. Đã phát hành: tag `bitcoin_ticker-v1.0.0`.
 
 - [x] **B16 — Phát hành 1.0.0**
   - [x] Cổng chất lượng xanh; audit đã đóng (xem [AUDIT_REPORT.md](AUDIT_REPORT.md)).
@@ -77,6 +77,33 @@ Làm trước giai đoạn 2, để mọi tính năng mới đi qua đủ các t
   - Chạy được trong Git Bash, tự tìm `fvm` hoặc `fvm.bat`; nén bằng công cụ có sẵn trên Windows (PowerShell `Compress-Archive` hoặc `tar`), không thêm phụ thuộc.
   - Xong khi: chạy script tạo ra file zip, giải nén ra thư mục ngoài project thì `bitcoin_ticker.exe` mở được và hiện giá; `dist/` không xuất hiện trong `git status`.
 
+## Giai đoạn 1c — Sửa trải nghiệm sau smoke test 1.0.0
+
+F9–F11, rút từ góp ý khi chạy smoke test 1.0.0. Làm sau giai đoạn 1b, trước giai đoạn 2. Tiêu chí chấp nhận nằm ở REQUIREMENTS.md mục 2; ca kiểm thử thủ công nằm ở MANUAL_TEST.md mục 7.
+
+- [ ] **B17 — F9: Khóa dropdown loại tiền khi đang tải** · cài đặt
+  - Xong khi:
+    - Có widget test: dropdown bị tắt khi state đang tải, và bật lại sau khi tải thành công hoặc tải lỗi.
+    - Test cubit hiện có về kết quả cũ về muộn (F2) vẫn xanh.
+    - ST-F9-01 và ST-F9-02 chuyển sang `Áp dụng` và được dời lên mục 6. ST-F2-02 chuyển sang `Đã bỏ`, lý do: F9 không còn cho đổi liên tiếp; tiêu chí F2 về kết quả cũ vẫn được test cubit giữ.
+    - USER_MANUAL và mục "Chưa phát hành" của CHANGELOG đã cập nhật; cổng xanh.
+- [ ] **B18 — F10: Ẩn thông báo lỗi cũ, không có request chồng nhau** · cài đặt
+  - Xong khi:
+    - Có widget test: SnackBar lỗi đang hiện bị ẩn khi bắt đầu tải bằng Refresh, bằng Retry, và bằng đổi loại tiền.
+    - Có test cubit: gọi tải lần nữa khi đang có request chạy thì use case không bị gọi lần thứ hai.
+    - ST-F10-01 chuyển sang `Áp dụng` và được dời lên mục 6.
+    - USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
+- [ ] **B19 — F11: Kích thước cửa sổ tối thiểu** · thiết kế + cài đặt · cần architect (sửa `windows/runner/`, đo kích thước)
+  - `architect` đo kích thước tối thiểu trên app thật, ghi con số và lý do vào ARCHITECTURE.md. Sửa `windows/` phải hỏi người dùng (CLAUDE.md).
+  - Xong khi:
+    - Có widget test ở đúng kích thước tối thiểu: không tràn; không có phần cuộn được; chuỗi giá dài nhất nằm trên một dòng.
+    - ST-F11-01 chuyển sang `Áp dụng` và được dời lên mục 6. Thao tác 2 của ST-F1-03 (cuộn để tới dropdown) được sửa cho khớp hành vi mới.
+    - USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
+- [ ] **B20 — Phát hành 1.1.0** · `/release 1.1.0`
+  - [ ] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
+  - [ ] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F9-*`, `ST-F10-*`, `ST-F11-*`) trên bản giải nén từ file zip.
+  - [ ] Smoke đạt: `/release tag`.
+
 ## Giai đoạn 2 — Tính năng mới
 
 Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản thiết kế trong [design/](design/README.md) trước khi cài đặt, và chuyển các ca kiểm thử thủ công của nó sang trạng thái `Áp dụng` trong [MANUAL_TEST.md](MANUAL_TEST.md) khi xong.
@@ -84,7 +111,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
 - [ ] **B08 — F6: Nhớ loại tiền đã chọn** · thiết kế + cài đặt · cần architect (lần đầu có lưu trữ cục bộ)
 - [ ] **B09 — F7: Hiện giá đã lưu** · thiết kế + cài đặt
 - [ ] **B10 — F8: Tự làm mới mỗi 60 giây** · thiết kế + cài đặt · cần architect (lần đầu có tác vụ định kỳ)
-- [ ] **B11 — Phát hành 1.1.0** · `/release 1.1.0`
+- [ ] **B11 — Phát hành 1.2.0** · `/release 1.2.0`
   - [ ] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
   - [ ] **người dùng** — Smoke test: chạy toàn bộ [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F6-*`, `ST-F7-*`, `ST-F8-*`) trên bản giải nén từ file zip.
   - [ ] Smoke đạt: `/release tag`.

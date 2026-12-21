@@ -30,6 +30,18 @@ Mỗi yêu cầu có tiêu chí chấp nhận kiểm được bằng test tự �
 | F4 | Tải lại thủ công | Nút Refresh trên `AppBar`; nút Retry trên SnackBar lỗi |
 | F5 | Thông báo lỗi dễ hiểu | Đúng bảng message ở mục 5 của ARCHITECTURE.md; không bao giờ hiện status code hay `e.toString()` |
 
+### Giai đoạn 1c — Sửa trải nghiệm sau smoke test 1.0.0 (chưa làm)
+
+Rút từ góp ý của người dùng khi chạy smoke test 1.0.0 (xem [test-runs/smoke-1.0.0-2026-12-15.md](test-runs/smoke-1.0.0-2026-12-15.md)). Phát hành thành 1.1.0, trước giai đoạn 2.
+
+| Mã | Yêu cầu | Tiêu chí chấp nhận |
+| --- | --- | --- |
+| F9 | Khóa chọn loại tiền khi đang tải | Trong lúc tải (thanh tiến trình đang chạy), dropdown loại tiền bị tắt giống nút Refresh: hiện xám, vẫn hiện loại tiền đang tải, bấm vào không mở danh sách. Tải xong, dù thành công hay lỗi, dropdown bật lại. Tiêu chí của F2 (kết quả của loại tiền cũ về muộn không ghi đè) vẫn giữ |
+| F10 | Không còn thông báo lỗi cũ khi tải lại | Ngay khi bắt đầu một lần tải mới (Refresh, Retry hay đổi loại tiền), SnackBar lỗi đang hiện bị ẩn. Khi đang có một request chạy, mọi yêu cầu tải khác bị bỏ qua, không có request thứ hai. Nếu không có lần tải mới nào, SnackBar lỗi vẫn tự ẩn sau thời gian mặc định như bản 1.0.0 (khoảng 4 giây) |
+| F11 | Kích thước cửa sổ tối thiểu | Windows không cho kéo cửa sổ nhỏ hơn một kích thước tối thiểu. `architect` đo con số (rộng × cao) trên app thật và ghi vào ARCHITECTURE.md. Ở đúng kích thước đó: ba thẻ giá và dropdown nằm trọn trong cửa sổ, không cần cuộn; chuỗi giá dài nhất trong 21 loại tiền (ví dụ BTC theo `IDR`) không bị cắt và không xuống dòng; dropdown mở được và chọn được. Kích thước lúc mở app (1280 × 720) và cách hiển thị khi phóng to (F1) không đổi. Bố cục được kiểm bằng widget test ở đúng kích thước tối thiểu; giới hạn kéo cửa sổ được kiểm bằng ca thủ công |
+
+Thứ tự làm: F9 → F10 → F11. F9 và F10 cùng sửa phần tải trên màn hình giá; F11 đụng tới runner Windows nên làm sau cùng.
+
 ### Giai đoạn 2 (chưa làm)
 
 | Mã | Yêu cầu | Tiêu chí chấp nhận |
@@ -38,7 +50,7 @@ Mỗi yêu cầu có tiêu chí chấp nhận kiểm được bằng test tự �
 | F7 | Hiện giá đã lưu | Mỗi lần tải thành công thì lưu giá kèm thời điểm, theo từng loại tiền. Mở app hoặc đổi loại tiền: nếu có giá đã lưu thì hiện ngay kèm nhãn `Prices from HH:mm`, rồi thay bằng giá mới khi tải xong (nhãn biến mất). Tải lỗi thì giữ giá đã lưu và nhãn. Chưa từng tải được thì hiện `?` như hiện tại. Dữ liệu lưu bị hỏng thì coi như không có |
 | F8 | Tự làm mới giá | Tự tải lại mỗi 60 giây khi app đang mở. Không bao giờ có hai request chạy cùng lúc. Bấm Refresh hoặc đổi loại tiền thì đếm lại từ đầu. Lần tự làm mới bị lỗi thì giữ giá đang hiện, **không** bật SnackBar; chỉ lỗi do người dùng chủ động (Refresh, Retry, đổi loại tiền) mới bật SnackBar. Timer dừng khi Cubit đóng |
 
-Thứ tự làm giai đoạn 2: F6 → F7 → F8 (F6 nhỏ nhất và đưa lớp lưu trữ cục bộ vào trước; F8 dựa trên hành vi giữ giá cũ của F7).
+Thứ tự làm giai đoạn 2, phát hành thành 1.2.0: F6 → F7 → F8 (F6 nhỏ nhất và đưa lớp lưu trữ cục bộ vào trước; F8 dựa trên hành vi giữ giá cũ của F7).
 
 ## 3. Yêu cầu phi chức năng
 
