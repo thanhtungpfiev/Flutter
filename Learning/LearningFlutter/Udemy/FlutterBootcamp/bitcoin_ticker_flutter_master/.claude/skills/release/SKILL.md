@@ -55,14 +55,15 @@ Chỉ làm khi người dùng đã điền file kết quả hoặc đã nói k�
    4. Người dùng duyệt thì publish: `gh release edit bitcoin_ticker-v<phiên bản> --draft=false`. Repo chứa nhiều app: hỏi người dùng bản này có được gắn nhãn "Latest" không; không thì thêm `--latest=false`.
 6. Không push hay tạo release nào ngoài các bước người dùng đã đồng ý ở trên.
 
-Mẫu release note (tiếng Anh trước, vì trang GitHub đọc được bởi cả người không biết tiếng Việt):
+Mẫu release note: mỗi ngôn ngữ một khối `<details>` thu gọn được, tiếng Anh mở sẵn. GitHub không có tab, và tiêu đề trong release note không có mã neo, nên link kiểu `#tiếng-việt` không nhảy được; đừng dùng. Giữ một dòng trống sau `<summary>` và trước `</details>`, thiếu thì Markdown bên trong không được hiển thị.
 
 ```markdown
-**English** · [Tiếng Việt](#tiếng-việt)
+<details open>
+<summary><b>English</b></summary>
 
 <Một câu: app là gì, bản này có gì chính.>
 
-## Installation
+### Installation
 
 1. Download `bitcoin_ticker-<phiên bản>-windows.zip` from Assets below.
 2. Unzip it anywhere and run `bitcoin_ticker.exe`. Keep the files and the `data` folder next to it.
@@ -70,19 +71,22 @@ Mẫu release note (tiếng Anh trước, vì trang GitHub đọc được bởi
 
 The full user guide (Vietnamese) is `USER_MANUAL.md` inside the zip.
 
-## What's new
+### What's new
 
 - <các dòng Thêm / Đổi / Sửa của CHANGELOG, mỗi ý một dòng>
 
-## Known limitations
+### Known limitations
 
 - <các dòng Giới hạn đã biết của CHANGELOG>
 
----
+</details>
 
-## Tiếng Việt
+<details>
+<summary><b>Tiếng Việt</b></summary>
 
 <cùng nội dung, cùng thứ tự, bằng tiếng Việt: Cài đặt · Có gì mới · Giới hạn đã biết>
+
+</details>
 ```
 
 ## Khi smoke test không đạt
