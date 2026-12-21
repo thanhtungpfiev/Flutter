@@ -35,4 +35,4 @@ Kết quả ghi một trong ba: `Đạt`, `Không đạt` (kèm số thao tác s
 
 | Ngày | Phiên bản | Kết luận | File |
 | --- | --- | --- | --- |
-| 2026-12-15 | 1.0.0 | Chưa chạy | [smoke-1.0.0-2026-12-15.md](smoke-1.0.0-2026-12-15.md) |
+| 2026-12-15 | 1.0.0 | ĐẠT (10/10) | [smoke-1.0.0-2026-12-15.md](smoke-1.0.0-2026-12-15.md) |
