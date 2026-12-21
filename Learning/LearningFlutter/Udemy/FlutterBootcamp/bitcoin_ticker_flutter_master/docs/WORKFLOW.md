@@ -18,7 +18,7 @@ Người dùng tham gia ở **hai cổng**: duyệt yêu cầu ở đầu và ch
 | Tài liệu | Agent `doc-writer` | Soát **mọi tài liệu** so với code, sửa chỗ lệch | USER_MANUAL, README, phần số liệu của ARCHITECTURE |
 | Audit | Agent `auditor` (`/audit`) | Soát **cả project** theo checklist | AUDIT_REPORT |
 | Sửa bug | Phiên chính (`/fix-bug`) | Tái hiện, tìm nguyên nhân gốc, rút bài học | `bugs/`, LESSONS |
-| Phát hành | Phiên chính (`/release`) | Đi qua các cổng cuối, đóng gói, gắn tag | CHANGELOG (mục phiên bản) |
+| Phát hành | Phiên chính (`/release`) | Đi qua các cổng cuối, đóng gói, gắn tag, đăng GitHub Release | CHANGELOG (mục phiên bản) |
 
 Bốn vai trò soát lỗi khác nhau về phạm vi và nhịp: kiểm thử theo từng tính năng, review theo từng commit, tài liệu và audit theo từng bản phát hành. Người soát không bao giờ là phiên đã viết ra thứ đang được soát.
 
@@ -46,7 +46,7 @@ Sau giai đoạn 6, nếu mục có thay đổi người dùng thấy được, 
 | 9 | Test end-to-end | Tự động | Kết quả `integration_test` trên Windows | Xanh |
 | 10 | Build | Tự động | `dist/bitcoin_ticker-<phiên bản>-windows.zip` kèm USER_MANUAL và CHANGELOG | Build thành công |
 | 11 | Smoke test | **Người dùng** | Một file kết quả trong [test-runs/](test-runs/README.md), mỗi ca của [MANUAL_TEST.md](MANUAL_TEST.md) một dòng | **Người dùng chấp nhận** |
-| 12 | Phát hành | Phiên chính | Commit phiên bản, tag `bitcoin_ticker-v<phiên bản>` | — |
+| 12 | Phát hành | Phiên chính | Commit phiên bản, tag `bitcoin_ticker-v<phiên bản>`, GitHub Release kèm file zip và release note song ngữ (Anh, Việt) | Người dùng duyệt release note và đồng ý đẩy lên GitHub |
 
 Bản chỉ sửa lỗi (tăng số cuối của phiên bản) được bỏ qua giai đoạn 8 nếu lần audit gần nhất chưa quá một bản phát hành.
 
@@ -117,7 +117,7 @@ Mỗi quyết định để lại một dòng trong bảng Quyết định thi�
 - Người dùng đọc mục của phiên bản trong CHANGELOG, rồi chạy các ca đang áp dụng của MANUAL_TEST trên bản giải nén từ `dist/`, ghi kết quả vào file trong `test-runs/`.
 - Đạt khi mọi ca ưu tiên Cao đạt và người dùng đã quyết định về từng ca Trung bình không đạt (MANUAL_TEST mục 4). Khi đó `/release tag` commit phiên bản và gắn tag. Ca Cao không đạt: mỗi ca là một bug theo mục 4, rồi build lại và chạy lại toàn bộ.
 - Mỗi bản phát hành là một mục trong BACKLOG, trong đó smoke test là một dòng mang nhãn **người dùng**; việc đang chờ người dùng luôn nhìn thấy được ở đó.
-- "Phát hành" của app này dừng ở file zip và tag. Không có trình cài đặt, không ký số, không đưa lên Store.
+- "Phát hành" của app này dừng ở file zip, tag và GitHub Release (file zip đính kèm, release note song ngữ Anh–Việt rút từ CHANGELOG). Push và đăng release chỉ làm khi người dùng đồng ý. Không có trình cài đặt, không ký số, không đưa lên Store.
 
 ## 4. Luồng sửa bug
 

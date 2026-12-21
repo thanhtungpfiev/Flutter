@@ -47,7 +47,43 @@ Chỉ làm khi người dùng đã điền file kết quả hoặc đã nói k�
 1. Hoàn tất file kết quả trong `docs/test-runs/` theo lời người dùng: không tự điền `Đạt` cho ca họ chưa nhắc tới, hỏi lại. Áp điều kiện đạt ở `docs/MANUAL_TEST.md` mục 4: còn ca Cao không đạt thì ghi kết luận `KHÔNG ĐẠT`, commit file kết quả (`Udemy bitcoin ticker Record smoke test of <phiên bản>`) và chuyển sang mục "Khi smoke test không đạt". Ca Trung bình không đạt thì hỏi người dùng quyết định từng ca và ghi quyết định vào kết luận. Đạt: ghi kết luận `ĐẠT`, cập nhật bảng "Các lần chạy", và trong `docs/CHANGELOG.md` thay "chờ smoke test" bằng ngày hôm nay.
 2. Commit `pubspec.yaml`, file kết quả và `docs/test-runs/README.md`, `docs/CHANGELOG.md` và `docs/USER_MANUAL.md`: `Udemy bitcoin ticker Release <phiên bản>`.
 3. Hỏi người dùng xác nhận rồi mới gắn tag có chú thích: `git tag -a bitcoin_ticker-v<phiên bản> -m "bitcoin_ticker <phiên bản>"`.
-4. Không push commit hay tag trừ khi người dùng yêu cầu.
+4. **Release note song ngữ.** Viết ra một file ngoài repo (thư mục scratchpad của phiên), theo mẫu ở cuối mục này. Nguồn: mục của phiên bản trong `docs/CHANGELOG.md`, phần cài đặt của `docs/USER_MANUAL.md`. Bỏ mọi chi tiết nội bộ: mã `F..`/`B..`/`ST-..`, smoke test, audit, tên agent. Bản tiếng Anh dịch sát bản tiếng Việt, không thêm hay bớt ý; chuỗi trên UI (`Refresh`, `Retry`, message lỗi) giữ nguyên tiếng Anh ở cả hai bản. Đưa nội dung cho người dùng duyệt.
+5. **Đẩy lên GitHub**, chỉ khi người dùng đồng ý, và hỏi riêng từng bước vì đây là việc ra bên ngoài:
+   1. Push nhánh hiện tại và tag: `git push origin <nhánh>` rồi `git push origin refs/tags/bitcoin_ticker-v<phiên bản>`. Phải push tag trước bước sau, nếu không `gh` sẽ tự tạo một tag nhẹ khác ở đầu nhánh.
+   2. Tạo release **nháp**: `gh release create bitcoin_ticker-v<phiên bản> dist/bitcoin_ticker-<phiên bản>-windows.zip --verify-tag --draft --title "bitcoin_ticker <phiên bản>" --notes-file <file release note>`. Đưa link cho người dùng xem.
+   3. Kiểm bằng `gh api repos/<owner>/<repo>/releases`: tag đúng, file đính kèm cùng kích thước với file trong `dist/`.
+   4. Người dùng duyệt thì publish: `gh release edit bitcoin_ticker-v<phiên bản> --draft=false`. Repo chứa nhiều app: hỏi người dùng bản này có được gắn nhãn "Latest" không; không thì thêm `--latest=false`.
+6. Không push hay tạo release nào ngoài các bước người dùng đã đồng ý ở trên.
+
+Mẫu release note (tiếng Anh trước, vì trang GitHub đọc được bởi cả người không biết tiếng Việt):
+
+```markdown
+**English** · [Tiếng Việt](#tiếng-việt)
+
+<Một câu: app là gì, bản này có gì chính.>
+
+## Installation
+
+1. Download `bitcoin_ticker-<phiên bản>-windows.zip` from Assets below.
+2. Unzip it anywhere and run `bitcoin_ticker.exe`. Keep the files and the `data` folder next to it.
+3. An Internet connection is required. Nothing else to install.
+
+The full user guide (Vietnamese) is `USER_MANUAL.md` inside the zip.
+
+## What's new
+
+- <các dòng Thêm / Đổi / Sửa của CHANGELOG, mỗi ý một dòng>
+
+## Known limitations
+
+- <các dòng Giới hạn đã biết của CHANGELOG>
+
+---
+
+## Tiếng Việt
+
+<cùng nội dung, cùng thứ tự, bằng tiếng Việt: Cài đặt · Có gì mới · Giới hạn đã biết>
+```
 
 ## Khi smoke test không đạt
 
