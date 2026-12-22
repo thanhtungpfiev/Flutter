@@ -154,6 +154,7 @@ Tiêu chí chấp nhận của F6–F8 nằm ở REQUIREMENTS.md mục 2.
   - README.md dòng 26, REQUIREMENTS.md mục 4 (dòng 100): mô tả hai lần chạy test, ngưỡng 90% cho unit + widget và 70% cho integration.
   - AUDIT_CHECKLIST.md 7.3: đọc từ `coverage/unit_widget.lcov.info` và `coverage/integration.lcov.info`, thay cho `coverage/lcov.info`.
   - ARCHITECTURE.md dòng 221: "file lcov của báo cáo" thay cho "`lcov.info`".
+  - README.md và CLAUDE.md, khối "Lệnh" (review B15): thêm dòng `bash tool/release.sh <phiên bản>`.
   - ARCHITECTURE.md mục 7, dòng "End-to-end bằng `integration_test`" (review B24): cột Lý do chỉ giữ ý cần mạng thật qua proxy, có thể bị 429; bỏ lệnh chạy và quy tắc `tearDown`, vì hai thứ đó đã có ở TESTING.md mục 5.
   - Xong khi: `grep -rn "lcov.info" docs README.md` chỉ còn tên file mới; cổng xanh.
 - [x] **B24 — Hoàn thiện end-to-end sau review B14** · cài đặt
@@ -161,3 +162,9 @@ Tiêu chí chấp nhận của F6–F8 nằm ở REQUIREMENTS.md mục 2.
   - ARCHITECTURE.md dòng 17: tách rõ hai con số, ví dụ "48 test trong cổng (...); 1 test end-to-end ngoài cổng (`integration_test/`)". Con số trong cổng phải khớp với số `tool/check.sh` in ra.
   - ARCHITECTURE.md mục 7: thêm dòng quyết định "End-to-end bằng `integration_test`, ngoài `tool/check.sh`". Lý do: cần mạng thật qua proxy và có thể bị 429. Phương án đã loại: chạy trong cổng (đỏ ngẫu nhiên, chặn commit).
   - Xong khi: thêm tạm một bài thứ hai gọi `app.main()` thì cả hai bài đều xanh, rồi bỏ bài tạm; `fvm flutter test integration_test -d windows` xanh; cổng xanh.
+- [ ] **B25 — Làm `tool/release.sh` an toàn hơn sau review B15** · cài đặt
+  - Không ghi đè bản đã phát hành: nếu đã có tag `bitcoin_ticker-v<phiên bản>` (`git rev-parse -q --verify refs/tags/...`) thì dừng trước khi build. Script chỉ đọc git, vẫn không commit, không tag.
+  - Không để lại zip dở dang: nén ra `<zip>.partial`, khi tar xong mới `mv -f` sang tên thật; không xoá zip cũ trước khi có zip mới.
+  - Phiên bản tham số phải khớp `version:` trong `pubspec.yaml` (so phần trước `+`). Không khớp thì dừng trước khi build, không sửa pubspec.
+  - Xoá `build/windows/x64/runner/Release/` trước khi build, để file còn sót từ lần build trước không lọt vào zip.
+  - Xong khi: `bash tool/release.sh 1.0.0` dừng vì đã có tag và `dist/bitcoin_ticker-1.0.0-windows.zip` vẫn đúng 11.687.020 byte; phiên bản lệch pubspec thì dừng; tar lỗi (giả lập) thì không còn file zip dở mang tên chuẩn; cổng xanh.
