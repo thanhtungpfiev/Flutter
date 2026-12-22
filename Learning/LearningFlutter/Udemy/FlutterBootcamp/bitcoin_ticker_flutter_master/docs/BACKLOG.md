@@ -81,13 +81,13 @@ Làm trước giai đoạn 2, để mọi tính năng mới đi qua đủ các t
 
 F9–F11, rút từ góp ý khi chạy smoke test 1.0.0. Làm sau giai đoạn 1b, trước giai đoạn 2. Tiêu chí chấp nhận nằm ở REQUIREMENTS.md mục 2; ca kiểm thử thủ công nằm ở MANUAL_TEST.md mục 7.
 
-- [ ] **B17 — F9: Khóa dropdown loại tiền khi đang tải** · cài đặt
+- [ ] **B17 — F9: Khóa dropdown loại tiền khi đang tải** · thiết kế + cài đặt
   - Xong khi:
     - Có widget test: dropdown bị tắt khi state đang tải, và bật lại sau khi tải thành công hoặc tải lỗi.
     - Test cubit hiện có về kết quả cũ về muộn (F2) vẫn xanh.
     - ST-F9-01 và ST-F9-02 chuyển sang `Áp dụng` và được dời lên mục 6. ST-F2-02 chuyển sang `Đã bỏ`, lý do: F9 không còn cho đổi liên tiếp; tiêu chí F2 về kết quả cũ vẫn được test cubit giữ.
     - USER_MANUAL và mục "Chưa phát hành" của CHANGELOG đã cập nhật; cổng xanh.
-- [ ] **B18 — F10: Ẩn thông báo lỗi cũ, không có request chồng nhau** · cài đặt
+- [ ] **B18 — F10: Ẩn thông báo lỗi cũ, không có request chồng nhau** · thiết kế + cài đặt
   - Xong khi:
     - Có widget test: SnackBar lỗi đang hiện bị ẩn khi bắt đầu tải bằng Refresh, bằng Retry, và bằng đổi loại tiền.
     - Có test cubit: gọi tải lần nữa khi đang có request chạy thì use case không bị gọi lần thứ hai.
@@ -100,6 +100,7 @@ F9–F11, rút từ góp ý khi chạy smoke test 1.0.0. Làm sau giai đoạn 1
     - ST-F11-01 chuyển sang `Áp dụng` và được dời lên mục 6. Thao tác 2 của ST-F1-03 (cuộn để tới dropdown) được sửa cho khớp hành vi mới.
     - USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
 - [ ] **B20 — Phát hành 1.1.0** · `/release 1.1.0`
+  - Cần B14 (end-to-end) và B15 (`tool/release.sh`) xong trước.
   - [ ] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
   - [ ] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F9-*`, `ST-F10-*`, `ST-F11-*`) trên bản giải nén từ file zip.
   - [ ] Smoke đạt: `/release tag`.
@@ -109,11 +110,25 @@ F9–F11, rút từ góp ý khi chạy smoke test 1.0.0. Làm sau giai đoạn 1
 Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản thiết kế trong [design/](design/README.md) trước khi cài đặt, và chuyển các ca kiểm thử thủ công của nó sang trạng thái `Áp dụng` trong [MANUAL_TEST.md](MANUAL_TEST.md) khi xong.
 
 - [ ] **B08 — F6: Nhớ loại tiền đã chọn** · thiết kế + cài đặt · cần architect (lần đầu có lưu trữ cục bộ)
+  - Xong khi:
+    - ARCHITECTURE.md có dòng quyết định về lưu trữ cục bộ (cách lưu, lý do, phương án đã loại) do `architect` ghi.
+    - Mọi tiêu chí của F6 có test xanh, kể cả giá trị đã lưu không hợp lệ và lưu thất bại.
+    - ST-F6-01 chuyển sang `Áp dụng` và được dời lên mục 6.
+    - USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
 - [ ] **B09 — F7: Hiện giá đã lưu** · thiết kế + cài đặt
+  - Xong khi:
+    - Mọi tiêu chí của F7 có test xanh, kể cả dữ liệu lưu bị hỏng và loại tiền chưa từng tải.
+    - ST-F7-01, ST-F7-02, ST-F7-03 chuyển sang `Áp dụng` và được dời lên mục 6.
+    - USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
 - [ ] **B10 — F8: Tự làm mới mỗi 60 giây** · thiết kế + cài đặt · cần architect (lần đầu có tác vụ định kỳ)
+  - Dùng lại cơ chế chặn request chồng nhau của F10 (B18), không cài cơ chế thứ hai.
+  - Xong khi:
+    - Mọi tiêu chí của F8 có test xanh; test về chu kỳ 60 giây không chờ thời gian thật.
+    - ST-F8-01, ST-F8-02, ST-F8-03 chuyển sang `Áp dụng` và được dời lên mục 6.
+    - USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
 - [ ] **B11 — Phát hành 1.2.0** · `/release 1.2.0`
   - [ ] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
-  - [ ] **người dùng** — Smoke test: chạy toàn bộ [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F6-*`, `ST-F7-*`, `ST-F8-*`) trên bản giải nén từ file zip.
+  - [ ] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F6-*`, `ST-F7-*`, `ST-F8-*`) trên bản giải nén từ file zip.
   - [ ] Smoke đạt: `/release tag`.
 - [ ] **B12 — Rút template cho các app khác vào `docs/` ở gốc repo (song ngữ)** · thiết kế
   - Gồm bộ tài liệu trong `docs/`, `CLAUDE.md`, `tool/check*`, và `.claude/` (agent, skill, hook) đã được dùng thật qua ít nhất một bản phát hành.
