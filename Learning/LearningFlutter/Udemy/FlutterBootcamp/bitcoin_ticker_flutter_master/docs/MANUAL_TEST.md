@@ -64,29 +64,31 @@ Sanity test không có ngưỡng riêng: ca nào không đạt cũng là một b
 
 ## 5. Danh sách ca
 
-| Mã | Tên | Yêu cầu | Ưu tiên | Trạng thái |
-| --- | --- | --- | --- | --- |
-| ST-NF-01 | Cài từ file zip và khởi động | Phạm vi | Cao | Áp dụng |
-| ST-F1-01 | Xem giá ba coin khi mở app | F1, F3 | Cao | Áp dụng |
-| ST-F1-02 | Định dạng giá theo loại tiền | F1 | Cao | Áp dụng |
-| ST-F2-01 | Đổi loại tiền | F2 | Cao | Áp dụng |
-| ST-F2-02 | Đổi loại tiền liên tiếp | F2 | Trung bình | Đã bỏ: F9 không còn cho đổi liên tiếp; tiêu chí F2 về kết quả cũ vẫn được test cubit giữ |
-| ST-F9-01 | Dropdown bị khóa khi đang tải | F9 | Trung bình | Áp dụng |
-| ST-F4-01 | Tải lại bằng nút Refresh | F3, F4 | Cao | Áp dụng |
-| ST-F5-01 | Báo lỗi dễ hiểu khi mất mạng | F5 | Cao | Áp dụng |
-| ST-F4-02 | Thử lại sau lỗi bằng Retry | F4 | Cao | Áp dụng |
-| ST-F9-02 | Dropdown mở lại sau khi tải lỗi | F9 | Cao | Áp dụng |
-| ST-F10-01 | Tải lại thì ẩn thông báo lỗi cũ | F10 | Trung bình | Áp dụng |
-| ST-F1-03 | Đổi kích thước cửa sổ | F1 | Trung bình | Áp dụng |
-| ST-NF-02 | Đóng app | Phạm vi | Trung bình | Áp dụng |
-| ST-F11-01 | Kích thước cửa sổ tối thiểu | F11 | Trung bình | Chờ B19 |
-| ST-F6-01 | Nhớ loại tiền đã chọn | F6 | Cao | Chờ B08 |
-| ST-F7-01 | Hiện giá đã lưu khi mở app | F7 | Cao | Chờ B09 |
-| ST-F7-02 | Giữ giá đã lưu khi mất mạng | F7 | Cao | Chờ B09 |
-| ST-F7-03 | Loại tiền chưa từng tải khi mất mạng | F7 | Trung bình | Chờ B09 |
-| ST-F8-01 | Tự làm mới giá | F8 | Cao | Chờ B10 |
-| ST-F8-02 | Tự làm mới bị lỗi thì im lặng | F8 | Cao | Chờ B10 |
-| ST-F8-03 | Lỗi do người dùng bấm vẫn được báo | F8 | Trung bình | Chờ B10 |
+Bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, không theo mã ca (mã không đổi, không dùng lại). Cột **Mạng** là trạng thái mạng khi bắt đầu ca: `có` hoặc `tắt`. Cụm ca tắt mạng chạy liền nhau để mạng chỉ tắt một lần.
+
+| Mã | Tên | Yêu cầu | Ưu tiên | Mạng | Trạng thái |
+| --- | --- | --- | --- | --- | --- |
+| ST-NF-01 | Cài từ file zip và khởi động | Phạm vi | Cao | có | Áp dụng |
+| ST-F1-01 | Xem giá ba coin khi mở app | F1, F3 | Cao | có | Áp dụng |
+| ST-F1-02 | Định dạng giá theo loại tiền | F1 | Cao | có | Áp dụng |
+| ST-F2-01 | Đổi loại tiền | F2 | Cao | có | Áp dụng |
+| ST-F2-02 | Đổi loại tiền liên tiếp | F2 | Trung bình | có | Đã bỏ: F9 không còn cho đổi liên tiếp; tiêu chí F2 về kết quả cũ vẫn được test cubit giữ |
+| ST-F9-01 | Dropdown bị khóa khi đang tải | F9 | Trung bình | có | Áp dụng |
+| ST-F4-01 | Tải lại bằng nút Refresh | F3, F4 | Cao | có | Áp dụng |
+| ST-F5-01 | Báo lỗi dễ hiểu khi mất mạng | F5 | Cao | có | Áp dụng |
+| ST-F9-02 | Dropdown mở lại sau khi tải lỗi | F9 | Cao | tắt | Áp dụng |
+| ST-F10-01 | Tải lại thì ẩn thông báo lỗi cũ | F10 | Trung bình | tắt | Áp dụng |
+| ST-F4-02 | Thử lại sau lỗi bằng Retry | F4 | Cao | tắt | Áp dụng |
+| ST-F1-03 | Đổi kích thước cửa sổ | F1 | Trung bình | có | Áp dụng |
+| ST-NF-02 | Đóng app | Phạm vi | Trung bình | có | Áp dụng |
+| ST-F11-01 | Kích thước cửa sổ tối thiểu | F11 | Trung bình | có | Chờ B19 |
+| ST-F6-01 | Nhớ loại tiền đã chọn | F6 | Cao | có | Chờ B08 |
+| ST-F7-01 | Hiện giá đã lưu khi mở app | F7 | Cao | có | Chờ B09 |
+| ST-F7-02 | Giữ giá đã lưu khi mất mạng | F7 | Cao | tắt | Chờ B09 |
+| ST-F7-03 | Loại tiền chưa từng tải khi mất mạng | F7 | Trung bình | tắt | Chờ B09 |
+| ST-F8-01 | Tự làm mới giá | F8 | Cao | có | Chờ B10 |
+| ST-F8-02 | Tự làm mới bị lỗi thì im lặng | F8 | Cao | có | Chờ B10 |
+| ST-F8-03 | Lỗi do người dùng bấm vẫn được báo | F8 | Trung bình | tắt | Chờ B10 |
 
 Quy tắc giữ danh sách:
 
@@ -208,7 +210,43 @@ Nếu tải xong trước khi kịp bấm ở thao tác 2: làm lại từ thao 
 | 4 | Đọc kỹ thanh thông báo | Không có con số mã lỗi; không có các chữ `Exception`, `Error:`, `null`, `type`; không có địa chỉ web |
 | 5 | Nhìn ba thẻ và danh sách loại tiền | Ba thẻ hiện `?` kèm `USD`. Danh sách vẫn hiện `USD` |
 
-Sau ca này: bật mạng lại.
+Sau ca này: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F9-02`); khi chạy riêng (sanity) thì bật mạng lại.
+
+### ST-F9-02 — Dropdown mở lại sau khi tải lỗi
+
+| | |
+| --- | --- |
+| Mục tiêu | Một lần tải lỗi không khóa dropdown vĩnh viễn |
+| Yêu cầu | F9 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang mở, đang chọn `USD` (thẻ hiện giá hoặc `?` đều được). Máy **không** có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Chọn `GBP` trong dropdown, đợi tối đa 35 giây cho tới khi thanh thông báo lỗi hiện | Có thanh thông báo lỗi mạng; dropdown hết xám và hiện `GBP` |
+| 2 | Bấm vào dropdown, chọn `USD` | Danh sách mở ra và chọn được; thanh tiến trình chạy |
+
+Sau ca này: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F10-01`); khi chạy riêng (sanity) thì bật mạng lại.
+
+Phần "không có request thứ hai" của F10 không nhìn thấy được trên giao diện, nên chỉ được kiểm bằng test tự động, không có ca thủ công.
+
+### ST-F10-01 — Tải lại thì ẩn thông báo lỗi cũ
+
+| | |
+| --- | --- |
+| Mục tiêu | Không bao giờ thấy thông báo lỗi của một lần tải đã qua bên cạnh lần tải đang chạy |
+| Yêu cầu | F10 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang mở, đang chọn `USD` (thẻ hiện giá hoặc `?` đều được). Máy **không** có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Bấm Refresh, đợi tối đa 35 giây cho tới khi thanh thông báo lỗi hiện | Có thanh thông báo lỗi mạng kèm nút `Retry` |
+| 2 | Trong lúc thanh thông báo còn hiện, bấm Refresh | Thanh thông báo cũ biến mất ngay khi bấm; thanh tiến trình chạy |
+| 3 | Đợi tối đa 35 giây cho tới khi thanh thông báo lỗi hiện lại | Có thanh thông báo lỗi mạng mới |
+| 4 | Trong lúc thanh thông báo còn hiện, chọn `EUR` trong dropdown | Thanh thông báo cũ biến mất ngay khi chọn; thanh tiến trình chạy |
+
+Sau ca này: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F4-02`); khi chạy riêng (sanity) thì bật mạng lại.
 
 ### ST-F4-02 — Thử lại sau lỗi bằng Retry
 
@@ -225,42 +263,6 @@ Sau ca này: bật mạng lại.
 | 2 | Bật mạng lại, đợi Windows báo đã kết nối | — |
 | 3 | Bấm `Retry` trên thanh thông báo | Thanh tiến trình chạy, rồi ba thẻ hiện giá |
 | 4 | Nhìn đáy cửa sổ | Không còn thanh thông báo lỗi |
-
-### ST-F9-02 — Dropdown mở lại sau khi tải lỗi
-
-| | |
-| --- | --- |
-| Mục tiêu | Một lần tải lỗi không khóa dropdown vĩnh viễn |
-| Yêu cầu | F9 |
-| Ưu tiên | Cao |
-| Điều kiện trước | App đang mở, đang hiện giá theo `USD`. Máy **không** có mạng |
-
-| # | Thao tác | Kết quả mong đợi |
-| --- | --- | --- |
-| 1 | Chọn `GBP` trong dropdown, đợi tối đa 35 giây cho tới khi thanh thông báo lỗi hiện | Có thanh thông báo lỗi mạng; dropdown hết xám và hiện `GBP` |
-| 2 | Bấm vào dropdown, chọn `USD` | Danh sách mở ra và chọn được; thanh tiến trình chạy |
-
-Sau ca này: bật mạng lại.
-
-Phần "không có request thứ hai" của F10 không nhìn thấy được trên giao diện, nên chỉ được kiểm bằng test tự động, không có ca thủ công.
-
-### ST-F10-01 — Tải lại thì ẩn thông báo lỗi cũ
-
-| | |
-| --- | --- |
-| Mục tiêu | Không bao giờ thấy thông báo lỗi của một lần tải đã qua bên cạnh lần tải đang chạy |
-| Yêu cầu | F10 |
-| Ưu tiên | Trung bình |
-| Điều kiện trước | App đang mở, đang hiện giá theo `USD`. Máy **không** có mạng |
-
-| # | Thao tác | Kết quả mong đợi |
-| --- | --- | --- |
-| 1 | Bấm Refresh, đợi tối đa 35 giây cho tới khi thanh thông báo lỗi hiện | Có thanh thông báo lỗi mạng kèm nút `Retry` |
-| 2 | Trong lúc thanh thông báo còn hiện, bấm Refresh | Thanh thông báo cũ biến mất ngay khi bấm; thanh tiến trình chạy |
-| 3 | Đợi tối đa 35 giây cho tới khi thanh thông báo lỗi hiện lại | Có thanh thông báo lỗi mạng mới |
-| 4 | Trong lúc thanh thông báo còn hiện, chọn `EUR` trong dropdown | Thanh thông báo cũ biến mất ngay khi chọn; thanh tiến trình chạy |
-
-Sau ca này: bật mạng lại.
 
 ### ST-F1-03 — Đổi kích thước cửa sổ
 

@@ -185,7 +185,7 @@ Tiêu chí chấp nhận của F6–F8 nằm ở REQUIREMENTS.md mục 2.
   - `docs/design/B18-hide-stale-error-single-load.md`, bảng "Thay đổi theo lớp": "test 3–5" thay cho "test 3–6".
   - `test/integration/stale_error_flow_test.dart`: thêm bài tải một loại tiền khác trong lúc đang tải. Mở app khi offline, giữ request `sgd`, chọn `SGD`, rồi chưa pump thêm đã bấm Retry của lỗi `USD` (thanh lỗi còn đang trượt ra). Khẳng định chỉ có thêm đúng một request `sgd`; trả lời xong thì màn hình và dropdown ở `SGD`, không còn ` USD`.
   - Xong khi: tạm nới câu chặn trong `fetchRates` thành `state is CoinRatesLoading && state.currency == currency` thì bài mới đỏ; hoàn tác; cổng xanh.
-- [ ] **B29 — Sắp lại thứ tự ca kiểm thử thủ công theo trạng thái mạng** · cơ học
+- [x] **B29 — Sắp lại thứ tự ca kiểm thử thủ công theo trạng thái mạng** · cơ học
   - MANUAL_TEST.md mục 5: thêm câu giải thích bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, không theo mã ca (mã không đổi, không dùng lại); thêm cột **Mạng** (`có` / `tắt`) cho mọi ca.
   - Cụm tắt mạng chỉ tắt mạng một lần, thứ tự: ST-F5-01 → ST-F9-02 → ST-F10-01 → ST-F4-02 (ca cuối bật mạng lại trong thao tác). Mục 6 đổi theo đúng thứ tự đó.
   - Dòng "Sau ca này" của ST-F5-01, ST-F9-02, ST-F10-01: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp; khi chạy riêng (sanity) thì bật mạng lại. Điều kiện trước của ST-F9-02 và ST-F10-01: "đang chọn `USD`" (thẻ hiện giá hoặc `?` đều được), để mỗi ca vẫn tự đủ.
