@@ -33,7 +33,7 @@ Phiên bản lấy từ `.fvmrc` và `pubspec.lock`; hai file đó là chuẩn, 
 | Định dạng số | `intl` | 0.20.3 | `NumberFormat.currency` cho giá | presentation |
 | Lưu trữ cục bộ | Chưa có | — | Sẽ cần cho F6, F7 | data |
 | Logging | Chưa có (quyết định có chủ đích, mục 7) | — | — | — |
-| Test | `flutter_test` (SDK), `bloc_test`, `mocktail` | SDK, 10.0.2, 1.0.5 | Unit, widget, cubit, mock | `test/` |
+| Test | `flutter_test` (SDK), `integration_test` (SDK), `bloc_test`, `mocktail` | SDK, SDK, 10.0.2, 1.0.5 | Unit, widget, cubit, mock; end-to-end trên Windows | `test/`, `integration_test/` |
 | Lint | `flutter_lints` + chế độ strict của analyzer | 6.0.0 | Phân tích tĩnh | `analysis_options.yaml` |
 | Cổng chất lượng | `tool/check.sh`, `tool/check_coverage.dart` | — | Format, analyze, test, độ phủ domain + data ≥ 90% (unit + widget) và ≥ 70% (integration) | `tool/` |
 | Dịch vụ ngoài | CoinGecko API v3, gói miễn phí | — | Nguồn giá; có giới hạn lượt gọi (HTTP 429) | data |
@@ -213,6 +213,7 @@ Response được kiểm tra tường minh (`_decodeObject`, `_coinEntry`) chứ
 | Page | `price_screen_test.dart` | giá đã format, `?` khi chưa có giá, thanh tiến trình khi loading, nút Refresh (tắt khi loading), Retry trên SnackBar lỗi, không tràn ở 500×400 / 300×300 / 300×200, dropdown sát đáy ở 1280×720. Cubit được mock bằng `MockCubit` |
 | Widget | `crypto_card_test.dart` | hiện `1 <coin> = <giá>`, giữ nguyên giá placeholder `? EUR` |
 | Integration | `test/integration/price_flow_test.dart` | app dựng bằng `init()` thật, chỉ `http.Client` bị thay bằng `MockClient`: mở app thấy giá USD, đổi loại tiền thấy giá mới, bấm Refresh thì thấy giá mới, 429 thì thấy `Too many requests, try again in a minute` và Retry mà không có `429` nào trên màn hình, Retry khi API đã ổn thì thấy giá |
+| End-to-end | `integration_test/app_test.dart` | `main()` thật trên Windows, API CoinGecko thật, không thay gì: trong 45 giây thẻ BTC hiện `1 BTC = <số> USD` (không khẳng định giá trị); SnackBar lỗi thì đỏ kèm message. Không nằm trong `tool/check.sh`; chạy bằng `fvm flutter test integration_test -d windows` |
 
 ```bash
 bash tool/check.sh    # format → analyze --fatal-infos → test unit + widget → test integration → độ phủ từng tầng

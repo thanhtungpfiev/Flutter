@@ -13,8 +13,6 @@ Mô tả các tầng test, mỗi tầng kiểm cái gì và thay thế cái gì,
 | Sanity | [MANUAL_TEST.md](MANUAL_TEST.md): vài ca được gợi ý | Bản chạy từ mã nguồn, người dùng thao tác | Không gì cả | Sau mỗi mục backlog hoặc bug có thay đổi người dùng thấy được |
 | Smoke | [MANUAL_TEST.md](MANUAL_TEST.md): toàn bộ ca; kết quả ở [test-runs/](test-runs/README.md) | Bản release, người dùng thao tác | Không gì cả | Trước mỗi bản phát hành |
 
-Tầng End-to-end chưa có; nó nằm trong [BACKLOG.md](BACKLOG.md).
-
 Số lượng giảm dần từ trên xuống: nhiều unit test, vài integration test cho các luồng chính, một hai bài end-to-end.
 
 ## 2. Unit test
@@ -52,7 +50,8 @@ Mục đích: bắt lỗi ở chỗ nối giữa các lớp mà unit test không
 
 ## 5. End-to-end (`integration_test/`)
 
-- Chạy app thật trên Windows với API CoinGecko thật: `fvm flutter test integration_test -d windows`.
+- Chạy app thật trên Windows với API CoinGecko thật: `fvm flutter test integration_test -d windows` (Git Bash: `fvm.bat`). Mỗi lần chạy build lại bản Debug, mất khoảng 20–40 giây khi đã có cache build.
+- Bài hiện có: `integration_test/app_test.dart` gọi `main()` thật, pump từng 250 ms tới tối đa 45 giây (dài hơn timeout 30 giây của data source) cho tới khi thẻ BTC hiện `1 BTC = <số> USD`. App hiện SnackBar lỗi thì bài đỏ ngay với message đó, ví dụ `CoinGecko call failed after 3 s; the app shows: "No internet connection"`.
 - Chỉ kiểm điều mà các tầng dưới không thể: app khởi động được, gọi được API qua mạng thật, hiện được giá là một con số.
 - Không khẳng định giá trị cụ thể của giá. Dùng thời gian chờ dài (request đầu qua proxy có thể hơn 10 giây).
 - Bài này có thể đỏ vì mạng hoặc vì CoinGecko giới hạn lượt gọi. Khi đỏ: chạy lại một lần sau một phút trước khi coi là lỗi của app.

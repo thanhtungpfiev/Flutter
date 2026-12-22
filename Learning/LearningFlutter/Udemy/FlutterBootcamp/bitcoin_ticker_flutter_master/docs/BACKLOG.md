@@ -67,7 +67,7 @@ Làm trước giai đoạn 2, để mọi tính năng mới đi qua đủ các t
   - Nếu `init()` chưa cho phép thay `http.Client`: sửa tối thiểu để thay được (ví dụ đăng ký đè sau `init()`), không đổi hành vi lúc chạy thật.
   - Xong khi: bài test xanh và đã thấy nó đỏ khi cố ý đăng ký sai một dependency; cổng xanh; ARCHITECTURE.md mục 9 có dòng Integration; TESTING.md bỏ câu "chưa có" cho tầng này.
 
-- [ ] **B14 — End-to-end trên Windows** · cài đặt
+- [x] **B14 — End-to-end trên Windows** · cài đặt
   - Thêm `integration_test` (SDK) vào `dev_dependencies`; `integration_test/app_test.dart` chạy `main()` thật, đợi tới khi thẻ BTC hiện một giá là số (không khẳng định giá trị), thời gian chờ đủ cho request đầu qua proxy.
   - Xong khi: `fvm flutter test integration_test -d windows` xanh hai lần liên tiếp; bài này **không** nằm trong `tool/check.sh`; `tool/check.sh` vẫn xanh (analyze phủ cả `integration_test/`); TESTING.md bỏ câu "chưa có".
   - Máy không build được Windows (thiếu Visual Studio toolchain): dừng và báo.
