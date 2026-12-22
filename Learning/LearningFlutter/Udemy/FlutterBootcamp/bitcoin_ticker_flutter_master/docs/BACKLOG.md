@@ -168,3 +168,7 @@ Tiêu chí chấp nhận của F6–F8 nằm ở REQUIREMENTS.md mục 2.
   - Phiên bản tham số phải khớp `version:` trong `pubspec.yaml` (so phần trước `+`). Không khớp thì dừng trước khi build, không sửa pubspec.
   - Xoá `build/windows/x64/runner/Release/` trước khi build, để file còn sót từ lần build trước không lọt vào zip.
   - Xong khi: `bash tool/release.sh 1.0.0` dừng vì đã có tag và `dist/bitcoin_ticker-1.0.0-windows.zip` vẫn đúng 11.687.020 byte; phiên bản lệch pubspec thì dừng; tar lỗi (giả lập) thì không còn file zip dở mang tên chuẩn; cổng xanh.
+- [ ] **B26 — Rào chắn tag của `tool/release.sh` không được lặng lẽ cho qua (review B25)** · cài đặt
+  - `git rev-parse -q --verify refs/tags/...` trả 0 thì dừng vì đã có tag; trả 1 thì đi tiếp; mã khác (không phải repo git, `dubious ownership`, không có `git` trên PATH) thì dừng với `cannot check git tags`.
+  - Đặt `trap` ngay sau `mktemp -d` (gán `zip` và `partial` trước), để `mkdir -p dist` lỗi không để lại thư mục tạm.
+  - Xong khi: trên bản sao trong scratchpad, chạy ngoài repo git và chạy khi không có `git` trên PATH đều dừng trước khi build, zip cũ còn nguyên; cổng xanh.
