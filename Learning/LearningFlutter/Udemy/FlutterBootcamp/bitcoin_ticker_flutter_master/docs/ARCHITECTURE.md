@@ -14,7 +14,7 @@ App một màn hình hiển thị giá của **BTC, ETH, LTC** theo một loại
 | State management | Một `Cubit`, state sealed |
 | Kết quả có lỗi | `Either<Failure, T>` |
 | DI | Service locator `sl`, composition root ở `injection_container.dart` |
-| Test | 48 test cho data, domain, cubit, page, widget, formatter, integration |
+| Test | 48 test trong cổng `tool/check.sh` (43 unit + widget cho data, domain, cubit, page, widget, formatter; 5 integration); 1 test end-to-end ngoài cổng (`integration_test/`) |
 
 ### Tech stack
 
@@ -188,6 +188,7 @@ Response được kiểm tra tường minh (`_decodeObject`, `_coinEntry`) chứ
 | Mapper bằng extension | Theo template repo: model không phụ thuộc entity | `Model extends Entity` |
 | Không có logging service | App một màn hình, chưa có nhu cầu | `LoggingService` như các app lớn |
 | Import `package:material_ui/material_ui.dart` thay `package:flutter/material.dart` | `material.dart` bị deprecate từ Flutter 3.47, analyzer và `flutter create` của bản đã ghim đều trỏ sang `material_ui`; đổi bằng `dart fix --code=migrate_design_widgets`. Icon vẫn dùng font `MaterialIcons` do `uses-material-design: true` đóng gói, nên giữ nguyên dòng đó. Không dependency nào khác của app import `material.dart`, nên không cần `MaterialUiCompatibilityBridge` | Tắt `deprecated_member_use`: chỉ hoãn việc phải làm |
+| End-to-end bằng `integration_test`, ngoài `tool/check.sh` | Bài end-to-end cần mạng thật qua proxy và có thể bị CoinGecko trả 429, nên có thể đỏ dù app đúng. Chạy tay bằng `fvm flutter test integration_test -d windows`; mỗi bài gọi `app.main()` và `tearDown` gọi `sl.reset()` | Chạy trong cổng: đỏ ngẫu nhiên, chặn commit |
 
 ## 8. Mở rộng
 

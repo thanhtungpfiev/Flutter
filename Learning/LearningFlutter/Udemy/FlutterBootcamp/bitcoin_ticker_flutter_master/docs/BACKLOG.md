@@ -155,7 +155,7 @@ Tiêu chí chấp nhận của F6–F8 nằm ở REQUIREMENTS.md mục 2.
   - AUDIT_CHECKLIST.md 7.3: đọc từ `coverage/unit_widget.lcov.info` và `coverage/integration.lcov.info`, thay cho `coverage/lcov.info`.
   - ARCHITECTURE.md dòng 221: "file lcov của báo cáo" thay cho "`lcov.info`".
   - Xong khi: `grep -rn "lcov.info" docs README.md` chỉ còn tên file mới; cổng xanh.
-- [ ] **B24 — Hoàn thiện end-to-end sau review B14** · cài đặt
+- [x] **B24 — Hoàn thiện end-to-end sau review B14** · cài đặt
   - `integration_test/app_test.dart`: thêm `tearDown` gọi `sl.reset()`, để bài thứ hai trong cùng file gọi `app.main()` không bị ném lỗi `Type Client is already registered inside GetIt`. TESTING.md mục 5 ghi rõ quy tắc này cho `tester`.
   - ARCHITECTURE.md dòng 17: tách rõ hai con số, ví dụ "48 test trong cổng (...); 1 test end-to-end ngoài cổng (`integration_test/`)". Con số trong cổng phải khớp với số `tool/check.sh` in ra.
   - ARCHITECTURE.md mục 7: thêm dòng quyết định "End-to-end bằng `integration_test`, ngoài `tool/check.sh`". Lý do: cần mạng thật qua proxy và có thể bị 429. Phương án đã loại: chạy trong cổng (đỏ ngẫu nhiên, chặn commit).

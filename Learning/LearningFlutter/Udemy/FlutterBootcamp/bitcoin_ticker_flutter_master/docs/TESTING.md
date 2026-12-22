@@ -52,6 +52,7 @@ Mục đích: bắt lỗi ở chỗ nối giữa các lớp mà unit test không
 
 - Chạy app thật trên Windows với API CoinGecko thật: `fvm flutter test integration_test -d windows` (Git Bash: `fvm.bat`). Mỗi lần chạy build lại bản Debug, mất khoảng 20–40 giây khi đã có cache build.
 - Bài hiện có: `integration_test/app_test.dart` gọi `main()` thật, pump từng 250 ms tới tối đa 45 giây (dài hơn timeout 30 giây của data source) cho tới khi thẻ BTC hiện `1 BTC = <số> USD`. App hiện SnackBar lỗi thì bài đỏ ngay với message đó, ví dụ `CoinGecko call failed after 3 s; the app shows: "No internet connection"`.
+- `app.main()` gọi `init()`, đăng ký mọi thứ vào `sl`. File có `tearDown(() => sl.reset())`; thiếu nó thì bài thứ hai gọi `app.main()` đỏ với `Type Client is already registered inside GetIt`. Thêm bài mới vào `integration_test/app_test.dart` thì giữ `tearDown` này; tạo file mới thì thêm `tearDown` tương tự.
 - Chỉ kiểm điều mà các tầng dưới không thể: app khởi động được, gọi được API qua mạng thật, hiện được giá là một con số.
 - Không khẳng định giá trị cụ thể của giá. Dùng thời gian chờ dài (request đầu qua proxy có thể hơn 10 giây).
 - Bài này có thể đỏ vì mạng hoặc vì CoinGecko giới hạn lượt gọi. Khi đỏ: chạy lại một lần sau một phút trước khi coi là lỗi của app.

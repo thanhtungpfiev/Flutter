@@ -1,3 +1,4 @@
+import 'package:bitcoin_ticker/injection_container.dart';
 import 'package:bitcoin_ticker/main.dart' as app;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -8,6 +9,10 @@ import 'package:material_ui/material_ui.dart';
 /// API's rate limit; rerun once after a minute before blaming the app.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  // `app.main()` registers everything in `sl`; without a reset the next
+  // test's `app.main()` throws `Type Client is already registered`.
+  tearDown(() => sl.reset());
 
   // The first request through a corporate proxy can take more than 10 s and
   // the data source gives up after 30 s; waiting longer than that lets a
