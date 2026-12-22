@@ -42,8 +42,9 @@ Bạn là người điều phối. Bạn không tự viết code của mục; b�
 7. **Gợi ý sanity test.** Bỏ qua bước này nếu mục không đổi gì người dùng thấy được (không đụng `lib/`, hoặc chỉ tái cấu trúc). Ngược lại, chọn ca trong `docs/MANUAL_TEST.md`:
    - mọi ca `ST-F..` của yêu cầu mà mục này cài đặt hoặc sửa;
    - thêm ca của yêu cầu khác nếu commit đụng code dùng chung với nó (xem `git show --stat` của các commit của mục: cubit, repository, màn hình mà yêu cầu khác cũng đi qua). Không quá 5 ca; nếu thấy cần nhiều hơn thì chọn theo ưu tiên Cao trước. Không bao giờ chọn `ST-NF-01`.
-   Thêm ngay dưới mục trong `docs/BACKLOG.md` một dòng `  - [ ] **người dùng** — Sanity: <các mã ca>` và commit riêng file đó: `Udemy bitcoin ticker Suggest sanity cases for <mã mục>`. Không chờ người dùng chạy.
-8. **Báo cáo** cho người dùng: mục đã làm, các commit, kết quả cổng, kết quả kiểm thử độc lập, phát hiện review và cách xử lý, mục kế tiếp là gì. Kết thúc bằng phần sanity: lệnh `fvm flutter run -d windows`, bảng các ca gợi ý (mã, tên, vì sao chọn ca này), và lời nhắc rằng đây là tuỳ chọn, báo lại kết quả thì phiên chính tick dòng `Sanity`, ca không đạt thì chạy `/fix-bug <mã ca>`.
+   Xếp các ca đã chọn theo thứ tự của bảng ở `docs/MANUAL_TEST.md` mục 5 (thứ tự chạy, gom theo trạng thái mạng), không theo mã hay theo mức liên quan, để ca trước để lại đúng điều kiện trước của ca sau và người dùng bật/tắt mạng ít lần nhất.
+   Thêm ngay dưới mục trong `docs/BACKLOG.md` một dòng `  - [ ] **người dùng** — Sanity: <các mã ca, theo thứ tự chạy>` và commit riêng file đó: `Udemy bitcoin ticker Suggest sanity cases for <mã mục>`. Không chờ người dùng chạy.
+8. **Báo cáo** cho người dùng: mục đã làm, các commit, kết quả cổng, kết quả kiểm thử độc lập, phát hiện review và cách xử lý, mục kế tiếp là gì. Kết thúc bằng phần sanity: lệnh `fvm flutter run -d windows`, bảng các ca gợi ý theo thứ tự chạy (thứ tự, mã, tên, mạng, vì sao chọn ca này) kèm các bước chuyển giữa hai ca nếu có (ví dụ "tắt mạng trước ca 3"), và lời nhắc rằng đây là tuỳ chọn, báo lại kết quả thì phiên chính tick dòng `Sanity`, ca không đạt thì chạy `/fix-bug <mã ca>`.
 
 ## Quy tắc
 

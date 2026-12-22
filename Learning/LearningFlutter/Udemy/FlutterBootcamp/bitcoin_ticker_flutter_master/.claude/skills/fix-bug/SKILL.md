@@ -24,7 +24,7 @@ Triệu chứng được báo: $ARGUMENTS
    - Bảng lỗi ở `docs/ARCHITECTURE.md` mục 5, nếu message hoặc cách xử lý đổi.
    - Một dòng vào bảng Danh sách của `docs/bugs/README.md`.
 9. **Commit** bản sửa, test, log và tài liệu trong một commit: `Udemy bitcoin ticker Fix <triệu chứng ngắn gọn>`. Thân commit theo mục Quy ước commit của `CLAUDE.md`.
-10. Báo người dùng: nguyên nhân gốc trong hai câu, đã sửa gì, test nào bảo vệ, bài học đã ghi, và gợi ý sanity test: ca đã bắt được bug hoặc ca vừa thêm, cùng các ca khác của yêu cầu đó (không quá 5 ca), chạy bằng `fvm flutter run -d windows`. Nếu bug lộ ra trong smoke test của một bản phát hành thì nói rõ: sau sanity vẫn phải chạy lại `/release` và smoke test toàn bộ.
+10. Báo người dùng: nguyên nhân gốc trong hai câu, đã sửa gì, test nào bảo vệ, bài học đã ghi, và gợi ý sanity test: ca đã bắt được bug hoặc ca vừa thêm, cùng các ca khác của yêu cầu đó (không quá 5 ca), xếp theo thứ tự của bảng ở `docs/MANUAL_TEST.md` mục 5 (thứ tự chạy, gom theo trạng thái mạng) kèm bước chuyển giữa các ca nếu có, chạy bằng `fvm flutter run -d windows`. Nếu bug lộ ra trong smoke test của một bản phát hành thì nói rõ: sau sanity vẫn phải chạy lại `/release` và smoke test toàn bộ.
 
 ## Phân công
 
