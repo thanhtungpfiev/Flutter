@@ -140,5 +140,8 @@ Tiêu chí chấp nhận của F6–F8 nằm ở REQUIREMENTS.md mục 2.
 - [ ] **B21 — Bổ sung integration test sau review B13** · cài đặt
   - Thêm bài "Refresh tải lại giá" vào `test/integration/price_flow_test.dart` (đổi phản hồi của `MockClient` rồi bấm tooltip `Refresh`), để nhóm `F1-F5 price flow` phủ cả F4.
   - Bài 429 khẳng định thêm `find.textContaining('429')` không tìm thấy gì (F5: không hiện status code).
-  - Ghi vào TESTING.md mục 7 rằng độ phủ domain + data tính cả integration test, nên xoá một unit test có thể không làm cổng độ phủ đỏ. Muốn tách `test/integration/` khỏi phép đo thì phải sửa `tool/check*`, việc đó cần hỏi người dùng.
-  - Xong khi: hai khẳng định mới xanh và đã thấy đỏ khi cố ý làm sai; TESTING.md mục 7 đã cập nhật; cổng xanh.
+  - Tách độ phủ thành hai báo cáo (người dùng đã đồng ý sửa `tool/check*` cho mục này, 2026-12-22):
+    - Unit + widget (mọi thứ trong `test/` trừ `test/integration/`): giữ ngưỡng 90% cho domain + data như hiện nay; đây là báo cáo duy nhất chặn cổng.
+    - Integration (`test/integration/`): ghi ra file lcov riêng, in độ phủ domain + data để xem, không có ngưỡng.
+    - `tool/check.sh` in rõ hai dòng, có nhãn, để không nhầm số nào thuộc tầng nào.
+  - Xong khi: hai khẳng định mới xanh và đã thấy đỏ khi cố ý làm sai; xoá tạm một unit test của nhánh 429 thì độ phủ unit + widget giảm, dù integration test vẫn chạy qua nhánh đó; TESTING.md mục 7 và mục 8 mô tả hai báo cáo; cổng xanh.
