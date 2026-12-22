@@ -226,7 +226,7 @@ Sau ca này: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F9
 | 1 | Chọn `GBP` trong dropdown, đợi tối đa 35 giây cho tới khi thanh thông báo lỗi hiện | Có thanh thông báo lỗi mạng; dropdown hết xám và hiện `GBP` |
 | 2 | Bấm vào dropdown, chọn `USD` | Danh sách mở ra và chọn được; thanh tiến trình chạy |
 
-Sau ca này: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F10-01`); khi chạy riêng (sanity) thì bật mạng lại.
+Sau ca này: đợi thanh thông báo lỗi hiện (tối đa 35 giây, lúc đó Refresh và dropdown mở lại); khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F10-01`); khi chạy riêng (sanity) thì bật mạng lại.
 
 Phần "không có request thứ hai" của F10 không nhìn thấy được trên giao diện, nên chỉ được kiểm bằng test tự động, không có ca thủ công.
 
@@ -246,7 +246,7 @@ Phần "không có request thứ hai" của F10 không nhìn thấy được tr�
 | 3 | Đợi tối đa 35 giây cho tới khi thanh thông báo lỗi hiện lại | Có thanh thông báo lỗi mạng mới |
 | 4 | Trong lúc thanh thông báo còn hiện, chọn `EUR` trong dropdown | Thanh thông báo cũ biến mất ngay khi chọn; thanh tiến trình chạy |
 
-Sau ca này: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F4-02`); khi chạy riêng (sanity) thì bật mạng lại.
+Sau ca này: đợi thanh thông báo lỗi hiện (tối đa 35 giây, lúc đó Refresh và dropdown mở lại); khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F4-02`); khi chạy riêng (sanity) thì bật mạng lại.
 
 ### ST-F4-02 — Thử lại sau lỗi bằng Retry
 
