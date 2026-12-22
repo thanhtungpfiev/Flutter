@@ -14,7 +14,7 @@ App một màn hình hiển thị giá của **BTC, ETH, LTC** theo một loại
 | State management | Một `Cubit`, state sealed |
 | Kết quả có lỗi | `Either<Failure, T>` |
 | DI | Service locator `sl`, composition root ở `injection_container.dart` |
-| Test | 52 test trong cổng `tool/check.sh` (47 unit + widget cho data, domain, cubit, page, widget, formatter; 5 integration); 1 test end-to-end ngoài cổng (`integration_test/`) |
+| Test | 61 test trong cổng `tool/check.sh` (47 unit + widget cho data, domain, cubit, page, widget, formatter; 14 integration); 1 test end-to-end ngoài cổng (`integration_test/`) |
 
 ### Tech stack
 
@@ -215,6 +215,7 @@ Response được kiểm tra tường minh (`_decodeObject`, `_coinEntry`) chứ
 | Page | `price_screen_test.dart` | giá đã format, `?` khi chưa có giá, thanh tiến trình khi loading, nút Refresh (tắt khi loading), dropdown tắt khi loading (xám, vẫn hiện loại tiền đang tải, không mở được), bật lại sau Loaded / Error, Retry trên SnackBar lỗi, không tràn ở 500×400 / 300×300 / 300×200, dropdown sát đáy ở 1280×720. Cubit được mock bằng `MockCubit` |
 | Widget | `crypto_card_test.dart` | hiện `1 <coin> = <giá>`, giữ nguyên giá placeholder `? EUR` |
 | Integration | `test/integration/price_flow_test.dart` | app dựng bằng `init()` thật, chỉ `http.Client` bị thay bằng `MockClient`: mở app thấy giá USD, đổi loại tiền thấy giá mới, bấm Refresh thì thấy giá mới, 429 thì thấy `Too many requests, try again in a minute` và Retry mà không có `429` nào trên màn hình, Retry khi API đã ổn thì thấy giá |
+| Integration | `test/integration/currency_picker_flow_test.dart` | F9 và tiêu chí F2 nó giữ, viết từ REQUIREMENTS (`tester`); `init()` thật, `MockClient` giữ response bằng `Completer` để app ở trạng thái đang tải: dropdown tắt và hiện loại tiền đang tải khi đổi loại tiền, khi mở app, khi Refresh, khi Retry; bấm vào không mở danh sách; bật lại sau khi tải xong và sau lỗi mạng (vẫn hiện loại tiền vừa lỗi, chọn tiếp được); Retry trên SnackBar cũ chạy song song với lần đổi loại tiền thì dù response về theo thứ tự nào, màn hình kết thúc ở loại tiền được yêu cầu sau cùng, dropdown khớp thẻ giá |
 | End-to-end | `integration_test/app_test.dart` | `main()` thật trên Windows, API CoinGecko thật, không thay gì: trong 45 giây thẻ BTC hiện `1 BTC = <số> USD` (không khẳng định giá trị); SnackBar lỗi thì đỏ kèm message. Không nằm trong `tool/check.sh`; chạy bằng `fvm flutter test integration_test -d windows` |
 
 ```bash
