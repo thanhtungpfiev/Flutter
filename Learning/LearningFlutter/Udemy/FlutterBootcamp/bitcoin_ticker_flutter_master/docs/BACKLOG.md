@@ -154,6 +154,7 @@ Tiêu chí chấp nhận của F6–F8 nằm ở REQUIREMENTS.md mục 2.
   - README.md dòng 26, REQUIREMENTS.md mục 4 (dòng 100): mô tả hai lần chạy test, ngưỡng 90% cho unit + widget và 70% cho integration.
   - AUDIT_CHECKLIST.md 7.3: đọc từ `coverage/unit_widget.lcov.info` và `coverage/integration.lcov.info`, thay cho `coverage/lcov.info`.
   - ARCHITECTURE.md dòng 221: "file lcov của báo cáo" thay cho "`lcov.info`".
+  - Review B17: `docs/design/B17-lock-currency-picker.md` dòng test 2 ghi `pump()` + `pump(const Duration(seconds: 1))` thay cho `pumpAndSettle`, kèm lý do thanh tiến trình không dừng; BACKLOG giai đoạn 1c sửa câu "ca kiểm thử thủ công nằm ở MANUAL_TEST.md mục 7" (ca đã xong thì ở mục 6); LESSONS.md thêm bài học: `pumpAndSettle` hết giờ khi màn hình có `LinearProgressIndicator` chạy vô hạn.
   - README.md và CLAUDE.md, khối "Lệnh" (review B15): thêm dòng `bash tool/release.sh <phiên bản>`.
   - ARCHITECTURE.md mục 7, dòng "End-to-end bằng `integration_test`" (review B24): cột Lý do chỉ giữ ý cần mạng thật qua proxy, có thể bị 429; bỏ lệnh chạy và quy tắc `tearDown`, vì hai thứ đó đã có ở TESTING.md mục 5.
   - Xong khi: `grep -rn "lcov.info" docs README.md` chỉ còn tên file mới; cổng xanh.
@@ -172,3 +173,7 @@ Tiêu chí chấp nhận của F6–F8 nằm ở REQUIREMENTS.md mục 2.
   - `git rev-parse -q --verify refs/tags/...` trả 0 thì dừng vì đã có tag; trả 1 thì đi tiếp; mã khác (không phải repo git, `dubious ownership`, không có `git` trên PATH) thì dừng với `cannot check git tags`.
   - Đặt `trap` ngay sau `mktemp -d` (gán `zip` và `partial` trước), để `mkdir -p dist` lỗi không để lại thư mục tạm.
   - Xong khi: trên bản sao trong scratchpad, chạy ngoài repo git và chạy khi không có `git` trên PATH đều dừng trước khi build, zip cũ còn nguyên; cổng xanh.
+- [ ] **B27 — Làm chặt integration test F9 sau review B17** · cài đặt
+  - `test/integration/currency_picker_flow_test.dart`: bài "greys out the picker..." khẳng định thêm màu chữ của dropdown là `Theme.of(context).disabledColor` trên theme thật của app (hoặc đổi tên test cho khớp điều đang khẳng định).
+  - Bỏ `warnIfMissed: false` ở cú bấm dropdown, hoặc ghi comment vì sao cần.
+  - Xong khi: tạm cho dropdown không đổi màu khi tắt thì bài đó đỏ; cổng xanh.
