@@ -44,7 +44,7 @@ Sau giai đoạn 6, nếu mục có thay đổi người dùng thấy được, 
 | 7 | Đồng bộ tài liệu | `doc-writer` | Tài liệu khớp code; commit nếu có chỗ lệch | Báo `KHỚP` hoặc đã sửa hết |
 | 8 | Audit | `auditor` | [AUDIT_REPORT.md](AUDIT_REPORT.md) mới; phát hiện thành mục backlog | Không còn High hoặc Medium |
 | 9 | Test end-to-end | Tự động | Kết quả `integration_test` trên Windows | Xanh |
-| 10 | Build | Tự động | `dist/bitcoin_ticker-<phiên bản>-windows.zip` kèm USER_MANUAL và release note song ngữ (`RELEASE_NOTES.md`, bản sao của `docs/release-notes/<phiên bản>.md`) | Build thành công |
+| 10 | Build | Tự động: `bash tool/release.sh <phiên bản>` | `dist/bitcoin_ticker-<phiên bản>-windows.zip` kèm USER_MANUAL và release note song ngữ (`RELEASE_NOTES.md`, bản sao của `docs/release-notes/<phiên bản>.md`) | Build thành công |
 | 11 | Smoke test | **Người dùng** | Một file kết quả trong [test-runs/](test-runs/README.md), mỗi ca của [MANUAL_TEST.md](MANUAL_TEST.md) một dòng | **Người dùng chấp nhận** |
 | 12 | Phát hành | Phiên chính | Commit phiên bản, tag `bitcoin_ticker-v<phiên bản>`, GitHub Release dùng đúng file zip và release note đã qua smoke test | Người dùng duyệt release note và đồng ý đẩy lên GitHub |
 

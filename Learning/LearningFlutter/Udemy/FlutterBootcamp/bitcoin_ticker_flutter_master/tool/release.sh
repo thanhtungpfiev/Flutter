@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Builds the Windows release and packs it into
+# dist/bitcoin_ticker-<version>-windows.zip, with USER_MANUAL.md and
+# RELEASE_NOTES.md (copy of docs/release-notes/<version>.md) at the zip root.
+# Does not touch pubspec.yaml, commit or tag: that is the job of /release.
+# Usage: bash tool/release.sh <version>    e.g. bash tool/release.sh 1.1.0
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+fail() {
+  echo "release.sh: $1" >&2
+  exit 1
+}
+
+if [ "$#" -ne 1 ] || [ -z "$1" ]; then
+  echo 'Usage: bash tool/release.sh <version>    e.g. 1.1.0' >&2
+  exit 2
+fi
+version=$1
+if ! [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  fail "version must look like A.B.C, got '$version'"
+fi
+
+release_notes=docs/release-notes/$version.md
+user_manual=docs/USER_MANUAL.md
+[ -f "$release_notes" ] ||
+  fail "$release_notes not found; write the release note before building"
+[ -f "$user_manual" ] || fail "$user_manual not found"
+
+if command -v fvm >/dev/null 2>&1; then
+  fvm=fvm
+elif command -v fvm.bat >/dev/null 2>&1; then
+  fvm=fvm.bat
+else
+  echo 'release.sh: neither fvm nor fvm.bat found on PATH' >&2
+  exit 127
+fi
+# Windows' own bsdtar writes zip entries with '/' separators; Compress-Archive
+# of Windows PowerShell 5.1 writes '\', which breaks non-Windows unzip tools.
+# Git Bash's own tar comes first on PATH and cannot write zip.
+win_tar="$(cygpath -u "${SYSTEMROOT:-C:\\Windows}")/System32/tar.exe"
+[ -x "$win_tar" ] || fail "$win_tar not found (needed to write the zip)"
+
+echo '==> Build: flutter build windows --release'
+"$fvm" flutter build windows --release
+
+build_dir=build/windows/x64/runner/Release
+[ -f "$build_dir/bitcoin_ticker.exe" ] ||
+  fail "$build_dir/bitcoin_ticker.exe not found after build"
+
+# Stage the zip content in a temp dir so build/ and docs/ stay untouched.
+staging=$(mktemp -d)
+trap 'rm -rf "$staging"' EXIT
+cp -R "$build_dir"/. "$staging"/
+cp "$user_manual" "$staging/USER_MANUAL.md"
+cp "$release_notes" "$staging/RELEASE_NOTES.md"
+
+mkdir -p dist
+zip=dist/bitcoin_ticker-$version-windows.zip
+rm -f "$zip"
+
+echo "==> Pack: $zip"
+mapfile -t entries < <(ls -A "$staging")
+"$win_tar" -a -c -f "$(cygpath -w "$PWD/$zip")" -C "$(cygpath -w "$staging")" \
+  "${entries[@]}"
+
+[ -f "$zip" ] || fail "$zip was not created"
+size=$(wc -c <"$zip" | tr -d ' ')
+echo
+echo "Release package: $(cygpath -w "$PWD/$zip")"
+echo "Size: $size bytes"

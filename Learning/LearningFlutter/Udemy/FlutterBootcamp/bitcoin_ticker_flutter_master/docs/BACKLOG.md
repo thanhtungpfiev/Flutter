@@ -72,7 +72,7 @@ Làm trước giai đoạn 2, để mọi tính năng mới đi qua đủ các t
   - Xong khi: `fvm flutter test integration_test -d windows` xanh hai lần liên tiếp; bài này **không** nằm trong `tool/check.sh`; `tool/check.sh` vẫn xanh (analyze phủ cả `integration_test/`); TESTING.md bỏ câu "chưa có".
   - Máy không build được Windows (thiếu Visual Studio toolchain): dừng và báo.
 
-- [ ] **B15 — Script phát hành `tool/release.sh`** · cài đặt
+- [x] **B15 — Script phát hành `tool/release.sh`** · cài đặt
   - Nhận phiên bản làm tham số; chạy `flutter build windows --release`; nén nội dung `build/windows/x64/runner/Release/` thành `dist/bitcoin_ticker-<phiên bản>-windows.zip`; file zip kèm ở gốc `docs/USER_MANUAL.md` và `docs/release-notes/<phiên bản>.md` đổi tên thành `RELEASE_NOTES.md` (không có file release note thì dừng và báo); in đường dẫn và kích thước. Không sửa `pubspec.yaml`, không commit, không gắn tag (việc của `/release`).
   - Chạy được trong Git Bash, tự tìm `fvm` hoặc `fvm.bat`; nén bằng công cụ có sẵn trên Windows (PowerShell `Compress-Archive` hoặc `tar`), không thêm phụ thuộc.
   - Xong khi: chạy script tạo ra file zip, giải nén ra thư mục ngoài project thì `bitcoin_ticker.exe` mở được và hiện giá; `dist/` không xuất hiện trong `git status`.
