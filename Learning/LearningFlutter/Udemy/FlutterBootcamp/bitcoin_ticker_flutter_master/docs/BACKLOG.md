@@ -81,7 +81,7 @@ Làm trước giai đoạn 2, để mọi tính năng mới đi qua đủ các t
 
 F9–F11, rút từ góp ý khi chạy smoke test 1.0.0. Làm sau giai đoạn 1b, trước giai đoạn 2. Tiêu chí chấp nhận nằm ở REQUIREMENTS.md mục 2; ca kiểm thử thủ công nằm ở MANUAL_TEST.md mục 7.
 
-- [ ] **B17 — F9: Khóa dropdown loại tiền khi đang tải** · thiết kế + cài đặt
+- [x] **B17 — F9: Khóa dropdown loại tiền khi đang tải** · thiết kế + cài đặt
   - Xong khi:
     - Có widget test: dropdown bị tắt khi state đang tải, và bật lại sau khi tải thành công hoặc tải lỗi.
     - Test cubit hiện có về kết quả cũ về muộn (F2) vẫn xanh.

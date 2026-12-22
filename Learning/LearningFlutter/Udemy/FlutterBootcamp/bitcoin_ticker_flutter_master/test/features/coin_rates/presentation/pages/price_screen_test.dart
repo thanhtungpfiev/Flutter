@@ -79,6 +79,66 @@ void main() {
     verifyNever(() => cubit.fetchRates(any()));
   });
 
+  group('F9 currency picker', () {
+    final currencyPicker = find.byType(DropdownButton<String>);
+
+    testWidgets(
+      'greys out the picker and keeps showing the currency being loaded',
+      (tester) async {
+        await pumpScreen(tester, const CoinRatesLoading('EUR'));
+
+        final shownCurrency = find.descendant(
+          of: currencyPicker,
+          matching: find.text('EUR'),
+        );
+        expect(shownCurrency, findsOneWidget);
+        final context = tester.element(shownCurrency);
+        expect(
+          DefaultTextStyle.of(context).style.color,
+          Theme.of(context).disabledColor,
+        );
+      },
+    );
+
+    testWidgets('does not open the currency list while loading', (
+      tester,
+    ) async {
+      await pumpScreen(tester, const CoinRatesLoading('EUR'));
+
+      await tester.tap(currencyPicker);
+      // The progress bar never settles, so wait out the menu animation.
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.text('GBP'), findsNothing);
+      verifyNever(() => cubit.fetchRates(any()));
+    });
+
+    for (final (outcome, finalState) in [
+      ('rates load', const CoinRatesLoaded('EUR', eurRates)),
+      ('loading fails', const CoinRatesError('EUR', 'No internet connection')),
+    ]) {
+      testWidgets('lets the user pick a currency again after $outcome', (
+        tester,
+      ) async {
+        whenListen(
+          cubit,
+          Stream.value(finalState),
+          initialState: const CoinRatesLoading('EUR'),
+        );
+        await pumpScreen(tester, const CoinRatesLoading('EUR'));
+        await tester.pump(); // deliver the final state
+
+        await tester.tap(currencyPicker);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('GBP').last);
+        await tester.pumpAndSettle();
+
+        verify(() => cubit.fetchRates('GBP')).called(1);
+      });
+    }
+  });
+
   group('window size', () {
     void resizeWindow(WidgetTester tester, double width, double height) {
       tester.view

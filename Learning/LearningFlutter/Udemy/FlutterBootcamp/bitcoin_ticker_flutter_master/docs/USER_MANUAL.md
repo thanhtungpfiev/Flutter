@@ -20,7 +20,7 @@ Giao diện bằng tiếng Anh. Từ trên xuống:
 | --- | --- |
 | Thanh tiêu đề | Tên ứng dụng và nút **Refresh** (mũi tên tròn) ở góc phải. Ngay dưới là thanh tiến trình, chỉ hiện khi đang tải |
 | Ba thẻ giá | Mỗi thẻ một coin, dạng `1 BTC = 46,942.50 USD` |
-| Thanh chọn loại tiền | Ở đáy cửa sổ, một danh sách thả xuống với 21 loại tiền |
+| Thanh chọn loại tiền | Ở đáy cửa sổ, một danh sách thả xuống với 21 loại tiền; mờ đi trong lúc đang tải |
 
 ## 3. Cách dùng
 
@@ -33,6 +33,8 @@ Cách đọc giá: `1 BTC = 46,942.50 USD` nghĩa là một Bitcoin đổi đư�
 ### Đổi loại tiền
 
 Bấm vào danh sách ở đáy cửa sổ và chọn mã loại tiền. Giá được tải lại theo loại tiền mới.
+
+Trong lúc đang tải (thanh tiến trình chạy), danh sách mờ đi và không mở được, giống nút **Refresh**. Tải xong, kể cả khi lỗi, thì chọn lại được.
 
 Các loại tiền: AUD, BRL, CAD, CNY, EUR, GBP, HKD, IDR, ILS, INR, JPY, MXN, NOK, NZD, PLN, RON, RUB, SEK, SGD, USD, ZAR.
 

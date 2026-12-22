@@ -70,14 +70,14 @@ Sanity test không có ngưỡng riêng: ca nào không đạt cũng là một b
 | ST-F1-01 | Xem giá ba coin khi mở app | F1, F3 | Cao | Áp dụng |
 | ST-F1-02 | Định dạng giá theo loại tiền | F1 | Cao | Áp dụng |
 | ST-F2-01 | Đổi loại tiền | F2 | Cao | Áp dụng |
-| ST-F2-02 | Đổi loại tiền liên tiếp | F2 | Trung bình | Áp dụng |
+| ST-F2-02 | Đổi loại tiền liên tiếp | F2 | Trung bình | Đã bỏ: F9 không còn cho đổi liên tiếp; tiêu chí F2 về kết quả cũ vẫn được test cubit giữ |
+| ST-F9-01 | Dropdown bị khóa khi đang tải | F9 | Trung bình | Áp dụng |
 | ST-F4-01 | Tải lại bằng nút Refresh | F3, F4 | Cao | Áp dụng |
 | ST-F5-01 | Báo lỗi dễ hiểu khi mất mạng | F5 | Cao | Áp dụng |
 | ST-F4-02 | Thử lại sau lỗi bằng Retry | F4 | Cao | Áp dụng |
+| ST-F9-02 | Dropdown mở lại sau khi tải lỗi | F9 | Cao | Áp dụng |
 | ST-F1-03 | Đổi kích thước cửa sổ | F1 | Trung bình | Áp dụng |
 | ST-NF-02 | Đóng app | Phạm vi | Trung bình | Áp dụng |
-| ST-F9-01 | Dropdown bị khóa khi đang tải | F9 | Trung bình | Chờ B17 |
-| ST-F9-02 | Dropdown mở lại sau khi tải lỗi | F9 | Cao | Chờ B17 |
 | ST-F10-01 | Tải lại thì ẩn thông báo lỗi cũ | F10 | Trung bình | Chờ B18 |
 | ST-F11-01 | Kích thước cửa sổ tối thiểu | F11 | Trung bình | Chờ B19 |
 | ST-F6-01 | Nhớ loại tiền đã chọn | F6 | Cao | Chờ B08 |
@@ -158,20 +158,23 @@ Quy tắc giữ danh sách:
 | 2 | Chọn `GBP` | Danh sách đóng lại và hiện `GBP`. Thanh tiến trình chạy. Ba thẻ đổi sang `? GBP` rồi sang giá kết thúc bằng `GBP` |
 | 3 | So con số của BTC với lúc còn là USD | Con số khác đi (giá theo bảng Anh thấp hơn theo đô la Mỹ) |
 
-### ST-F2-02 — Đổi loại tiền liên tiếp
+### ST-F9-01 — Dropdown bị khóa khi đang tải
 
 | | |
 | --- | --- |
-| Mục tiêu | Kết quả về muộn của loại tiền cũ không đè lên loại tiền đang chọn |
-| Yêu cầu | F2 |
+| Mục tiêu | Không đổi được loại tiền khi lần tải trước chưa xong, và người dùng thấy rõ điều đó |
+| Yêu cầu | F9 |
 | Ưu tiên | Trung bình |
-| Điều kiện trước | App đang mở, đang hiện giá |
+| Điều kiện trước | App đang mở, đang hiện giá theo `USD`, máy có mạng |
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Chọn lần lượt `CAD`, `SEK`, `EUR`, mỗi lần cách nhau dưới 1 giây, không đợi giá hiện | — |
-| 2 | Đợi tối đa 35 giây cho tới khi thanh tiến trình biến mất | Danh sách hiện `EUR` và cả ba thẻ kết thúc bằng `EUR` |
-| 3 | Quan sát thêm 10 giây | Ba thẻ không tự đổi sang `CAD` hay `SEK` |
+| 1 | Chọn `EUR` trong dropdown | Thanh tiến trình chạy; dropdown chuyển sang màu xám và hiện `EUR` |
+| 2 | Trong lúc thanh tiến trình còn chạy, bấm vào dropdown | Danh sách loại tiền không mở ra |
+| 3 | Đợi tối đa 35 giây cho tới khi thanh tiến trình biến mất | Ba thẻ kết thúc bằng `EUR`; dropdown hết xám |
+| 4 | Bấm vào dropdown, chọn `USD` | Danh sách mở ra và chọn được; sau khi tải xong, ba thẻ kết thúc bằng `USD` |
+
+Nếu tải xong trước khi kịp bấm ở thao tác 2: làm lại từ thao tác 1 với một loại tiền khác. Thử ba lần vẫn không kịp thì ghi `Không chạy được` kèm lý do.
 
 ### ST-F4-01 — Tải lại bằng nút Refresh
 
@@ -223,6 +226,22 @@ Sau ca này: bật mạng lại.
 | 3 | Bấm `Retry` trên thanh thông báo. Nếu thanh đã tự ẩn thì bấm Refresh, và ghi điều đó vào kết quả | Thanh tiến trình chạy, rồi ba thẻ hiện giá |
 | 4 | Nhìn đáy cửa sổ | Không còn thanh thông báo lỗi |
 
+### ST-F9-02 — Dropdown mở lại sau khi tải lỗi
+
+| | |
+| --- | --- |
+| Mục tiêu | Một lần tải lỗi không khóa dropdown vĩnh viễn |
+| Yêu cầu | F9 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang mở, đang hiện giá theo `USD`. Máy **không** có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Chọn `GBP` trong dropdown, đợi tối đa 35 giây cho tới khi thanh thông báo lỗi hiện | Có thanh thông báo lỗi mạng; dropdown hết xám và hiện `GBP` |
+| 2 | Bấm vào dropdown, chọn `USD` | Danh sách mở ra và chọn được; thanh tiến trình chạy |
+
+Sau ca này: bật mạng lại.
+
 ### ST-F1-03 — Đổi kích thước cửa sổ
 
 | | |
@@ -257,40 +276,6 @@ Sau ca này: bật mạng lại.
 Đã chốt cùng yêu cầu F6–F11. Chưa chạy cho tới khi trạng thái ở mục 5 thành `Áp dụng`; lúc đó chuyển ca lên mục 6.
 
 Phần "không có request thứ hai" của F10 không nhìn thấy được trên giao diện, nên chỉ được kiểm bằng test tự động, không có ca thủ công.
-
-### ST-F9-01 — Dropdown bị khóa khi đang tải
-
-| | |
-| --- | --- |
-| Mục tiêu | Không đổi được loại tiền khi lần tải trước chưa xong, và người dùng thấy rõ điều đó |
-| Yêu cầu | F9 |
-| Ưu tiên | Trung bình |
-| Điều kiện trước | App đang mở, đang hiện giá theo `USD`, máy có mạng |
-
-| # | Thao tác | Kết quả mong đợi |
-| --- | --- | --- |
-| 1 | Chọn `EUR` trong dropdown | Thanh tiến trình chạy; dropdown chuyển sang màu xám và hiện `EUR` |
-| 2 | Trong lúc thanh tiến trình còn chạy, bấm vào dropdown | Danh sách loại tiền không mở ra |
-| 3 | Đợi tối đa 35 giây cho tới khi thanh tiến trình biến mất | Ba thẻ kết thúc bằng `EUR`; dropdown hết xám |
-| 4 | Bấm vào dropdown, chọn `USD` | Danh sách mở ra và chọn được; sau khi tải xong, ba thẻ kết thúc bằng `USD` |
-
-Nếu tải xong trước khi kịp bấm ở thao tác 2: làm lại từ thao tác 1 với một loại tiền khác. Thử ba lần vẫn không kịp thì ghi `Không chạy được` kèm lý do.
-
-### ST-F9-02 — Dropdown mở lại sau khi tải lỗi
-
-| | |
-| --- | --- |
-| Mục tiêu | Một lần tải lỗi không khóa dropdown vĩnh viễn |
-| Yêu cầu | F9 |
-| Ưu tiên | Cao |
-| Điều kiện trước | App đang mở, đang hiện giá theo `USD`. Máy **không** có mạng |
-
-| # | Thao tác | Kết quả mong đợi |
-| --- | --- | --- |
-| 1 | Chọn `GBP` trong dropdown, đợi tối đa 35 giây cho tới khi thanh thông báo lỗi hiện | Có thanh thông báo lỗi mạng; dropdown hết xám và hiện `GBP` |
-| 2 | Bấm vào dropdown, chọn `USD` | Danh sách mở ra và chọn được; thanh tiến trình chạy |
-
-Sau ca này: bật mạng lại.
 
 ### ST-F10-01 — Tải lại thì ẩn thông báo lỗi cũ
 

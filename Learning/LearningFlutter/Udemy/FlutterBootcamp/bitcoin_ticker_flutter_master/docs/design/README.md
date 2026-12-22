@@ -42,4 +42,4 @@ Khi "Ảnh hưởng kiến trúc: có", agent `architect` ghi kết luận soát
 
 | Mục | File | Trạng thái |
 | --- | --- | --- |
-| | | |
+| B17 | [B17-lock-currency-picker.md](B17-lock-currency-picker.md) | đã cài đặt |

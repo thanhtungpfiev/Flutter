@@ -11,7 +11,9 @@ Quy tắc:
 
 ## Chưa phát hành
 
-Chưa có thay đổi nào.
+### Đổi
+
+- Danh sách chọn loại tiền mờ đi và không mở được trong lúc đang tải giá; tải xong, kể cả khi lỗi, thì chọn lại được (F9).
 
 ## 1.0.0 — 2026-12-21
 
