@@ -12,18 +12,23 @@ class PriceScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocConsumer<CoinRatesCubit, CoinRatesState>(
       listener: (context, state) {
-        if (state case CoinRatesError(:final currency, :final message)) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(
-                content: Text(message),
-                action: SnackBarAction(
-                  label: 'Retry',
-                  onPressed: () => _fetch(context, currency),
+        switch (state) {
+          // F10: an error from an earlier load must not sit next to a new one.
+          case CoinRatesLoading():
+            ScaffoldMessenger.of(context).clearSnackBars();
+          case CoinRatesError(:final currency, :final message):
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(
+                  content: Text(message),
+                  action: SnackBarAction(
+                    label: 'Retry',
+                    onPressed: () => _fetch(context, currency),
+                  ),
                 ),
-              ),
-            );
+              );
+          default:
         }
       },
       builder: (context, state) {

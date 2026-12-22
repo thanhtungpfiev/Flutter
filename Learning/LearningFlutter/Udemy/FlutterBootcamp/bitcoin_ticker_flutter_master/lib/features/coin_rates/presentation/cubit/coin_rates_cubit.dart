@@ -14,11 +14,15 @@ class CoinRatesCubit extends Cubit<CoinRatesState> {
   final GetCoinRates _getCoinRates;
 
   Future<void> fetchRates(String currency) async {
+    // F10: one load at a time. Every load (start, Refresh, Retry, currency
+    // picker, later the auto-refresh timer) must come through here.
+    if (state is CoinRatesLoading) return;
     emit(CoinRatesLoading(currency));
     final result = await _getCoinRates(
       GetCoinRatesParams(cryptos: cryptoList, currency: currency),
     );
-    // Drop stale results when the user picked another currency meanwhile.
+    // Safety net required by CONVENTIONS; the check at the top already
+    // keeps another currency from being picked meanwhile.
     if (isClosed || state.currency != currency) return;
     emit(
       result.fold(

@@ -88,7 +88,7 @@ F9–F11, rút từ góp ý khi chạy smoke test 1.0.0. Làm sau giai đoạn 1
     - ST-F9-01 và ST-F9-02 chuyển sang `Áp dụng` và được dời lên mục 6. ST-F2-02 chuyển sang `Đã bỏ`, lý do: F9 không còn cho đổi liên tiếp; tiêu chí F2 về kết quả cũ vẫn được test cubit giữ.
     - USER_MANUAL và mục "Chưa phát hành" của CHANGELOG đã cập nhật; cổng xanh.
   - [x] **người dùng** — Sanity: ST-F9-01, ST-F9-02, ST-F2-01, ST-F4-01, ST-F4-02 — đạt cả 5 (2026-12-22)
-- [ ] **B18 — F10: Ẩn thông báo lỗi cũ, không có request chồng nhau** · thiết kế + cài đặt
+- [x] **B18 — F10: Ẩn thông báo lỗi cũ, không có request chồng nhau** · thiết kế + cài đặt
   - Xong khi:
     - Có widget test: SnackBar lỗi đang hiện bị ẩn khi bắt đầu tải bằng Refresh, bằng Retry, và bằng đổi loại tiền.
     - Có test cubit: gọi tải lần nữa khi đang có request chạy thì use case không bị gọi lần thứ hai.

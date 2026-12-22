@@ -64,7 +64,7 @@ void main() {
 
   final slowEur = Completer<Either<Failure, List<CoinRate>>>();
   blocTest<CoinRatesCubit, CoinRatesState>(
-    'ignores a stale result when another currency was picked meanwhile',
+    'does not call the use case again while a request is running',
     build: buildCubit,
     setUp: () => when(() => getCoinRates(any())).thenAnswer((invocation) {
       final params = invocation.positionalArguments.first as GetCoinRatesParams;
@@ -75,14 +75,37 @@ void main() {
     }),
     act: (cubit) async {
       final eur = cubit.fetchRates('EUR');
-      await cubit.fetchRates('JPY');
+      final jpy = cubit.fetchRates('JPY');
+      final eurAgain = cubit.fetchRates('EUR');
       slowEur.complete(const Right(eurRates));
-      await eur;
+      await Future.wait([eur, jpy, eurAgain]);
     },
     expect: () => const [
       CoinRatesLoading('EUR'),
-      CoinRatesLoading('JPY'),
-      CoinRatesLoaded('JPY', jpyRates),
+      CoinRatesLoaded('EUR', eurRates),
     ],
+    verify: (_) => verify(() => getCoinRates(any())).called(1),
+  );
+
+  var calls = 0;
+  blocTest<CoinRatesCubit, CoinRatesState>(
+    'loads again once the running request has failed',
+    build: buildCubit,
+    setUp: () => when(() => getCoinRates(any())).thenAnswer(
+      (_) async => calls++ == 0
+          ? const Left(ServerFailure(message: 'Too many requests'))
+          : const Right(eurRates),
+    ),
+    act: (cubit) async {
+      await cubit.fetchRates('EUR');
+      await cubit.fetchRates('EUR');
+    },
+    expect: () => const [
+      CoinRatesLoading('EUR'),
+      CoinRatesError('EUR', 'Too many requests'),
+      CoinRatesLoading('EUR'),
+      CoinRatesLoaded('EUR', eurRates),
+    ],
+    verify: (_) => verify(() => getCoinRates(any())).called(2),
   );
 }

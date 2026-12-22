@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bitcoin_ticker/features/coin_rates/domain/entities/coin_rate.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/cubit/coin_rates_cubit.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/pages/price_screen.dart';
@@ -198,5 +200,65 @@ void main() {
     await tester.tap(find.text('Retry'));
 
     verify(() => cubit.fetchRates('EUR')).called(1);
+  });
+
+  group('F10 stale error SnackBar', () {
+    const message = 'No internet connection';
+    late StreamController<CoinRatesState> states;
+
+    setUp(() {
+      states = StreamController<CoinRatesState>();
+      addTearDown(states.close);
+      whenListen(
+        cubit,
+        states.stream,
+        initialState: const CoinRatesLoading('EUR'),
+      );
+      // Like the real Cubit, starting a load emits Loading first.
+      when(() => cubit.fetchRates(any())).thenAnswer((invocation) async {
+        final currency = invocation.positionalArguments.first as String;
+        states.add(CoinRatesLoading(currency));
+      });
+    });
+
+    /// Opens the screen and shows the error SnackBar of a failed EUR load.
+    Future<void> showError(WidgetTester tester) async {
+      await pumpScreen(tester, const CoinRatesLoading('EUR'));
+      states.add(const CoinRatesError('EUR', message));
+      await tester.pump(); // deliver the error state
+      await tester.pump(const Duration(seconds: 1)); // SnackBar slides in
+      expect(find.text(message), findsOneWidget);
+    }
+
+    for (final (source, currency, startLoad)
+        in <(String, String, Future<void> Function(WidgetTester))>[
+          ('Refresh', 'EUR', (t) => t.tap(find.byTooltip('Refresh'))),
+          ('Retry', 'EUR', (t) => t.tap(find.text('Retry'))),
+          (
+            'the currency picker',
+            'GBP',
+            (t) async {
+              await t.tap(find.byType(DropdownButton<String>));
+              // The progress bar never settles, so wait out the menu animation.
+              await t.pump();
+              await t.pump(const Duration(milliseconds: 500));
+              await t.tap(find.text('GBP').last);
+            },
+          ),
+        ]) {
+      testWidgets(
+        'hides the error SnackBar as soon as a load starts from $source',
+        (tester) async {
+          await showError(tester);
+
+          await startLoad(tester);
+          await tester.pump(); // deliver the Loading state
+          await tester.pump(const Duration(seconds: 1)); // SnackBar slides out
+
+          expect(find.text(message), findsNothing);
+          verify(() => cubit.fetchRates(currency)).called(1);
+        },
+      );
+    }
   });
 }

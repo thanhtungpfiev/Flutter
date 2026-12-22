@@ -14,7 +14,7 @@ App một màn hình hiển thị giá của **BTC, ETH, LTC** theo một loại
 | State management | Một `Cubit`, state sealed |
 | Kết quả có lỗi | `Either<Failure, T>` |
 | DI | Service locator `sl`, composition root ở `injection_container.dart` |
-| Test | 61 test trong cổng `tool/check.sh` (47 unit + widget cho data, domain, cubit, page, widget, formatter; 14 integration); 1 test end-to-end ngoài cổng (`integration_test/`) |
+| Test | 63 test trong cổng `tool/check.sh` (51 unit + widget cho data, domain, cubit, page, widget, formatter; 12 integration); 1 test end-to-end ngoài cổng (`integration_test/`) |
 
 ### Tech stack
 
@@ -127,7 +127,7 @@ sequenceDiagram
 1. Khi app khởi động, `main.dart` tạo Cubit và gọi ngay `fetchRates(defaultCurrency)`.
 2. Data source đổi ticker (`BTC`) sang id của CoinGecko (`bitcoin`) qua map `coinGeckoIds`, rồi gửi **một request duy nhất** cho cả ba coin.
 3. Response được parse theo đúng thứ tự `cryptos`; repository map model → entity bằng extension `toEntity()`.
-4. `PriceScreen` hiển thị giá qua `formatPrice` (`1 BTC = 46,942.50 USD`): giữ số thập phân theo từng loại tiền (JPY, IDR không có), có dấu phân cách hàng nghìn, kết thúc bằng mã ISO thay vì ký hiệu vì nhiều currency trùng ký hiệu (`$`, `¥`, `kr`). Khi chưa có dữ liệu (initial / loading / error) hiển thị `? EUR`. Khi đang tải, `AppBar` có thanh tiến trình, nút Refresh và dropdown loại tiền bị tắt (cùng một điều kiện `state is CoinRatesLoading`); dropdown tắt vẫn hiện loại tiền đang tải.
+4. `PriceScreen` hiển thị giá qua `formatPrice` (`1 BTC = 46,942.50 USD`): giữ số thập phân theo từng loại tiền (JPY, IDR không có), có dấu phân cách hàng nghìn, kết thúc bằng mã ISO thay vì ký hiệu vì nhiều currency trùng ký hiệu (`$`, `¥`, `kr`). Khi chưa có dữ liệu (initial / loading / error) hiển thị `? EUR`. Khi đang tải, `AppBar` có thanh tiến trình, nút Refresh và dropdown loại tiền bị tắt (cùng một điều kiện `state is CoinRatesLoading`); dropdown tắt vẫn hiện loại tiền đang tải. Bắt đầu tải thì SnackBar lỗi đang hiện bị ẩn.
 
 ## 4. State
 
@@ -137,13 +137,13 @@ stateDiagram-v2
   Initial --> Loading: fetchRates
   Loading --> Loaded: Right
   Loading --> Error: Left
-  Loaded --> Loading: đổi currency
-  Error --> Loading: đổi currency
+  Loaded --> Loading: fetchRates
+  Error --> Loading: fetchRates
 ```
 
 - Mọi state mang `currency` đang chọn, nên dropdown luôn hiển thị đúng giá trị kể cả khi lỗi.
-- **Chặn kết quả lỗi thời**: sau `await`, Cubit bỏ kết quả nếu đã `close` hoặc nếu `state.currency` khác currency của request. Dropdown đã bị tắt khi đang tải (F9), nhưng vẫn giữ chặn này: Retry trên một SnackBar lỗi cũ vẫn bắt đầu được một lần tải khác trong lúc đang tải (cho tới F10), và kết quả của lần trước khi đó phải bị bỏ.
-- `CoinRatesError` được hiển thị bằng `SnackBar` có nút **Retry** (trong `listener` của `BlocConsumer`), không thay thế layout. Retry và nút **Refresh** trên `AppBar` đều gọi lại `fetchRates` với currency đang chọn.
+- **Một lần tải một lúc (F10)**: dòng đầu của `fetchRates` bỏ qua lời gọi khi `state is CoinRatesLoading` (không request, không emit). Mọi lần tải (mở app, Refresh, Retry, đổi loại tiền, sau này timer của F8 ở B10) phải đi qua `fetchRates`, nên chỉ có một cơ chế chặn. Nhờ đó kết quả cũ không thể về sau một lựa chọn mới (F2). Câu kiểm sau `await` (đã `close`, hoặc `state.currency` khác currency của request) vẫn giữ theo CONVENTIONS, làm lưới an toàn.
+- `CoinRatesError` được hiển thị bằng `SnackBar` có nút **Retry** (trong `listener` của `BlocConsumer`), không thay thế layout. Thanh có action nên không tự ẩn theo thời gian (`SnackBar.persist` mặc định); khi state sang `CoinRatesLoading`, `listener` gọi `clearSnackBars()` để ẩn thanh đang hiện và bỏ thanh đang xếp hàng. Retry và nút **Refresh** trên `AppBar` đều gọi lại `fetchRates` với currency đang chọn.
 - `BlocConsumer` bọc cả `Scaffold`, để `AppBar` (thanh tiến trình, nút Refresh) cũng đọc được state.
 - Body là `CustomScrollView` + `SliverFillRemaining(hasScrollBody: false)`: cửa sổ đủ cao thì dropdown nằm sát đáy như thiết kế gốc; cửa sổ thấp hơn nội dung thì cả màn hình cuộn được thay vì tràn.
 
@@ -210,12 +210,12 @@ Response được kiểm tra tường minh (`_decodeObject`, `_coinEntry`) chứ
 | Mapper | `coin_rate_mapper_test.dart` | `toEntity()` giữ nguyên `crypto`, `currency`, `rate` |
 | Repository | `coin_rate_repository_impl_test.dart` | map entity, `NetworkException` → `NetworkFailure`, `ServerException` → `ServerFailure` |
 | Use case | `get_coin_rates_test.dart` | chuyển tiếp sang repository |
-| Cubit | `coin_rates_cubit_test.dart` | state ban đầu, loading → loaded / error, bỏ kết quả lỗi thời |
+| Cubit | `coin_rates_cubit_test.dart` | state ban đầu, loading → loaded / error, bỏ qua lời gọi khi đang tải (use case một lần), tải lại được sau lỗi |
 | Formatter | `price_formatter_test.dart` | thập phân, phân cách hàng nghìn, JPY không thập phân, currency trùng ký hiệu vẫn phân biệt được |
-| Page | `price_screen_test.dart` | giá đã format, `?` khi chưa có giá, thanh tiến trình khi loading, nút Refresh (tắt khi loading), dropdown tắt khi loading (xám, vẫn hiện loại tiền đang tải, không mở được), bật lại sau Loaded / Error, Retry trên SnackBar lỗi, không tràn ở 500×400 / 300×300 / 300×200, dropdown sát đáy ở 1280×720. Cubit được mock bằng `MockCubit` |
+| Page | `price_screen_test.dart` | giá đã format, `?` khi chưa có giá, thanh tiến trình khi loading, nút Refresh (tắt khi loading), dropdown tắt khi loading (xám, vẫn hiện loại tiền đang tải, không mở được), bật lại sau Loaded / Error, Retry trên SnackBar lỗi, SnackBar lỗi ẩn khi bắt đầu tải bằng Refresh / Retry / đổi loại tiền (không tự ẩn theo thời gian), không tràn ở 500×400 / 300×300 / 300×200, dropdown sát đáy ở 1280×720. Cubit được mock bằng `MockCubit` |
 | Widget | `crypto_card_test.dart` | hiện `1 <coin> = <giá>`, giữ nguyên giá placeholder `? EUR` |
 | Integration | `test/integration/price_flow_test.dart` | app dựng bằng `init()` thật, chỉ `http.Client` bị thay bằng `MockClient`: mở app thấy giá USD, đổi loại tiền thấy giá mới, bấm Refresh thì thấy giá mới, 429 thì thấy `Too many requests, try again in a minute` và Retry mà không có `429` nào trên màn hình, Retry khi API đã ổn thì thấy giá |
-| Integration | `test/integration/currency_picker_flow_test.dart` | F9 và tiêu chí F2 nó giữ, viết từ REQUIREMENTS (`tester`); `init()` thật, `MockClient` giữ response bằng `Completer` để app ở trạng thái đang tải: dropdown tắt và hiện loại tiền đang tải khi đổi loại tiền, khi mở app, khi Refresh, khi Retry; bấm vào không mở danh sách; bật lại sau khi tải xong và sau lỗi mạng (vẫn hiện loại tiền vừa lỗi, chọn tiếp được); Retry trên SnackBar cũ chạy song song với lần đổi loại tiền thì dù response về theo thứ tự nào, màn hình kết thúc ở loại tiền được yêu cầu sau cùng, dropdown khớp thẻ giá |
+| Integration | `test/integration/currency_picker_flow_test.dart` | F9, viết từ REQUIREMENTS (`tester`); `init()` thật, `MockClient` giữ response bằng `Completer` để app ở trạng thái đang tải: dropdown tắt và hiện loại tiền đang tải khi đổi loại tiền, khi mở app, khi Refresh, khi Retry; bấm vào không mở danh sách; bật lại sau khi tải xong và sau lỗi mạng (vẫn hiện loại tiền vừa lỗi, chọn tiếp được) |
 | End-to-end | `integration_test/app_test.dart` | `main()` thật trên Windows, API CoinGecko thật, không thay gì: trong 45 giây thẻ BTC hiện `1 BTC = <số> USD` (không khẳng định giá trị); SnackBar lỗi thì đỏ kèm message. Không nằm trong `tool/check.sh`; chạy bằng `fvm flutter test integration_test -d windows` |
 
 ```bash

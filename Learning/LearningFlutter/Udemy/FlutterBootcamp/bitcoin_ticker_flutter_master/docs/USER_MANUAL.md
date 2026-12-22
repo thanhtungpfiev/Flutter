@@ -48,7 +48,7 @@ Cửa sổ kéo to nhỏ tuỳ ý. Khi cửa sổ thấp hơn nội dung, cuộn
 
 ## 4. Khi có lỗi
 
-Lỗi hiện trong một thanh thông báo ở đáy cửa sổ, kèm nút **Retry** để thử lại. Giá trên thẻ trở về `?` cho tới khi tải lại thành công.
+Lỗi hiện trong một thanh thông báo ở đáy cửa sổ, kèm nút **Retry** để thử lại. Thanh thông báo ở lại cho tới khi bạn bấm Retry, Refresh hoặc đổi loại tiền, và biến mất ngay khi lần tải mới bắt đầu. Giá trên thẻ trở về `?` cho tới khi tải lại thành công.
 
 | Thông báo | Ý nghĩa | Nên làm gì |
 | --- | --- | --- |

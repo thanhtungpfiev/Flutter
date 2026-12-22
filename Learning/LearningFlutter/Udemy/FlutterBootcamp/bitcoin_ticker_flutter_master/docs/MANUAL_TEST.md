@@ -76,9 +76,9 @@ Sanity test không có ngưỡng riêng: ca nào không đạt cũng là một b
 | ST-F5-01 | Báo lỗi dễ hiểu khi mất mạng | F5 | Cao | Áp dụng |
 | ST-F4-02 | Thử lại sau lỗi bằng Retry | F4 | Cao | Áp dụng |
 | ST-F9-02 | Dropdown mở lại sau khi tải lỗi | F9 | Cao | Áp dụng |
+| ST-F10-01 | Tải lại thì ẩn thông báo lỗi cũ | F10 | Trung bình | Áp dụng |
 | ST-F1-03 | Đổi kích thước cửa sổ | F1 | Trung bình | Áp dụng |
 | ST-NF-02 | Đóng app | Phạm vi | Trung bình | Áp dụng |
-| ST-F10-01 | Tải lại thì ẩn thông báo lỗi cũ | F10 | Trung bình | Chờ B18 |
 | ST-F11-01 | Kích thước cửa sổ tối thiểu | F11 | Trung bình | Chờ B19 |
 | ST-F6-01 | Nhớ loại tiền đã chọn | F6 | Cao | Chờ B08 |
 | ST-F7-01 | Hiện giá đã lưu khi mở app | F7 | Cao | Chờ B09 |
@@ -223,7 +223,7 @@ Sau ca này: bật mạng lại.
 | --- | --- | --- |
 | 1 | Bấm nút Refresh, đợi thanh thông báo lỗi hiện | Có thanh thông báo kèm nút `Retry` |
 | 2 | Bật mạng lại, đợi Windows báo đã kết nối | — |
-| 3 | Bấm `Retry` trên thanh thông báo. Nếu thanh đã tự ẩn thì bấm Refresh, và ghi điều đó vào kết quả | Thanh tiến trình chạy, rồi ba thẻ hiện giá |
+| 3 | Bấm `Retry` trên thanh thông báo | Thanh tiến trình chạy, rồi ba thẻ hiện giá |
 | 4 | Nhìn đáy cửa sổ | Không còn thanh thông báo lỗi |
 
 ### ST-F9-02 — Dropdown mở lại sau khi tải lỗi
@@ -239,6 +239,26 @@ Sau ca này: bật mạng lại.
 | --- | --- | --- |
 | 1 | Chọn `GBP` trong dropdown, đợi tối đa 35 giây cho tới khi thanh thông báo lỗi hiện | Có thanh thông báo lỗi mạng; dropdown hết xám và hiện `GBP` |
 | 2 | Bấm vào dropdown, chọn `USD` | Danh sách mở ra và chọn được; thanh tiến trình chạy |
+
+Sau ca này: bật mạng lại.
+
+Phần "không có request thứ hai" của F10 không nhìn thấy được trên giao diện, nên chỉ được kiểm bằng test tự động, không có ca thủ công.
+
+### ST-F10-01 — Tải lại thì ẩn thông báo lỗi cũ
+
+| | |
+| --- | --- |
+| Mục tiêu | Không bao giờ thấy thông báo lỗi của một lần tải đã qua bên cạnh lần tải đang chạy |
+| Yêu cầu | F10 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang mở, đang hiện giá theo `USD`. Máy **không** có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Bấm Refresh, đợi tối đa 35 giây cho tới khi thanh thông báo lỗi hiện | Có thanh thông báo lỗi mạng kèm nút `Retry` |
+| 2 | Trong lúc thanh thông báo còn hiện, bấm Refresh | Thanh thông báo cũ biến mất ngay khi bấm; thanh tiến trình chạy |
+| 3 | Đợi tối đa 35 giây cho tới khi thanh thông báo lỗi hiện lại | Có thanh thông báo lỗi mạng mới |
+| 4 | Trong lúc thanh thông báo còn hiện, chọn `EUR` trong dropdown | Thanh thông báo cũ biến mất ngay khi chọn; thanh tiến trình chạy |
 
 Sau ca này: bật mạng lại.
 
@@ -274,26 +294,6 @@ Sau ca này: bật mạng lại.
 ## 7. Các ca chờ tính năng
 
 Đã chốt cùng yêu cầu F6–F11. Chưa chạy cho tới khi trạng thái ở mục 5 thành `Áp dụng`; lúc đó chuyển ca lên mục 6.
-
-Phần "không có request thứ hai" của F10 không nhìn thấy được trên giao diện, nên chỉ được kiểm bằng test tự động, không có ca thủ công.
-
-### ST-F10-01 — Tải lại thì ẩn thông báo lỗi cũ
-
-| | |
-| --- | --- |
-| Mục tiêu | Không bao giờ thấy thông báo lỗi của một lần tải đã qua bên cạnh lần tải đang chạy |
-| Yêu cầu | F10 |
-| Ưu tiên | Trung bình |
-| Điều kiện trước | App đang mở, đang hiện giá theo `USD`. Máy **không** có mạng |
-
-| # | Thao tác | Kết quả mong đợi |
-| --- | --- | --- |
-| 1 | Bấm Refresh, đợi tối đa 35 giây cho tới khi thanh thông báo lỗi hiện | Có thanh thông báo lỗi mạng kèm nút `Retry` |
-| 2 | Trong lúc thanh thông báo còn hiện (khoảng 4 giây), bấm Refresh | Thanh thông báo cũ biến mất ngay khi bấm; thanh tiến trình chạy |
-| 3 | Đợi tối đa 35 giây cho tới khi thanh thông báo lỗi hiện lại | Có thanh thông báo lỗi mạng mới |
-| 4 | Trong lúc thanh thông báo còn hiện, chọn `EUR` trong dropdown | Thanh thông báo cũ biến mất ngay khi chọn; thanh tiến trình chạy |
-
-Sau ca này: bật mạng lại.
 
 ### ST-F11-01 — Kích thước cửa sổ tối thiểu
 

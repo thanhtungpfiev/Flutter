@@ -9,10 +9,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../fixtures/fixture_reader.dart';
 
-/// F9 (and the F2 criterion it keeps) from the user's side: real DI graph
-/// from `init()`, only `http.Client` is replaced. A request can be held
-/// open with a [Completer] to keep the app in "loading" for as long as the
-/// test needs, without waiting on real time.
+/// F9 from the user's side: real DI graph from `init()`, only `http.Client`
+/// is replaced. A request can be held open with a [Completer] to keep the
+/// app in "loading" for as long as the test needs, without waiting on real
+/// time.
 void main() {
   // Answers per `vs_currencies` when the request is not held.
   late http.Response Function(String currency) respond;
@@ -229,45 +229,5 @@ void main() {
 
       await finish(tester);
     });
-  });
-
-  group('F2 late result of the old currency (kept by F9)', () {
-    // The picker is locked while loading, so the only way left to have two
-    // requests in flight is Retry on an error SnackBar that is still shown
-    // after the user picked another currency. Whichever answer comes back
-    // first, the screen ends on the request started last, and the picker
-    // agrees with the cards.
-    for (final olderAnswersLast in [true, false]) {
-      testWidgets('shows the most recently requested currency when the '
-          '${olderAnswersLast ? 'older' : 'newer'} request answers last', (
-        tester,
-      ) async {
-        respond = (_) => throw http.ClientException('offline');
-        await openApp(tester);
-        expect(find.text('Retry'), findsOneWidget);
-
-        respond = ok;
-        holdNext.addAll({'usd', 'sek'});
-        await pick(tester, 'SEK');
-        expect(find.text('Retry'), findsOneWidget);
-        await tester.tap(find.text('Retry'));
-        await tester.pump();
-        expect(held, hasLength(2), reason: 'Retry should start a 2nd load');
-
-        final latest = held.last.currency.toUpperCase();
-        final older = held.first.currency.toUpperCase();
-        expect(latest, isNot(older));
-        for (final i in olderAnswersLast ? [1, 0] : [0, 1]) {
-          await answer(tester, i);
-        }
-        await tester.pumpAndSettle();
-
-        expect(progressBar, findsNothing);
-        expect(pickerEnabled(tester), isTrue);
-        expect(pickerShows(latest), findsOneWidget);
-        expect(find.textContaining(' $latest'), findsNWidgets(3));
-        expect(find.textContaining(' $older'), findsNothing);
-      });
-    }
   });
 }
