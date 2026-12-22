@@ -94,6 +94,7 @@ F9–F11, rút từ góp ý khi chạy smoke test 1.0.0. Làm sau giai đoạn 1
     - Có test cubit: gọi tải lần nữa khi đang có request chạy thì use case không bị gọi lần thứ hai.
     - ST-F10-01 chuyển sang `Áp dụng` và được dời lên mục 6.
     - USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
+  - [ ] **người dùng** — Sanity: ST-F10-01, ST-F4-02, ST-F4-01, ST-F9-02, ST-F2-01
 - [ ] **B19 — F11: Kích thước cửa sổ tối thiểu** · thiết kế + cài đặt · cần architect (sửa `windows/runner/`, đo kích thước)
   - `architect` đo kích thước tối thiểu trên app thật, ghi con số và lý do vào ARCHITECTURE.md. Sửa `windows/` phải hỏi người dùng (CLAUDE.md).
   - Xong khi:
