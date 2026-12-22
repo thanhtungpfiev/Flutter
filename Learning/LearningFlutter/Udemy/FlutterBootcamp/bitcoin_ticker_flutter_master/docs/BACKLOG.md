@@ -145,3 +145,13 @@ Tiêu chí chấp nhận của F6–F8 nằm ở REQUIREMENTS.md mục 2.
     - Integration (`test/integration/`): ghi ra file lcov riêng, ngưỡng 70% cho domain + data. Lúc chốt (sau B13) số đo là 75,9% (44/58 dòng); ngưỡng thấp hơn unit vì nhánh lỗi chi tiết thuộc về unit test. Cả hai ngưỡng đều chặn cổng.
     - `tool/check.sh` in rõ hai dòng, có nhãn, để không nhầm số nào thuộc tầng nào.
   - Xong khi: hai khẳng định mới xanh và đã thấy đỏ khi cố ý làm sai; xoá tạm một unit test của nhánh 429 thì độ phủ unit + widget giảm, dù integration test vẫn chạy qua nhánh đó; bỏ tạm bài integration cho tới khi độ phủ integration xuống dưới 70% thì cổng đỏ; TESTING.md mục 7 và mục 8 mô tả hai báo cáo; cổng xanh.
+- [ ] **B22 — Làm cổng độ phủ chắc hơn sau review B21** · cài đặt · sửa `tool/check_coverage.dart`, phải hỏi người dùng trước
+  - Số đo dao động: `GetCoinRatesParams.empty()` (`get_coin_rates.dart:20`) chỉ được gọi dạng `const` trong test, nên lcov lúc thì ghi có chạy, lúc thì không (98,3% hoặc 100%). Bỏ constructor này khỏi `lib/`, và trong test dùng `const GetCoinRatesParams(cryptos: [], currency: '')`. Ghi bài học vào LESSONS.md: constructor chỉ được gọi dạng const không ổn định với độ phủ dòng.
+  - `check_coverage.dart`: ngưỡng chỉ nhận số hữu hạn trong khoảng 0..100, đường dẫn rỗng thì thoát mã 64 (hiện tại `NaN` cho qua cổng, `-5` được nhận). Nhận đường dẫn lcov tuyệt đối, hoặc ghi rõ trong Usage là đường dẫn tính từ gốc project.
+  - TESTING.md mục 8: ghi lệnh cụ thể để đo lại riêng phần unit + widget (danh sách file từ `find`, bỏ `test/integration/`). Mục 7: sửa lời giải thích về `? :` cho đúng với dữ liệu lcov (hai nhánh chỉ là hằng nên không có điểm đo; dòng điều kiện được đo, và ca 503 cũng chạy qua dòng đó). Mục 4: thêm luồng Refresh.
+  - Xong khi: chạy cổng 5 lần liên tiếp (xen với `flutter test test/integration`) đều ra unit + widget 100%; ngưỡng `NaN`, `-5`, `101` và đường dẫn rỗng thoát mã 64; cổng xanh.
+- [ ] **B23 — Đồng bộ tài liệu với cổng hai báo cáo độ phủ** · cơ học
+  - README.md dòng 26, REQUIREMENTS.md mục 4 (dòng 100): mô tả hai lần chạy test, ngưỡng 90% cho unit + widget và 70% cho integration.
+  - AUDIT_CHECKLIST.md 7.3: đọc từ `coverage/unit_widget.lcov.info` và `coverage/integration.lcov.info`, thay cho `coverage/lcov.info`.
+  - ARCHITECTURE.md dòng 221: "file lcov của báo cáo" thay cho "`lcov.info`".
+  - Xong khi: `grep -rn "lcov.info" docs README.md` chỉ còn tên file mới; cổng xanh.
