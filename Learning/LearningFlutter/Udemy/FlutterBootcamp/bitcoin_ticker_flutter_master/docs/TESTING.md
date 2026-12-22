@@ -72,8 +72,16 @@ Mục đích: bắt lỗi ở chỗ nối giữa các lớp mà unit test không
 
 ## 7. Độ phủ
 
-- `tool/check_coverage.dart` yêu cầu độ phủ dòng của `lib/features/*/domain` và `lib/features/*/data` từ 90% trở lên.
-- File trong hai thư mục đó không xuất hiện trong `lcov.info` bị tính 0%, trừ file thuần khai báo (interface trừu tượng, hằng số `const`). Quy tắc nhận diện ghi ở đầu script.
+- Độ phủ dòng của `lib/features/*/domain` và `lib/features/*/data` được đo thành hai báo cáo riêng; cả hai đều chặn cổng:
+
+  | Báo cáo | Test được chạy | File lcov | Ngưỡng |
+  | --- | --- | --- | --- |
+  | `unit + widget` | mọi `*_test.dart` trong `test/` trừ `test/integration/` | `coverage/unit_widget.lcov.info` | 90% |
+  | `integration` | `test/integration/` | `coverage/integration.lcov.info` | 70% |
+
+- Tách hai báo cáo để integration test không che việc thiếu unit test. Ví dụ đã thử ở B21: xoá unit test `turns ServerException into ServerFailure` (ca 429 của repository) thì `unit + widget` giảm từ 100% xuống 96,6%, dù bài 429 của integration vẫn chạy qua dòng đó. Độ phủ dòng không thấy nhánh của một biểu thức `? :` nằm cùng dòng (ca 429 trong data source), nên vẫn cần test cho từng nhánh. Ngưỡng integration thấp hơn vì nhánh lỗi chi tiết thuộc về unit test; lúc chốt (B21) số đo là 75,9% (44/58 dòng).
+- `tool/check.sh` in mỗi báo cáo một dòng có nhãn, ví dụ `Line coverage, unit + widget (domain + data): ...` và `Line coverage, integration (domain + data): ...`. Số nào thuộc tầng nào thì đọc ở nhãn, không đoán theo thứ tự.
+- File trong hai thư mục đó không xuất hiện trong file lcov của báo cáo bị tính 0%, trừ file thuần khai báo (interface trừu tượng, hằng số `const`). Quy tắc nhận diện ghi ở đầu script.
 - Độ phủ là sàn, không phải mục tiêu. Một dòng được chạy qua mà không có `expect` nào phụ thuộc vào nó thì chưa được kiểm.
 - `presentation` không có ngưỡng số; thay vào đó mỗi state và mỗi thao tác của người dùng phải có một widget test.
 
@@ -82,7 +90,10 @@ Mục đích: bắt lỗi ở chỗ nối giữa các lớp mà unit test không
 Trong Git Bash thay `fvm` bằng `fvm.bat`.
 
 ```bash
-bash tool/check.sh                                   # toàn bộ cổng
+bash tool/check.sh                                   # toàn bộ cổng, gồm hai báo cáo độ phủ
+# đo lại riêng một báo cáo, ở đây integration (unit + widget: đổi đường dẫn test, file lcov, nhãn, ngưỡng 90)
+fvm flutter test --coverage --coverage-path coverage/integration.lcov.info test/integration
+fvm dart run tool/check_coverage.dart coverage/integration.lcov.info integration 70
 fvm flutter test test/path/file_test.dart            # một file
 fvm flutter test --plain-name "tên test"             # một test
 fvm flutter test integration_test -d windows         # end-to-end

@@ -1,13 +1,17 @@
 // Line-coverage gate for the domain and data layers.
 //
-// Usage: dart run tool/check_coverage.dart [threshold]   (default 90)
+// Usage: dart run tool/check_coverage.dart <lcov path> <label> <threshold>
+//   e.g. dart run tool/check_coverage.dart coverage/unit_widget.lcov.info \
+//          'unit + widget' 90
 //
-// Reads coverage/lcov.info (written by `flutter test --coverage`) and computes
-// line coverage over every .dart file under lib/features/*/domain/ and
-// lib/features/*/data/, found by walking the file system.
+// Reads the lcov file (written by `flutter test --coverage --coverage-path`)
+// and computes line coverage over every .dart file under
+// lib/features/*/domain/ and lib/features/*/data/, found by walking the file
+// system. The label names the test tier in the output, so several reports
+// from one run cannot be mixed up.
 //
-// Files missing from lcov.info: no test loaded them, so lcov cannot say how
-// many executable lines they have. Such a file is accepted only if it is
+// Files missing from the lcov file: no test loaded them, so lcov cannot say
+// how many executable lines they have. Such a file is accepted only if it is
 // declaration-only, judged after removing comments and string literals:
 //   1. it contains no `=>`,
 //   2. every `{` outside parentheses opens an `abstract` class, and nothing
@@ -21,26 +25,30 @@
 // of failing: any other missing file fails the gate, whatever the percentage.
 //
 // Exit codes: 0 pass, 1 below threshold or untested code found,
-// 2 lcov.info missing, 64 bad argument.
+// 2 lcov file missing, 64 bad argument.
 import 'dart:io';
 
-const double _defaultThreshold = 90;
-const String _lcovPath = 'coverage/lcov.info';
 const int _lowestShown = 5;
 
 void main(List<String> args) {
-  final threshold = args.isEmpty ? _defaultThreshold : double.tryParse(args[0]);
-  if (threshold == null) {
-    stderr.writeln('Usage: dart run tool/check_coverage.dart [threshold]');
+  final threshold = args.length == 3 ? double.tryParse(args[2]) : null;
+  if (threshold == null || args[1].trim().isEmpty) {
+    stderr.writeln(
+      'Usage: dart run tool/check_coverage.dart <lcov path> <label> '
+      '<threshold>',
+    );
     exit(64);
   }
+  final lcovPath = args[0];
+  final label = args[1];
 
   final root = Directory.fromUri(Platform.script.resolve('..')).absolute;
   _root = root.path.replaceAll(r'\', '/');
-  final lcov = File('${root.path}/$_lcovPath');
+  final lcov = File('${root.path}/$lcovPath');
   if (!lcov.existsSync()) {
     stderr.writeln(
-      '$_lcovPath not found. Run `flutter test --coverage` first.',
+      '$lcovPath not found. Run `flutter test --coverage '
+      '--coverage-path $lcovPath` first.',
     );
     exit(2);
   }
@@ -69,7 +77,7 @@ void main(List<String> args) {
 
   final percent = total == 0 ? 0.0 : covered * 100 / total;
   stdout.writeln(
-    'Line coverage (domain + data): ${percent.toStringAsFixed(1)}% '
+    'Line coverage, $label (domain + data): ${percent.toStringAsFixed(1)}% '
     '($covered/$total lines, ${targets.length} files, threshold '
     '${threshold.toStringAsFixed(1)}%)',
   );
@@ -84,24 +92,24 @@ void main(List<String> args) {
   }
 
   if (declarationOnly.isNotEmpty) {
-    stdout.writeln('Not in lcov.info, declaration-only (no executable code):');
+    stdout.writeln('Not in $lcovPath, declaration-only (no executable code):');
     for (final path in declarationOnly) {
       stdout.writeln('  $path');
     }
   }
 
   if (untested.isNotEmpty) {
-    stderr.writeln('Not in lcov.info and not declaration-only (counted 0%):');
+    stderr.writeln('Not in $lcovPath and not declaration-only (counted 0%):');
     for (final path in untested) {
       stderr.writeln('  $path');
     }
   }
 
   if (total == 0 || percent < threshold || untested.isNotEmpty) {
-    stderr.writeln('Coverage gate FAILED.');
+    stderr.writeln('Coverage gate ($label) FAILED.');
     exit(1);
   }
-  stdout.writeln('Coverage gate passed.');
+  stdout.writeln('Coverage gate ($label) passed.');
 }
 
 double _ratio(({String path, int covered, int total}) f) =>

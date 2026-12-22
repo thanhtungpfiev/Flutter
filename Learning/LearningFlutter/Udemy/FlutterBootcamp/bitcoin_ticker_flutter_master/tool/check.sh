@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Quality gate: format -> analyze -> test with coverage -> coverage threshold.
+# Quality gate: format -> analyze -> unit + widget tests -> integration tests
+# -> coverage threshold per tier (unit + widget 90%, integration 70%).
 # Stops at the first failing step. Works from any working directory.
 set -euo pipefail
 
@@ -25,11 +26,31 @@ step 'Format'
 step 'Analyze'
 "$fvm" flutter analyze --fatal-infos
 
-step 'Test (with coverage)'
-"$fvm" flutter test --coverage
+# Two coverage reports, so integration tests walking a branch cannot hide a
+# deleted unit test: unit + widget is everything in test/ except
+# test/integration/.
+unit_lcov=coverage/unit_widget.lcov.info
+integration_lcov=coverage/integration.lcov.info
+mapfile -t unit_tests < <(
+  find test -name '*_test.dart' -not -path 'test/integration/*' | sort
+)
+if [ "${#unit_tests[@]}" -eq 0 ]; then
+  echo 'check.sh: no unit or widget tests found under test/' >&2
+  exit 1
+fi
 
-step 'Coverage (domain + data)'
-"$fvm" dart run tool/check_coverage.dart
+step 'Test: unit + widget (with coverage)'
+"$fvm" flutter test --coverage --coverage-path "$unit_lcov" "${unit_tests[@]}"
+
+step 'Test: integration (with coverage)'
+"$fvm" flutter test --coverage --coverage-path "$integration_lcov" \
+  test/integration
+
+step 'Coverage: unit + widget (domain + data, threshold 90%)'
+"$fvm" dart run tool/check_coverage.dart "$unit_lcov" 'unit + widget' 90
+
+step 'Coverage: integration (domain + data, threshold 70%)'
+"$fvm" dart run tool/check_coverage.dart "$integration_lcov" 'integration' 70
 
 echo
 echo 'All checks passed.'

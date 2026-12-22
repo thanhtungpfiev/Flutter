@@ -14,7 +14,7 @@ App một màn hình hiển thị giá của **BTC, ETH, LTC** theo một loại
 | State management | Một `Cubit`, state sealed |
 | Kết quả có lỗi | `Either<Failure, T>` |
 | DI | Service locator `sl`, composition root ở `injection_container.dart` |
-| Test | 47 test cho data, domain, cubit, page, widget, formatter, integration |
+| Test | 48 test cho data, domain, cubit, page, widget, formatter, integration |
 
 ### Tech stack
 
@@ -35,7 +35,7 @@ Phiên bản lấy từ `.fvmrc` và `pubspec.lock`; hai file đó là chuẩn, 
 | Logging | Chưa có (quyết định có chủ đích, mục 7) | — | — | — |
 | Test | `flutter_test` (SDK), `bloc_test`, `mocktail` | SDK, 10.0.2, 1.0.5 | Unit, widget, cubit, mock | `test/` |
 | Lint | `flutter_lints` + chế độ strict của analyzer | 6.0.0 | Phân tích tĩnh | `analysis_options.yaml` |
-| Cổng chất lượng | `tool/check.sh`, `tool/check_coverage.dart` | — | Format, analyze, test, độ phủ ≥ 90% cho domain + data | `tool/` |
+| Cổng chất lượng | `tool/check.sh`, `tool/check_coverage.dart` | — | Format, analyze, test, độ phủ domain + data ≥ 90% (unit + widget) và ≥ 70% (integration) | `tool/` |
 | Dịch vụ ngoài | CoinGecko API v3, gói miễn phí | — | Nguồn giá; có giới hạn lượt gọi (HTTP 429) | data |
 
 ## 2. Các layer và hướng phụ thuộc
@@ -212,10 +212,10 @@ Response được kiểm tra tường minh (`_decodeObject`, `_coinEntry`) chứ
 | Formatter | `price_formatter_test.dart` | thập phân, phân cách hàng nghìn, JPY không thập phân, currency trùng ký hiệu vẫn phân biệt được |
 | Page | `price_screen_test.dart` | giá đã format, `?` khi chưa có giá, thanh tiến trình khi loading, nút Refresh (tắt khi loading), Retry trên SnackBar lỗi, không tràn ở 500×400 / 300×300 / 300×200, dropdown sát đáy ở 1280×720. Cubit được mock bằng `MockCubit` |
 | Widget | `crypto_card_test.dart` | hiện `1 <coin> = <giá>`, giữ nguyên giá placeholder `? EUR` |
-| Integration | `test/integration/price_flow_test.dart` | app dựng bằng `init()` thật, chỉ `http.Client` bị thay bằng `MockClient`: mở app thấy giá USD, đổi loại tiền thấy giá mới, 429 thì thấy `Too many requests, try again in a minute` và Retry, Retry khi API đã ổn thì thấy giá |
+| Integration | `test/integration/price_flow_test.dart` | app dựng bằng `init()` thật, chỉ `http.Client` bị thay bằng `MockClient`: mở app thấy giá USD, đổi loại tiền thấy giá mới, bấm Refresh thì thấy giá mới, 429 thì thấy `Too many requests, try again in a minute` và Retry mà không có `429` nào trên màn hình, Retry khi API đã ổn thì thấy giá |
 
 ```bash
-bash tool/check.sh    # format → analyze --fatal-infos → test --coverage → độ phủ
+bash tool/check.sh    # format → analyze --fatal-infos → test unit + widget → test integration → độ phủ từng tầng
 ```
 
-`tool/check_coverage.dart` đòi độ phủ dòng ≥ 90% cho `lib/features/*/domain/` và `lib/features/*/data/`. File không có trong `lcov.info` chỉ được bỏ qua khi nó chỉ chứa khai báo (abstract interface, hằng `const`); quy tắc ghi ở đầu script.
+`tool/check.sh` đo độ phủ dòng của `lib/features/*/domain/` và `lib/features/*/data/` thành hai báo cáo, mỗi báo cáo một file lcov và một dòng có nhãn: unit + widget (mọi test trong `test/` trừ `test/integration/`) phải ≥ 90%, integration (`test/integration/`) phải ≥ 70%. Tách ra để integration test chạy qua một nhánh không che được unit test của nhánh đó đã bị xoá. `tool/check_coverage.dart` nhận đường dẫn lcov, nhãn và ngưỡng. File không có trong `lcov.info` chỉ được bỏ qua khi nó chỉ chứa khai báo (abstract interface, hằng `const`); quy tắc ghi ở đầu script.

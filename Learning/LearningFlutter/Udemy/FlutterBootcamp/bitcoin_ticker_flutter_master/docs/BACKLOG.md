@@ -137,7 +137,7 @@ Tiêu chí chấp nhận của F6–F8 nằm ở REQUIREMENTS.md mục 2.
 
 ## Phát hiện review
 
-- [ ] **B21 — Bổ sung integration test sau review B13** · cài đặt
+- [x] **B21 — Bổ sung integration test sau review B13** · cài đặt
   - Thêm bài "Refresh tải lại giá" vào `test/integration/price_flow_test.dart` (đổi phản hồi của `MockClient` rồi bấm tooltip `Refresh`), để nhóm `F1-F5 price flow` phủ cả F4.
   - Bài 429 khẳng định thêm `find.textContaining('429')` không tìm thấy gì (F5: không hiện status code).
   - Tách độ phủ thành hai báo cáo (người dùng đã đồng ý sửa `tool/check*` cho mục này, 2026-12-22):

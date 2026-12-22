@@ -65,6 +65,23 @@ void main() {
       expect(find.textContaining('USD'), findsNothing);
     });
 
+    testWidgets('shows new prices after Refresh', (tester) async {
+      await openApp(tester);
+
+      respond = (_) => http.Response(
+        '{"bitcoin":{"usd":50001.5},"ethereum":{"usd":2002.25},'
+        '"litecoin":{"usd":80.75}}',
+        200,
+      );
+      await tester.tap(find.byTooltip('Refresh'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('1 BTC = 50,001.50 USD'), findsOneWidget);
+      expect(find.text('1 ETH = 2,002.25 USD'), findsOneWidget);
+      expect(find.text('1 LTC = 80.75 USD'), findsOneWidget);
+      expect(find.text('1 BTC = 46,942.50 USD'), findsNothing);
+    });
+
     testWidgets('shows the rate limit message with Retry when the API '
         'answers 429', (tester) async {
       respond = (_) => http.Response('Too Many Requests', 429);
@@ -77,6 +94,7 @@ void main() {
       );
       expect(find.widgetWithText(SnackBarAction, 'Retry'), findsOneWidget);
       expect(find.text('1 BTC = ? USD'), findsOneWidget);
+      expect(find.textContaining('429'), findsNothing);
     });
 
     testWidgets('shows prices after Retry once the API recovers', (
