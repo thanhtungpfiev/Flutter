@@ -13,7 +13,7 @@ Mô tả các tầng test, mỗi tầng kiểm cái gì và thay thế cái gì,
 | Sanity | [MANUAL_TEST.md](MANUAL_TEST.md): vài ca được gợi ý | Bản chạy từ mã nguồn, người dùng thao tác | Không gì cả | Sau mỗi mục backlog hoặc bug có thay đổi người dùng thấy được |
 | Smoke | [MANUAL_TEST.md](MANUAL_TEST.md): toàn bộ ca; kết quả ở [test-runs/](test-runs/README.md) | Bản release, người dùng thao tác | Không gì cả | Trước mỗi bản phát hành |
 
-Tầng Integration và End-to-end chưa có; chúng nằm trong [BACKLOG.md](BACKLOG.md).
+Tầng End-to-end chưa có; nó nằm trong [BACKLOG.md](BACKLOG.md).
 
 Số lượng giảm dần từ trên xuống: nhiều unit test, vài integration test cho các luồng chính, một hai bài end-to-end.
 

@@ -60,7 +60,7 @@ Bản đầu tiên, gồm F1–F5. Đã phát hành: tag `bitcoin_ticker-v1.0.0`
 
 Làm trước giai đoạn 2, để mọi tính năng mới đi qua đủ các tầng test của [TESTING.md](TESTING.md).
 
-- [ ] **B13 — Integration test trong `flutter test`** · cài đặt
+- [x] **B13 — Integration test trong `flutter test`** · cài đặt
   - `test/integration/price_flow_test.dart`: dựng app bằng `init()` thật của `injection_container.dart`, chỉ thay `http.Client` bằng `MockClient`; `sl.reset()` trong `tearDown`.
   - Mục này dựng khung và phủ F1–F5 đã có; từ B08 trở đi agent `tester` thêm bài cho từng tính năng mới.
   - Các luồng: mở app thấy giá USD; đổi loại tiền thấy giá mới; API trả 429 thì thấy `Too many requests, try again in a minute` và nút Retry; bấm Retry khi API đã ổn thì thấy giá.
