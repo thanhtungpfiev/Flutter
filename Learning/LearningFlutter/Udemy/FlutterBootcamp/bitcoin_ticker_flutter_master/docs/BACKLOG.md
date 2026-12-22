@@ -134,3 +134,11 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
   - Gồm bộ tài liệu trong `docs/`, `CLAUDE.md`, `tool/check*`, và `.claude/` (agent, skill, hook) đã được dùng thật qua ít nhất một bản phát hành.
 
 Tiêu chí chấp nhận của F6–F8 nằm ở REQUIREMENTS.md mục 2.
+
+## Phát hiện review
+
+- [ ] **B21 — Bổ sung integration test sau review B13** · cài đặt
+  - Thêm bài "Refresh tải lại giá" vào `test/integration/price_flow_test.dart` (đổi phản hồi của `MockClient` rồi bấm tooltip `Refresh`), để nhóm `F1-F5 price flow` phủ cả F4.
+  - Bài 429 khẳng định thêm `find.textContaining('429')` không tìm thấy gì (F5: không hiện status code).
+  - Ghi vào TESTING.md mục 7 rằng độ phủ domain + data tính cả integration test, nên xoá một unit test có thể không làm cổng độ phủ đỏ. Muốn tách `test/integration/` khỏi phép đo thì phải sửa `tool/check*`, việc đó cần hỏi người dùng.
+  - Xong khi: hai khẳng định mới xanh và đã thấy đỏ khi cố ý làm sai; TESTING.md mục 7 đã cập nhật; cổng xanh.
