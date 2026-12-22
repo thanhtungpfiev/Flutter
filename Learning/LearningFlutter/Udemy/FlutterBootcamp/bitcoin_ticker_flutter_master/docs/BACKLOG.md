@@ -178,3 +178,9 @@ Tiêu chí chấp nhận của F6–F8 nằm ở REQUIREMENTS.md mục 2.
   - `test/integration/currency_picker_flow_test.dart`: bài "greys out the picker..." khẳng định thêm màu chữ của dropdown là `Theme.of(context).disabledColor` trên theme thật của app (hoặc đổi tên test cho khớp điều đang khẳng định).
   - Bỏ `warnIfMissed: false` ở cú bấm dropdown, hoặc ghi comment vì sao cần.
   - Xong khi: tạm cho dropdown không đổi màu khi tắt thì bài đó đỏ; cổng xanh.
+- [ ] **B28 — Hoàn thiện tài liệu và integration test sau review B18** · cài đặt
+  - ARCHITECTURE.md mục 1: số test khớp với output của `tool/check.sh` (hiện 51 unit + widget, 20 integration).
+  - ARCHITECTURE.md mục 9, dòng Page (`price_screen_test.dart`): bỏ cụm "(không tự ẩn theo thời gian)"; tầng widget không còn kiểm điều này, bài integration `keeps the error bar with Retry when the user does nothing` mới kiểm.
+  - `docs/design/B18-hide-stale-error-single-load.md`, bảng "Thay đổi theo lớp": "test 3–5" thay cho "test 3–6".
+  - `test/integration/stale_error_flow_test.dart`: thêm bài tải một loại tiền khác trong lúc đang tải. Mở app khi offline, giữ request `sgd`, chọn `SGD`, rồi chưa pump thêm đã bấm Retry của lỗi `USD` (thanh lỗi còn đang trượt ra). Khẳng định chỉ có thêm đúng một request `sgd`; trả lời xong thì màn hình và dropdown ở `SGD`, không còn ` USD`.
+  - Xong khi: tạm nới câu chặn trong `fetchRates` thành `state is CoinRatesLoading && state.currency == currency` thì bài mới đỏ; hoàn tác; cổng xanh.
