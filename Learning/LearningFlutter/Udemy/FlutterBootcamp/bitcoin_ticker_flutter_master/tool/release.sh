@@ -3,6 +3,8 @@
 # dist/bitcoin_ticker-<version>-windows.zip, with USER_MANUAL.md and
 # RELEASE_NOTES.md (copy of docs/release-notes/<version>.md) at the zip root.
 # Does not touch pubspec.yaml, commit or tag: that is the job of /release.
+# Stops before building if <version> is already tagged (published) or does not
+# match pubspec.yaml, so a published zip is never overwritten.
 # Usage: bash tool/release.sh <version>    e.g. bash tool/release.sh 1.1.0
 set -euo pipefail
 
@@ -20,6 +22,16 @@ fi
 version=$1
 if ! [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   fail "version must look like A.B.C, got '$version'"
+fi
+
+pubspec_version=$(sed -n 's/^version:[[:space:]]*\([^+[:space:]]*\).*/\1/p' \
+  pubspec.yaml | head -n 1)
+[ "$pubspec_version" = "$version" ] ||
+  fail "version $version does not match pubspec.yaml ($pubspec_version); bump pubspec.yaml first"
+
+tag=bitcoin_ticker-v$version
+if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+  fail "tag $tag already exists: $version is released, its zip must not change"
 fi
 
 release_notes=docs/release-notes/$version.md
@@ -42,30 +54,37 @@ fi
 win_tar="$(cygpath -u "${SYSTEMROOT:-C:\\Windows}")/System32/tar.exe"
 [ -x "$win_tar" ] || fail "$win_tar not found (needed to write the zip)"
 
+build_dir=build/windows/x64/runner/Release
+# flutter build only adds files, so leftovers of an older build would be packed.
+rm -rf "$build_dir"
+
 echo '==> Build: flutter build windows --release'
 "$fvm" flutter build windows --release
 
-build_dir=build/windows/x64/runner/Release
 [ -f "$build_dir/bitcoin_ticker.exe" ] ||
   fail "$build_dir/bitcoin_ticker.exe not found after build"
 
 # Stage the zip content in a temp dir so build/ and docs/ stay untouched.
 staging=$(mktemp -d)
-trap 'rm -rf "$staging"' EXIT
+mkdir -p dist
+zip=dist/bitcoin_ticker-$version-windows.zip
+# Pack under a temporary name: a failed pack leaves neither a half-written
+# file under the final name nor a deleted older zip.
+partial=$zip.partial
+trap 'rm -rf "$staging"; rm -f "$partial"' EXIT
 cp -R "$build_dir"/. "$staging"/
 cp "$user_manual" "$staging/USER_MANUAL.md"
 cp "$release_notes" "$staging/RELEASE_NOTES.md"
 
-mkdir -p dist
-zip=dist/bitcoin_ticker-$version-windows.zip
-rm -f "$zip"
-
 echo "==> Pack: $zip"
+rm -f "$partial"
 mapfile -t entries < <(ls -A "$staging")
-"$win_tar" -a -c -f "$(cygpath -w "$PWD/$zip")" -C "$(cygpath -w "$staging")" \
-  "${entries[@]}"
+# --format zip, not -a: -a picks the format from the .partial suffix.
+"$win_tar" --format zip -c -f "$(cygpath -w "$PWD/$partial")" \
+  -C "$(cygpath -w "$staging")" "${entries[@]}"
+[ -s "$partial" ] || fail "$partial was not created"
+mv -f "$partial" "$zip"
 
-[ -f "$zip" ] || fail "$zip was not created"
 size=$(wc -c <"$zip" | tr -d ' ')
 echo
 echo "Release package: $(cygpath -w "$PWD/$zip")"

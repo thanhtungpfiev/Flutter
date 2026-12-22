@@ -36,7 +36,7 @@ Phiên bản lấy từ `.fvmrc` và `pubspec.lock`; hai file đó là chuẩn, 
 | Test | `flutter_test` (SDK), `integration_test` (SDK), `bloc_test`, `mocktail` | SDK, SDK, 10.0.2, 1.0.5 | Unit, widget, cubit, mock; end-to-end trên Windows | `test/`, `integration_test/` |
 | Lint | `flutter_lints` + chế độ strict của analyzer | 6.0.0 | Phân tích tĩnh | `analysis_options.yaml` |
 | Cổng chất lượng | `tool/check.sh`, `tool/check_coverage.dart` | — | Format, analyze, test, độ phủ domain + data ≥ 90% (unit + widget) và ≥ 70% (integration) | `tool/` |
-| Đóng gói bản phát hành | `tool/release.sh <phiên bản>` | — | `flutter build windows --release` rồi nén thành `dist/bitcoin_ticker-<phiên bản>-windows.zip`, kèm `USER_MANUAL.md` và `RELEASE_NOTES.md` ở gốc; nén bằng `tar.exe` có sẵn của Windows. Không sửa `pubspec.yaml`, không commit, không gắn tag | `tool/` |
+| Đóng gói bản phát hành | `tool/release.sh <phiên bản>` | — | Dừng trước khi build nếu phiên bản lệch `version:` của `pubspec.yaml` hoặc đã có tag `bitcoin_ticker-v<phiên bản>` (bản đã phát hành thì zip không được đổi). Xoá `build/windows/x64/runner/Release/` rồi `flutter build windows --release`, nén thành `dist/bitcoin_ticker-<phiên bản>-windows.zip`, kèm `USER_MANUAL.md` và `RELEASE_NOTES.md` ở gốc; nén bằng `tar.exe` có sẵn của Windows ra file `.partial` rồi mới đổi sang tên thật, nên nén lỗi không để lại zip dở và không mất zip cũ. Không sửa `pubspec.yaml`, không commit, không gắn tag | `tool/` |
 | Dịch vụ ngoài | CoinGecko API v3, gói miễn phí | — | Nguồn giá; có giới hạn lượt gọi (HTTP 429) | data |
 
 ## 2. Các layer và hướng phụ thuộc

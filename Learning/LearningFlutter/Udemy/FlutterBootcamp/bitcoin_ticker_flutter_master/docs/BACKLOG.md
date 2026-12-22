@@ -162,7 +162,7 @@ Tiêu chí chấp nhận của F6–F8 nằm ở REQUIREMENTS.md mục 2.
   - ARCHITECTURE.md dòng 17: tách rõ hai con số, ví dụ "48 test trong cổng (...); 1 test end-to-end ngoài cổng (`integration_test/`)". Con số trong cổng phải khớp với số `tool/check.sh` in ra.
   - ARCHITECTURE.md mục 7: thêm dòng quyết định "End-to-end bằng `integration_test`, ngoài `tool/check.sh`". Lý do: cần mạng thật qua proxy và có thể bị 429. Phương án đã loại: chạy trong cổng (đỏ ngẫu nhiên, chặn commit).
   - Xong khi: thêm tạm một bài thứ hai gọi `app.main()` thì cả hai bài đều xanh, rồi bỏ bài tạm; `fvm flutter test integration_test -d windows` xanh; cổng xanh.
-- [ ] **B25 — Làm `tool/release.sh` an toàn hơn sau review B15** · cài đặt
+- [x] **B25 — Làm `tool/release.sh` an toàn hơn sau review B15** · cài đặt
   - Không ghi đè bản đã phát hành: nếu đã có tag `bitcoin_ticker-v<phiên bản>` (`git rev-parse -q --verify refs/tags/...`) thì dừng trước khi build. Script chỉ đọc git, vẫn không commit, không tag.
   - Không để lại zip dở dang: nén ra `<zip>.partial`, khi tar xong mới `mv -f` sang tên thật; không xoá zip cũ trước khi có zip mới.
   - Phiên bản tham số phải khớp `version:` trong `pubspec.yaml` (so phần trước `+`). Không khớp thì dừng trước khi build, không sửa pubspec.
