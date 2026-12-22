@@ -154,6 +154,7 @@ Tiêu chí chấp nhận của F6–F8 nằm ở REQUIREMENTS.md mục 2.
   - README.md dòng 26, REQUIREMENTS.md mục 4 (dòng 100): mô tả hai lần chạy test, ngưỡng 90% cho unit + widget và 70% cho integration.
   - AUDIT_CHECKLIST.md 7.3: đọc từ `coverage/unit_widget.lcov.info` và `coverage/integration.lcov.info`, thay cho `coverage/lcov.info`.
   - ARCHITECTURE.md dòng 221: "file lcov của báo cáo" thay cho "`lcov.info`".
+  - ARCHITECTURE.md mục 7, dòng "End-to-end bằng `integration_test`" (review B24): cột Lý do chỉ giữ ý cần mạng thật qua proxy, có thể bị 429; bỏ lệnh chạy và quy tắc `tearDown`, vì hai thứ đó đã có ở TESTING.md mục 5.
   - Xong khi: `grep -rn "lcov.info" docs README.md` chỉ còn tên file mới; cổng xanh.
 - [x] **B24 — Hoàn thiện end-to-end sau review B14** · cài đặt
   - `integration_test/app_test.dart`: thêm `tearDown` gọi `sl.reset()`, để bài thứ hai trong cùng file gọi `app.main()` không bị ném lỗi `Type Client is already registered inside GetIt`. TESTING.md mục 5 ghi rõ quy tắc này cho `tester`.
