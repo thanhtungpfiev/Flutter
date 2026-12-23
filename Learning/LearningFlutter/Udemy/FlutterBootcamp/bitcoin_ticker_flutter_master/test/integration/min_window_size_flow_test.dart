@@ -1,0 +1,288 @@
+import 'dart:io';
+
+import 'package:bitcoin_ticker/injection_container.dart';
+import 'package:bitcoin_ticker/main.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../fixtures/fixture_reader.dart';
+
+/// F11 from the user's side: real DI graph from `init()`, only `http.Client`
+/// is replaced. The window is set to the minimum size the Windows runner
+/// enforces, read from its single source so the test follows the runner.
+/// Text is measured with the real Segoe UI (docs/TESTING.md section 3);
+/// the default test font is far wider and would wrap lines falsely.
+void main() {
+  late Size minSize;
+  // `vs_currencies` of every request the app sent, in order.
+  late List<String> requested;
+
+  String body(String currency, String btc, String eth, String ltc) =>
+      '{"bitcoin":{"$currency":$btc},"ethereum":{"$currency":$eth},'
+      '"litecoin":{"$currency":$ltc}}';
+
+  // BTC in RUB with one digit more than today, written in 9s: the longest
+  // price line the minimum size has to fit. Other coins differ and are
+  // shorter on purpose.
+  http.Response ok(String currency) => switch (currency) {
+    'usd' => http.Response(fixture('coin_rates_usd.json'), 200),
+    'rub' => http.Response(
+      body('rub', '99999999.99', '345678.12', '8765.43'),
+      200,
+    ),
+    'ron' => http.Response(body('ron', '432109.87', '15432.1', '321.09'), 200),
+    'idr' => http.Response(
+      body('idr', '999999999', '45678901', '1234567'),
+      200,
+    ),
+    _ => http.Response('{}', 200),
+  };
+
+  setUpAll(() async {
+    final runner = File('windows/runner/flutter_window.cpp').readAsStringSync();
+    int constant(String name) {
+      final match = RegExp(
+        'constexpr\\s+int\\s+$name\\s*=\\s*(\\d+)\\s*;',
+      ).firstMatch(runner);
+      if (match == null) {
+        fail('$name not found in windows/runner/flutter_window.cpp');
+      }
+      return int.parse(match.group(1)!);
+    }
+
+    minSize = Size(
+      constant('kMinClientWidth').toDouble(),
+      constant('kMinClientHeight').toDouble(),
+    );
+
+    final windir = Platform.environment['WINDIR'] ?? r'C:\Windows';
+    final fontFile = File('$windir\\Fonts\\segoeui.ttf');
+    if (!fontFile.existsSync()) {
+      fail('Segoe UI not found at ${fontFile.path}');
+    }
+    final bytes = fontFile.readAsBytesSync();
+    final loader = FontLoader('Segoe UI')
+      ..addFont(Future.value(ByteData.sublistView(bytes)));
+    await loader.load();
+  });
+
+  setUp(() async {
+    requested = [];
+    await init();
+    await sl.unregister<http.Client>();
+    sl.registerLazySingleton<http.Client>(
+      () => MockClient((request) async {
+        final currency = request.url.queryParameters['vs_currencies'] ?? '';
+        requested.add(currency);
+        return ok(currency);
+      }),
+    );
+  });
+
+  tearDown(() => sl.reset());
+
+  final windows = TargetPlatformVariant.only(TargetPlatform.windows);
+  final picker = find.byType(DropdownButton<String>);
+  final priceLines = find.textContaining(RegExp(r'^1 (BTC|ETH|LTC) = '));
+
+  void setWindow(WidgetTester tester, Size size) {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  }
+
+  Future<void> openApp(WidgetTester tester) async {
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+  }
+
+  /// Opens the list and picks [currency]. The list opens over the picker
+  /// and, at the minimum size, cuts off the item below the selected one, so
+  /// tests pick a currency listed above the current one.
+  Future<void> pick(WidgetTester tester, String currency) async {
+    await tester.tap(picker);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(currency).last);
+    await tester.pumpAndSettle();
+  }
+
+  Rect window(WidgetTester tester) => Offset.zero & tester.view.physicalSize;
+
+  bool inside(Rect outer, Rect inner) =>
+      inner.left >= outer.left - 0.01 &&
+      inner.top >= outer.top - 0.01 &&
+      inner.right <= outer.right + 0.01 &&
+      inner.bottom <= outer.bottom + 0.01;
+
+  /// Fails unless no part of the screen can be scrolled.
+  void expectNoScrolling(WidgetTester tester) {
+    for (final state in tester.stateList<ScrollableState>(
+      find.byType(Scrollable),
+    )) {
+      expect(
+        state.position.maxScrollExtent,
+        0,
+        reason: 'the screen scrolls, so something does not fit',
+      );
+    }
+  }
+
+  /// Fails unless [text] is drawn whole on one line inside the window.
+  void expectOneWholeLine(WidgetTester tester, Finder text) {
+    final paragraph = tester.renderObject<RenderParagraph>(text);
+    final label = paragraph.text.toPlainText();
+    final oneLine = TextPainter(
+      text: paragraph.text,
+      textDirection: paragraph.textDirection,
+      textScaler: paragraph.textScaler,
+    )..layout();
+    addTearDown(oneLine.dispose);
+    expect(
+      paragraph.size.height,
+      moreOrLessEquals(oneLine.height, epsilon: 0.5),
+      reason: '"$label" wraps onto more than one line',
+    );
+    expect(
+      paragraph.size.width + 0.01,
+      greaterThanOrEqualTo(oneLine.width),
+      reason: '"$label" is wider than the space it gets',
+    );
+    expect(paragraph.didExceedMaxLines, isFalse, reason: '"$label" is cut');
+    expect(
+      inside(window(tester), tester.getRect(text)),
+      isTrue,
+      reason: '"$label" is cut by the window edge',
+    );
+  }
+
+  void expectWholeScreenVisible(WidgetTester tester) {
+    expect(tester.takeException(), isNull);
+    expect(priceLines, findsNWidgets(3));
+    for (final element in priceLines.evaluate()) {
+      expectOneWholeLine(tester, find.byWidget(element.widget));
+    }
+    expect(
+      inside(window(tester), tester.getRect(picker)),
+      isTrue,
+      reason: 'the currency picker is not fully inside the window',
+    );
+    expectNoScrolling(tester);
+  }
+
+  group('F11 minimum window size', () {
+    testWidgets('reads a sane minimum size from the Windows runner', (
+      tester,
+    ) async {
+      expect(minSize.width, inInclusiveRange(200, 1280));
+      expect(minSize.height, inInclusiveRange(200, 720));
+    }, variant: windows);
+
+    testWidgets(
+      'shows the three price cards and the picker without scrolling at the '
+      'minimum size when the app opens',
+      (tester) async {
+        setWindow(tester, minSize);
+
+        await openApp(tester);
+
+        expect(find.text('1 BTC = 46,942.50 USD'), findsOneWidget);
+        expectWholeScreenVisible(tester);
+      },
+      variant: windows,
+    );
+
+    testWidgets('keeps the longest price, BTC in RUB, whole on one line at the '
+        'minimum size', (tester) async {
+      setWindow(tester, minSize);
+      await openApp(tester);
+
+      await pick(tester, 'RUB');
+
+      expect(find.text('1 BTC = 99,999,999.99 RUB'), findsOneWidget);
+      expect(find.text('1 ETH = 345,678.12 RUB'), findsOneWidget);
+      expect(find.text('1 LTC = 8,765.43 RUB'), findsOneWidget);
+      expectWholeScreenVisible(tester);
+    }, variant: windows);
+
+    testWidgets(
+      'keeps a large IDR price whole on one line at the minimum size',
+      (tester) async {
+        setWindow(tester, minSize);
+        await openApp(tester);
+
+        // IDR sits far above USD in the list; go through RUB first so the
+        // target is close above the current currency.
+        await pick(tester, 'RUB');
+        await pick(tester, 'NOK');
+        await pick(tester, 'IDR');
+
+        expect(requested.last, 'idr');
+        expect(find.textContaining(RegExp(r'^1 BTC = .*IDR$')), findsOne);
+        expectWholeScreenVisible(tester);
+      },
+      variant: windows,
+    );
+
+    testWidgets(
+      'opens the currency list and picks a currency at the minimum size, '
+      'loading prices for it',
+      (tester) async {
+        setWindow(tester, minSize);
+        await openApp(tester);
+        await pick(tester, 'RUB');
+        requested.clear();
+
+        await tester.tap(picker);
+        await tester.pumpAndSettle();
+        expect(
+          find.text('RON'),
+          findsWidgets,
+          reason: 'the currency list did not open',
+        );
+        await tester.tap(find.text('RON').last);
+        // Prices may still be loading here; the progress bar never
+        // settles, so pump fixed steps.
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.pumpAndSettle();
+
+        expect(requested, ['ron']);
+        expect(find.text('1 BTC = 432,109.87 RON'), findsOneWidget);
+        expect(find.textContaining('RUB'), findsNothing);
+        expectWholeScreenVisible(tester);
+      },
+      variant: windows,
+    );
+  });
+
+  group('F11 start and maximised layout unchanged', () {
+    for (final size in const [Size(1280, 720), Size(1920, 1080)]) {
+      testWidgets(
+        'at ${size.width.toInt()}x${size.height.toInt()} puts the cards at '
+        'the top and the picker at the bottom, without scrolling',
+        (tester) async {
+          setWindow(tester, size);
+
+          await openApp(tester);
+
+          expect(tester.takeException(), isNull);
+          expect(find.text('1 BTC = 46,942.50 USD'), findsOneWidget);
+          expectNoScrolling(tester);
+          // The picker bar is 150 px tall and sits on the window's bottom
+          // edge; the cards sit right under the app bar.
+          final pickerRect = tester.getRect(picker);
+          expect(pickerRect.center.dy, greaterThan(size.height - 150));
+          expect(pickerRect.bottom, lessThanOrEqualTo(size.height));
+          final btc = tester.getRect(find.text('1 BTC = 46,942.50 USD'));
+          expect(btc.top, lessThan(150));
+          expect(btc.center.dx, moreOrLessEquals(size.width / 2, epsilon: 1));
+        },
+        variant: windows,
+      );
+    }
+  });
+}
