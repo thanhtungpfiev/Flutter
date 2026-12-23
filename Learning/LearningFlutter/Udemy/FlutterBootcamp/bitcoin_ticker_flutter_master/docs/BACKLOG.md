@@ -218,7 +218,7 @@ Tiêu chí chấp nhận của F6–F8 nằm ở REQUIREMENTS.md mục 2.
   - `.claude/agents/reviewer.md` bước 3 (Test): với nhánh lỗi hoặc hành vi mà reviewer nghi không có test nào đỏ khi sai, ghi thành phát hiện Medium, đề nghị `implementer` chứng minh bằng một lần tạm phá đúng dòng đó (thấy test đỏ, rồi hoàn tác) và ghi lệnh cùng dòng kết quả vào báo cáo. Reviewer vẫn chỉ đọc, không tự phá code.
   - `.claude/agents/implementer.md` mục báo cáo cuối: với phát hiện loại này, ghi dòng đã phá, test nào đỏ, và xác nhận `git diff -- lib` rỗng sau khi hoàn tác.
   - Xong khi: `grep -n "nhánh lỗi" docs/TESTING.md` thấy quy tắc ở mục 6; reviewer.md và implementer.md có hai đoạn trên; cổng xanh.
-- [ ] **B34 — Cổng đo unit + widget tuần tự, sửa bài học B22 (review B22)** · cài đặt · sửa `tool/check.sh`, phải hỏi người dùng trước
+- [x] **B34 — Cổng đo unit + widget tuần tự, sửa bài học B22 (review B22)** · cài đặt · sửa `tool/check.sh`, phải hỏi người dùng trước
   - `tool/check.sh` bước unit + widget: chạy với `--concurrency=1`, để cơ chế gây dao động (dòng chỉ được gọi dạng `const`, `coverableLineCache` dùng chung giữa các isolate) không thể lặng lẽ cho ra 100% khi số thật thấp hơn. Lúc review, lần chạy tuần tự mất khoảng 14 giây. Integration giữ nguyên.
   - LESSONS.md dòng ~36: ghi "trước B22" cho con số 98,3% / 100%, và viết nguyên nhân `coverableLineCache` thành "có khả năng do…", khớp AUDIT_REPORT dòng 34. TESTING.md mục 8: nếu lệnh đo lại riêng trở nên trùng với cổng thì ghi rõ.
   - Xong khi: tạm thêm lại `const GetCoinRatesParams.empty() : this(cryptos: const [], currency: '');` và gọi nó dạng `const` trong một test, thì `bash tool/check.sh` ra unit + widget dưới 100% ở cả 3 lần chạy liên tiếp; hoàn tác; cổng xanh và in thời gian chạy.

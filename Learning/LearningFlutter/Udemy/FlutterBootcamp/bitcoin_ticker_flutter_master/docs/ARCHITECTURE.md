@@ -224,7 +224,7 @@ Response được kiểm tra tường minh (`_decodeObject`, `_coinEntry`) chứ
 | End-to-end | `integration_test/app_test.dart` | `main()` thật trên Windows, API CoinGecko thật, không thay gì: trong 45 giây thẻ BTC hiện `1 BTC = <số> USD` (không khẳng định giá trị); SnackBar lỗi thì đỏ kèm message. Không nằm trong `tool/check.sh`; chạy bằng `fvm flutter test integration_test -d windows` |
 
 ```bash
-bash tool/check.sh    # format → analyze --fatal-infos → test unit + widget → test integration → độ phủ từng tầng
+bash tool/check.sh    # format → analyze --fatal-infos → test unit + widget (tuần tự) → test integration → độ phủ từng tầng
 ```
 
 `tool/check.sh` đo độ phủ dòng của `lib/features/*/domain/` và `lib/features/*/data/` thành hai báo cáo, mỗi báo cáo một file lcov và một dòng có nhãn: unit + widget (mọi test trong `test/` trừ `test/integration/`) phải ≥ 90%, integration (`test/integration/`) phải ≥ 70%. Tách ra để integration test chạy qua một nhánh không che được unit test của nhánh đó đã bị xoá. `tool/check_coverage.dart` nhận đường dẫn lcov (tuyệt đối hoặc tính từ gốc project), nhãn không rỗng và ngưỡng là số từ 0 tới 100; tham số sai thì thoát mã 64. File không có trong file lcov của báo cáo chỉ được bỏ qua khi nó chỉ chứa khai báo (abstract interface, hằng `const`); quy tắc ghi ở đầu script.

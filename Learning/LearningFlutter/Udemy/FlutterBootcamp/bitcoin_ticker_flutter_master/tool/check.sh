@@ -39,8 +39,12 @@ if [ "${#unit_tests[@]}" -eq 0 ]; then
   exit 1
 fi
 
-step 'Test: unit + widget (with coverage)'
-"$fvm" flutter test --coverage --coverage-path "$unit_lcov" "${unit_tests[@]}"
+# Sequential on purpose: run in parallel, a line reached only through a const
+# constructor call can be reported as covered or not depending on which test
+# isolate reports first, so the number could read 100% when it is lower.
+step 'Test: unit + widget (with coverage, sequential)'
+"$fvm" flutter test --concurrency=1 --coverage --coverage-path "$unit_lcov" \
+  "${unit_tests[@]}"
 
 step 'Test: integration (with coverage)'
 "$fvm" flutter test --coverage --coverage-path "$integration_lcov" \
