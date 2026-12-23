@@ -11,6 +11,10 @@ Quy tắc:
 
 ## Chưa phát hành
 
+## 1.1.0 — 2026-12-23
+
+Smoke test: đạt 13/13 ca đang áp dụng của MANUAL_TEST.md (8 Cao, 5 Trung bình).
+
 ### Đổi
 
 - Danh sách chọn loại tiền mờ đi và không mở được trong lúc đang tải giá; tải xong, kể cả khi lỗi, thì chọn lại được (F9).

@@ -1,6 +1,6 @@
 # Hướng dẫn sử dụng — Coin Ticker
 
-Áp dụng cho phiên bản **1.0.0**. Những gì mới ở phiên bản này nằm ở `RELEASE_NOTES.md`, cạnh file này trong gói cài đặt.
+Áp dụng cho phiên bản **1.1.0**. Những gì mới ở phiên bản này nằm ở `RELEASE_NOTES.md`, cạnh file này trong gói cài đặt.
 
 Coin Ticker là ứng dụng Windows hiển thị giá hiện tại của Bitcoin (BTC), Ethereum (ETH) và Litecoin (LTC) theo loại tiền bạn chọn. Giá lấy từ CoinGecko. Ứng dụng chỉ để xem giá; không mua bán, không cần tài khoản.
 

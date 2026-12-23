@@ -102,11 +102,11 @@ F9–F11, rút từ góp ý khi chạy smoke test 1.0.0. Làm sau giai đoạn 1
     - ST-F11-01 chuyển sang `Áp dụng` và được dời lên mục 6. Thao tác 2 của ST-F1-03 (cuộn để tới dropdown) được sửa cho khớp hành vi mới.
     - USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
   - [x] **người dùng** — Sanity: ST-F1-01, ST-F1-02, ST-F1-03, ST-F11-01 — đạt cả 4 (2026-12-23)
-- [ ] **B20 — Phát hành 1.1.0** · `/release 1.1.0`
+- [x] **B20 — Phát hành 1.1.0** · `/release 1.1.0`
   - Cần B14 (end-to-end) và B15 (`tool/release.sh`) xong trước.
-  - [ ] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
-  - [ ] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F9-*`, `ST-F10-*`, `ST-F11-*`) trên bản giải nén từ file zip.
-  - [ ] Smoke đạt: `/release tag`.
+  - [x] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
+  - [x] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F9-*`, `ST-F10-*`, `ST-F11-*`) trên bản giải nén từ file zip. — đạt 13/13 (2026-12-23)
+  - [x] Smoke đạt: `/release tag`.
 
 ## Giai đoạn 2 — Tính năng mới
 
