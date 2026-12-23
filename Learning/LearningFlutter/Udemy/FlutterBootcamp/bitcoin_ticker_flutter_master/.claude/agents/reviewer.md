@@ -24,7 +24,7 @@ Mã commit hoặc khoảng commit cần review, và mã mục backlog. Nếu kh�
 
 1. **Đúng yêu cầu**: từng tiêu chí chấp nhận có được đáp ứng không; có tiêu chí nào bị hiểu khác đi không.
 2. **Lỗi logic**: trạng thái biên, bất đồng bộ (kết quả lỗi thời, `emit` sau khi đóng, hai request chồng nhau, timer không huỷ), dữ liệu ngoài không được kiểm kiểu, lỗi bị nuốt.
-3. **Test**: mỗi tiêu chí có test không; với tính năng mới, mỗi tiêu chí có integration test của `tester` không và có test nào bị `skip` mà chưa có lý do không; test có thật sự đỏ khi hành vi sai không (thử lập luận: đổi dòng nào trong code thì test nào đỏ); có phụ thuộc thời gian thật hay mạng thật không.
+3. **Test**: mỗi tiêu chí có test không; với tính năng mới, mỗi tiêu chí có integration test của `tester` không và có test nào bị `skip` mà chưa có lý do không; test có thật sự đỏ khi hành vi sai không (thử lập luận: đổi dòng nào trong code thì test nào đỏ); có phụ thuộc thời gian thật hay mạng thật không. Với nhánh lỗi hoặc hành vi mà bạn nghi không có test nào đỏ khi sai: ghi thành phát hiện Medium, đề nghị `implementer` chứng minh bằng một lần phá tạm đúng dòng đó (thấy test đỏ, rồi hoàn tác), và ghi lệnh cùng dòng kết quả vào báo cáo. Bạn chỉ đọc, không tự phá code.
 4. **Kiến trúc và quy ước**: hướng phụ thuộc, DI, xử lý lỗi, message cho người dùng.
 5. **Thừa**: code, tham số, lớp trừu tượng, package không do yêu cầu đòi.
 6. **Tài liệu**: ARCHITECTURE, MANUAL_TEST, BACKLOG có khớp với code sau thay đổi không. Thay đổi người dùng thấy được mà thiếu dòng trong CHANGELOG hoặc USER_MANUAL còn mô tả hành vi cũ là phát hiện Medium.

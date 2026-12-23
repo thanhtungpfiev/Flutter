@@ -70,6 +70,7 @@ Mục đích: bắt lỗi ở chỗ nối giữa các lớp mà unit test không
 - **Tên test là một câu tiếng Anh mô tả hành vi**, đọc lên như yêu cầu: `drops the result when another currency was selected meanwhile`. Không đặt tên theo hàm (`test fetchRates`).
 - **Một hành vi một test.** Nhiều tình huống cùng dạng thì dùng bảng dữ liệu và vòng lặp trong `group`.
 - **Kiểm hành vi, không kiểm cài đặt.** Không khẳng định thứ tự gọi nội bộ hay tên hàm private; đổi cách cài đặt mà hành vi giữ nguyên thì test không được đỏ.
+- **Mỗi nhánh lỗi có test riêng; độ phủ không thay được việc này.** Mỗi `catch` và mỗi nhánh báo lỗi phải có một test chạy đúng nhánh đó và khẳng định kết quả của nó. Các điểm mù của độ phủ dòng xem mục 7.
 - **Không phụ thuộc thời gian thật.** Timer, timeout, "bây giờ" đều tiêm từ ngoài vào; trong test dùng `fakeAsync` hoặc giá trị cố định. Không dùng `Future.delayed` để chờ.
 - **Fixture giống response thật.** File trong `test/fixtures/` có cấu trúc lấy từ đúng endpoint app gọi. Khi kết luận về hành vi API thì gọi thử API thật, không suy ra từ tài liệu.
 - **Dữ liệu lệch nhau có chủ ý.** Dùng giá trị khác nhau cho các trường cùng kiểu (`crypto: 'ETH', currency: 'EUR'`) để nhầm trường là test đỏ.

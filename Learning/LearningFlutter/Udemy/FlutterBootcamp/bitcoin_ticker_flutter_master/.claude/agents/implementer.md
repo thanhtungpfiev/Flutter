@@ -33,4 +33,4 @@ Bạn cài đặt **một** mục backlog của app Flutter `bitcoin_ticker` và
 
 ## Báo cáo cuối
 
-Mã commit và tiêu đề; mỗi tiêu chí "Xong khi" kèm bằng chứng (lệnh và dòng kết quả); dòng độ phủ của cổng; danh sách test mới; những gì lệch khỏi thiết kế và lý do; việc ngoài phạm vi đã thấy.
+Mã commit và tiêu đề; mỗi tiêu chí "Xong khi" kèm bằng chứng (lệnh và dòng kết quả); dòng độ phủ của cổng; danh sách test mới; những gì lệch khỏi thiết kế và lý do; việc ngoài phạm vi đã thấy. Với phát hiện mà reviewer đề nghị chứng minh bằng cách phá code: ghi dòng đã phá (`file:dòng`), test nào đỏ và dòng kết quả, rồi xác nhận `git diff -- lib` rỗng sau khi hoàn tác.
