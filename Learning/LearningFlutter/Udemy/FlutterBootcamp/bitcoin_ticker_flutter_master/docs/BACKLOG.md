@@ -198,5 +198,5 @@ Tiêu chí chấp nhận của F6–F8 nằm ở REQUIREMENTS.md mục 2.
   - `test/integration/min_window_size_flow_test.dart`: đọc hằng bằng đúng regex của widget test (`^constexpr int <tên> = (\d+);$`, `multiLine`, khớp đúng một lần, không thì `fail`); bỏ fallback `C:\Windows` khi thiếu `WINDIR`, thiếu thì `fail` (TESTING mục 3).
   - ARCHITECTURE.md mục 4 (gạch `CustomScrollView`) và bản thiết kế B19 (Luồng bước 6): sửa câu "lưới an toàn khi màn hình nhỏ hơn cỡ đó". Trên Windows cửa sổ không nhỏ hơn mức tối thiểu; màn hình nhỏ hơn thì cửa sổ vượt ra ngoài. Cuộn được giữ cho cỡ nhỏ trong test và khi cỡ chữ Windows lớn hơn 100%.
   - CHANGELOG.md, dòng quy tắc nhóm: thêm "Giới hạn đã biết" vào danh sách nhóm, để `/release` và `doc-writer` mang nhóm này sang release note.
-  - Báo vai trò `requirement` (người dùng duyệt): ST-F11-01 bước 3 và ví dụ trong F11 dùng `RUB` (chuỗi dài nhất hôm nay, ARCHITECTURE mục 7) thay cho `IDR`.
+  - ~~Báo vai trò `requirement`: ST-F11-01 bước 3 và ví dụ trong F11 dùng `RUB` thay cho `IDR`.~~ Người dùng duyệt, đã sửa ngày 2026-12-23.
   - Xong khi: thêm tạm một dòng comment `// constexpr int kMinClientWidth = 340;` vào runner thì cả widget test lẫn integration test đều `fail`; hoàn tác; cổng xanh.

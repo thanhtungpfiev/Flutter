@@ -292,7 +292,7 @@ Sau ca này: đợi thanh thông báo lỗi hiện (tối đa 35 giây, lúc đ�
 | --- | --- | --- |
 | 1 | Kéo góc dưới bên phải của cửa sổ vào trong hết mức có thể, theo cả hai chiều | Cửa sổ dừng ở kích thước tối thiểu, không nhỏ hơn |
 | 2 | Nhìn toàn bộ cửa sổ | Thấy trọn ba thẻ giá và dropdown; không có thanh cuộn, không có dải sọc vàng đen; không chuỗi giá nào bị cắt hay xuống dòng |
-| 3 | Chọn `IDR` trong dropdown, đợi tối đa 35 giây | Ba thẻ hiện giá theo `IDR`, mỗi chuỗi nằm trọn trên một dòng |
+| 3 | Chọn `RUB` trong dropdown, đợi tối đa 35 giây | Ba thẻ hiện giá theo `RUB`, mỗi chuỗi nằm trọn trên một dòng |
 | 4 | Kéo cạnh trái, rồi cạnh trên của cửa sổ vào trong hết mức | Cửa sổ cũng dừng ở đúng chiều rộng và chiều cao tối thiểu |
 | 5 | Phóng to cửa sổ toàn màn hình | Ba thẻ nằm phía trên; thanh chọn loại tiền nằm sát đáy cửa sổ |
 
