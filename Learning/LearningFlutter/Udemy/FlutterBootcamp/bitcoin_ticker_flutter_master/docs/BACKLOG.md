@@ -225,3 +225,9 @@ Tiêu chí chấp nhận của F6–F8 nằm ở REQUIREMENTS.md mục 2.
 - [ ] **B35 — Ghi đúng giới hạn của cổng chạy tuần tự (review B34)** · cơ học
   - LESSONS.md dòng ~36 và comment `tool/check.sh` dòng ~42–44: chạy tuần tự chỉ cho số lặp lại được với cùng thứ tự file (`find … | sort`), không bảo đảm ra số thấp hơn. Theo AUDIT_REPORT dòng 33, cùng `--concurrency=1` mà đảo thứ tự hai file test thì dòng chỉ gọi dạng `const` lại được tính là có chạy. Lớp phòng thủ thật vẫn là quy tắc không giữ constructor chỉ để test gọi dạng `const` (LESSONS) và quy tắc mỗi nhánh lỗi một test (TESTING mục 6). Sửa comment `check.sh` phải hỏi người dùng.
   - Xong khi: LESSONS.md và comment `check.sh` nêu rõ giới hạn trên; `git diff` của `check.sh` chỉ đổi comment; cổng xanh.
+- [ ] **B36 — Sửa câu chữ sau review B32** · cài đặt · sửa `tool/check_coverage.dart`, phải hỏi người dùng trước
+  - AUDIT_CHECKLIST.md dòng ~30: "với `http` ≥ 1.1 (pubspec `^1.1.0`; đã kiểm ở 1.7.0)" thay cho "≥ 1.0". Việc gói `SocketException` có từ `http` 1.1.0 theo CHANGELOG của package.
+  - TESTING.md mục 7 dòng ~91: ghi tên hai test đã bỏ trong lần thử của audit (`… when the request cannot be sent` và `… when the request times out`; lúc đó chưa có test `SocketException`).
+  - TESTING.md mục 7 dòng ~93: câu về constructor chỉ gọi dạng `const` nói rõ cổng tuần tự luôn tính dòng đó là không chạy, chỉ chạy song song mới lúc có lúc không.
+  - `tool/check_coverage.dart` dòng ~112: thông điệp "(counted 0%)" sửa cho khớp hành vi thật: file không được cộng vào tổng và cổng đỏ bất kể tỉ lệ (dòng ~75–80, ~117), như TESTING mục 7.
+  - Xong khi: `grep -n "≥ 1.0" docs/AUDIT_CHECKLIST.md` không còn kết quả; tạm xoá một test import file `data/` để file đó vắng khỏi lcov thì thông điệp mới hiện ra và cổng đỏ, rồi hoàn tác; cổng xanh.
