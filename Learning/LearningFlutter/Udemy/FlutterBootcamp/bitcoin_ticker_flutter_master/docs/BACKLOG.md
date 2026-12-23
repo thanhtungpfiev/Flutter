@@ -101,7 +101,7 @@ F9–F11, rút từ góp ý khi chạy smoke test 1.0.0. Làm sau giai đoạn 1
     - Có widget test ở đúng kích thước tối thiểu: không tràn; không có phần cuộn được; chuỗi giá dài nhất nằm trên một dòng.
     - ST-F11-01 chuyển sang `Áp dụng` và được dời lên mục 6. Thao tác 2 của ST-F1-03 (cuộn để tới dropdown) được sửa cho khớp hành vi mới.
     - USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
-  - [ ] **người dùng** — Sanity: ST-F1-01, ST-F1-02, ST-F1-03, ST-F11-01
+  - [x] **người dùng** — Sanity: ST-F1-01, ST-F1-02, ST-F1-03, ST-F11-01 — đạt cả 4 (2026-12-23)
 - [ ] **B20 — Phát hành 1.1.0** · `/release 1.1.0`
   - Cần B14 (end-to-end) và B15 (`tool/release.sh`) xong trước.
   - [ ] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
