@@ -192,11 +192,11 @@ Tiêu chí chấp nhận của F6–F8 nằm ở REQUIREMENTS.md mục 2.
   - Dòng "Sau ca này" của ST-F5-01, ST-F9-02, ST-F10-01: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp; khi chạy riêng (sanity) thì bật mạng lại. Điều kiện trước của ST-F9-02 và ST-F10-01: "đang chọn `USD`" (thẻ hiện giá hoặc `?` đều được), để mỗi ca vẫn tự đủ.
   - Không đổi thao tác, kết quả mong đợi, ưu tiên hay mã của ca nào.
   - Xong khi: chạy theo bảng thì mạng chỉ tắt một lần và bật một lần; điều kiện trước của mỗi ca khớp trạng thái ca trước để lại (kể cả ST-F1-03 sau cụm); cổng xanh.
-- [ ] **B30 — Hoàn thiện tài liệu và integration test sau review B19** · cài đặt · nên làm trước B20
+- [x] **B30 — Hoàn thiện tài liệu và integration test sau review B19** · cài đặt · nên làm trước B20
   - ARCHITECTURE.md mục 1: số test khớp output của `tool/check.sh` (lúc review: 54 unit + widget, 27 integration).
   - TESTING.md mục 3: câu "hiện chỉ có nhóm F11 trong `price_screen_test.dart`" thêm `test/integration/min_window_size_flow_test.dart`.
   - `test/integration/min_window_size_flow_test.dart`: đọc hằng bằng đúng regex của widget test (`^constexpr int <tên> = (\d+);$`, `multiLine`, khớp đúng một lần, không thì `fail`); bỏ fallback `C:\Windows` khi thiếu `WINDIR`, thiếu thì `fail` (TESTING mục 3).
   - ARCHITECTURE.md mục 4 (gạch `CustomScrollView`) và bản thiết kế B19 (Luồng bước 6): sửa câu "lưới an toàn khi màn hình nhỏ hơn cỡ đó". Trên Windows cửa sổ không nhỏ hơn mức tối thiểu; màn hình nhỏ hơn thì cửa sổ vượt ra ngoài. Cuộn được giữ cho cỡ nhỏ trong test và khi cỡ chữ Windows lớn hơn 100%.
   - CHANGELOG.md, dòng quy tắc nhóm: thêm "Giới hạn đã biết" vào danh sách nhóm, để `/release` và `doc-writer` mang nhóm này sang release note.
   - ~~Báo vai trò `requirement`: ST-F11-01 bước 3 và ví dụ trong F11 dùng `RUB` thay cho `IDR`.~~ Người dùng duyệt, đã sửa ngày 2026-12-23.
-  - Xong khi: thêm tạm một dòng comment `// constexpr int kMinClientWidth = 340;` vào runner thì cả widget test lẫn integration test đều `fail`; hoàn tác; cổng xanh.
+  - Xong khi: thêm tạm dòng comment `// constexpr int kMinClientWidth = 340;` vào runner thì cả widget test lẫn integration test vẫn xanh (đọc ra 350); thêm tạm một dòng thật trùng `constexpr int kMinClientWidth = 340;` thì cả hai đều `fail`; hoàn tác; cổng xanh.

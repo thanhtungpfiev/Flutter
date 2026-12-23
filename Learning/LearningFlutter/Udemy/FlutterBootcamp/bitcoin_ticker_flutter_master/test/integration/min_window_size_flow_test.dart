@@ -43,15 +43,22 @@ void main() {
   };
 
   setUpAll(() async {
-    final runner = File('windows/runner/flutter_window.cpp').readAsStringSync();
+    const runnerPath = 'windows/runner/flutter_window.cpp';
+    final runner = File(runnerPath).readAsStringSync();
+    // Same pattern as the widget test: a whole line, so a commented-out
+    // copy is skipped and a second real line fails instead of being picked.
     int constant(String name) {
-      final match = RegExp(
-        'constexpr\\s+int\\s+$name\\s*=\\s*(\\d+)\\s*;',
-      ).firstMatch(runner);
-      if (match == null) {
-        fail('$name not found in windows/runner/flutter_window.cpp');
+      final matches = RegExp(
+        '^constexpr int $name = (\\d+);\$',
+        multiLine: true,
+      ).allMatches(runner).toList();
+      if (matches.length != 1) {
+        fail(
+          'Expected exactly one line "constexpr int $name = <n>;" in '
+          '$runnerPath.',
+        );
       }
-      return int.parse(match.group(1)!);
+      return int.parse(matches.single.group(1)!);
     }
 
     minSize = Size(
@@ -59,7 +66,10 @@ void main() {
       constant('kMinClientHeight').toDouble(),
     );
 
-    final windir = Platform.environment['WINDIR'] ?? r'C:\Windows';
+    final windir = Platform.environment['WINDIR'];
+    if (windir == null || windir.isEmpty) {
+      fail('WINDIR is not set; F11 tests measure with Segoe UI from it.');
+    }
     final fontFile = File('$windir\\Fonts\\segoeui.ttf');
     if (!fontFile.existsSync()) {
       fail('Segoe UI not found at ${fontFile.path}');
