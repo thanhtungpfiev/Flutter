@@ -276,7 +276,7 @@ Sau ca này: đợi thanh thông báo lỗi hiện (tối đa 35 giây, lúc đ�
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
 | 1 | Kéo góc cửa sổ cho nhỏ hết mức Windows cho phép, theo cả hai chiều | Không có dải sọc vàng đen báo tràn ở bất kỳ cạnh nào |
-| 2 | Không cuộn, bấm vào danh sách chọn loại tiền ở đáy cửa sổ và chọn một loại tiền | Danh sách nằm trọn trong cửa sổ, không có thanh cuộn; mở ra và chọn được |
+| 2 | Không cuộn, bấm vào danh sách chọn loại tiền ở đáy cửa sổ và chọn một loại tiền | Thanh chọn loại tiền nằm trọn trong cửa sổ; màn hình không có thanh cuộn. Danh sách mở ra (có thanh cuộn riêng) và chọn được |
 | 3 | Phóng to cửa sổ toàn màn hình | Ba thẻ nằm phía trên; thanh chọn loại tiền nằm sát đáy cửa sổ; không có sọc báo tràn |
 
 ### ST-F11-01 — Kích thước cửa sổ tối thiểu
@@ -312,7 +312,7 @@ Sau ca này: đợi thanh thông báo lỗi hiện (tối đa 35 giây, lúc đ�
 
 ## 7. Các ca chờ tính năng
 
-Đã chốt cùng yêu cầu F6–F11. Chưa chạy cho tới khi trạng thái ở mục 5 thành `Áp dụng`; lúc đó chuyển ca lên mục 6.
+Đã chốt cùng yêu cầu F6–F8. Chưa chạy cho tới khi trạng thái ở mục 5 thành `Áp dụng`; lúc đó chuyển ca lên mục 6.
 
 ### ST-F6-01 — Nhớ loại tiền đã chọn
 

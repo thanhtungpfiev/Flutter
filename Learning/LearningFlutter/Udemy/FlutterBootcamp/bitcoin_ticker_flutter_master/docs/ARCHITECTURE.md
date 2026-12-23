@@ -14,7 +14,7 @@ App một màn hình hiển thị giá của **BTC, ETH, LTC** theo một loại
 | State management | Một `Cubit`, state sealed |
 | Kết quả có lỗi | `Either<Failure, T>` |
 | DI | Service locator `sl`, composition root ở `injection_container.dart` |
-| Test | 81 test trong cổng `tool/check.sh` (54 unit + widget cho data, domain, cubit, page, widget, formatter; 27 integration); 1 test end-to-end ngoài cổng (`integration_test/`) |
+| Test | 83 test trong cổng `tool/check.sh` (56 unit + widget cho data, domain, cubit, page, widget, formatter; 27 integration); 1 test end-to-end ngoài cổng (`integration_test/`) |
 
 ### Tech stack
 
@@ -199,7 +199,7 @@ Response được kiểm tra tường minh (`_decodeObject`, `_coinEntry`) chứ
 | Muốn | Sửa ở đâu |
 | --- | --- |
 | Thêm coin | `cryptoList` (domain) **và** `coinGeckoIds` (data source) — hai nơi phải khớp; test `knows the CoinGecko id of every coin the app shows` báo đỏ nếu quên nơi thứ hai |
-| Thêm currency | `currenciesList`; kiểm tra CoinGecko có hỗ trợ trong `vs_currencies`. Đo chuỗi giá BTC của loại tiền mới theo quy tắc ở dòng "Cửa sổ tối thiểu" của mục 7. Nếu nó dài hơn `1 BTC = 99,999,999.99 RUB` thì đổi fixture của nhóm F11 trong `price_screen_test.dart` và nới `kMinClientWidth` |
+| Thêm currency | `currenciesList`; gọi thử `/simple/price` với loại tiền đó để chắc CoinGecko trả giá. Đo chuỗi giá BTC của loại tiền mới theo quy tắc ở dòng "Cửa sổ tối thiểu" của mục 7. Nếu nó dài hơn `1 BTC = 99,999,999.99 RUB` thì đổi fixture của nhóm F11 trong `price_screen_test.dart` và fixture RUB trong `test/integration/min_window_size_flow_test.dart`, rồi nới `kMinClientWidth` |
 | Đổi nhà cung cấp giá | Viết `CoinRateRemoteDataSource` mới, đổi đăng ký trong `injection_container.dart`; domain và presentation không đổi |
 | Thêm cache / retry | Bọc data source (decorator) hoặc thêm local data source trong repository; Cubit không đổi |
 | Thêm nền tảng Web | Bỏ `dart:io` (`SocketException`) khỏi data source; `ClientException` đã đủ để nhận lỗi mạng |
@@ -208,12 +208,12 @@ Response được kiểm tra tường minh (`_decodeObject`, `_coinEntry`) chứ
 
 | Layer | File test | Kiểm tra |
 | --- | --- | --- |
-| Data source | `coin_rate_remote_data_source_test.dart` | `cryptoList` khớp `coinGeckoIds`, một request cho mọi coin + đúng thứ tự, coin không hỗ trợ, 429, non-200, 6 kiểu response 200 không dùng được, lỗi không lường trước, lỗi mạng, timeout |
+| Data source | `coin_rate_remote_data_source_test.dart` | `cryptoList` khớp `coinGeckoIds`, một request cho mọi coin + đúng thứ tự, coin không hỗ trợ, 429, non-200, 6 kiểu response 200 không dùng được, lỗi không lường trước, lỗi mạng (`ClientException`, `SocketException` trần), timeout |
 | Model | `coin_rate_model_test.dart` | `fromJson` (cả số nguyên), `toJson` |
 | Mapper | `coin_rate_mapper_test.dart` | `toEntity()` giữ nguyên `crypto`, `currency`, `rate` |
 | Repository | `coin_rate_repository_impl_test.dart` | map entity, `NetworkException` → `NetworkFailure`, `ServerException` → `ServerFailure` |
 | Use case | `get_coin_rates_test.dart` | chuyển tiếp sang repository |
-| Cubit | `coin_rates_cubit_test.dart` | state ban đầu, loading → loaded / error, bỏ qua lời gọi khi đang tải (use case một lần), tải lại được sau lỗi |
+| Cubit | `coin_rates_cubit_test.dart` | state ban đầu, loading → loaded / error, bỏ qua lời gọi khi đang tải (use case một lần), tải lại được sau lỗi, không `emit` khi response về sau lúc Cubit đã đóng |
 | Formatter | `price_formatter_test.dart` | thập phân, phân cách hàng nghìn, JPY không thập phân, currency trùng ký hiệu vẫn phân biệt được |
 | Page | `price_screen_test.dart` | giá đã format, `?` khi chưa có giá, thanh tiến trình khi loading, nút Refresh (tắt khi loading), dropdown tắt khi loading (xám, vẫn hiện loại tiền đang tải, không mở được), bật lại sau Loaded / Error, Retry trên SnackBar lỗi, SnackBar lỗi ẩn khi bắt đầu tải bằng Refresh / Retry / đổi loại tiền (không tự ẩn theo thời gian), không tràn ở 500×400 / 300×300 / 300×200, dropdown sát đáy ở 1280×720; ở đúng cỡ tối thiểu đọc từ runner, font Segoe UI: không cuộn, chuỗi giá dài nhất trên một dòng, dropdown chọn được. Cubit được mock bằng `MockCubit` |
 | Widget | `crypto_card_test.dart` | hiện `1 <coin> = <giá>`, giữ nguyên giá placeholder `? EUR` |

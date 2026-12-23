@@ -9,7 +9,7 @@ class CryptoCard extends StatelessWidget {
 
   final String cryptoCurrency;
 
-  /// Already formatted, currency included, e.g. `€41,080.00` or `? EUR`.
+  /// Already formatted, currency included, e.g. `41,080.00 EUR` or `? EUR`.
   final String price;
 
   @override

@@ -87,9 +87,15 @@ Mục đích: bắt lỗi ở chỗ nối giữa các lớp mà unit test không
   | `integration` | `test/integration/` | `coverage/integration.lcov.info` | 70% |
 
 - Tách hai báo cáo để integration test không che việc thiếu unit test. Ví dụ đã thử ở B21: xoá unit test `turns ServerException into ServerFailure` (ca 429 của repository) thì `unit + widget` giảm từ 100% xuống 96,6%, dù bài 429 của integration vẫn chạy qua dòng đó. Độ phủ dòng không phân biệt được hai nhánh của biểu thức `? :` chọn message trong data source: hai nhánh chỉ là hằng chuỗi nên lcov không có điểm đo cho chúng, còn dòng điều kiện `response.statusCode == 429` được đo và cả ca 429 lẫn ca 503 đều chạy qua dòng đó. Vì vậy vẫn cần test cho từng nhánh. Ngưỡng integration thấp hơn vì nhánh lỗi chi tiết thuộc về unit test; lúc chốt (B21) số đo là 75,9% (44/58 dòng).
+- **Điểm mù của độ phủ dòng.** Con số không đổi khi thiếu test cho ba loại dòng sau, nên không dùng nó để suy ra một nhánh đã được kiểm:
+  - Nhánh `catch` chỉ gồm `throw const ...`: lcov không có điểm đo cho dòng đó. Audit 2026-12-23 (7.3) đã thử bỏ cả hai test `throws NetworkException …` của data source, file đó vẫn 30/30 dòng.
+  - Nhánh `? :` chỉ có hằng, như ví dụ 429/503 ở trên.
+  - Constructor chỉ được gọi dạng `const`: dòng của nó lúc được tính là có chạy, lúc không (mục dưới), nên số đo không cho biết constructor đó có được kiểm hay không.
+
+  Reviewer đòi test cho từng nhánh lỗi theo quy tắc ở mục 6, không đọc từ con số độ phủ.
 - `tool/check.sh` chạy test unit + widget tuần tự (`--concurrency=1`). Chạy song song, một dòng chỉ được gọi qua constructor dạng `const` lúc được tính là có chạy, lúc không, tuỳ isolate nào báo độ phủ trước, nên số có thể ra 100% khi thật ra thấp hơn (LESSONS.md, mục Công cụ). Đã thử ở B34: thêm tạm một constructor như vậy, cổng cũ ra 100%, cổng tuần tự ra 98,3% ở cả 3 lần chạy. Integration vẫn chạy song song.
 - `tool/check.sh` in mỗi báo cáo một dòng có nhãn, ví dụ `Line coverage, unit + widget (domain + data): ...` và `Line coverage, integration (domain + data): ...`. Số nào thuộc tầng nào thì đọc ở nhãn, không đoán theo thứ tự.
-- File trong hai thư mục đó không xuất hiện trong file lcov của báo cáo bị tính 0%, trừ file thuần khai báo (interface trừu tượng, hằng số `const`). Quy tắc nhận diện ghi ở đầu script.
+- File trong hai thư mục đó không xuất hiện trong file lcov của báo cáo (không test nào của tầng đó import) được bỏ qua nếu thuần khai báo (interface trừu tượng, hằng số `const`); file vắng mặt khác làm cổng đỏ, bất kể tỉ lệ. Quy tắc nhận diện ghi ở đầu `tool/check_coverage.dart`.
 - Độ phủ là sàn, không phải mục tiêu. Một dòng được chạy qua mà không có `expect` nào phụ thuộc vào nó thì chưa được kiểm.
 - `presentation` không có ngưỡng số; thay vào đó mỗi state và mỗi thao tác của người dùng phải có một widget test.
 

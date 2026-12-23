@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:bitcoin_ticker/core/error/exceptions.dart';
 import 'package:bitcoin_ticker/features/coin_rates/data/datasources/coin_rate_remote_data_source.dart';
@@ -155,6 +156,19 @@ void main() {
   test('throws NetworkException when the request cannot be sent', () {
     final dataSource = CoinRateRemoteDataSourceImpl(
       MockClient((_) => throw http.ClientException('Failed host lookup')),
+    );
+
+    expect(
+      () => dataSource.getCoinRates(cryptos: ['BTC'], currency: 'USD'),
+      throwsA(const NetworkException(message: 'No internet connection')),
+    );
+  });
+
+  // IOClient wraps SocketException in a ClientException, so only another
+  // client can raise a bare one; MockClient passes it through unwrapped.
+  test('throws NetworkException on a bare SocketException', () {
+    final dataSource = CoinRateRemoteDataSourceImpl(
+      MockClient((_) => throw const SocketException('Failed host lookup')),
     );
 
     expect(

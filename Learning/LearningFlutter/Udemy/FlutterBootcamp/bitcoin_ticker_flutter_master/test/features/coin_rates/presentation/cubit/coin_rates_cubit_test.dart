@@ -91,6 +91,23 @@ void main() {
     verify: (_) => verify(() => getCoinRates(any())).called(1),
   );
 
+  final slowAfterClose = Completer<Either<Failure, List<CoinRate>>>();
+  blocTest<CoinRatesCubit, CoinRatesState>(
+    'does not emit when the request answers after the cubit is closed',
+    build: buildCubit,
+    setUp: () => when(
+      () => getCoinRates(any()),
+    ).thenAnswer((_) => slowAfterClose.future),
+    act: (cubit) async {
+      final eur = cubit.fetchRates('EUR');
+      await cubit.close();
+      slowAfterClose.complete(const Right(eurRates));
+      await eur;
+    },
+    expect: () => const [CoinRatesLoading('EUR')],
+    errors: () => isEmpty,
+  );
+
   var calls = 0;
   blocTest<CoinRatesCubit, CoinRatesState>(
     'loads again once the running request has failed',

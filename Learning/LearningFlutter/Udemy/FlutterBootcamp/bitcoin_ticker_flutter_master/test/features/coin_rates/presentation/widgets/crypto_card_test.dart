@@ -14,9 +14,9 @@ void main() {
   }
 
   testWidgets('shows "1 <coin> = <price>"', (tester) async {
-    await pumpCard(tester, price: '€41,080.00');
+    await pumpCard(tester, price: '41,080.00 EUR');
 
-    expect(find.text('1 BTC = €41,080.00'), findsOneWidget);
+    expect(find.text('1 BTC = 41,080.00 EUR'), findsOneWidget);
   });
 
   testWidgets('shows the placeholder price unchanged', (tester) async {
