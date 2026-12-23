@@ -231,6 +231,6 @@ Tiêu chí chấp nhận của F6–F8 nằm ở REQUIREMENTS.md mục 2.
   - TESTING.md mục 7 dòng ~93: câu về constructor chỉ gọi dạng `const` nói rõ cổng tuần tự luôn tính dòng đó là không chạy, chỉ chạy song song mới lúc có lúc không.
   - `tool/check_coverage.dart` dòng ~112: thông điệp "(counted 0%)" sửa cho khớp hành vi thật: file không được cộng vào tổng và cổng đỏ bất kể tỉ lệ (dòng ~75–80, ~117), như TESTING mục 7.
   - Xong khi: `grep -n "≥ 1.0" docs/AUDIT_CHECKLIST.md` không còn kết quả; tạm xoá một test import file `data/` để file đó vắng khỏi lcov thì thông điệp mới hiện ra và cổng đỏ, rồi hoàn tác; cổng xanh.
-- [ ] **B37 — Giới hạn câu về constructor `const` vào đúng phép thử B34 (review B36)** · cơ học
+- [x] **B37 — Giới hạn câu về constructor `const` vào đúng phép thử B34 (review B36)** · cơ học
   - TESTING.md mục 7 dòng ~93: chữ "luôn được tính là không chạy với thứ tự file hiện tại" mạnh hơn LESSONS.md:36 và comment `tool/check.sh`. Kết quả tuỳ thứ tự của đúng hai file test (file có lời gọi `const` và file test thường của cùng file nguồn), không phải thứ tự chung. Viết lại theo phép thử: "Ở phép thử B34 (constructor trong `get_coin_rates.dart`, gọi dạng `const` từ test cubit, xếp sau test use case), cổng tuần tự ra 98,3% cả 3 lần. Nếu file test gọi dạng `const` xếp trước thì dòng đó có thể được tính là có chạy; chạy song song thì lúc có lúc không (LESSONS.md mục Công cụ)."
   - Xong khi: `grep -n "luôn được tính" docs/TESTING.md` không còn kết quả; câu mới khớp LESSONS.md:36; cổng xanh.
