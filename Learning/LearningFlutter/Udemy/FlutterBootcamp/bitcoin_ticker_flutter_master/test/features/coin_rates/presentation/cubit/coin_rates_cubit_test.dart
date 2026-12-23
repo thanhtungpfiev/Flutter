@@ -19,7 +19,11 @@ void main() {
   const eurRates = [CoinRate(crypto: 'BTC', currency: 'EUR', rate: 40000)];
   const jpyRates = [CoinRate(crypto: 'BTC', currency: 'JPY', rate: 7000000)];
 
-  setUpAll(() => registerFallbackValue(const GetCoinRatesParams.empty()));
+  setUpAll(
+    () => registerFallbackValue(
+      const GetCoinRatesParams(cryptos: [], currency: ''),
+    ),
+  );
 
   setUp(() => getCoinRates = MockGetCoinRates());
 

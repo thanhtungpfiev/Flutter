@@ -17,8 +17,6 @@ class GetCoinRates implements UseCase<List<CoinRate>, GetCoinRatesParams> {
 class GetCoinRatesParams extends Equatable {
   const GetCoinRatesParams({required this.cryptos, required this.currency});
 
-  const GetCoinRatesParams.empty() : this(cryptos: const [], currency: '');
-
   final List<String> cryptos;
   final String currency;
 

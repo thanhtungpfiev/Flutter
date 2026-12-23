@@ -50,7 +50,7 @@ Test mới cho một nhánh lỗi phải kiểm cả **message** người dùng 
 Mục đích: bắt lỗi ở chỗ nối giữa các lớp mà unit test không thấy (đăng ký DI sai, state không tới được màn hình, message lỗi bị đổi dọc đường).
 
 - Dựng app bằng đúng `init()` của `injection_container.dart`, rồi ghi đè các biên ngoài bằng bản giả (`MockClient`, kho lưu trữ trong bộ nhớ). Gọi `sl.reset()` trong `tearDown`.
-- Mỗi luồng chính một bài, viết theo hành động của người dùng: mở app thấy giá → đổi loại tiền → API lỗi thì thấy message và Retry → Retry thành công thì thấy giá.
+- Mỗi luồng chính một bài, viết theo hành động của người dùng: mở app thấy giá → đổi loại tiền → bấm Refresh thì thấy giá mới → API lỗi thì thấy message và Retry → Retry thành công thì thấy giá.
 - Không gọi mạng thật, không đọc ghi đĩa thật, không chờ thời gian thật.
 - Với tính năng mới, tầng này do agent `tester` viết, không phải người cài đặt: đi từ tiêu chí chấp nhận trong REQUIREMENTS, không đọc bản thiết kế và unit test. Mỗi tiêu chí chấp nhận có ít nhất một bài; tên nhóm mang mã yêu cầu (`group('F7 cached prices', ...)`).
 
@@ -86,7 +86,7 @@ Mục đích: bắt lỗi ở chỗ nối giữa các lớp mà unit test không
   | `unit + widget` | mọi `*_test.dart` trong `test/` trừ `test/integration/` | `coverage/unit_widget.lcov.info` | 90% |
   | `integration` | `test/integration/` | `coverage/integration.lcov.info` | 70% |
 
-- Tách hai báo cáo để integration test không che việc thiếu unit test. Ví dụ đã thử ở B21: xoá unit test `turns ServerException into ServerFailure` (ca 429 của repository) thì `unit + widget` giảm từ 100% xuống 96,6%, dù bài 429 của integration vẫn chạy qua dòng đó. Độ phủ dòng không thấy nhánh của một biểu thức `? :` nằm cùng dòng (ca 429 trong data source), nên vẫn cần test cho từng nhánh. Ngưỡng integration thấp hơn vì nhánh lỗi chi tiết thuộc về unit test; lúc chốt (B21) số đo là 75,9% (44/58 dòng).
+- Tách hai báo cáo để integration test không che việc thiếu unit test. Ví dụ đã thử ở B21: xoá unit test `turns ServerException into ServerFailure` (ca 429 của repository) thì `unit + widget` giảm từ 100% xuống 96,6%, dù bài 429 của integration vẫn chạy qua dòng đó. Độ phủ dòng không phân biệt được hai nhánh của biểu thức `? :` chọn message trong data source: hai nhánh chỉ là hằng chuỗi nên lcov không có điểm đo cho chúng, còn dòng điều kiện `response.statusCode == 429` được đo và cả ca 429 lẫn ca 503 đều chạy qua dòng đó. Vì vậy vẫn cần test cho từng nhánh. Ngưỡng integration thấp hơn vì nhánh lỗi chi tiết thuộc về unit test; lúc chốt (B21) số đo là 75,9% (44/58 dòng).
 - `tool/check.sh` in mỗi báo cáo một dòng có nhãn, ví dụ `Line coverage, unit + widget (domain + data): ...` và `Line coverage, integration (domain + data): ...`. Số nào thuộc tầng nào thì đọc ở nhãn, không đoán theo thứ tự.
 - File trong hai thư mục đó không xuất hiện trong file lcov của báo cáo bị tính 0%, trừ file thuần khai báo (interface trừu tượng, hằng số `const`). Quy tắc nhận diện ghi ở đầu script.
 - Độ phủ là sàn, không phải mục tiêu. Một dòng được chạy qua mà không có `expect` nào phụ thuộc vào nó thì chưa được kiểm.
@@ -98,9 +98,13 @@ Trong Git Bash thay `fvm` bằng `fvm.bat`.
 
 ```bash
 bash tool/check.sh                                   # toàn bộ cổng, gồm hai báo cáo độ phủ
-# đo lại riêng một báo cáo, ở đây integration (unit + widget: đổi đường dẫn test, file lcov, nhãn, ngưỡng 90)
+# đo lại riêng báo cáo unit + widget: mọi test trừ test/integration/, chạy tuần tự
+fvm flutter test --concurrency=1 --coverage --coverage-path coverage/unit_widget.lcov.info $(find test -name '*_test.dart' -not -path 'test/integration/*' | sort)
+fvm dart run tool/check_coverage.dart coverage/unit_widget.lcov.info 'unit + widget' 90
+# đo lại riêng báo cáo integration
 fvm flutter test --coverage --coverage-path coverage/integration.lcov.info test/integration
 fvm dart run tool/check_coverage.dart coverage/integration.lcov.info integration 70
+# đường dẫn lcov: tuyệt đối hoặc tính từ gốc project; ngưỡng: số từ 0 tới 100, sai thì mã thoát 64
 fvm flutter test test/path/file_test.dart            # một file
 fvm flutter test --plain-name "tên test"             # một test
 fvm flutter test integration_test -d windows         # end-to-end

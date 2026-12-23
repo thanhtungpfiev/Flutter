@@ -3,6 +3,8 @@
 // Usage: dart run tool/check_coverage.dart <lcov path> <label> <threshold>
 //   e.g. dart run tool/check_coverage.dart coverage/unit_widget.lcov.info \
 //          'unit + widget' 90
+// <lcov path> is absolute or relative to the project root (not to the working
+// directory); <label> is non-empty; <threshold> is a percentage from 0 to 100.
 //
 // Reads the lcov file (written by `flutter test --coverage --coverage-path`)
 // and computes line coverage over every .dart file under
@@ -32,10 +34,16 @@ const int _lowestShown = 5;
 
 void main(List<String> args) {
   final threshold = args.length == 3 ? double.tryParse(args[2]) : null;
-  if (threshold == null || args[1].trim().isEmpty) {
+  if (threshold == null ||
+      !(threshold >= 0 && threshold <= 100) ||
+      args[0].trim().isEmpty ||
+      args[1].trim().isEmpty) {
     stderr.writeln(
       'Usage: dart run tool/check_coverage.dart <lcov path> <label> '
-      '<threshold>',
+      '<threshold>\n'
+      '  <lcov path>: absolute, or relative to the project root\n'
+      '  <label>: non-empty name of the test tier\n'
+      '  <threshold>: a number from 0 to 100',
     );
     exit(64);
   }
@@ -44,7 +52,9 @@ void main(List<String> args) {
 
   final root = Directory.fromUri(Platform.script.resolve('..')).absolute;
   _root = root.path.replaceAll(r'\', '/');
-  final lcov = File('${root.path}/$lcovPath');
+  final lcov = File(lcovPath).isAbsolute
+      ? File(lcovPath)
+      : File('${root.path}/$lcovPath');
   if (!lcov.existsSync()) {
     stderr.writeln(
       '$lcovPath not found. Run `flutter test --coverage '
