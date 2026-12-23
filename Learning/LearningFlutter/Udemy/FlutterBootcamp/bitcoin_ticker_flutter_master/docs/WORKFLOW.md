@@ -96,7 +96,16 @@ Mỗi quyết định để lại một dòng trong bảng Quyết định thi�
 ### 3.6 Review
 
 - Soát theo thứ tự: đúng yêu cầu chưa → có lỗi logic không → test có kiểm hành vi thật không → có vi phạm kiến trúc, quy ước không → có thừa không → tài liệu có khớp không.
-- Mức độ dùng thang của [AUDIT_CHECKLIST.md](AUDIT_CHECKLIST.md). High và Medium phải sửa (commit riêng `... Address review of <mục>`), Low ghi vào BACKLOG nếu đáng làm.
+- Mức độ dùng thang của [AUDIT_CHECKLIST.md](AUDIT_CHECKLIST.md). Cách xử lý:
+
+  | Phát hiện | Xử lý |
+  | --- | --- |
+  | High, Medium | Sửa trong commit riêng `... Address review of <mục>`, rồi review lại |
+  | Low nhỏ: câu chữ, comment, tài liệu, thêm một khẳng định vào test có sẵn; không đụng file phải hỏi | Sửa luôn trong cùng commit `Address review of <mục>` (có High/Medium thì gộp chung). Commit chỉ có Low thì **không review lại**: người điều phối tự kiểm diff và cổng. Việc này để cắt chuỗi "sửa chữ → review → lại sửa chữ" |
+  | Low phải sửa `windows/`, `tool/check*`, `analysis_options.yaml` | Hỏi người dùng ngay trong phiên; đồng ý thì sửa như dòng trên, không thì ghi BACKLOG |
+  | Cần thiết kế, ngoài phạm vi mục, hoặc lớn (quá khoảng nửa giờ) | Ghi thành mục mới cuối BACKLOG |
+
+  Backlog dành cho tính năng, phát hiện audit và việc lớn; không mở mục cho từng câu chữ.
 
 ### 3.7 Đồng bộ tài liệu
 

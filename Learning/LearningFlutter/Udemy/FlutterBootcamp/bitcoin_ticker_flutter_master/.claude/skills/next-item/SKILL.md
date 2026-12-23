@@ -37,8 +37,12 @@ Bạn là người điều phối. Bạn không tự viết code của mục; b�
    - `CODE SAI`: file test đỏ đang nằm trong cây làm việc, chưa commit. Giao `implementer` sửa code cho các test đó xanh (không sửa test, trừ khi chỉ ra được test sai so với REQUIREMENTS) và commit cả hai: `Udemy bitcoin ticker Fix <mã mục> to meet acceptance tests`. Tối đa hai vòng.
    - `YÊU CẦU MƠ HỒ`: dừng, trình hai cách hiểu cho người dùng; sau khi họ chọn thì sửa `docs/REQUIREMENTS.md` và làm lại từ bước 4.
 6. **Review.** Giao agent `reviewer` với khoảng commit của mục (cài đặt, test, sửa) và mã mục.
-   - `ĐẠT`: sang bước 7. Phát hiện Low đáng làm thì thêm thành mục mới cuối `docs/BACKLOG.md`.
-   - `CẦN SỬA`: giao lại `implementer` danh sách High và Medium, yêu cầu một commit riêng `Udemy bitcoin ticker Address review of <mã mục>`. Rồi review lại. Tối đa hai vòng; vẫn chưa đạt thì dừng và báo người dùng.
+   - Xử lý phát hiện theo bảng ở `docs/WORKFLOW.md` mục 3.6. Tóm tắt:
+     - Low nhỏ (câu chữ, comment, tài liệu, thêm khẳng định vào test có sẵn; không đụng file phải hỏi): giao `implementer` (mục `cơ học` thì `chore`) sửa luôn trong commit `Udemy bitcoin ticker Address review of <mã mục>`. Commit chỉ có Low thì **không review lại**: tự kiểm `git show --stat`, diff, cây sạch, cổng xanh.
+     - Low phải sửa file cần hỏi (`windows/`, `tool/check*`, `analysis_options.yaml`): hỏi người dùng ngay; đồng ý thì sửa như trên, không thì ghi backlog.
+     - Chỉ ghi mục mới cuối `docs/BACKLOG.md` khi phát hiện cần thiết kế, ngoài phạm vi mục, hoặc lớn.
+   - `ĐẠT`: xử lý Low như trên, rồi sang bước 7.
+   - `CẦN SỬA`: giao lại `implementer` danh sách High và Medium (kèm các Low nhỏ), yêu cầu một commit riêng `Udemy bitcoin ticker Address review of <mã mục>`. Rồi review lại. Tối đa hai vòng; vẫn chưa đạt thì dừng và báo người dùng.
 7. **Gợi ý sanity test.** Bỏ qua bước này nếu mục không đổi gì người dùng thấy được (không đụng `lib/`, hoặc chỉ tái cấu trúc). Ngược lại, chọn ca trong `docs/MANUAL_TEST.md`:
    - mọi ca `ST-F..` của yêu cầu mà mục này cài đặt hoặc sửa;
    - thêm ca của yêu cầu khác nếu commit đụng code dùng chung với nó (xem `git show --stat` của các commit của mục: cubit, repository, màn hình mà yêu cầu khác cũng đi qua). Không quá 5 ca; nếu thấy cần nhiều hơn thì chọn theo ưu tiên Cao trước. Không bao giờ chọn `ST-NF-01`.
