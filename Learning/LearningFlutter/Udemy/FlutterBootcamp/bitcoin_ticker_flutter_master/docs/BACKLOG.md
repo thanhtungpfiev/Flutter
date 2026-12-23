@@ -200,3 +200,8 @@ Tiêu chí chấp nhận của F6–F8 nằm ở REQUIREMENTS.md mục 2.
   - CHANGELOG.md, dòng quy tắc nhóm: thêm "Giới hạn đã biết" vào danh sách nhóm, để `/release` và `doc-writer` mang nhóm này sang release note.
   - ~~Báo vai trò `requirement`: ST-F11-01 bước 3 và ví dụ trong F11 dùng `RUB` thay cho `IDR`.~~ Người dùng duyệt, đã sửa ngày 2026-12-23.
   - Xong khi: thêm tạm dòng comment `// constexpr int kMinClientWidth = 340;` vào runner thì cả widget test lẫn integration test vẫn xanh (đọc ra 350); thêm tạm một dòng thật trùng `constexpr int kMinClientWidth = 340;` thì cả hai đều `fail`; hoàn tác; cổng xanh.
+- [ ] **B31 — Ghi đúng rằng cả hai tầng test F11 đọc runner và font** · cài đặt · từ review B30, không chặn B20
+  - `windows/runner/flutter_window.cpp` dòng ~12: comment nêu cả widget lẫn integration test F11, và nói hai dòng hằng phải viết sát đầu dòng, mỗi hằng một dòng, không trùng. Sửa `windows/` phải hỏi người dùng (CLAUDE.md).
+  - `docs/design/B19-minimum-window-size.md` dòng ~10 và ~26, `docs/ARCHITECTURE.md` dòng ~195: "widget test" thành "test F11 (widget và integration)", khớp ARCHITECTURE dòng ~194 và TESTING mục 3.
+  - `test/features/coin_rates/presentation/pages/price_screen_test.dart` dòng ~205: thiếu `WINDIR` thì `fail` với thông điệp nêu `WINDIR`, như integration test, thay vì báo "Segoe UI not found at null\...".
+  - Xong khi: grep "widget test" trong hai file docs trên không còn câu nào chỉ nêu widget test cho việc đọc hằng hay đo bằng Segoe UI; chạy widget test với `WINDIR` rỗng thì `fail` với thông điệp nêu `WINDIR`; `git diff` của runner chỉ đổi comment; cổng xanh và `fvm.bat flutter build windows --debug` thành công.
