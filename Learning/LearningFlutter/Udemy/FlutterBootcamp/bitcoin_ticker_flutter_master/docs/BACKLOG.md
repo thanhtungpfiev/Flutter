@@ -180,7 +180,7 @@ Tiêu chí chấp nhận của F6–F8 nằm ở REQUIREMENTS.md mục 2.
   - Bỏ `warnIfMissed: false` ở cú bấm dropdown, hoặc ghi comment vì sao cần.
   - Xong khi: tạm cho dropdown không đổi màu khi tắt thì bài đó đỏ; cổng xanh.
 - [ ] **B28 — Hoàn thiện tài liệu và integration test sau review B18** · cài đặt
-  - ARCHITECTURE.md mục 1: số test khớp với output của `tool/check.sh` (hiện 51 unit + widget, 20 integration).
+  - ARCHITECTURE.md mục 1: số test khớp với output của `tool/check.sh` (con số in ra lúc làm mục này).
   - ARCHITECTURE.md mục 9, dòng Page (`price_screen_test.dart`): bỏ cụm "(không tự ẩn theo thời gian)"; tầng widget không còn kiểm điều này, bài integration `keeps the error bar with Retry when the user does nothing` mới kiểm.
   - `docs/design/B18-hide-stale-error-single-load.md`, bảng "Thay đổi theo lớp": "test 3–5" thay cho "test 3–6".
   - `test/integration/stale_error_flow_test.dart`: thêm bài tải một loại tiền khác trong lúc đang tải. Mở app khi offline, giữ request `sgd`, chọn `SGD`, rồi chưa pump thêm đã bấm Retry của lỗi `USD` (thanh lỗi còn đang trượt ra). Khẳng định chỉ có thêm đúng một request `sgd`; trả lời xong thì màn hình và dropdown ở `SGD`, không còn ` USD`.
@@ -191,3 +191,11 @@ Tiêu chí chấp nhận của F6–F8 nằm ở REQUIREMENTS.md mục 2.
   - Dòng "Sau ca này" của ST-F5-01, ST-F9-02, ST-F10-01: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp; khi chạy riêng (sanity) thì bật mạng lại. Điều kiện trước của ST-F9-02 và ST-F10-01: "đang chọn `USD`" (thẻ hiện giá hoặc `?` đều được), để mỗi ca vẫn tự đủ.
   - Không đổi thao tác, kết quả mong đợi, ưu tiên hay mã của ca nào.
   - Xong khi: chạy theo bảng thì mạng chỉ tắt một lần và bật một lần; điều kiện trước của mỗi ca khớp trạng thái ca trước để lại (kể cả ST-F1-03 sau cụm); cổng xanh.
+- [ ] **B30 — Hoàn thiện tài liệu và integration test sau review B19** · cài đặt · nên làm trước B20
+  - ARCHITECTURE.md mục 1: số test khớp output của `tool/check.sh` (lúc review: 54 unit + widget, 27 integration).
+  - TESTING.md mục 3: câu "hiện chỉ có nhóm F11 trong `price_screen_test.dart`" thêm `test/integration/min_window_size_flow_test.dart`.
+  - `test/integration/min_window_size_flow_test.dart`: đọc hằng bằng đúng regex của widget test (`^constexpr int <tên> = (\d+);$`, `multiLine`, khớp đúng một lần, không thì `fail`); bỏ fallback `C:\Windows` khi thiếu `WINDIR`, thiếu thì `fail` (TESTING mục 3).
+  - ARCHITECTURE.md mục 4 (gạch `CustomScrollView`) và bản thiết kế B19 (Luồng bước 6): sửa câu "lưới an toàn khi màn hình nhỏ hơn cỡ đó". Trên Windows cửa sổ không nhỏ hơn mức tối thiểu; màn hình nhỏ hơn thì cửa sổ vượt ra ngoài. Cuộn được giữ cho cỡ nhỏ trong test và khi cỡ chữ Windows lớn hơn 100%.
+  - CHANGELOG.md, dòng quy tắc nhóm: thêm "Giới hạn đã biết" vào danh sách nhóm, để `/release` và `doc-writer` mang nhóm này sang release note.
+  - Báo vai trò `requirement` (người dùng duyệt): ST-F11-01 bước 3 và ví dụ trong F11 dùng `RUB` (chuỗi dài nhất hôm nay, ARCHITECTURE mục 7) thay cho `IDR`.
+  - Xong khi: thêm tạm một dòng comment `// constexpr int kMinClientWidth = 340;` vào runner thì cả widget test lẫn integration test đều `fail`; hoàn tác; cổng xanh.
