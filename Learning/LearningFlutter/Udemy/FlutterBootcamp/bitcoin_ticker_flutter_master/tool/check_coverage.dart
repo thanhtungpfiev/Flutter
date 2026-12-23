@@ -109,7 +109,10 @@ void main(List<String> args) {
   }
 
   if (untested.isNotEmpty) {
-    stderr.writeln('Not in $lcovPath and not declaration-only (counted 0%):');
+    stderr.writeln(
+      'Not in $lcovPath and not declaration-only (left out of the total; '
+      'fails the gate whatever the percentage):',
+    );
     for (final path in untested) {
       stderr.writeln('  $path');
     }
