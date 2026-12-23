@@ -23,7 +23,7 @@ fvm flutter test test/path/to/file_test.dart
 bash tool/check.sh
 ```
 
-Script chạy lần lượt: format, analyze (`--fatal-infos`), test có coverage, rồi kiểm tra độ phủ dòng của `domain` và `data` đạt ít nhất 90%. Bước nào hỏng thì dừng ngay.
+Script chạy lần lượt: format, analyze (`--fatal-infos`), test unit + widget, test integration (`test/integration/`), mỗi lần chạy một báo cáo độ phủ, rồi kiểm tra độ phủ dòng của `domain` và `data`: unit + widget ít nhất 90%, integration ít nhất 70%. Bước nào hỏng thì dừng ngay.
 
 ## Nguồn dữ liệu
 
