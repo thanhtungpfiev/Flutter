@@ -17,6 +17,10 @@ Quy tắc:
 - Thanh thông báo lỗi biến mất ngay khi bắt đầu tải lại (Refresh, Retry hoặc đổi loại tiền), không còn nằm cạnh lần tải mới (F10).
 - Cửa sổ không kéo nhỏ được dưới một kích thước tối thiểu; ở kích thước đó vẫn đọc trọn giá của ba coin và chọn được loại tiền mà không phải cuộn (F11).
 
+### Giới hạn đã biết
+
+- Kích thước cửa sổ tối thiểu tính cho cỡ chữ 100% của Windows (Settings > Accessibility > Text size). Đặt cỡ chữ lớn hơn thì ở kích thước đó dòng giá có thể xuống dòng và phải cuộn; kéo cửa sổ to ra thì hết (F11).
+
 ## 1.0.0 — 2026-12-21
 
 Phiên bản đầu tiên. Smoke test: đạt 10/10 ca đang áp dụng của MANUAL_TEST.md.
