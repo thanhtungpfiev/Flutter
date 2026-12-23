@@ -1,9 +1,14 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:bitcoin_ticker/features/coin_rates/domain/entities/coin_rate.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/cubit/coin_rates_cubit.dart';
+import 'package:bitcoin_ticker/features/coin_rates/presentation/formatters/price_formatter.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/pages/price_screen.dart';
+import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
 import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -184,6 +189,111 @@ void main() {
       );
       expect(tester.getBottomLeft(pickerBar.first).dy, 720);
     });
+
+    group('F11 minimum window size', () {
+      // The runner stops the window here, so this is the smallest layout a
+      // user can see. Read from the runner so the two cannot drift apart.
+      late double minWidth;
+      late double minHeight;
+      final windows = TargetPlatformVariant.only(TargetPlatform.windows);
+
+      // Price lengths depend on real glyph widths: the default test font
+      // draws every character 1 em wide, about twice as wide as Segoe UI.
+      setUpAll(() async {
+        minWidth = _readRunnerConstant('kMinClientWidth').toDouble();
+        minHeight = _readRunnerConstant('kMinClientHeight').toDouble();
+        final path = '${Platform.environment['WINDIR']}\\Fonts\\segoeui.ttf';
+        final file = File(path);
+        if (!file.existsSync()) {
+          fail('Segoe UI not found at $path; F11 tests measure with it.');
+        }
+        final bytes = file.readAsBytesSync();
+        await (FontLoader(
+          'Segoe UI',
+        )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+      });
+
+      // One more digit than any of today's prices; RUB has decimals, so it
+      // is longer than IDR.
+      const longestRates = [
+        CoinRate(crypto: 'BTC', currency: 'RUB', rate: 99999999.99),
+        CoinRate(crypto: 'ETH', currency: 'RUB', rate: 1234567.89),
+        CoinRate(crypto: 'LTC', currency: 'RUB', rate: 45678.9),
+      ];
+      final longestPrice = '1 BTC = ${formatPrice(99999999.99, 'RUB')}';
+
+      Future<void> pumpAtMinimumSize(WidgetTester tester) {
+        resizeWindow(tester, minWidth, minHeight);
+        // A RenderFlex overflow is reported as a test failure by itself.
+        return pumpScreen(tester, const CoinRatesLoaded('RUB', longestRates));
+      }
+
+      testWidgets(
+        'fits every price card and the currency picker without scrolling '
+        'at the minimum window size',
+        (tester) async {
+          await pumpAtMinimumSize(tester);
+
+          for (final scrollable in tester.stateList<ScrollableState>(
+            find.byType(Scrollable),
+          )) {
+            expect(scrollable.position.maxScrollExtent, 0);
+          }
+          final cards = find.byType(CryptoCard);
+          expect(cards, findsNWidgets(3));
+          final window = Offset.zero & Size(minWidth, minHeight);
+          for (final widget in [
+            for (var i = 0; i < 3; i++) cards.at(i),
+            currencyPicker,
+          ]) {
+            final rect = tester.getRect(widget);
+            expect(window.intersect(rect), rect);
+          }
+          expect(currencyPicker.hitTestable(), findsOneWidget);
+        },
+        variant: windows,
+      );
+
+      testWidgets(
+        'keeps the longest price on one line at the minimum window size',
+        (tester) async {
+          await pumpAtMinimumSize(tester);
+
+          final paragraph = tester.renderObject<RenderParagraph>(
+            find.text(longestPrice),
+          );
+          // Laid out without a width limit, the text is one line by
+          // definition; it must fit the card and be that tall.
+          expect(
+            paragraph.getMaxIntrinsicWidth(double.infinity),
+            lessThanOrEqualTo(paragraph.size.width),
+          );
+          expect(
+            paragraph.size.height,
+            paragraph.getMinIntrinsicHeight(double.infinity),
+          );
+        },
+        variant: windows,
+      );
+
+      testWidgets(
+        'opens the currency picker and selects a currency at the minimum '
+        'window size',
+        (tester) async {
+          await pumpAtMinimumSize(tester);
+
+          await tester.tap(currencyPicker);
+          await tester.pumpAndSettle();
+          // The menu puts RUB over the button, so the currency just below it
+          // is cut off by the window edge; the one just above is not.
+          await tester.tap(find.text('RON').last);
+          await tester.pumpAndSettle();
+
+          verify(() => cubit.fetchRates('RON')).called(1);
+        },
+        variant: windows,
+      );
+    });
   });
 
   testWidgets('offers Retry on the error SnackBar', (tester) async {
@@ -261,4 +371,19 @@ void main() {
       );
     }
   });
+}
+
+/// Reads `constexpr int <name> = <value>;` from the Windows runner, where
+/// the F11 minimum window size is set. Paths are relative to the package
+/// root, the directory `flutter test` runs in.
+int _readRunnerConstant(String name) {
+  const path = 'windows/runner/flutter_window.cpp';
+  final matches = RegExp(
+    '^constexpr int $name = (\\d+);\$',
+    multiLine: true,
+  ).allMatches(File(path).readAsStringSync()).toList();
+  if (matches.length != 1) {
+    fail('Expected exactly one line "constexpr int $name = <n>;" in $path.');
+  }
+  return int.parse(matches.single.group(1)!);
 }

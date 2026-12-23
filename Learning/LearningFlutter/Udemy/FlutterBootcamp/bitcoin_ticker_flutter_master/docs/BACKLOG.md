@@ -95,7 +95,7 @@ F9–F11, rút từ góp ý khi chạy smoke test 1.0.0. Làm sau giai đoạn 1
     - ST-F10-01 chuyển sang `Áp dụng` và được dời lên mục 6.
     - USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
   - [x] **người dùng** — Sanity: ST-F10-01, ST-F4-02, ST-F4-01, ST-F9-02, ST-F2-01 — đạt cả 5 (2026-12-22)
-- [ ] **B19 — F11: Kích thước cửa sổ tối thiểu** · thiết kế + cài đặt · cần architect (sửa `windows/runner/`, đo kích thước)
+- [x] **B19 — F11: Kích thước cửa sổ tối thiểu** · thiết kế + cài đặt · cần architect (sửa `windows/runner/`, đo kích thước)
   - `architect` đo kích thước tối thiểu trên app thật, ghi con số và lý do vào ARCHITECTURE.md. Sửa `windows/` phải hỏi người dùng (CLAUDE.md).
   - Xong khi:
     - Có widget test ở đúng kích thước tối thiểu: không tràn; không có phần cuộn được; chuỗi giá dài nhất nằm trên một dòng.

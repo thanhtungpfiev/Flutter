@@ -80,8 +80,8 @@ Bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, k
 | ST-F10-01 | Tải lại thì ẩn thông báo lỗi cũ | F10 | Trung bình | tắt | Áp dụng |
 | ST-F4-02 | Thử lại sau lỗi bằng Retry | F4 | Cao | tắt | Áp dụng |
 | ST-F1-03 | Đổi kích thước cửa sổ | F1 | Trung bình | có | Áp dụng |
+| ST-F11-01 | Kích thước cửa sổ tối thiểu | F11 | Trung bình | có | Áp dụng |
 | ST-NF-02 | Đóng app | Phạm vi | Trung bình | có | Áp dụng |
-| ST-F11-01 | Kích thước cửa sổ tối thiểu | F11 | Trung bình | có | Chờ B19 |
 | ST-F6-01 | Nhớ loại tiền đã chọn | F6 | Cao | có | Chờ B08 |
 | ST-F7-01 | Hiện giá đã lưu khi mở app | F7 | Cao | có | Chờ B09 |
 | ST-F7-02 | Giữ giá đã lưu khi mất mạng | F7 | Cao | tắt | Chờ B09 |
@@ -276,8 +276,25 @@ Sau ca này: đợi thanh thông báo lỗi hiện (tối đa 35 giây, lúc đ�
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
 | 1 | Kéo góc cửa sổ cho nhỏ hết mức Windows cho phép, theo cả hai chiều | Không có dải sọc vàng đen báo tràn ở bất kỳ cạnh nào |
-| 2 | Cuộn xuống trong cửa sổ | Tới được danh sách chọn loại tiền và chọn được một loại tiền |
+| 2 | Không cuộn, bấm vào danh sách chọn loại tiền ở đáy cửa sổ và chọn một loại tiền | Danh sách nằm trọn trong cửa sổ, không có thanh cuộn; mở ra và chọn được |
 | 3 | Phóng to cửa sổ toàn màn hình | Ba thẻ nằm phía trên; thanh chọn loại tiền nằm sát đáy cửa sổ; không có sọc báo tràn |
+
+### ST-F11-01 — Kích thước cửa sổ tối thiểu
+
+| | |
+| --- | --- |
+| Mục tiêu | Ở mọi kích thước cửa sổ, mọi thành phần đều đọc rõ và dùng được |
+| Yêu cầu | F11 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang mở, đang hiện giá, máy có mạng. Biết kích thước tối thiểu ghi trong ARCHITECTURE.md |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Kéo góc dưới bên phải của cửa sổ vào trong hết mức có thể, theo cả hai chiều | Cửa sổ dừng ở kích thước tối thiểu, không nhỏ hơn |
+| 2 | Nhìn toàn bộ cửa sổ | Thấy trọn ba thẻ giá và dropdown; không có thanh cuộn, không có dải sọc vàng đen; không chuỗi giá nào bị cắt hay xuống dòng |
+| 3 | Chọn `IDR` trong dropdown, đợi tối đa 35 giây | Ba thẻ hiện giá theo `IDR`, mỗi chuỗi nằm trọn trên một dòng |
+| 4 | Kéo cạnh trái, rồi cạnh trên của cửa sổ vào trong hết mức | Cửa sổ cũng dừng ở đúng chiều rộng và chiều cao tối thiểu |
+| 5 | Phóng to cửa sổ toàn màn hình | Ba thẻ nằm phía trên; thanh chọn loại tiền nằm sát đáy cửa sổ |
 
 ### ST-NF-02 — Đóng app
 
@@ -296,23 +313,6 @@ Sau ca này: đợi thanh thông báo lỗi hiện (tối đa 35 giây, lúc đ�
 ## 7. Các ca chờ tính năng
 
 Đã chốt cùng yêu cầu F6–F11. Chưa chạy cho tới khi trạng thái ở mục 5 thành `Áp dụng`; lúc đó chuyển ca lên mục 6.
-
-### ST-F11-01 — Kích thước cửa sổ tối thiểu
-
-| | |
-| --- | --- |
-| Mục tiêu | Ở mọi kích thước cửa sổ, mọi thành phần đều đọc rõ và dùng được |
-| Yêu cầu | F11 |
-| Ưu tiên | Trung bình |
-| Điều kiện trước | App đang mở, đang hiện giá, máy có mạng. Biết kích thước tối thiểu ghi trong ARCHITECTURE.md |
-
-| # | Thao tác | Kết quả mong đợi |
-| --- | --- | --- |
-| 1 | Kéo góc dưới bên phải của cửa sổ vào trong hết mức có thể, theo cả hai chiều | Cửa sổ dừng ở kích thước tối thiểu, không nhỏ hơn |
-| 2 | Nhìn toàn bộ cửa sổ | Thấy trọn ba thẻ giá và dropdown; không có thanh cuộn, không có dải sọc vàng đen; không chuỗi giá nào bị cắt hay xuống dòng |
-| 3 | Chọn `IDR` trong dropdown, đợi tối đa 35 giây | Ba thẻ hiện giá theo `IDR`, mỗi chuỗi nằm trọn trên một dòng |
-| 4 | Kéo cạnh trái, rồi cạnh trên của cửa sổ vào trong hết mức | Cửa sổ cũng dừng ở đúng chiều rộng và chiều cao tối thiểu |
-| 5 | Phóng to cửa sổ toàn màn hình | Ba thẻ nằm phía trên; thanh chọn loại tiền nằm sát đáy cửa sổ |
 
 ### ST-F6-01 — Nhớ loại tiền đã chọn
 

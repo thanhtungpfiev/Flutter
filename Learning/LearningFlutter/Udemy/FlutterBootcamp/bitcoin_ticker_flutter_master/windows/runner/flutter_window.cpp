@@ -4,6 +4,23 @@
 
 #include "flutter/generated_plugin_registrant.h"
 
+namespace {
+
+// F11: smallest client area (the part Flutter draws, without title bar and
+// borders), in logical pixels. At this size the three price cards and the
+// currency picker fit without scrolling; see docs/ARCHITECTURE.md section 7.
+// The widget tests read these two lines, so keep them on one line each.
+constexpr int kMinClientWidth = 350;
+constexpr int kMinClientHeight = 470;
+
+// Converts logical pixels to physical pixels at |dpi|, rounding up.
+LONG ToPhysical(int logical, UINT dpi) {
+  return static_cast<LONG>(
+      (logical * dpi + USER_DEFAULT_SCREEN_DPI - 1) / USER_DEFAULT_SCREEN_DPI);
+}
+
+}  // namespace
+
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
 
@@ -65,6 +82,21 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
     case WM_FONTCHANGE:
       flutter_controller_->engine()->ReloadSystemFonts();
       break;
+    case WM_GETMINMAXINFO: {
+      // Sent before every resize (drag, snap, SetWindowPos, DPI change), so
+      // the limit follows the DPI of the monitor the window is on.
+      UINT dpi = FlutterDesktopGetDpiForHWND(hwnd);
+      RECT frame = {0, 0, ToPhysical(kMinClientWidth, dpi),
+                    ToPhysical(kMinClientHeight, dpi)};
+      AdjustWindowRectExForDpi(
+          &frame, static_cast<DWORD>(GetWindowLongPtr(hwnd, GWL_STYLE)),
+          FALSE, static_cast<DWORD>(GetWindowLongPtr(hwnd, GWL_EXSTYLE)),
+          dpi);
+      auto* info = reinterpret_cast<MINMAXINFO*>(lparam);
+      info->ptMinTrackSize.x = frame.right - frame.left;
+      info->ptMinTrackSize.y = frame.bottom - frame.top;
+      return 0;
+    }
   }
 
   return Win32Window::MessageHandler(hwnd, message, wparam, lparam);

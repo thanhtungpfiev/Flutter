@@ -38,6 +38,12 @@ Test mới cho một nhánh lỗi phải kiểm cả **message** người dùng 
 - Kiểm thứ người dùng thấy và làm được: chữ hiển thị, nút bật hay tắt, bấm thì gọi đúng hàm của Cubit.
 - Tìm widget bằng chữ, tooltip hoặc kiểu. Chỉ thêm `Key` khi không còn cách nào khác.
 - Bố cục: kiểm ở các kích thước cửa sổ trong ARCHITECTURE.md mục 9 và khẳng định không có lỗi tràn.
+- Bố cục phụ thuộc bề rộng chữ thật (hiện chỉ có nhóm F11 trong `price_screen_test.dart`) thì đo bằng Segoe UI của máy:
+  - Trong `setUpAll`, nạp `%WINDIR%\Fonts\segoeui.ttf` (đọc `WINDIR` từ `Platform.environment`) bằng `FontLoader('Segoe UI')`.
+  - Mỗi test chạy với `variant: TargetPlatformVariant.only(TargetPlatform.windows)` để theme chọn Segoe UI.
+  - Thiếu file thì `fail` với message nêu đường dẫn, không `skip`. Vì vậy cổng chỉ chạy được trên Windows (lý do ở ARCHITECTURE.md mục 7).
+  - Không chép file font vào repo: giấy phép của Microsoft không cho phân phối lại.
+  - Font đã nạp có hiệu lực cho cả file test. Test không chạy với nền Windows vẫn dùng font test mặc định, mỗi ký tự rộng 1 em. Các widget test khác giữ font mặc định đó.
 
 ## 4. Integration test (trong `flutter test`)
 

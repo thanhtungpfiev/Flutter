@@ -44,7 +44,7 @@ Giá **không** tự cập nhật. Bấm nút **Refresh** để tải giá mới
 
 ### Đổi kích thước cửa sổ
 
-Cửa sổ kéo to nhỏ tuỳ ý. Khi cửa sổ thấp hơn nội dung, cuộn xuống để tới thanh chọn loại tiền.
+Cửa sổ kéo to tuỳ ý. Kéo nhỏ thì cửa sổ dừng ở một kích thước tối thiểu; ở đó vẫn thấy trọn ba thẻ giá và thanh chọn loại tiền, không cần cuộn.
 
 ## 4. Khi có lỗi
 
@@ -73,3 +73,4 @@ Lỗi hiện trong một thanh thông báo ở đáy cửa sổ, kèm nút **Ret
 - Chỉ chạy trên Windows.
 - Chỉ ba coin BTC, ETH, LTC; không thêm bớt được.
 - Dùng gói miễn phí của CoinGecko nên có lúc bị giới hạn lượt hỏi giá.
+- Kích thước cửa sổ tối thiểu tính cho cỡ chữ 100% của Windows (Settings > Accessibility > Text size). Đặt cỡ chữ lớn hơn thì ở kích thước đó dòng giá có thể xuống dòng và phải cuộn; kéo cửa sổ to ra thì hết.

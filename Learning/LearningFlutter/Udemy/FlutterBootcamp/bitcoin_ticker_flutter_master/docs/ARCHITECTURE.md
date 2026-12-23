@@ -14,7 +14,7 @@ App một màn hình hiển thị giá của **BTC, ETH, LTC** theo một loại
 | State management | Một `Cubit`, state sealed |
 | Kết quả có lỗi | `Either<Failure, T>` |
 | DI | Service locator `sl`, composition root ở `injection_container.dart` |
-| Test | 63 test trong cổng `tool/check.sh` (51 unit + widget cho data, domain, cubit, page, widget, formatter; 12 integration); 1 test end-to-end ngoài cổng (`integration_test/`) |
+| Test | 74 test trong cổng `tool/check.sh` (54 unit + widget cho data, domain, cubit, page, widget, formatter; 20 integration); 1 test end-to-end ngoài cổng (`integration_test/`) |
 
 ### Tech stack
 
@@ -23,7 +23,7 @@ Phiên bản lấy từ `.fvmrc` và `pubspec.lock`; hai file đó là chuẩn, 
 | Tầng | Công nghệ | Phiên bản | Dùng để | Dùng ở lớp |
 | --- | --- | --- | --- | --- |
 | Ngôn ngữ, SDK | Dart / Flutter (qua FVM) | Dart 3.14.0 / Flutter 3.50.1 | Toàn bộ app | — |
-| Nền tảng đích | Windows desktop (runner C++/CMake do Flutter sinh) | — | Chạy app | `windows/` |
+| Nền tảng đích | Windows desktop (runner C++/CMake do Flutter sinh; `windows/runner/flutter_window.cpp` thêm giới hạn cửa sổ tối thiểu `350 × 470` qua `WM_GETMINMAXINFO`, F11) | — | Chạy app | `windows/` |
 | UI | `material_ui` | 1.14.0 | Widget Material; thay `package:flutter/material.dart` đã deprecated từ Flutter 3.47 | presentation |
 | State | `flutter_bloc` (`bloc`) | 9.1.3 (9.2.3) | `Cubit`, `BlocProvider`, `BlocConsumer` | presentation |
 | So sánh giá trị | `equatable` | 3.0.0 | Entity, state, failure so sánh theo giá trị | domain, presentation, core |
@@ -145,7 +145,7 @@ stateDiagram-v2
 - **Một lần tải một lúc (F10)**: dòng đầu của `fetchRates` bỏ qua lời gọi khi `state is CoinRatesLoading` (không request, không emit). Mọi lần tải (mở app, Refresh, Retry, đổi loại tiền, sau này timer của F8 ở B10) phải đi qua `fetchRates`, nên chỉ có một cơ chế chặn. Nhờ đó kết quả cũ không thể về sau một lựa chọn mới (F2). Câu kiểm sau `await` (đã `close`, hoặc `state.currency` khác currency của request) vẫn giữ theo CONVENTIONS, làm lưới an toàn.
 - `CoinRatesError` được hiển thị bằng `SnackBar` có nút **Retry** (trong `listener` của `BlocConsumer`), không thay thế layout. Thanh có action nên không tự ẩn theo thời gian (`SnackBar.persist` mặc định); khi state sang `CoinRatesLoading`, `listener` gọi `clearSnackBars()` để ẩn thanh đang hiện và bỏ thanh đang xếp hàng. Retry và nút **Refresh** trên `AppBar` đều gọi lại `fetchRates` với currency đang chọn.
 - `BlocConsumer` bọc cả `Scaffold`, để `AppBar` (thanh tiến trình, nút Refresh) cũng đọc được state.
-- Body là `CustomScrollView` + `SliverFillRemaining(hasScrollBody: false)`: cửa sổ đủ cao thì dropdown nằm sát đáy như thiết kế gốc; cửa sổ thấp hơn nội dung thì cả màn hình cuộn được thay vì tràn.
+- Body là `CustomScrollView` + `SliverFillRemaining(hasScrollBody: false)`: cửa sổ đủ cao thì dropdown nằm sát đáy như thiết kế gốc; cửa sổ thấp hơn nội dung thì cả màn hình cuộn được thay vì tràn. Cửa sổ không kéo nhỏ hơn `350 × 470` được (F11, runner), nên ở đó không có gì để cuộn; cuộn chỉ còn là lưới an toàn khi màn hình nhỏ hơn cỡ đó.
 
 ## 5. Xử lý lỗi
 
@@ -190,13 +190,16 @@ Response được kiểm tra tường minh (`_decodeObject`, `_coinEntry`) chứ
 | Không có logging service | App một màn hình, chưa có nhu cầu | `LoggingService` như các app lớn |
 | Import `package:material_ui/material_ui.dart` thay `package:flutter/material.dart` | `material.dart` bị deprecate từ Flutter 3.47, analyzer và `flutter create` của bản đã ghim đều trỏ sang `material_ui`; đổi bằng `dart fix --code=migrate_design_widgets`. Icon vẫn dùng font `MaterialIcons` do `uses-material-design: true` đóng gói, nên giữ nguyên dòng đó. Không dependency nào khác của app import `material.dart`, nên không cần `MaterialUiCompatibilityBridge` | Tắt `deprecated_member_use`: chỉ hoãn việc phải làm |
 | End-to-end bằng `integration_test`, ngoài `tool/check.sh` | Bài end-to-end cần mạng thật qua proxy và có thể bị CoinGecko trả 429, nên có thể đỏ dù app đúng. Chạy tay bằng `fvm flutter test integration_test -d windows`; mỗi bài gọi `app.main()` và `tearDown` gọi `sl.reset()` | Chạy trong cổng: đỏ ngẫu nhiên, chặn commit |
+| Cửa sổ tối thiểu `350 × 470` (vùng nội dung, pixel logic), F11 | Đo bằng Segoe UI 20 px, font app vẽ trên Windows: mọi chữ số rộng 11,03 px, `,` và `.` rộng 4,59 px. **Cao** 465 = AppBar 60 (`kToolbarHeight` 56 + thanh tiến trình 4) + 3 thẻ × 85 (18 + 4 + 15 + dòng chữ 29 + 15 + 4; `TextPainter` làm tròn 28,6 lên 29) + thanh chọn 150. **Rộng** = chuỗi giá dài nhất + 100 (2 × 18 + 2 × 4 + 2 × 28). Chuỗi đo: với mỗi loại tiền, lấy giá BTC thật ngày 2026-12-23 (BTC luôn là giá lớn nhất của ba coin), thêm một chữ số và viết toàn số 9. Dài nhất là `1 BTC = 99,999,999.99 RUB`, rộng 243,1 px, nên rộng tối thiểu là 344. Thêm một chữ số để giá theo mọi loại tiền còn tăng được hơn 10 lần mà không phải đo lại. Làm tròn lên bội số 10 để chừa khoảng 6 px cho khác biệt giữa các bản Segoe UI. Đã kiểm trên app thật ở 125% DPI: bề rộng chữ khớp widget test tới 0,001 px; cao 464,8 thì cuộn 0,2 px, 465,6 thì không; ở rộng 332 dòng giá RUB thật xuống dòng. Giả định cỡ chữ hệ thống 100%: engine Windows áp cỡ chữ của Accessibility > Text size; ở 125% dòng BTC và ETH xuống dòng, màn hình cuộn 93 px ở cỡ tối thiểu. F11 không phủ trường hợp này | Giữ nguyên số chữ số của giá (`999,999,999 IDR`): chuỗi dài nhất hôm nay đã là RUB (có phần thập phân), còn MXN tăng 6,5%, IDR tăng 15% là thêm một chữ số và dòng giá xuống dòng. Lấy đúng `344 × 465`: không chừa chỗ cho khác biệt font |
+| Giới hạn cỡ cửa sổ đặt trong runner: `FlutterWindow` xử lý `WM_GETMINMAXINFO` (`windows/runner/flutter_window.cpp`). Hai hằng `kMinClientWidth`, `kMinClientHeight` ở đó là nguồn duy nhất; widget test đọc chúng bằng regex | Không thêm package. Giới hạn có hiệu lực từ lúc tạo cửa sổ, kể cả trước khi Dart chạy, và được tính lại theo DPI ở mỗi lần đổi cỡ. Nếu hằng sửa ở một nơi mà nơi kia không theo, test đỏ (CONVENTIONS mục 3) | Package `window_manager`: thêm một plugin chỉ để đặt một giới hạn. Đặt từ Dart qua platform channel: thêm hạ tầng, và cửa sổ chưa bị giới hạn cho tới khi Dart chạy. Khai báo hằng cả ở Dart lẫn C++: thành hai nguồn, vẫn phải có test so khớp. Sinh header C++ từ Dart hay truyền qua CMake: thêm bước build mà vẫn phải đọc lại để kiểm |
+| Widget test của F11 đo bằng Segoe UI của máy (`%WINDIR%\Fonts\segoeui.ttf`), nên cổng chỉ chạy được trên Windows | Project chỉ nhắm Windows và cổng chạy tại máy. Font test mặc định vẽ mỗi ký tự rộng 1 em, gần gấp đôi Segoe UI, nên đo bằng nó thì không còn là số đo trên app thật. Quy tắc ở [TESTING.md](TESTING.md) mục 3 | Chép Segoe UI vào repo: giấy phép của Microsoft không cho phân phối lại. Đưa vào repo một font mở làm theo số đo của Segoe UI (Selawik): thêm file nhị phân mà vẫn không phải font app vẽ. Dùng font test mặc định: chiều rộng phải nới lên khoảng 600 |
 
 ## 8. Mở rộng
 
 | Muốn | Sửa ở đâu |
 | --- | --- |
 | Thêm coin | `cryptoList` (domain) **và** `coinGeckoIds` (data source) — hai nơi phải khớp; test `knows the CoinGecko id of every coin the app shows` báo đỏ nếu quên nơi thứ hai |
-| Thêm currency | `currenciesList`; kiểm tra CoinGecko có hỗ trợ trong `vs_currencies` |
+| Thêm currency | `currenciesList`; kiểm tra CoinGecko có hỗ trợ trong `vs_currencies`. Đo chuỗi giá BTC của loại tiền mới theo quy tắc ở dòng "Cửa sổ tối thiểu" của mục 7. Nếu nó dài hơn `1 BTC = 99,999,999.99 RUB` thì đổi fixture của nhóm F11 trong `price_screen_test.dart` và nới `kMinClientWidth` |
 | Đổi nhà cung cấp giá | Viết `CoinRateRemoteDataSource` mới, đổi đăng ký trong `injection_container.dart`; domain và presentation không đổi |
 | Thêm cache / retry | Bọc data source (decorator) hoặc thêm local data source trong repository; Cubit không đổi |
 | Thêm nền tảng Web | Bỏ `dart:io` (`SocketException`) khỏi data source; `ClientException` đã đủ để nhận lỗi mạng |
@@ -212,7 +215,7 @@ Response được kiểm tra tường minh (`_decodeObject`, `_coinEntry`) chứ
 | Use case | `get_coin_rates_test.dart` | chuyển tiếp sang repository |
 | Cubit | `coin_rates_cubit_test.dart` | state ban đầu, loading → loaded / error, bỏ qua lời gọi khi đang tải (use case một lần), tải lại được sau lỗi |
 | Formatter | `price_formatter_test.dart` | thập phân, phân cách hàng nghìn, JPY không thập phân, currency trùng ký hiệu vẫn phân biệt được |
-| Page | `price_screen_test.dart` | giá đã format, `?` khi chưa có giá, thanh tiến trình khi loading, nút Refresh (tắt khi loading), dropdown tắt khi loading (xám, vẫn hiện loại tiền đang tải, không mở được), bật lại sau Loaded / Error, Retry trên SnackBar lỗi, SnackBar lỗi ẩn khi bắt đầu tải bằng Refresh / Retry / đổi loại tiền (không tự ẩn theo thời gian), không tràn ở 500×400 / 300×300 / 300×200, dropdown sát đáy ở 1280×720. Cubit được mock bằng `MockCubit` |
+| Page | `price_screen_test.dart` | giá đã format, `?` khi chưa có giá, thanh tiến trình khi loading, nút Refresh (tắt khi loading), dropdown tắt khi loading (xám, vẫn hiện loại tiền đang tải, không mở được), bật lại sau Loaded / Error, Retry trên SnackBar lỗi, SnackBar lỗi ẩn khi bắt đầu tải bằng Refresh / Retry / đổi loại tiền (không tự ẩn theo thời gian), không tràn ở 500×400 / 300×300 / 300×200, dropdown sát đáy ở 1280×720; ở đúng cỡ tối thiểu đọc từ runner, font Segoe UI: không cuộn, chuỗi giá dài nhất trên một dòng, dropdown chọn được. Cubit được mock bằng `MockCubit` |
 | Widget | `crypto_card_test.dart` | hiện `1 <coin> = <giá>`, giữ nguyên giá placeholder `? EUR` |
 | Integration | `test/integration/price_flow_test.dart` | app dựng bằng `init()` thật, chỉ `http.Client` bị thay bằng `MockClient`: mở app thấy giá USD, đổi loại tiền thấy giá mới, bấm Refresh thì thấy giá mới, 429 thì thấy `Too many requests, try again in a minute` và Retry mà không có `429` nào trên màn hình, Retry khi API đã ổn thì thấy giá |
 | Integration | `test/integration/currency_picker_flow_test.dart` | F9, viết từ REQUIREMENTS (`tester`); `init()` thật, `MockClient` giữ response bằng `Completer` để app ở trạng thái đang tải: dropdown tắt và hiện loại tiền đang tải khi đổi loại tiền, khi mở app, khi Refresh, khi Retry; bấm vào không mở danh sách; bật lại sau khi tải xong và sau lỗi mạng (vẫn hiện loại tiền vừa lỗi, chọn tiếp được) |

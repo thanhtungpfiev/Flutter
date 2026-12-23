@@ -15,6 +15,7 @@ Quy tắc:
 
 - Danh sách chọn loại tiền mờ đi và không mở được trong lúc đang tải giá; tải xong, kể cả khi lỗi, thì chọn lại được (F9).
 - Thanh thông báo lỗi biến mất ngay khi bắt đầu tải lại (Refresh, Retry hoặc đổi loại tiền), không còn nằm cạnh lần tải mới (F10).
+- Cửa sổ không kéo nhỏ được dưới một kích thước tối thiểu; ở kích thước đó vẫn đọc trọn giá của ba coin và chọn được loại tiền mà không phải cuộn (F11).
 
 ## 1.0.0 — 2026-12-21
 
