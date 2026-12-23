@@ -33,7 +33,7 @@ Widget, `price_screen_test.dart`, nhóm `F9 currency picker`. Test 1 và 2 phả
 | # | Test | Tiêu chí F9 |
 | --- | --- | --- |
 | 1 | `greys out the picker and keeps showing the currency being loaded`: `CoinRatesLoading('EUR')`, thấy đúng một `EUR`, màu chữ (`DefaultTextStyle.of` của nó) là `Theme.of(context).disabledColor` | hiện xám, vẫn hiện loại tiền đang tải |
-| 2 | `does not open the currency list while loading`: bấm danh sách, `pumpAndSettle`, không thấy `GBP`; `fetchRates` không được gọi | bấm vào không mở danh sách |
+| 2 | `does not open the currency list while loading`: bấm danh sách, `pump()` + `pump(const Duration(seconds: 1))` (không dùng `pumpAndSettle` vì thanh tiến trình chạy vô hạn nên không bao giờ lặng), không thấy `GBP`; `fetchRates` không được gọi | bấm vào không mở danh sách |
 | 3 | `lets the user pick a currency again after <rates load / loading fails>`: bảng hai dòng; `whenListen` từ `CoinRatesLoading('EUR')` sang `CoinRatesLoaded` / `CoinRatesError` như test Retry hiện có; bấm danh sách, chọn `GBP`, `fetchRates('GBP')` được gọi một lần | tải xong, thành công hay lỗi, bật lại |
 | 4 | Cubit, không sửa: `ignores a stale result when another currency was picked meanwhile` vẫn xanh | F2 vẫn giữ |
 

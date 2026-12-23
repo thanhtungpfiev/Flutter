@@ -26,12 +26,13 @@ Các mục dưới đây được rút từ lịch sử commit và báo cáo aud
 - **Ép `as` lên JSON biến lỗi dữ liệu thành `TypeError`**, rồi rơi vào `catch` chung và ra UI dưới dạng `500 Error: type 'Null' is not a subtype…`. `strict-casts` không bắt được `as` viết tường minh, nên đây vẫn là việc của người viết và của test. *Nguồn: audit 4.2.*
 - **Ký hiệu tiền tệ không phân biệt được các loại tiền.** `NumberFormat.simpleCurrency` cho `$` với 7 loại tiền của app, `¥` cho CNY và JPY, `kr` cho NOK và SEK. Dùng mã ISO. *Nguồn: commit "Format prices with decimals and grouping"; test trong `price_formatter_test.dart`.*
 - **`Expanded(ListView)` không đủ để chống tràn** khi cửa sổ thấp hơn phần cố định. Dùng `CustomScrollView` + `SliverFillRemaining(hasScrollBody: false)`. *Nguồn: commit "Make price screen scroll in small windows".*
+- **`pumpAndSettle` hết giờ khi màn hình có `LinearProgressIndicator` chạy vô hạn.** Thanh tiến trình không bao giờ lặng, nên `pumpAndSettle` không dừng. Dùng `pump()` rồi `pump(...)` đủ lâu để menu chạy xong animation, như `price_screen_test.dart` (test "does not open the currency list while loading") và `currency_picker_flow_test.dart`. *Nguồn: review B17.*
 - **`package:flutter/material.dart` đã bị deprecated từ Flutter 3.47.** Dùng `package:material_ui/material_ui.dart`. Sau khi chạy `dart fix`, import mới nằm sai thứ tự và `directives_ordering` sẽ báo. *Nguồn: mục B03, B04.*
 
 ## Công cụ
 
 - **Trong Git Bash phải gõ `fvm.bat`.** Bash không tự tìm file `.bat`. `fvm.bat use <phiên bản>` treo khi chạy không tương tác; sửa `.fvmrc` bằng tay. *Nguồn: mục B01.*
-- **`lcov.info` không chứa file chưa được test nào import**, nên tỉ lệ đọc thẳng từ nó cao hơn thật. `tool/check_coverage.dart` tính các file vắng mặt là 0%. *Nguồn: audit 7.3, mục B06.*
+- **File lcov của báo cáo không chứa file chưa được test nào import**, nên tỉ lệ đọc thẳng từ nó cao hơn thật. `tool/check_coverage.dart` tính các file vắng mặt là 0%. *Nguồn: audit 7.3, mục B06.*
 - **`dart format --set-exit-if-changed .` vừa báo lỗi vừa ghi lại file.** Sau khi cổng đỏ ở bước format, cây làm việc đã bị sửa; xem `git diff` trước khi chạy lại. *Nguồn: mục B06.*
 - **Bộ lọc `if` của hook không đáng tin một mình.** Gặp lệnh phức tạp không phân tích được, Claude Code vẫn chạy hook; một hook chặn `git add .` đã chặn nhầm lệnh không có `git add`. Mỗi script trong `.claude/hooks/` tự kiểm lại nội dung lệnh (`lib.sh`). *Nguồn: lúc dựng hook, 2026-12-15.*
 - **`.claude/settings.json` chỉ được nạp từ thư mục mở phiên**, không dò lên thư mục cha (agent và skill thì có). Mở phiên ở gốc repo thì hook và luật quyền của project không chạy. *Nguồn: tài liệu Claude Code, 2026-12-15.*

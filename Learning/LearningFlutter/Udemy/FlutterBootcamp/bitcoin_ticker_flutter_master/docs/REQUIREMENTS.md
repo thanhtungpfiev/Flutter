@@ -73,7 +73,7 @@ Thứ tự làm giai đoạn 2, phát hành thành 1.2.0: F6 → F7 → F8 (F6 n
 
 - Mọi dependency (HTTP client, timeout, đồng hồ, timer, kho lưu trữ) được truyền qua constructor, test thay được mà không cần `get_it`.
 - Viết test trước khi viết code (đỏ → xanh) cho mọi thay đổi hành vi.
-- Độ phủ dòng của `domain` + `data` từ **90%** trở lên. File trong hai thư mục này không xuất hiện trong `lcov.info` được tính là 0%.
+- Độ phủ dòng của `domain` + `data` từ **90%** trở lên. File trong hai thư mục này không xuất hiện trong file lcov của báo cáo được tính là 0%.
 - Mỗi lớp có test; thư mục `test/` mirror `lib/`.
 
 ### Dễ bảo trì
@@ -97,4 +97,4 @@ Một lệnh duy nhất, chạy từ thư mục project, phải xanh trước m�
 bash tool/check.sh
 ```
 
-Lệnh này chạy lần lượt: kiểm tra format, `analyze` (coi `info` là lỗi), toàn bộ test kèm coverage, và kiểm tra ngưỡng 90% cho `domain` + `data`.
+Lệnh này chạy lần lượt: kiểm tra format, `analyze` (coi `info` là lỗi), test unit + widget kèm coverage, test integration kèm coverage, rồi kiểm tra độ phủ dòng của `domain` + `data` theo hai báo cáo: unit + widget ít nhất 90%, integration ít nhất 70%.

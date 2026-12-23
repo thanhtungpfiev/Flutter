@@ -79,7 +79,7 @@ Làm trước giai đoạn 2, để mọi tính năng mới đi qua đủ các t
 
 ## Giai đoạn 1c — Sửa trải nghiệm sau smoke test 1.0.0
 
-F9–F11, rút từ góp ý khi chạy smoke test 1.0.0. Làm sau giai đoạn 1b, trước giai đoạn 2. Tiêu chí chấp nhận nằm ở REQUIREMENTS.md mục 2; ca kiểm thử thủ công nằm ở MANUAL_TEST.md mục 7.
+F9–F11, rút từ góp ý khi chạy smoke test 1.0.0. Làm sau giai đoạn 1b, trước giai đoạn 2. Tiêu chí chấp nhận nằm ở REQUIREMENTS.md mục 2; ca kiểm thử thủ công đã áp dụng nằm ở MANUAL_TEST.md mục 6.
 
 - [x] **B17 — F9: Khóa dropdown loại tiền khi đang tải** · thiết kế + cài đặt
   - Xong khi:
@@ -153,7 +153,7 @@ Tiêu chí chấp nhận của F6–F8 nằm ở REQUIREMENTS.md mục 2.
   - `check_coverage.dart`: ngưỡng chỉ nhận số hữu hạn trong khoảng 0..100, đường dẫn rỗng thì thoát mã 64 (hiện tại `NaN` cho qua cổng, `-5` được nhận). Nhận đường dẫn lcov tuyệt đối, hoặc ghi rõ trong Usage là đường dẫn tính từ gốc project.
   - TESTING.md mục 8: ghi lệnh cụ thể để đo lại riêng phần unit + widget (danh sách file từ `find`, bỏ `test/integration/`). Mục 7: sửa lời giải thích về `? :` cho đúng với dữ liệu lcov (hai nhánh chỉ là hằng nên không có điểm đo; dòng điều kiện được đo, và ca 503 cũng chạy qua dòng đó). Mục 4: thêm luồng Refresh.
   - Xong khi: chạy cổng 5 lần liên tiếp (xen với `flutter test test/integration`) đều ra unit + widget 100%; ngưỡng `NaN`, `-5`, `101` và đường dẫn rỗng thoát mã 64; cổng xanh.
-- [ ] **B23 — Đồng bộ tài liệu với cổng hai báo cáo độ phủ** · cơ học
+- [x] **B23 — Đồng bộ tài liệu với cổng hai báo cáo độ phủ** · cơ học
   - README.md dòng 26, REQUIREMENTS.md mục 4 (dòng 100): mô tả hai lần chạy test, ngưỡng 90% cho unit + widget và 70% cho integration.
   - AUDIT_CHECKLIST.md 7.3: đọc từ `coverage/unit_widget.lcov.info` và `coverage/integration.lcov.info`, thay cho `coverage/lcov.info`.
   - ARCHITECTURE.md dòng 221: "file lcov của báo cáo" thay cho "`lcov.info`".

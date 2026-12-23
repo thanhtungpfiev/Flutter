@@ -46,6 +46,7 @@ Chạy trong thư mục project. `flutter` không có trên PATH, luôn dùng `f
 ```bash
 fvm flutter pub get
 bash tool/check.sh                      # cổng chất lượng: format + analyze + test + coverage
+bash tool/release.sh <phiên bản>       # build + zip bản phát hành (không commit, không tag)
 fvm flutter test test/path/file_test.dart --plain-name "tên test"
 fvm flutter run -d windows
 ```

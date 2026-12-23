@@ -105,7 +105,7 @@ Cả ba đã được sửa, xem [AUDIT_REPORT.md](AUDIT_REPORT.md).
 
 - [ ] **7.1** Mỗi layer có test: data source, model, mapper, repository, use case, cubit, widget (`PriceScreen`, `CryptoCard`).
 - [ ] **7.2** Case biên: 429, timeout, mất mạng, JSON thiếu key, coin không hỗ trợ, currency không hỗ trợ.
-- [ ] **7.3** Coverage: `bash tool/check.sh` chạy `tool/check_coverage.dart`, tự tính độ phủ dòng của `domain` + `data` từ `coverage/lcov.info` và thoát lỗi nếu dưới 90%. Mục tiêu: ≥ 90% cho `domain` + `data`.
+- [ ] **7.3** Coverage: `bash tool/check.sh` chạy `tool/check_coverage.dart`, tự tính độ phủ dòng của `domain` + `data` từ `coverage/unit_widget.lcov.info` (unit + widget, dưới 90% thì thoát lỗi) và `coverage/integration.lcov.info` (integration, dưới 70% thì thoát lỗi). Mục tiêu: ≥ 90% cho `domain` + `data`.
 - [ ] **7.4** Fixture khớp response thật của CoinGecko.
 
 ## 8. Dependencies & bảo mật
