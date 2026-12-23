@@ -222,7 +222,7 @@ Tiêu chí chấp nhận của F6–F8 nằm ở REQUIREMENTS.md mục 2.
   - `tool/check.sh` bước unit + widget: chạy với `--concurrency=1`, để cơ chế gây dao động (dòng chỉ được gọi dạng `const`, `coverableLineCache` dùng chung giữa các isolate) không thể lặng lẽ cho ra 100% khi số thật thấp hơn. Lúc review, lần chạy tuần tự mất khoảng 14 giây. Integration giữ nguyên.
   - LESSONS.md dòng ~36: ghi "trước B22" cho con số 98,3% / 100%, và viết nguyên nhân `coverableLineCache` thành "có khả năng do…", khớp AUDIT_REPORT dòng 34. TESTING.md mục 8: nếu lệnh đo lại riêng trở nên trùng với cổng thì ghi rõ.
   - Xong khi: tạm thêm lại `const GetCoinRatesParams.empty() : this(cryptos: const [], currency: '');` và gọi nó dạng `const` trong một test, thì `bash tool/check.sh` ra unit + widget dưới 100% ở cả 3 lần chạy liên tiếp; hoàn tác; cổng xanh và in thời gian chạy.
-- [ ] **B35 — Ghi đúng giới hạn của cổng chạy tuần tự (review B34)** · cơ học
+- [x] **B35 — Ghi đúng giới hạn của cổng chạy tuần tự (review B34)** · cơ học
   - LESSONS.md dòng ~36 và comment `tool/check.sh` dòng ~42–44: chạy tuần tự chỉ cho số lặp lại được với cùng thứ tự file (`find … | sort`), không bảo đảm ra số thấp hơn. Theo AUDIT_REPORT dòng 33, cùng `--concurrency=1` mà đảo thứ tự hai file test thì dòng chỉ gọi dạng `const` lại được tính là có chạy. Lớp phòng thủ thật vẫn là quy tắc không giữ constructor chỉ để test gọi dạng `const` (LESSONS) và quy tắc mỗi nhánh lỗi một test (TESTING mục 6). Sửa comment `check.sh` phải hỏi người dùng.
   - Xong khi: LESSONS.md và comment `check.sh` nêu rõ giới hạn trên; `git diff` của `check.sh` chỉ đổi comment; cổng xanh.
 - [ ] **B36 — Sửa câu chữ sau review B32** · cài đặt · sửa `tool/check_coverage.dart`, phải hỏi người dùng trước

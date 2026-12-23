@@ -42,6 +42,12 @@ fi
 # Sequential on purpose: run in parallel, a line reached only through a const
 # constructor call can be reported as covered or not depending on which test
 # isolate reports first, so the number could read 100% when it is lower.
+# Limit: sequential only makes the number repeatable for the same file order
+# (the list is sorted). It does not guarantee the lower number: with the same
+# --concurrency=1, swapping two test files can still count such a line as
+# covered (docs/AUDIT_REPORT.md 7.3). The real guards are the rules in
+# docs/LESSONS.md (no constructor kept only for const test calls) and
+# docs/TESTING.md section 6 (one test per error branch).
 step 'Test: unit + widget (with coverage, sequential)'
 "$fvm" flutter test --concurrency=1 --coverage --coverage-path "$unit_lcov" \
   "${unit_tests[@]}"
