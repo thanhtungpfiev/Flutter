@@ -70,7 +70,7 @@ Gọi `architect` khi thay đổi có ít nhất một trong các dấu hiệu:
 - Bản thiết kế ghi "Ảnh hưởng kiến trúc: có".
 - Phát hiện audit thuộc về cấu trúc.
 
-Mỗi quyết định để lại một dòng trong bảng Quyết định thiết kế của ARCHITECTURE: quyết định, lý do, phương án đã loại. Mục Tech stack của ARCHITECTURE luôn khớp `pubspec.lock` và `.fvmrc`.
+Mỗi quyết định để lại một dòng trong bảng Quyết định thiết kế của ARCHITECTURE: quyết định, lý do, phương án đã loại. Điểm cần người dùng quyết (đổi hướng so với kết luận đã chấp nhận, thay đổi người dùng thấy được mà REQUIREMENTS không quy định) thì người điều phối hỏi người dùng và chờ trả lời trước khi sang giai đoạn Code. Mục Tech stack của ARCHITECTURE luôn khớp `pubspec.lock` và `.fvmrc`.
 
 ### 3.3 Thiết kế
 

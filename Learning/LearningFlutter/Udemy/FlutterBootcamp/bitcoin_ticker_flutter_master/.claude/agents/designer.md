@@ -34,4 +34,4 @@ Bạn thiết kế cách cài đặt **một** mục backlog của app Flutter `
 
 ## Báo cáo cuối
 
-Đường dẫn file, các quyết định đáng chú ý trong ba đến năm dòng, và câu hỏi mở nếu có. Nếu có câu hỏi làm đổi yêu cầu, nói rõ rằng cần người dùng trả lời trước khi cài đặt.
+Đường dẫn file, các quyết định đáng chú ý trong ba đến năm dòng, và câu hỏi mở nếu có. Nếu có câu hỏi làm đổi yêu cầu, hoặc thiết kế đổi thứ người dùng thấy được mà REQUIREMENTS không quy định, ghi chúng trong mục **Cần người dùng quyết** (phương án, đề xuất, lý do): người điều phối sẽ hỏi người dùng trước khi cài đặt.

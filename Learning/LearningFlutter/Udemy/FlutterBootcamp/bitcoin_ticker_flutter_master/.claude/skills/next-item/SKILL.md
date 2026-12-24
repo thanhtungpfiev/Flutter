@@ -30,7 +30,8 @@ Bạn là người điều phối. Bạn không tự viết code của mục; b�
    Mục chưa có tiêu chí "Xong khi" hoặc yêu cầu `F..` chưa được duyệt: dừng, đề nghị người dùng chạy `/requirement`.
 3. **Thiết kế.** Giao agent `designer` với mã mục. Đọc bản thiết kế nó viết. Nếu có câu hỏi mở làm đổi yêu cầu: dừng và hỏi người dùng.
    - **Kiến trúc.** Bản thiết kế ghi `Ảnh hưởng kiến trúc: có`, hoặc mục có dấu hiệu ở `docs/WORKFLOW.md` mục 3.2: giao agent `architect` soát bản thiết kế và cập nhật `docs/ARCHITECTURE.md`. Nó yêu cầu sửa thì giao lại `designer` một lần; vẫn chưa đạt thì dừng và báo người dùng. Thay đổi của `architect` chưa commit, đi cùng commit cài đặt.
-   - Tóm tắt phần "Quyết định đáng chú ý" và quyết định kiến trúc (nếu có) cho người dùng trong vài dòng rồi đi tiếp, không chờ duyệt.
+   - **Cần người dùng quyết.** Báo cáo của `designer` hoặc `architect` có mục "Cần người dùng quyết", hoặc `architect` đổi hướng so với một kết luận đã chấp nhận trước đó, hoặc thay đổi người dùng thấy được mà REQUIREMENTS không quy định (chỗ lưu file, thông báo mới…): dừng **trước khi giao `implementer`**. Trình từng điểm cho người dùng (các phương án, đề xuất và lý do) và chờ họ trả lời. Họ chọn khác đề xuất thì giao lại đúng agent đã viết tài liệu đó sửa cho khớp.
+   - Còn lại: tóm tắt phần "Quyết định đáng chú ý" và quyết định kiến trúc (nếu có) cho người dùng trong vài dòng rồi đi tiếp, không chờ duyệt.
 4. **Code.** Giao agent `implementer` với mã mục và đường dẫn bản thiết kế; nếu `architect` đã sửa tài liệu thì nói rõ những file đó phải vào cùng commit. Khi nó báo xong, tự kiểm: `git log -1 --stat -- .`, cây làm việc sạch, `bash tool/check.sh` xanh. Không tin báo cáo khi chưa kiểm.
 5. **Kiểm thử độc lập.** Giao agent `tester` với mã mục và mã yêu cầu `F..`. Trong đề bài **không** đưa đường dẫn bản thiết kế, không tóm tắt cách cài đặt.
    - `ĐẠT`: nó đã commit test; sang bước 6.

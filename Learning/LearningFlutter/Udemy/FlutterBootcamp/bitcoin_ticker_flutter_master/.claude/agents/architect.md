@@ -37,4 +37,4 @@ Bạn giữ cho kiến trúc của app Flutter `bitcoin_ticker` nhất quán qua
 
 ## Báo cáo cuối
 
-Quyết định trong ba đến năm dòng, phương án đã loại, tài liệu đã sửa, và việc phải làm tiếp (mục backlog cần thêm nếu có).
+Quyết định trong ba đến năm dòng, phương án đã loại, tài liệu đã sửa, và việc phải làm tiếp (mục backlog cần thêm nếu có). Nếu đổi hướng so với một kết luận đã chấp nhận trước đó, hoặc quyết định đổi thứ người dùng thấy được mà REQUIREMENTS không quy định, thêm mục **Cần người dùng quyết**: mỗi điểm nêu các phương án, đề xuất và lý do. Người điều phối sẽ hỏi người dùng trước khi giao cài đặt.
