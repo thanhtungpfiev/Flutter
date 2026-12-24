@@ -1,3 +1,4 @@
+import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
 import 'package:bitcoin_ticker/injection_container.dart';
 import 'package:bitcoin_ticker/main.dart' as app;
 import 'package:flutter_test/flutter_test.dart';
@@ -21,7 +22,10 @@ void main() {
   const step = Duration(milliseconds: 250);
 
   // A number with thousands separators and optional decimals, never `?`.
-  final btcPrice = RegExp(r'^1 BTC = \d{1,3}(,\d{3})*(\.\d+)? USD$');
+  // Any currency of the picker: this machine may have saved another one (F6).
+  final btcPrice = RegExp(
+    '^1 BTC = \\d{1,3}(,\\d{3})*(\\.\\d+)? (${currenciesList.join('|')})\$',
+  );
 
   testWidgets('shows a numeric BTC price from CoinGecko after start', (
     tester,

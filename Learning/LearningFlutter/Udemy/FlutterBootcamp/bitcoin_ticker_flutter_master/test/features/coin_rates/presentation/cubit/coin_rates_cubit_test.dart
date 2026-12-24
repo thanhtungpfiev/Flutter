@@ -5,6 +5,7 @@ import 'package:bitcoin_ticker/core/utils/typedefs.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/entities/coin_rate.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/usecases/get_coin_rates.dart';
+import 'package:bitcoin_ticker/features/coin_rates/domain/usecases/save_selected_currency.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/cubit/coin_rates_cubit.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,8 +14,11 @@ import 'package:mocktail/mocktail.dart';
 
 class MockGetCoinRates extends Mock implements GetCoinRates {}
 
+class MockSaveSelectedCurrency extends Mock implements SaveSelectedCurrency {}
+
 void main() {
   late MockGetCoinRates getCoinRates;
+  late MockSaveSelectedCurrency saveSelectedCurrency;
 
   const eurRates = [CoinRate(crypto: 'BTC', currency: 'EUR', rate: 40000)];
   const jpyRates = [CoinRate(crypto: 'BTC', currency: 'JPY', rate: 7000000)];
@@ -25,9 +29,18 @@ void main() {
     ),
   );
 
-  setUp(() => getCoinRates = MockGetCoinRates());
+  setUp(() {
+    getCoinRates = MockGetCoinRates();
+    saveSelectedCurrency = MockSaveSelectedCurrency();
+    when(
+      () => saveSelectedCurrency(any()),
+    ).thenAnswer((_) async => const Right(unit));
+  });
 
-  CoinRatesCubit buildCubit() => CoinRatesCubit(getCoinRates: getCoinRates);
+  CoinRatesCubit buildCubit() => CoinRatesCubit(
+    getCoinRates: getCoinRates,
+    saveSelectedCurrency: saveSelectedCurrency,
+  );
 
   test('starts with the default currency', () {
     expect(buildCubit().state, const CoinRatesInitial(defaultCurrency));
@@ -129,4 +142,66 @@ void main() {
     ],
     verify: (_) => verify(() => getCoinRates(any())).called(2),
   );
+
+  group('F6 remembers the selected currency', () {
+    void answerEur() => when(
+      () => getCoinRates(any()),
+    ).thenAnswer((_) async => const Right(eurRates));
+
+    blocTest<CoinRatesCubit, CoinRatesState>(
+      'saves the currency when a load of another currency starts',
+      build: buildCubit,
+      setUp: answerEur,
+      act: (cubit) => cubit.fetchRates('EUR'),
+      verify: (_) => verify(() => saveSelectedCurrency('EUR')).called(1),
+    );
+
+    blocTest<CoinRatesCubit, CoinRatesState>(
+      'does not save when the same currency is loaded again',
+      build: buildCubit,
+      seed: () => const CoinRatesLoaded('EUR', eurRates),
+      setUp: answerEur,
+      act: (cubit) => cubit.fetchRates('EUR'),
+      expect: () => const [
+        CoinRatesLoading('EUR'),
+        CoinRatesLoaded('EUR', eurRates),
+      ],
+      verify: (_) => verifyNever(() => saveSelectedCurrency(any())),
+    );
+
+    blocTest<CoinRatesCubit, CoinRatesState>(
+      'shows prices even when saving fails',
+      build: buildCubit,
+      setUp: () {
+        answerEur();
+        when(() => saveSelectedCurrency(any())).thenAnswer(
+          (_) async =>
+              const Left(CacheFailure(message: 'Could not save settings')),
+        );
+      },
+      act: (cubit) => cubit.fetchRates('EUR'),
+      expect: () => const [
+        CoinRatesLoading('EUR'),
+        CoinRatesLoaded('EUR', eurRates),
+      ],
+    );
+
+    blocTest<CoinRatesCubit, CoinRatesState>(
+      'shows prices while saving has not finished',
+      build: buildCubit,
+      setUp: () {
+        answerEur();
+        when(
+          () => saveSelectedCurrency(any()),
+        ).thenAnswer((_) => Completer<Either<Failure, Unit>>().future);
+      },
+      // Not awaited: if the cubit waited for the save, this load would never
+      // end and only Loading would be emitted.
+      act: (cubit) => unawaited(cubit.fetchRates('EUR')),
+      expect: () => const [
+        CoinRatesLoading('EUR'),
+        CoinRatesLoaded('EUR', eurRates),
+      ],
+    );
+  });
 }

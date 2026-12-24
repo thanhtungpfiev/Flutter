@@ -10,7 +10,7 @@ Coin Ticker là ứng dụng Windows hiển thị giá hiện tại của Bitcoi
 2. Chạy `bitcoin_ticker.exe`. Giữ nguyên các file và thư mục `data` nằm cạnh nó; thiếu chúng thì ứng dụng không mở được.
 3. Máy cần có kết nối Internet. Không cần cài thêm gì.
 
-Gỡ bỏ: đóng ứng dụng rồi xoá thư mục đã giải nén.
+Gỡ bỏ: đóng ứng dụng rồi xoá thư mục đã giải nén. Muốn xoá cả loại tiền ứng dụng đã nhớ thì xoá thêm thư mục `%LOCALAPPDATA%\bitcoin_ticker`.
 
 ## 2. Màn hình
 
@@ -26,13 +26,13 @@ Giao diện bằng tiếng Anh. Từ trên xuống:
 
 ### Xem giá
 
-Mở ứng dụng là giá được tải ngay, theo đô la Mỹ (USD). Trong lúc tải, thẻ hiện `?` thay cho giá.
+Mở ứng dụng là giá được tải ngay, theo loại tiền bạn chọn lần trước; lần đầu mở là đô la Mỹ (USD). Trong lúc tải, thẻ hiện `?` thay cho giá.
 
 Cách đọc giá: `1 BTC = 46,942.50 USD` nghĩa là một Bitcoin đổi được 46.942,50 đô la Mỹ. Dấu phẩy ngăn hàng nghìn, dấu chấm ngăn phần thập phân. Loại tiền không dùng số lẻ (yên Nhật, rupiah Indonesia) thì giá không có phần thập phân.
 
 ### Đổi loại tiền
 
-Bấm vào danh sách ở đáy cửa sổ và chọn mã loại tiền. Giá được tải lại theo loại tiền mới.
+Bấm vào danh sách ở đáy cửa sổ và chọn mã loại tiền. Giá được tải lại theo loại tiền mới. Lần mở sau, ứng dụng dùng lại loại tiền bạn chọn.
 
 Trong lúc đang tải (thanh tiến trình chạy), danh sách mờ đi và không mở được, giống nút **Refresh**. Tải xong, kể cả khi lỗi, thì chọn lại được.
 
@@ -62,15 +62,16 @@ Lỗi hiện trong một thanh thông báo ở đáy cửa sổ, kèm nút **Ret
 
 **Giá lệch so với sàn tôi đang dùng?** Giá là mức tổng hợp của CoinGecko từ nhiều sàn, nên lệch nhẹ so với từng sàn là bình thường.
 
-**Mở lại ứng dụng thì loại tiền quay về USD?** Đúng với phiên bản này. Ứng dụng chưa ghi nhớ lựa chọn.
+**Mở lại ứng dụng thì loại tiền quay về USD?** Bình thường thì không: ứng dụng nhớ loại tiền bạn chọn lần cuối. Nó quay về USD, không báo lỗi, khi không đọc được lựa chọn đã lưu: file `%LOCALAPPDATA%\bitcoin_ticker\local_store.json` bị xoá, bị sửa hỏng, hoặc không ghi được. Chọn lại loại tiền là file được ghi lại. Đóng ứng dụng ngay sau khi chọn thì lựa chọn đó có thể chưa kịp lưu.
 
 **Không có mạng thì có xem được giá cũ không?** Chưa. Phiên bản này không lưu giá.
 
-**Ứng dụng có lưu hay gửi dữ liệu gì của tôi không?** Không lưu gì trên máy. Thứ duy nhất gửi đi là yêu cầu hỏi giá tới CoinGecko, gồm mã ba coin và mã loại tiền đang chọn.
+**Ứng dụng có lưu hay gửi dữ liệu gì của tôi không?** Ứng dụng chỉ lưu loại tiền đã chọn, trong `%LOCALAPPDATA%\bitcoin_ticker\`. Thứ duy nhất gửi đi là yêu cầu hỏi giá tới CoinGecko, gồm mã ba coin và mã loại tiền đang chọn.
 
 ## 6. Giới hạn đã biết
 
 - Chỉ chạy trên Windows.
 - Chỉ ba coin BTC, ETH, LTC; không thêm bớt được.
 - Dùng gói miễn phí của CoinGecko nên có lúc bị giới hạn lượt hỏi giá.
+- Loại tiền đã chọn được nhớ theo tài khoản Windows trên máy này, không theo thư mục giải nén: mọi bản giải nén trên cùng máy dùng chung một lựa chọn. Lựa chọn không đi theo sang máy khác.
 - Kích thước cửa sổ tối thiểu tính cho cỡ chữ 100% của Windows (Settings > Accessibility > Text size). Đặt cỡ chữ lớn hơn thì ở kích thước đó dòng giá có thể xuống dòng và phải cuộn; kéo cửa sổ to ra thì hết.

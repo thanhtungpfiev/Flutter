@@ -19,3 +19,13 @@ class NetworkException extends Equatable implements Exception {
   @override
   List<Object?> get props => [message];
 }
+
+/// Reading or writing data saved on this machine failed.
+class CacheException extends Equatable implements Exception {
+  const CacheException({required this.message});
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}

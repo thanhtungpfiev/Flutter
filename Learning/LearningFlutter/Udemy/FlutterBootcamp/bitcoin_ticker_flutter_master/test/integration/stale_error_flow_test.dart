@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:bitcoin_ticker/injection_container.dart';
 import 'package:bitcoin_ticker/main.dart';
+import 'package:file/file.dart' show FileSystem;
+import 'package:file/memory.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -41,6 +43,10 @@ void main() {
     holdNext = {};
     sent = [];
     await init();
+    await sl.unregister<FileSystem>();
+    sl.registerLazySingleton<FileSystem>(
+      () => MemoryFileSystem(style: FileSystemStyle.windows),
+    );
     await sl.unregister<http.Client>();
     sl.registerLazySingleton<http.Client>(
       () => MockClient((request) async {
@@ -69,7 +75,7 @@ void main() {
   /// error bar is on screen.
   Future<void> openAppOffline(WidgetTester tester) async {
     respond = offline;
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(await createApp());
     await tester.pumpAndSettle();
     expect(find.text(offlineMessage), findsOneWidget);
     expect(retry, findsOneWidget);
@@ -182,7 +188,7 @@ void main() {
   group('F10 one load at a time', () {
     testWidgets('sends one request when the user taps Refresh twice before '
         'the screen updates', (tester) async {
-      await tester.pumpWidget(const MyApp());
+      await tester.pumpWidget(await createApp());
       await tester.pumpAndSettle();
       holdNext.add('usd');
       final before = sent.length;

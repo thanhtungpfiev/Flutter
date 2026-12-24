@@ -11,6 +11,10 @@ Quy tắc:
 
 ## Chưa phát hành
 
+### Thêm
+
+- Ứng dụng nhớ loại tiền đã chọn và dùng lại khi mở lần sau (F6).
+
 ## 1.1.0 — 2026-12-23
 
 Smoke test: đạt 13/13 ca đang áp dụng của MANUAL_TEST.md (8 Cao, 5 Trung bình).

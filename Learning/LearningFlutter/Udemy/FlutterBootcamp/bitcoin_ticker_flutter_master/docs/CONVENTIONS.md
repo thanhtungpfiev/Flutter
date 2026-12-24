@@ -36,7 +36,7 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 - Dart thuần. Chỉ được import `equatable`, `fpdart` và `core/`.
 - Entity bất biến, `const` constructor, `Equatable`.
 - Repository là `abstract interface class`, mọi hàm trả `ResultFuture<T>` (`Either<Failure, T>`).
-- Use case có đúng một hàm `call`, nhận một đối tượng `Params` (hoặc `NoParams`).
+- Use case có đúng một hàm `call`. Từ hai tham số trở lên thì gom vào một lớp `Params` (`Equatable`); không có tham số thì dùng `NoParams`; đúng một tham số mà kiểu có sẵn đã so sánh theo giá trị (`String`, `int`, `bool`, enum) thì nhận thẳng giá trị đó: `UseCase<Unit, String>`. Không bao giờ `dynamic` hay nullable. Lý do: ARCHITECTURE mục 7.
 - Thời gian hiện tại không lấy bằng `DateTime.now()` bên trong domain; nhận từ ngoài vào.
 
 ### data
@@ -44,6 +44,7 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 - Model không kế thừa entity. Chuyển đổi bằng extension trong `mappers/` (`toEntity()`).
 - Data source **ném** exception (`ServerException`, `NetworkException`, …); repository **bắt** và trả `Failure`. Repository không để exception nào lọt ra ngoài.
 - Dữ liệu từ ngoài (JSON của API, dữ liệu đã lưu trên máy) phải kiểm tra kiểu tường minh (`is Map`, `is num`) trước khi dùng. Không ép `as` lên dữ liệu chưa kiểm.
+- File lưu trữ: đọc, ghi qua `FileSystem` của `package:file` nhận từ constructor, không gọi `File` của `dart:io` trong data source (test thay bằng `MemoryFileSystem`). Biết file chưa có bằng `exists()`, không bằng kiểu exception: `PathNotFoundException` chỉ có ở `dart:io`, `MemoryFileSystem` ném `FileSystemException`. Nội dung phải là JSON object, từng giá trị phải đúng kiểu; giá trị sai kiểu là "không có" (`null`), không phải lỗi.
 - Mọi thứ thuộc về nhà cung cấp (URL, id của coin, tên khoá lưu trữ) nằm trong data source, không rò lên domain.
 - Dependency ngoài (`http.Client`, timeout, kho lưu trữ) nhận qua constructor.
 
@@ -52,6 +53,7 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 - Cubit chỉ gọi use case. Không gọi repository, data source, `http`, hay kho lưu trữ.
 - State là `sealed class`, bất biến, `Equatable`. Mọi state đều mang đủ dữ liệu để vẽ lại cả màn hình (ví dụ `currency` đang chọn).
 - Sau mỗi `await` trong Cubit: kiểm tra `isClosed` và kết quả có còn ứng với lựa chọn hiện tại không, rồi mới `emit`.
+- Việc phụ không được làm chậm luồng chính (ví dụ lưu loại tiền đã chọn) thì gọi use case bằng `unawaited(...)` và bỏ qua kết quả, không `emit` theo nó. Chỉ làm vậy khi repository bắt hết exception, để future không đợi đó không bao giờ ném.
 - Widget không chứa logic nghiệp vụ. Định dạng hiển thị đặt trong `formatters/` dưới dạng hàm thuần để test được.
 - Tài nguyên có vòng đời (`Timer`, `StreamSubscription`) phải huỷ trong `close()`.
 - Chuỗi trên UI bằng tiếng Anh.
@@ -59,7 +61,7 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 ### DI
 
 - Đăng ký trong `injection_container.dart`, mỗi feature một hàm `_init<Feature>()`, theo thứ tự presentation → domain → data → external.
-- Cubit: `registerFactory`. Use case, repository, data source, client: `registerLazySingleton`.
+- Cubit: `registerFactory`. Use case, repository, data source, client, kho lưu trữ: `registerLazySingleton`. Biên ngoài (`http.Client`, `FileSystem`) bắt buộc lazy: `init()` không được dựng chúng, để test thay bằng bản giả trước lần dùng đầu. Giá trị lấy từ môi trường (`Platform.environment`) chỉ đọc trong `injection_container.dart` rồi truyền qua constructor.
 - `sl()` chỉ được gọi trong `injection_container.dart` và `main.dart`.
 
 ## 3. Xử lý lỗi
@@ -82,6 +84,8 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 - Thêm package phải có mục backlog nêu lý do. Trước khi dùng, tra tài liệu hiện hành của đúng phiên bản.
 - Ưu tiên thư viện đã có trong `pubspec.yaml` và trong SDK.
 - Package mới phải hỗ trợ Windows desktop.
+- Xét cả cây phụ thuộc bắc cầu (`fvm flutter pub deps`), không chỉ gói cài đặt cho Windows. Plugin federated của `flutter/packages` (`shared_preferences`, `path_provider`) nay kéo `jni` qua gói Android, và `jni` là FFI plugin được build cả cho Windows (ARCHITECTURE mục 7).
+- Sau `fvm flutter pub get`, `git status windows/` phải sạch. `windows/flutter/generated_plugins.cmake` đổi thì dừng lại: có code native sắp vào bản phát hành, đó là quyết định kiến trúc, và mọi sửa trong `windows/` phải hỏi người dùng.
 
 ## 6. Không làm quá
 

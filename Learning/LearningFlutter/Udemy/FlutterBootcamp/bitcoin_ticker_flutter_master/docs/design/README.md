@@ -45,3 +45,4 @@ Khi "Ảnh hưởng kiến trúc: có", agent `architect` ghi kết luận soát
 | B17 | [B17-lock-currency-picker.md](B17-lock-currency-picker.md) | đã cài đặt |
 | B18 | [B18-hide-stale-error-single-load.md](B18-hide-stale-error-single-load.md) | đã cài đặt |
 | B19 | [B19-minimum-window-size.md](B19-minimum-window-size.md) | đã cài đặt |
+| B08 | [B08-remember-currency.md](B08-remember-currency.md) | đã cài đặt |

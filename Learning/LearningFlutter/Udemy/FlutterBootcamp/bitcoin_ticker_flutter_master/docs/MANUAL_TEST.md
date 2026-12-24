@@ -81,8 +81,8 @@ Bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, k
 | ST-F4-02 | Thử lại sau lỗi bằng Retry | F4 | Cao | tắt | Áp dụng |
 | ST-F1-03 | Đổi kích thước cửa sổ | F1 | Trung bình | có | Áp dụng |
 | ST-F11-01 | Kích thước cửa sổ tối thiểu | F11 | Trung bình | có | Áp dụng |
+| ST-F6-01 | Nhớ loại tiền đã chọn | F6 | Cao | có | Áp dụng |
 | ST-NF-02 | Đóng app | Phạm vi | Trung bình | có | Áp dụng |
-| ST-F6-01 | Nhớ loại tiền đã chọn | F6 | Cao | có | Chờ B08 |
 | ST-F7-01 | Hiện giá đã lưu khi mở app | F7 | Cao | có | Chờ B09 |
 | ST-F7-02 | Giữ giá đã lưu khi mất mạng | F7 | Cao | tắt | Chờ B09 |
 | ST-F7-03 | Loại tiền chưa từng tải khi mất mạng | F7 | Trung bình | tắt | Chờ B09 |
@@ -121,7 +121,7 @@ Quy tắc giữ danh sách:
 | Mục tiêu | Mở app là thấy giá hiện tại của BTC, ETH, LTC theo USD, và biết app đang tải |
 | Yêu cầu | F1, F3 |
 | Ưu tiên | Cao |
-| Điều kiện trước | Máy có mạng. App chưa chạy |
+| Điều kiện trước | Máy có mạng. App chưa chạy; lần trước đóng app khi đang chọn `USD`, hoặc chưa mở lần nào |
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
@@ -296,6 +296,23 @@ Sau ca này: đợi thanh thông báo lỗi hiện (tối đa 35 giây, lúc đ�
 | 4 | Kéo cạnh trái, rồi cạnh trên của cửa sổ vào trong hết mức | Cửa sổ cũng dừng ở đúng chiều rộng và chiều cao tối thiểu |
 | 5 | Phóng to cửa sổ toàn màn hình | Ba thẻ nằm phía trên; thanh chọn loại tiền nằm sát đáy cửa sổ |
 
+### ST-F6-01 — Nhớ loại tiền đã chọn
+
+| | |
+| --- | --- |
+| Mục tiêu | Mở lại app thì dùng loại tiền của lần trước |
+| Yêu cầu | F6 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang mở, máy có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Chọn `GBP`, đợi giá hiện | Ba thẻ kết thúc bằng `GBP` |
+| 2 | Đóng app, rồi chạy lại `bitcoin_ticker.exe` | Danh sách hiện `GBP` ngay từ đầu, không hiện `USD` lúc nào |
+| 3 | Đợi tải xong | Ba thẻ hiện giá kết thúc bằng `GBP` |
+
+Sau ca này: chọn lại `USD`, để lần mở app sau (kể cả ST-F1-01 của lần chạy kế tiếp) bắt đầu bằng `USD`.
+
 ### ST-NF-02 — Đóng app
 
 | | |
@@ -313,21 +330,6 @@ Sau ca này: đợi thanh thông báo lỗi hiện (tối đa 35 giây, lúc đ�
 ## 7. Các ca chờ tính năng
 
 Đã chốt cùng yêu cầu F6–F8. Chưa chạy cho tới khi trạng thái ở mục 5 thành `Áp dụng`; lúc đó chuyển ca lên mục 6.
-
-### ST-F6-01 — Nhớ loại tiền đã chọn
-
-| | |
-| --- | --- |
-| Mục tiêu | Mở lại app thì dùng loại tiền của lần trước |
-| Yêu cầu | F6 |
-| Ưu tiên | Cao |
-| Điều kiện trước | App đang mở, máy có mạng |
-
-| # | Thao tác | Kết quả mong đợi |
-| --- | --- | --- |
-| 1 | Chọn `GBP`, đợi giá hiện | Ba thẻ kết thúc bằng `GBP` |
-| 2 | Đóng app, rồi chạy lại `bitcoin_ticker.exe` | Danh sách hiện `GBP` ngay từ đầu, không hiện `USD` lúc nào |
-| 3 | Đợi tải xong | Ba thẻ hiện giá kết thúc bằng `GBP` |
 
 ### ST-F7-01 — Hiện giá đã lưu khi mở app
 

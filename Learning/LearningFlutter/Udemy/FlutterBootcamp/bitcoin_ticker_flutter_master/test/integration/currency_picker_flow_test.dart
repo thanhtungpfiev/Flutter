@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:bitcoin_ticker/injection_container.dart';
 import 'package:bitcoin_ticker/main.dart';
+import 'package:file/file.dart' show FileSystem;
+import 'package:file/memory.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -37,6 +39,10 @@ void main() {
     held = [];
     holdNext = {};
     await init();
+    await sl.unregister<FileSystem>();
+    sl.registerLazySingleton<FileSystem>(
+      () => MemoryFileSystem(style: FileSystemStyle.windows),
+    );
     await sl.unregister<http.Client>();
     sl.registerLazySingleton<http.Client>(
       () => MockClient((request) async {
@@ -57,7 +63,7 @@ void main() {
   final progressBar = find.byType(LinearProgressIndicator);
 
   Future<void> openApp(WidgetTester tester) async {
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(await createApp());
     await tester.pumpAndSettle();
   }
 
@@ -139,7 +145,7 @@ void main() {
     ) async {
       holdNext.add('usd');
 
-      await tester.pumpWidget(const MyApp());
+      await tester.pumpWidget(await createApp());
       await tester.pump();
 
       expect(progressBar, findsOneWidget);

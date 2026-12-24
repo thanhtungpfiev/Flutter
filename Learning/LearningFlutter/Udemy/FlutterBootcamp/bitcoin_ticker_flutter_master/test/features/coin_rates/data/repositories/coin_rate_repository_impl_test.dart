@@ -1,5 +1,6 @@
 import 'package:bitcoin_ticker/core/error/exceptions.dart';
 import 'package:bitcoin_ticker/core/error/failures.dart';
+import 'package:bitcoin_ticker/features/coin_rates/data/datasources/coin_rate_local_data_source.dart';
 import 'package:bitcoin_ticker/features/coin_rates/data/datasources/coin_rate_remote_data_source.dart';
 import 'package:bitcoin_ticker/features/coin_rates/data/models/coin_rate_model.dart';
 import 'package:bitcoin_ticker/features/coin_rates/data/repositories/coin_rate_repository_impl.dart';
@@ -11,8 +12,12 @@ import 'package:mocktail/mocktail.dart';
 class MockCoinRateRemoteDataSource extends Mock
     implements CoinRateRemoteDataSource {}
 
+class MockCoinRateLocalDataSource extends Mock
+    implements CoinRateLocalDataSource {}
+
 void main() {
   late MockCoinRateRemoteDataSource remote;
+  late MockCoinRateLocalDataSource local;
   late CoinRateRepositoryImpl repository;
 
   const cryptos = ['BTC', 'ETH'];
@@ -27,7 +32,8 @@ void main() {
 
   setUp(() {
     remote = MockCoinRateRemoteDataSource();
-    repository = CoinRateRepositoryImpl(remote);
+    local = MockCoinRateLocalDataSource();
+    repository = CoinRateRepositoryImpl(remote, local);
   });
 
   test('maps models to entities on success', () async {
@@ -87,5 +93,54 @@ void main() {
         ),
       ),
     );
+  });
+
+  group('selected currency', () {
+    test('returns the saved currency from the local data source', () async {
+      when(() => local.getSelectedCurrency()).thenAnswer((_) async => 'GBP');
+
+      final result = await repository.getSelectedCurrency();
+
+      expect(result, const Right<Failure, String?>('GBP'));
+    });
+
+    test('saves the currency through the local data source', () async {
+      when(() => local.saveSelectedCurrency(any())).thenAnswer((_) async {});
+
+      final result = await repository.saveSelectedCurrency('SEK');
+
+      expect(result, const Right<Failure, Unit>(unit));
+      verify(() => local.saveSelectedCurrency('SEK')).called(1);
+    });
+
+    test('turns CacheException into CacheFailure when reading', () async {
+      when(() => local.getSelectedCurrency()).thenThrow(
+        const CacheException(message: 'Could not read saved settings'),
+      );
+
+      final result = await repository.getSelectedCurrency();
+
+      expect(
+        result,
+        const Left<Failure, String?>(
+          CacheFailure(message: 'Could not read saved settings'),
+        ),
+      );
+    });
+
+    test('turns CacheException into CacheFailure when saving', () async {
+      when(
+        () => local.saveSelectedCurrency(any()),
+      ).thenThrow(const CacheException(message: 'Could not save settings'));
+
+      final result = await repository.saveSelectedCurrency('SEK');
+
+      expect(
+        result,
+        const Left<Failure, Unit>(
+          CacheFailure(message: 'Could not save settings'),
+        ),
+      );
+    });
   });
 }

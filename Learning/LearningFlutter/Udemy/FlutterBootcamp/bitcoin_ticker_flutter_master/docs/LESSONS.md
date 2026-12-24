@@ -28,6 +28,7 @@ Các mục dưới đây được rút từ lịch sử commit và báo cáo aud
 - **`Expanded(ListView)` không đủ để chống tràn** khi cửa sổ thấp hơn phần cố định. Dùng `CustomScrollView` + `SliverFillRemaining(hasScrollBody: false)`. *Nguồn: commit "Make price screen scroll in small windows".*
 - **`pumpAndSettle` hết giờ khi màn hình có `LinearProgressIndicator` chạy vô hạn.** Thanh tiến trình không bao giờ lặng, nên `pumpAndSettle` không dừng. Dùng `pump()` rồi `pump(...)` đủ lâu để menu chạy xong animation, như `price_screen_test.dart` (test "does not open the currency list while loading") và `currency_picker_flow_test.dart`. *Nguồn: review B17.*
 - **`package:flutter/material.dart` đã bị deprecated từ Flutter 3.47.** Dùng `package:material_ui/material_ui.dart`. Sau khi chạy `dart fix`, import mới nằm sai thứ tự và `directives_ordering` sẽ báo. *Nguồn: mục B03, B04.*
+- **Thêm plugin phải xét cả cây phụ thuộc bắc cầu, không chỉ gói cài đặt cho Windows.** FFI plugin bắc cầu vẫn được build vào bản Windows: `shared_preferences` 2.5.6 kéo `jni` qua `shared_preferences_android` ≥ 2.5.0, và bản Release có thêm `dartjni.dll` chỉ khi máy build có JDK, nên zip phát hành phụ thuộc máy build. Sau `pub get`, kiểm `git status windows/` (CONVENTIONS mục 5). *Nguồn: mục B08.*
 
 ## Công cụ
 

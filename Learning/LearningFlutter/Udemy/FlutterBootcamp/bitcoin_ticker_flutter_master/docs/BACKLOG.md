@@ -112,7 +112,7 @@ F9–F11, rút từ góp ý khi chạy smoke test 1.0.0. Làm sau giai đoạn 1
 
 Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản thiết kế trong [design/](design/README.md) trước khi cài đặt, và chuyển các ca kiểm thử thủ công của nó sang trạng thái `Áp dụng` trong [MANUAL_TEST.md](MANUAL_TEST.md) khi xong.
 
-- [ ] **B08 — F6: Nhớ loại tiền đã chọn** · thiết kế + cài đặt · cần architect (lần đầu có lưu trữ cục bộ)
+- [x] **B08 — F6: Nhớ loại tiền đã chọn** · thiết kế + cài đặt · cần architect (lần đầu có lưu trữ cục bộ)
   - Xong khi:
     - ARCHITECTURE.md có dòng quyết định về lưu trữ cục bộ (cách lưu, lý do, phương án đã loại) do `architect` ghi.
     - Mọi tiêu chí của F6 có test xanh, kể cả giá trị đã lưu không hợp lệ và lưu thất bại.

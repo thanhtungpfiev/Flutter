@@ -27,3 +27,9 @@ final class NetworkFailure extends Failure {
 
   NetworkFailure.fromException(NetworkException e) : this(e.message);
 }
+
+final class CacheFailure extends Failure {
+  const CacheFailure({required super.message});
+
+  CacheFailure.fromException(CacheException e) : this(message: e.message);
+}

@@ -7,4 +7,9 @@ abstract interface class CoinRateRepository {
     required List<String> cryptos,
     required String currency,
   });
+
+  /// The currency picked last time; `null` when nothing usable is saved.
+  ResultFuture<String?> getSelectedCurrency();
+
+  ResultVoid saveSelectedCurrency(String currency);
 }
