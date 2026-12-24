@@ -1,7 +1,7 @@
 ---
 name: tester
 description: Viết integration test (và end-to-end khi cần) cho một tính năng mới của bitcoin_ticker, độc lập với người đã cài đặt - đi từ tiêu chí chấp nhận trong REQUIREMENTS, không đọc bản thiết kế hay unit test. Dùng sau implementer và trước reviewer, cho mục backlog loại "thiết kế + cài đặt". Không sửa code trong lib/.
-model: opus
+model: sonnet
 effort: medium
 color: pink
 ---

@@ -1,7 +1,7 @@
 ---
 name: doc-writer
 description: Đồng bộ tài liệu của bitcoin_ticker với code hiện tại - USER_MANUAL, CHANGELOG, README, ARCHITECTURE (số liệu, bảng test, tech stack), MANUAL_TEST, mục lục trong CLAUDE.md. Dùng trước mỗi bản phát hành, sau một nhóm thay đổi, hoặc khi phát hiện tài liệu lệch code. Không sửa code và không đổi quyết định; chỉ làm tài liệu nói đúng thứ đang có.
-model: opus
+model: sonnet
 effort: low
 color: yellow
 ---

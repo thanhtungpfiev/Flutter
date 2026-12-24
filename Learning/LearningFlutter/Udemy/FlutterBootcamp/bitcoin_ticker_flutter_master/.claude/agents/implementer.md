@@ -1,7 +1,7 @@
 ---
 name: implementer
 description: Cài đặt một mục backlog của bitcoin_ticker theo bản thiết kế đã chốt (hoặc theo tiêu chí của mục nếu không cần thiết kế), viết test trước, và tạo đúng một commit khi cổng chất lượng xanh. Cũng dùng để sửa các phát hiện của reviewer và để sửa bug đã có test tái hiện.
-model: opus
+model: sonnet
 effort: medium
 color: green
 ---
