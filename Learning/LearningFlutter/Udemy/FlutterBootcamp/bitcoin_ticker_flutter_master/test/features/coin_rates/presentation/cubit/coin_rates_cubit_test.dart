@@ -342,6 +342,61 @@ void main() {
     );
 
     blocTest<CoinRatesCubit, CoinRatesState>(
+      'does not show late saved prices under another currency',
+      build: buildCubit,
+      act: (cubit) async {
+        final eur = cubit.fetchRates('EUR');
+        load.complete(Right(eurRates));
+        await eur;
+        final eurRead = read;
+        load = Completer();
+        read = Completer();
+        final jpy = cubit.fetchRates('JPY');
+        eurRead.complete(Right(savedEur));
+        await pumpEventQueue();
+        load.complete(Right(jpyRates));
+        await jpy;
+      },
+      expect: () => [
+        const CoinRatesLoading('EUR'),
+        CoinRatesLoaded('EUR', eurRates),
+        const CoinRatesLoading('JPY'),
+        CoinRatesLoaded('JPY', jpyRates),
+      ],
+    );
+
+    blocTest<CoinRatesCubit, CoinRatesState>(
+      'does not emit saved prices read after the cubit is closed',
+      build: buildCubit,
+      act: (cubit) async {
+        final fetch = cubit.fetchRates('EUR');
+        await cubit.close();
+        read.complete(Right(savedEur));
+        await pumpEventQueue();
+        load.complete(Right(eurRates));
+        await fetch;
+      },
+      expect: () => [const CoinRatesLoading('EUR')],
+      errors: () => isEmpty,
+    );
+
+    blocTest<CoinRatesCubit, CoinRatesState>(
+      'does not report a failure when closed while waiting for the saved '
+      'prices',
+      build: buildCubit,
+      act: (cubit) async {
+        final fetch = cubit.fetchRates('EUR');
+        load.complete(const Left(NetworkFailure()));
+        await pumpEventQueue();
+        await cubit.close();
+        read.complete(Right(savedEur));
+        await fetch;
+      },
+      expect: () => [const CoinRatesLoading('EUR')],
+      errors: () => isEmpty,
+    );
+
+    blocTest<CoinRatesCubit, CoinRatesState>(
       'shows new prices while reading saved ones has not finished',
       build: buildCubit,
       // Not awaited: waiting for the read would leave only Loading.

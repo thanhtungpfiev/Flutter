@@ -15,7 +15,7 @@ App một màn hình hiển thị giá của **BTC, ETH, LTC** theo một loại
 | State management | Một `Cubit`, state sealed |
 | Kết quả có lỗi | `Either<Failure, T>` |
 | DI | Service locator `sl`, composition root ở `injection_container.dart` |
-| Test | 181 test trong cổng `tool/check.sh` (133 unit + widget cho data, domain, cubit, page, widget, formatter; 48 integration); 1 test end-to-end ngoài cổng (`integration_test/`) |
+| Test | 227 test trong cổng `tool/check.sh` (137 unit + widget cho data, domain, cubit, page, widget, formatter; 90 integration); 1 test end-to-end ngoài cổng (`integration_test/`) |
 
 ### Tech stack
 
@@ -198,7 +198,7 @@ sequenceDiagram
   M->>G: call(NoParams)
   G->>R: getSelectedCurrency()
   R->>L: getSelectedCurrency()
-  L->>S: exists(), readAsString() của local_store.json
+  L->>S: exists(), readAsBytes() của local_store.json
   S-->>L: {"selected_currency": "GBP"}
   L-->>R: "GBP" (chưa có file, hoặc không phải chuỗi: null)
   R-->>G: Right("GBP") (CacheException: Left(CacheFailure))
@@ -333,14 +333,14 @@ Test dựng app bằng `init()` phải thay **cả hai** biên ngoài, `http.Cli
 | Data source | `coin_rate_remote_data_source_test.dart` | `cryptoList` khớp `coinGeckoIds`, một request cho mọi coin + đúng thứ tự, coin không hỗ trợ, 429, non-200, 6 kiểu response 200 không dùng được, lỗi không lường trước, lỗi mạng (`ClientException`, `SocketException` trần), timeout |
 | Data source (local) | `coin_rate_local_data_source_test.dart` | `MemoryFileSystem(style: FileSystemStyle.windows)`: lưu rồi đọc lại; chưa lưu thì `null`; giá trị không phải chuỗi thì `null`; đọc lỗi (không phải JSON, JSON không phải object, thiếu `LOCALAPPDATA`) và ghi lỗi (thư mục `bitcoin_ticker` là một file, thiếu `LOCALAPPDATA`) ném `CacheException` kèm message; lưu đè được file hỏng. Một bài trên đĩa thật trong thư mục tạm, viết bằng `test()`. Giá đã lưu (F7): đọc lại đúng giá và giờ; loại tiền chưa lưu, `rates` không phải object thì `null`; đọc lỗi ném `CacheException`; lỗi IO khi đọc file cũ thì lưu lỗi và file giữ nguyên; nội dung không phải UTF-8 và `rates` hỏng được ghi đè, giữ khoá khác; hàng đợi: hai lần lưu chồng nhau giữ đủ cả hai (cả trên đĩa thật), đọc giữa lần lưu thấy giá mới, lưu lại được sau lần lỗi |
 | Model | `coin_rate_model_test.dart` | `fromJson` (cả số nguyên), `toJson` |
-| Model | `coin_rates_snapshot_model_test.dart` | `tryFromJson` trả `null` khi thiếu coin, giá là chuỗi, giờ thiếu hoặc không đọc được, không phải object; giờ đọc ra là UTC; `toJson` ghi UTC, khoá theo ticker |
+| Model | `coin_rates_snapshot_model_test.dart` | `tryFromJson` trả `null` khi thiếu coin, giá là chuỗi, giờ thiếu hoặc không đọc được, không phải object; giờ đọc ra là UTC, kể cả chuỗi không có múi giờ; `toJson` ghi UTC, khoá theo ticker |
 | Mapper | `coin_rate_mapper_test.dart` | `toEntity()` giữ nguyên `crypto`, `currency`, `rate`; cả với snapshot |
 | Repository | `coin_rate_repository_impl_test.dart` | map entity, `NetworkException` → `NetworkFailure`, `ServerException` → `ServerFailure`; đọc, lưu loại tiền qua local data source, `CacheException` → `CacheFailure` khi đọc và khi lưu; giá tải xong được lưu với giờ UTC từ `Clock`, trả ngay khi việc lưu chưa xong hoặc bị lỗi, không lưu khi tải lỗi; đọc giá đã lưu ra entity, `null`, hoặc `CacheFailure` |
 | Use case | `get_coin_rates_test.dart` | chuyển tiếp sang repository |
 | Use case | `get_saved_coin_rates_test.dart` | chuyển tiếp sang repository |
 | Use case | `get_selected_currency_test.dart` | mã đã lưu nằm trong `currenciesList` thì dùng mã đó; chưa lưu, mã lạ (`XYZ`), chữ thường (`gbp`), đọc lỗi thì `defaultCurrency` |
 | Use case | `save_selected_currency_test.dart` | chuyển loại tiền sang repository |
-| Cubit | `coin_rates_cubit_test.dart` | state ban đầu, loading → loaded / error, bỏ qua lời gọi khi đang tải (use case một lần), tải lại được sau lỗi, không `emit` khi response về sau lúc Cubit đã đóng; F6: lưu khi bắt đầu tải một loại tiền khác, không lưu khi tải lại cùng loại tiền, giá vẫn hiện khi lưu trả `Left` hoặc chưa bao giờ xong; F7: hiện giá đã lưu trong lúc tải rồi thay bằng giá mới, giữ khi lỗi, đợi việc đọc rồi mới báo lỗi, `?` khi không có hoặc đọc lỗi, giá đã lưu về muộn không đè giá mới, không đợi việc đọc khi có giá mới, không mang giá sang loại tiền khác, `hasFreshPrices` chỉ sau một lần tải thành công |
+| Cubit | `coin_rates_cubit_test.dart` | state ban đầu, loading → loaded / error, bỏ qua lời gọi khi đang tải (use case một lần), tải lại được sau lỗi, không `emit` khi response về sau lúc Cubit đã đóng; F6: lưu khi bắt đầu tải một loại tiền khác, không lưu khi tải lại cùng loại tiền, giá vẫn hiện khi lưu trả `Left` hoặc chưa bao giờ xong; F7: hiện giá đã lưu trong lúc tải rồi thay bằng giá mới, giữ khi lỗi, đợi việc đọc rồi mới báo lỗi, `?` khi không có hoặc đọc lỗi, giá đã lưu về muộn không đè giá mới và không hiện dưới loại tiền khác, không `emit` khi Cubit đóng trong lúc còn đợi việc đọc, không đợi việc đọc khi có giá mới, không mang giá sang loại tiền khác, `hasFreshPrices` chỉ sau một lần tải thành công |
 | Formatter | `price_formatter_test.dart` | thập phân, phân cách hàng nghìn, JPY không thập phân, currency trùng ký hiệu vẫn phân biệt được |
 | Formatter | `saved_time_formatter_test.dart` | `Prices from 24 Dec, 14:05` theo giờ của máy, 24 giờ; ngày không đệm số 0 |
 | Page | `price_screen_test.dart` | giá đã format, `?` khi chưa có giá, thanh tiến trình khi loading, nút Refresh (tắt khi loading), dropdown tắt khi loading (xám, vẫn hiện loại tiền đang tải, không mở được), bật lại sau Loaded / Error, Retry trên SnackBar lỗi, SnackBar lỗi ẩn khi bắt đầu tải bằng Refresh / Retry / đổi loại tiền (không tự ẩn theo thời gian), không tràn ở 500×400 / 300×300 / 300×200, dropdown sát đáy ở 1280×720; ở đúng cỡ tối thiểu đọc từ runner, font Segoe UI: không cuộn, chuỗi giá dài nhất trên một dòng, dropdown chọn được; F7: giá và nhãn khi đang tải và khi lỗi, giá không nhãn khi `Loaded` hoặc đang tải lại giá vừa tải, `?` và không nhãn khi chưa có giá; ở cỡ tối thiểu với hai font thật, tên app, nhãn dài nhất và nút Refresh nằm cạnh nhau không bị cắt. Cubit được mock bằng `MockCubit` |

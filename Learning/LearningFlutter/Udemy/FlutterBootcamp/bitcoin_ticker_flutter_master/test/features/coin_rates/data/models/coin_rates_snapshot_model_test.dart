@@ -55,6 +55,15 @@ void main() {
     expect(parsed?.loadedAt, DateTime.utc(2026, 12, 24, 7, 5));
   });
 
+  test('reads a time without a zone as UTC', () {
+    final parsed = parse({
+      'loaded_at': '2026-12-24T07:05:00.000',
+      'prices': prices,
+    });
+
+    expect(parsed?.loadedAt.isUtc, isTrue);
+  });
+
   test('toJson writes the time in UTC and the price of each ticker', () {
     expect(model.toJson(), {
       'loaded_at': time,

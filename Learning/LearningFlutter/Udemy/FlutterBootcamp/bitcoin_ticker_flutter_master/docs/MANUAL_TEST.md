@@ -137,14 +137,14 @@ Quy tắc giữ danh sách:
 | Mục tiêu | Mở app là thấy ngay giá lần trước, có ghi rõ thời điểm, rồi được thay bằng giá mới |
 | Yêu cầu | F7 |
 | Ưu tiên | Cao |
-| Điều kiện trước | Đã từng tải giá `USD` thành công ở lần chạy trước, và lần đó đóng app khi đang chọn `USD`. App đang đóng (đang mở thì đóng). Máy có mạng. Ghi lại giờ hiện tại |
+| Điều kiện trước | Đã từng tải giá `USD` thành công ở lần chạy trước, và lần đó đóng app khi đang chọn `USD`. Máy có mạng. App đang mở, đang chọn `USD`: bấm Refresh, đợi tải xong, ghi lại ngày và giờ, rồi đóng app |
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Chạy app và nhìn ngay vào ba thẻ | Ba thẻ hiện giá (không phải `?`) kèm nhãn cạnh nút Refresh, dạng `Prices from 24 Dec, 14:05`, đúng ngày và giờ của lần tải trước. Thanh tiến trình đang chạy |
+| 1 | Chạy app và nhìn ngay vào ba thẻ | Ba thẻ hiện giá (không phải `?`) kèm nhãn cạnh nút Refresh, dạng `Prices from 24 Dec, 14:05`, đúng ngày và giờ đã ghi (lệch tối đa một phút). Thanh tiến trình đang chạy |
 | 2 | Đợi tải xong | Nhãn `Prices from …` biến mất. Giá có thể đã đổi |
 
-Nếu tải xong trước khi kịp nhìn ở thao tác 1: đóng app rồi làm lại. Thử ba lần vẫn không kịp thì ghi `Không chạy được` kèm lý do.
+Nếu tải xong trước khi kịp nhìn ở thao tác 1: ghi lại ngày và giờ mới (lúc tải vừa xong), đóng app rồi làm lại. Thử ba lần vẫn không kịp thì ghi `Không chạy được` kèm lý do.
 
 ### ST-F1-02 — Định dạng giá theo loại tiền
 
@@ -226,7 +226,7 @@ Nếu tải xong trước khi kịp bấm ở thao tác 2: làm lại từ thao 
 | 4 | Đọc kỹ thanh thông báo | Không có con số mã lỗi; không có các chữ `Exception`, `Error:`, `null`, `type`; không có địa chỉ web |
 | 5 | Nhìn ba thẻ, nút Refresh và danh sách loại tiền | Ba thẻ giữ nguyên giá `USD`; nhãn `Prices from <ngày>, <giờ>` hiện cạnh nút Refresh. Danh sách vẫn hiện `USD` |
 
-Sau ca này: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F9-02`); khi chạy riêng (sanity) thì bật mạng lại.
+Sau ca này: khi chạy smoke thì ghi lại ngày và giờ trên nhãn ở thao tác 5 (`ST-F7-02` đối chiếu với nó) và giữ mạng tắt cho ca kế tiếp (`ST-F9-02`); khi chạy riêng (sanity) thì bật mạng lại.
 
 ### ST-F9-02 — Dropdown mở lại sau khi tải lỗi
 
@@ -253,11 +253,11 @@ Phần "không có request thứ hai" của F10 không nhìn thấy được tr�
 | Mục tiêu | Mất mạng vẫn xem được giá lần trước và biết nó cũ |
 | Yêu cầu | F7 |
 | Ưu tiên | Cao |
-| Điều kiện trước | Đã từng tải giá `USD` thành công, và lần cuối đang chọn `USD`. App đang đóng (đang mở thì đóng). Máy **không** có mạng |
+| Điều kiện trước | Đã từng tải giá `USD` thành công, và lần cuối đang chọn `USD`. App đang đóng (đang mở thì đóng). Máy **không** có mạng. Biết ngày và giờ của lần tải `USD` thành công gần nhất: khi chạy smoke là giờ trên nhãn ở `ST-F5-01` thao tác 5; khi chạy riêng (sanity) thì trước khi ngắt mạng bấm Refresh ở `USD`, đợi tải xong rồi ghi lại |
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Chạy app | Ba thẻ hiện giá lần trước kèm nhãn `Prices from <ngày>, <giờ>` của lần tải đó |
+| 1 | Chạy app | Ba thẻ hiện giá lần trước kèm nhãn `Prices from <ngày>, <giờ>`, đúng ngày và giờ của lần tải `USD` thành công gần nhất (lệch tối đa một phút) |
 | 2 | Đợi tối đa 35 giây | Có thanh thông báo lỗi mạng. Ba thẻ **vẫn** hiện giá và nhãn; không thẻ nào đổi thành `?` |
 
 Sau ca này: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F10-01`); khi chạy riêng (sanity) thì bật mạng lại.
@@ -287,7 +287,7 @@ Sau ca này: đợi thanh thông báo lỗi hiện (tối đa 35 giây, lúc đ�
 | Mục tiêu | Không có giá đã lưu thì app nói thật là chưa có, không hiện giá của loại tiền khác |
 | Yêu cầu | F7 |
 | Ưu tiên | Trung bình |
-| Điều kiện trước | App đang mở. Máy **không** có mạng. Chọn sẵn một loại tiền chưa từng chọn trên máy này (ví dụ `ILS`) |
+| Điều kiện trước | App đang mở. Máy **không** có mạng. Đã nghĩ sẵn một loại tiền chưa từng tải được giá trên máy này (ví dụ `ILS`), chưa chọn nó trong app |
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
