@@ -4,7 +4,9 @@ import 'package:bitcoin_ticker/core/error/failures.dart';
 import 'package:bitcoin_ticker/core/utils/typedefs.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/entities/coin_rate.dart';
+import 'package:bitcoin_ticker/features/coin_rates/domain/entities/coin_rates_snapshot.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/usecases/get_coin_rates.dart';
+import 'package:bitcoin_ticker/features/coin_rates/domain/usecases/get_saved_coin_rates.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/usecases/save_selected_currency.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/cubit/coin_rates_cubit.dart';
 import 'package:bloc_test/bloc_test.dart';
@@ -14,14 +16,24 @@ import 'package:mocktail/mocktail.dart';
 
 class MockGetCoinRates extends Mock implements GetCoinRates {}
 
+class MockGetSavedCoinRates extends Mock implements GetSavedCoinRates {}
+
 class MockSaveSelectedCurrency extends Mock implements SaveSelectedCurrency {}
 
 void main() {
   late MockGetCoinRates getCoinRates;
+  late MockGetSavedCoinRates getSavedCoinRates;
   late MockSaveSelectedCurrency saveSelectedCurrency;
 
-  const eurRates = [CoinRate(crypto: 'BTC', currency: 'EUR', rate: 40000)];
-  const jpyRates = [CoinRate(crypto: 'BTC', currency: 'JPY', rate: 7000000)];
+  CoinRatesSnapshot snapshotOf(String currency, double rate, int day) =>
+      CoinRatesSnapshot(
+        rates: [CoinRate(crypto: 'BTC', currency: currency, rate: rate)],
+        loadedAt: DateTime.utc(2026, 12, day, 7, 5),
+      );
+  final eurRates = snapshotOf('EUR', 40000, 24);
+  final jpyRates = snapshotOf('JPY', 7000000, 24);
+  final savedEur = snapshotOf('EUR', 39000, 23);
+  const eurParams = GetCoinRatesParams(cryptos: cryptoList, currency: 'EUR');
 
   setUpAll(
     () => registerFallbackValue(
@@ -31,7 +43,11 @@ void main() {
 
   setUp(() {
     getCoinRates = MockGetCoinRates();
+    getSavedCoinRates = MockGetSavedCoinRates();
     saveSelectedCurrency = MockSaveSelectedCurrency();
+    when(
+      () => getSavedCoinRates(any()),
+    ).thenAnswer((_) async => const Right(null));
     when(
       () => saveSelectedCurrency(any()),
     ).thenAnswer((_) async => const Right(unit));
@@ -39,6 +55,7 @@ void main() {
 
   CoinRatesCubit buildCubit() => CoinRatesCubit(
     getCoinRates: getCoinRates,
+    getSavedCoinRates: getSavedCoinRates,
     saveSelectedCurrency: saveSelectedCurrency,
   );
 
@@ -51,10 +68,10 @@ void main() {
     build: buildCubit,
     setUp: () => when(
       () => getCoinRates(any()),
-    ).thenAnswer((_) async => const Right(eurRates)),
+    ).thenAnswer((_) async => Right(eurRates)),
     act: (cubit) => cubit.fetchRates('EUR'),
-    expect: () => const [
-      CoinRatesLoading('EUR'),
+    expect: () => [
+      const CoinRatesLoading('EUR'),
       CoinRatesLoaded('EUR', eurRates),
     ],
     verify: (_) => verify(
@@ -73,32 +90,32 @@ void main() {
       ),
     ),
     act: (cubit) => cubit.fetchRates('EUR'),
-    expect: () => const [
-      CoinRatesLoading('EUR'),
-      CoinRatesError('EUR', 'Too many requests'),
+    expect: () => [
+      const CoinRatesLoading('EUR'),
+      const CoinRatesError('EUR', 'Too many requests'),
     ],
   );
 
-  final slowEur = Completer<Either<Failure, List<CoinRate>>>();
+  final slowEur = Completer<Either<Failure, CoinRatesSnapshot>>();
   blocTest<CoinRatesCubit, CoinRatesState>(
     'does not call the use case again while a request is running',
     build: buildCubit,
     setUp: () => when(() => getCoinRates(any())).thenAnswer((invocation) {
       final params = invocation.positionalArguments.first as GetCoinRatesParams;
-      final ResultFuture<List<CoinRate>> result = params.currency == 'EUR'
+      final ResultFuture<CoinRatesSnapshot> result = params.currency == 'EUR'
           ? slowEur.future
-          : Future.value(const Right(jpyRates));
+          : Future.value(Right(jpyRates));
       return result;
     }),
     act: (cubit) async {
       final eur = cubit.fetchRates('EUR');
       final jpy = cubit.fetchRates('JPY');
       final eurAgain = cubit.fetchRates('EUR');
-      slowEur.complete(const Right(eurRates));
+      slowEur.complete(Right(eurRates));
       await Future.wait([eur, jpy, eurAgain]);
     },
-    expect: () => const [
-      CoinRatesLoading('EUR'),
+    expect: () => [
+      const CoinRatesLoading('EUR'),
       CoinRatesLoaded('EUR', eurRates),
     ],
     verify: (_) {
@@ -109,7 +126,7 @@ void main() {
     },
   );
 
-  final slowAfterClose = Completer<Either<Failure, List<CoinRate>>>();
+  final slowAfterClose = Completer<Either<Failure, CoinRatesSnapshot>>();
   blocTest<CoinRatesCubit, CoinRatesState>(
     'does not emit when the request answers after the cubit is closed',
     build: buildCubit,
@@ -119,10 +136,10 @@ void main() {
     act: (cubit) async {
       final eur = cubit.fetchRates('EUR');
       await cubit.close();
-      slowAfterClose.complete(const Right(eurRates));
+      slowAfterClose.complete(Right(eurRates));
       await eur;
     },
-    expect: () => const [CoinRatesLoading('EUR')],
+    expect: () => [CoinRatesLoading('EUR')],
     errors: () => isEmpty,
   );
 
@@ -133,16 +150,16 @@ void main() {
     setUp: () => when(() => getCoinRates(any())).thenAnswer(
       (_) async => calls++ == 0
           ? const Left(ServerFailure(message: 'Too many requests'))
-          : const Right(eurRates),
+          : Right(eurRates),
     ),
     act: (cubit) async {
       await cubit.fetchRates('EUR');
       await cubit.fetchRates('EUR');
     },
-    expect: () => const [
-      CoinRatesLoading('EUR'),
-      CoinRatesError('EUR', 'Too many requests'),
-      CoinRatesLoading('EUR'),
+    expect: () => [
+      const CoinRatesLoading('EUR'),
+      const CoinRatesError('EUR', 'Too many requests'),
+      const CoinRatesLoading('EUR'),
       CoinRatesLoaded('EUR', eurRates),
     ],
     verify: (_) => verify(() => getCoinRates(any())).called(2),
@@ -151,7 +168,7 @@ void main() {
   group('F6 remembers the selected currency', () {
     void answerEur() => when(
       () => getCoinRates(any()),
-    ).thenAnswer((_) async => const Right(eurRates));
+    ).thenAnswer((_) async => Right(eurRates));
 
     blocTest<CoinRatesCubit, CoinRatesState>(
       'saves the currency when a load of another currency starts',
@@ -164,11 +181,11 @@ void main() {
     blocTest<CoinRatesCubit, CoinRatesState>(
       'does not save when the same currency is loaded again',
       build: buildCubit,
-      seed: () => const CoinRatesLoaded('EUR', eurRates),
+      seed: () => CoinRatesLoaded('EUR', eurRates),
       setUp: answerEur,
       act: (cubit) => cubit.fetchRates('EUR'),
-      expect: () => const [
-        CoinRatesLoading('EUR'),
+      expect: () => [
+        CoinRatesLoading('EUR', snapshot: eurRates, hasFreshPrices: true),
         CoinRatesLoaded('EUR', eurRates),
       ],
       verify: (_) => verifyNever(() => saveSelectedCurrency(any())),
@@ -185,8 +202,8 @@ void main() {
         );
       },
       act: (cubit) => cubit.fetchRates('EUR'),
-      expect: () => const [
-        CoinRatesLoading('EUR'),
+      expect: () => [
+        const CoinRatesLoading('EUR'),
         CoinRatesLoaded('EUR', eurRates),
       ],
     );
@@ -203,8 +220,209 @@ void main() {
       // Not awaited: if the cubit waited for the save, this load would never
       // end and only Loading would be emitted.
       act: (cubit) => unawaited(cubit.fetchRates('EUR')),
-      expect: () => const [
-        CoinRatesLoading('EUR'),
+      expect: () => [
+        const CoinRatesLoading('EUR'),
+        CoinRatesLoaded('EUR', eurRates),
+      ],
+    );
+  });
+
+  group('F7 saved prices', () {
+    const message = 'No internet connection';
+    final loadingSaved = CoinRatesLoading('EUR', snapshot: savedEur);
+    late Completer<Either<Failure, CoinRatesSnapshot>> load;
+    late Completer<Either<Failure, CoinRatesSnapshot?>> read;
+
+    setUp(() {
+      load = Completer();
+      read = Completer();
+      when(() => getCoinRates(any())).thenAnswer((_) => load.future);
+      when(() => getSavedCoinRates(any())).thenAnswer((_) => read.future);
+    });
+
+    blocTest<CoinRatesCubit, CoinRatesState>(
+      'shows saved prices while loading, then the new ones',
+      build: buildCubit,
+      act: (cubit) async {
+        final fetch = cubit.fetchRates('EUR');
+        read.complete(Right(savedEur));
+        await pumpEventQueue();
+        load.complete(Right(eurRates));
+        await fetch;
+      },
+      expect: () => [
+        const CoinRatesLoading('EUR'),
+        loadingSaved,
+        CoinRatesLoaded('EUR', eurRates),
+      ],
+      verify: (_) => verify(() => getSavedCoinRates(eurParams)).called(1),
+    );
+
+    blocTest<CoinRatesCubit, CoinRatesState>(
+      'keeps saved prices when loading fails',
+      build: buildCubit,
+      act: (cubit) async {
+        final fetch = cubit.fetchRates('EUR');
+        read.complete(Right(savedEur));
+        await pumpEventQueue();
+        load.complete(const Left(NetworkFailure()));
+        await fetch;
+      },
+      expect: () => [
+        const CoinRatesLoading('EUR'),
+        loadingSaved,
+        CoinRatesError('EUR', message, snapshot: savedEur),
+      ],
+    );
+
+    blocTest<CoinRatesCubit, CoinRatesState>(
+      'waits for the saved prices before reporting a failure',
+      build: buildCubit,
+      act: (cubit) async {
+        final fetch = cubit.fetchRates('EUR');
+        load.complete(const Left(NetworkFailure()));
+        await pumpEventQueue();
+        expect(cubit.state, const CoinRatesLoading('EUR'));
+        read.complete(Right(savedEur));
+        await fetch;
+      },
+      expect: () => [
+        const CoinRatesLoading('EUR'),
+        loadingSaved,
+        CoinRatesError('EUR', message, snapshot: savedEur),
+      ],
+    );
+
+    for (final (name, saved) in <(String, Either<Failure, CoinRatesSnapshot?>)>[
+      (
+        'shows no prices when loading fails and nothing is saved',
+        const Right(null),
+      ),
+      (
+        'treats unreadable saved prices as none',
+        const Left(CacheFailure(message: 'Could not read saved settings')),
+      ),
+    ]) {
+      blocTest<CoinRatesCubit, CoinRatesState>(
+        name,
+        build: buildCubit,
+        act: (cubit) async {
+          final fetch = cubit.fetchRates('EUR');
+          read.complete(saved);
+          load.complete(const Left(NetworkFailure()));
+          await fetch;
+        },
+        expect: () => [
+          const CoinRatesLoading('EUR'),
+          const CoinRatesError('EUR', message),
+        ],
+      );
+    }
+
+    blocTest<CoinRatesCubit, CoinRatesState>(
+      'does not let late saved prices replace newer ones',
+      build: buildCubit,
+      act: (cubit) async {
+        final first = cubit.fetchRates('EUR');
+        load.complete(Right(eurRates));
+        await first;
+        load = Completer();
+        final refresh = cubit.fetchRates('EUR');
+        read.complete(Right(savedEur));
+        await pumpEventQueue();
+        load.complete(Right(eurRates));
+        await refresh;
+      },
+      expect: () => [
+        const CoinRatesLoading('EUR'),
+        CoinRatesLoaded('EUR', eurRates),
+        CoinRatesLoading('EUR', snapshot: eurRates, hasFreshPrices: true),
+        CoinRatesLoaded('EUR', eurRates),
+      ],
+    );
+
+    blocTest<CoinRatesCubit, CoinRatesState>(
+      'shows new prices while reading saved ones has not finished',
+      build: buildCubit,
+      // Not awaited: waiting for the read would leave only Loading.
+      act: (cubit) {
+        unawaited(cubit.fetchRates('EUR'));
+        load.complete(Right(eurRates));
+      },
+      expect: () => [
+        const CoinRatesLoading('EUR'),
+        CoinRatesLoaded('EUR', eurRates),
+      ],
+    );
+
+    blocTest<CoinRatesCubit, CoinRatesState>(
+      'does not carry prices over to another currency',
+      build: buildCubit,
+      seed: () => CoinRatesLoaded('EUR', eurRates),
+      act: (cubit) async {
+        final fetch = cubit.fetchRates('JPY');
+        read.complete(const Right(null));
+        load.complete(const Left(NetworkFailure()));
+        await fetch;
+      },
+      expect: () => [
+        const CoinRatesLoading('JPY'),
+        const CoinRatesError('JPY', message),
+      ],
+    );
+
+    blocTest<CoinRatesCubit, CoinRatesState>(
+      'keeps the prices on screen as fresh when reloading after a '
+      'successful load',
+      build: buildCubit,
+      seed: () => CoinRatesLoaded('EUR', eurRates),
+      act: (cubit) async {
+        final fetch = cubit.fetchRates('EUR');
+        load.complete(const Left(NetworkFailure()));
+        await fetch;
+      },
+      expect: () => [
+        CoinRatesLoading('EUR', snapshot: eurRates, hasFreshPrices: true),
+        CoinRatesError('EUR', message, snapshot: eurRates),
+      ],
+      verify: (_) => verifyNever(() => getSavedCoinRates(any())),
+    );
+
+    blocTest<CoinRatesCubit, CoinRatesState>(
+      'does not mark prices as fresh when reloading after a failure',
+      build: buildCubit,
+      seed: () => CoinRatesError('EUR', message, snapshot: eurRates),
+      act: (cubit) async {
+        final fetch = cubit.fetchRates('EUR');
+        load.complete(Right(eurRates));
+        await fetch;
+      },
+      expect: () => [
+        CoinRatesLoading('EUR', snapshot: eurRates),
+        CoinRatesLoaded('EUR', eurRates),
+      ],
+    );
+
+    blocTest<CoinRatesCubit, CoinRatesState>(
+      'does not mark saved prices as fresh',
+      build: buildCubit,
+      // Saved prices on screen, the load fails, then Retry.
+      act: (cubit) async {
+        final first = cubit.fetchRates('EUR');
+        read.complete(Right(savedEur));
+        await pumpEventQueue();
+        load.complete(const Left(NetworkFailure()));
+        await first;
+        load = Completer();
+        final retry = cubit.fetchRates('EUR');
+        load.complete(Right(eurRates));
+        await retry;
+      },
+      expect: () => [
+        const CoinRatesLoading('EUR'),
+        loadingSaved,
+        CoinRatesError('EUR', message, snapshot: savedEur),
+        loadingSaved,
         CoinRatesLoaded('EUR', eurRates),
       ],
     );

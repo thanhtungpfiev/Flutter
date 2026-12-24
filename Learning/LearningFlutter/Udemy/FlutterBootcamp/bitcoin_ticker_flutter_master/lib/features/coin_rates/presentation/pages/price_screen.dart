@@ -1,6 +1,7 @@
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/cubit/coin_rates_cubit.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/formatters/price_formatter.dart';
+import 'package:bitcoin_ticker/features/coin_rates/presentation/formatters/saved_time_formatter.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,10 +34,24 @@ class PriceScreen extends StatelessWidget {
       },
       builder: (context, state) {
         final isLoading = state is CoinRatesLoading;
+        final snapshot = state.snapshot;
+        // F7: prices a load has just brought need no time; older ones do.
+        final showsTime = switch (state) {
+          CoinRatesLoaded() => false,
+          CoinRatesLoading(:final hasFreshPrices) => !hasFreshPrices,
+          _ => true,
+        };
         return Scaffold(
           appBar: AppBar(
             title: const Text('🤑 Coin Ticker'),
             actions: [
+              if (snapshot != null && showsTime)
+                Text(
+                  formatPricesFrom(snapshot.loadedAt),
+                  // 12 px already cuts the app name off at the minimum
+                  // window size (F11).
+                  style: const TextStyle(fontSize: 11, letterSpacing: 0),
+                ),
               IconButton(
                 tooltip: 'Refresh',
                 icon: const Icon(Icons.refresh),
@@ -107,11 +122,10 @@ class PriceScreen extends StatelessWidget {
   void _fetch(BuildContext context, String currency) =>
       context.read<CoinRatesCubit>().fetchRates(currency);
 
-  String _priceOf(CoinRatesState state, String crypto) => switch (state) {
-    CoinRatesLoaded(:final rates, :final currency) => formatPrice(
-      rates.firstWhere((rate) => rate.crypto == crypto).rate,
-      currency,
-    ),
-    _ => '? ${state.currency}',
-  };
+  String _priceOf(CoinRatesState state, String crypto) {
+    final snapshot = state.snapshot;
+    if (snapshot == null) return '? ${state.currency}';
+    final rate = snapshot.rates.firstWhere((rate) => rate.crypto == crypto);
+    return formatPrice(rate.rate, state.currency);
+  }
 }

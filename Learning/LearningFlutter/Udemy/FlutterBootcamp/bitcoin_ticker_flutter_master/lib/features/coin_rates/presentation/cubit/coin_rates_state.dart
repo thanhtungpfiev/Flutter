@@ -1,13 +1,16 @@
 part of 'coin_rates_cubit.dart';
 
 sealed class CoinRatesState extends Equatable {
-  const CoinRatesState(this.currency);
+  const CoinRatesState(this.currency, {this.snapshot});
 
   /// Currency currently selected in the dropdown.
   final String currency;
 
+  /// The prices to show, always of [currency]; `null` when there are none.
+  final CoinRatesSnapshot? snapshot;
+
   @override
-  List<Object?> get props => [currency];
+  List<Object?> get props => [currency, snapshot];
 }
 
 final class CoinRatesInitial extends CoinRatesState {
@@ -15,23 +18,29 @@ final class CoinRatesInitial extends CoinRatesState {
 }
 
 final class CoinRatesLoading extends CoinRatesState {
-  const CoinRatesLoading(super.currency);
+  const CoinRatesLoading(
+    super.currency, {
+    super.snapshot,
+    this.hasFreshPrices = false,
+  });
+
+  /// The load right before this one brought [snapshot].
+  final bool hasFreshPrices;
+
+  @override
+  List<Object?> get props => [...super.props, hasFreshPrices];
 }
 
 final class CoinRatesLoaded extends CoinRatesState {
-  const CoinRatesLoaded(super.currency, this.rates);
-
-  final List<CoinRate> rates;
-
-  @override
-  List<Object?> get props => [currency, rates];
+  const CoinRatesLoaded(super.currency, CoinRatesSnapshot snapshot)
+    : super(snapshot: snapshot);
 }
 
 final class CoinRatesError extends CoinRatesState {
-  const CoinRatesError(super.currency, this.message);
+  const CoinRatesError(super.currency, this.message, {super.snapshot});
 
   final String message;
 
   @override
-  List<Object?> get props => [currency, message];
+  List<Object?> get props => [...super.props, message];
 }

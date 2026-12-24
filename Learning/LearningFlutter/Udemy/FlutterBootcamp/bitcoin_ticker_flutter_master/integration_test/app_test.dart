@@ -41,7 +41,10 @@ void main() {
     while (clock.elapsed < deadline) {
       await tester.pump(step);
 
-      if (price.evaluate().isNotEmpty) {
+      // F7: prices saved on this machine show even when the API is broken,
+      // so a price only counts once no `Prices from` label is left.
+      if (price.evaluate().isNotEmpty &&
+          find.textContaining('Prices from').evaluate().isEmpty) {
         expect(price, findsOneWidget);
         return;
       }
@@ -63,7 +66,7 @@ void main() {
         .map((text) => text.data)
         .join(', ');
     fail(
-      'No numeric BTC price within ${deadline.inSeconds} s; '
+      'No new numeric BTC price within ${deadline.inSeconds} s; '
       'the BTC card shows: "$shown"',
     );
   });

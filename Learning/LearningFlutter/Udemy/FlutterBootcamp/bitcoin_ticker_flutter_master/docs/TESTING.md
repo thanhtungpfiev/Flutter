@@ -42,6 +42,7 @@ Test mới cho một nhánh lỗi phải kiểm cả **message** người dùng 
   - Trong `setUpAll`, nạp `%WINDIR%\Fonts\segoeui.ttf` (đọc `WINDIR` từ `Platform.environment`) bằng `FontLoader('Segoe UI')`.
   - Mỗi test chạy với `variant: TargetPlatformVariant.only(TargetPlatform.windows)` để theme chọn Segoe UI.
   - Thiếu file thì `fail` với message nêu đường dẫn, không `skip`. Vì vậy cổng chỉ chạy được trên Windows (lý do ở ARCHITECTURE.md mục 7).
+  - Đo chữ trên `AppBar` (nhãn giờ của F7, cạnh tên app có emoji) thì nạp thêm `%WINDIR%\Fonts\seguiemj.ttf` bằng `FontLoader('Segoe UI Emoji')` và bọc màn hình bằng `ThemeData(fontFamilyFallback: ['Segoe UI Emoji'])` tạo **trong** thân test (tạo ngoài thì theme không theo nền Windows). Thiếu font này, emoji chỉ rộng 14,2 px thay vì 30,2 px và test xanh giả.
   - Không chép file font vào repo: giấy phép của Microsoft không cho phân phối lại.
   - Font đã nạp có hiệu lực cho cả file test. Test không chạy với nền Windows vẫn dùng font test mặc định, mỗi ký tự rộng 1 em. Các widget test khác giữ font mặc định đó.
 
@@ -51,6 +52,8 @@ Mục đích: bắt lỗi ở chỗ nối giữa các lớp mà unit test không
 
 - Dựng app bằng đúng `init()` của `injection_container.dart`, rồi ghi đè các biên ngoài bằng bản giả (`MockClient`, kho lưu trữ trong bộ nhớ), rồi `pumpWidget(await createApp())`. Gọi `sl.reset()` trong `tearDown`.
 - Kho lưu trữ trong bộ nhớ là `MemoryFileSystem(style: FileSystemStyle.windows)`, đăng ký thay `FileSystem` của `init()`. Mọi test dựng bằng `init()` phải thay nó: quên thì `createApp()` đọc đĩa thật, IO thật không hoàn thành trong `testWidgets`, và bài treo tới timeout. "Mở lại app": giữ cùng một `MemoryFileSystem`, `sl.reset()`, `init()`, thay lại các biên ngoài, rồi `pumpWidget(await createApp())`.
+- Đồng hồ là đăng ký `Clock` của `init()`. Bài kiểm giờ trên nhãn thì gỡ đăng ký và thay bằng hàm trả giờ cố định, như `http.Client`.
+- Không dựng `CoinRateLocalDataSource` (kể cả gián tiếp qua `sl` lấy repository, use case, Cubit) trong `setUp` rồi dùng trong `testWidgets`: hàng đợi của nó ra đời ngoài vùng FakeAsync, lượt đầu không bao giờ chạy và bài treo tới timeout.
 - Mỗi luồng chính một bài, viết theo hành động của người dùng: mở app thấy giá → đổi loại tiền → bấm Refresh thì thấy giá mới → API lỗi thì thấy message và Retry → Retry thành công thì thấy giá.
 - Không gọi mạng thật, không đọc ghi đĩa thật, không chờ thời gian thật.
 - Với tính năng mới, tầng này do agent `tester` viết, không phải người cài đặt: đi từ tiêu chí chấp nhận trong REQUIREMENTS, không đọc bản thiết kế và unit test. Mỗi tiêu chí chấp nhận có ít nhất một bài; tên nhóm mang mã yêu cầu (`group('F7 cached prices', ...)`).
@@ -58,7 +61,7 @@ Mục đích: bắt lỗi ở chỗ nối giữa các lớp mà unit test không
 ## 5. End-to-end (`integration_test/`)
 
 - Chạy app thật trên Windows với API CoinGecko thật: `fvm flutter test integration_test -d windows` (Git Bash: `fvm.bat`). Mỗi lần chạy build lại bản Debug, mất khoảng 20–40 giây khi đã có cache build.
-- Bài hiện có: `integration_test/app_test.dart` gọi `main()` thật, pump từng 250 ms tới tối đa 45 giây (dài hơn timeout 30 giây của data source) cho tới khi thẻ BTC hiện `1 BTC = <số> <mã>`, với mã bất kỳ trong `currenciesList`: máy chạy bài có thể đã lưu loại tiền khác (F6), và bài này dùng chung file lưu với app thật. App hiện SnackBar lỗi thì bài đỏ ngay với message đó, ví dụ `CoinGecko call failed after 3 s; the app shows: "No internet connection"`.
+- Bài hiện có: `integration_test/app_test.dart` gọi `main()` thật, pump từng 250 ms tới tối đa 45 giây (dài hơn timeout 30 giây của data source) cho tới khi thẻ BTC hiện `1 BTC = <số> <mã>` **và** không còn chữ `Prices from` trên màn hình, với mã bất kỳ trong `currenciesList`: máy chạy bài có thể đã lưu loại tiền khác (F6), và bài này dùng chung file lưu với app thật. Giá đã lưu của máy (F7) hiện ngay cả khi API hỏng, nên chỉ có giá thì chưa đủ. App hiện SnackBar lỗi thì bài đỏ ngay với message đó, ví dụ `CoinGecko call failed after 3 s; the app shows: "No internet connection"`.
 - `app.main()` gọi `init()`, đăng ký mọi thứ vào `sl`. File có `tearDown(() => sl.reset())`; thiếu nó thì bài thứ hai gọi `app.main()` đỏ với `Type Client is already registered inside GetIt`. Thêm bài mới vào `integration_test/app_test.dart` thì giữ `tearDown` này; tạo file mới thì thêm `tearDown` tương tự.
 - Chỉ kiểm điều mà các tầng dưới không thể: app khởi động được, gọi được API qua mạng thật, hiện được giá là một con số.
 - Không khẳng định giá trị cụ thể của giá. Dùng thời gian chờ dài (request đầu qua proxy có thể hơn 10 giây).

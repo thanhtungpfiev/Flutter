@@ -14,6 +14,7 @@ Quy tắc:
 ### Thêm
 
 - Ứng dụng nhớ loại tiền đã chọn và dùng lại khi mở lần sau (F6).
+- Giá tải được gần nhất của từng loại tiền được lưu và hiện ngay khi mở ứng dụng hoặc đổi loại tiền, kèm nhãn `Prices from <ngày>, <giờ>` cạnh nút **Refresh**; mất mạng hay tải lỗi vẫn xem được giá đó (F7).
 
 ## 1.1.0 — 2026-12-23
 

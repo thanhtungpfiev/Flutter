@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:bitcoin_ticker/core/error/exceptions.dart';
 import 'package:bitcoin_ticker/core/error/failures.dart';
 import 'package:bitcoin_ticker/features/coin_rates/data/datasources/coin_rate_local_data_source.dart';
 import 'package:bitcoin_ticker/features/coin_rates/data/datasources/coin_rate_remote_data_source.dart';
 import 'package:bitcoin_ticker/features/coin_rates/data/models/coin_rate_model.dart';
+import 'package:bitcoin_ticker/features/coin_rates/data/models/coin_rates_snapshot_model.dart';
 import 'package:bitcoin_ticker/features/coin_rates/data/repositories/coin_rate_repository_impl.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/entities/coin_rate.dart';
+import 'package:bitcoin_ticker/features/coin_rates/domain/entities/coin_rates_snapshot.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
@@ -30,32 +34,126 @@ void main() {
     ),
   );
 
+  // The clock answers in the machine's time; what is kept must be UTC.
+  final now = DateTime(2026, 12, 24, 14, 5);
+  const models = [
+    CoinRateModel(crypto: 'BTC', currency: currency, rate: 46942.5),
+    CoinRateModel(crypto: 'ETH', currency: currency, rate: 1466),
+  ];
+  const rates = [
+    CoinRate(crypto: 'BTC', currency: currency, rate: 46942.5),
+    CoinRate(crypto: 'ETH', currency: currency, rate: 1466),
+  ];
+  final savedModel = CoinRatesSnapshotModel(
+    rates: models,
+    loadedAt: now.toUtc(),
+  );
+  final snapshot = CoinRatesSnapshot(rates: rates, loadedAt: now.toUtc());
+
+  setUpAll(
+    () => registerFallbackValue(
+      CoinRatesSnapshotModel(rates: const [], loadedAt: DateTime.utc(2026)),
+    ),
+  );
+
+  When<Future<void>> stubSaveRates() =>
+      when(() => local.saveRates(any(), currency: any(named: 'currency')));
+
   setUp(() {
     remote = MockCoinRateRemoteDataSource();
     local = MockCoinRateLocalDataSource();
-    repository = CoinRateRepositoryImpl(remote, local);
+    repository = CoinRateRepositoryImpl(remote, local, now: () => now);
+    stubSaveRates().thenAnswer((_) async {});
   });
 
+  Future<Either<Failure, CoinRatesSnapshot>> load() =>
+      repository.getCoinRates(cryptos: cryptos, currency: currency);
+
   test('maps models to entities on success', () async {
-    stubRemote().thenAnswer(
-      (_) async => const [
-        CoinRateModel(crypto: 'BTC', currency: currency, rate: 46942.5),
-        CoinRateModel(crypto: 'ETH', currency: currency, rate: 1466),
-      ],
-    );
+    stubRemote().thenAnswer((_) async => models);
 
-    final result = await repository.getCoinRates(
-      cryptos: cryptos,
-      currency: currency,
-    );
+    final result = await load();
 
-    expect(result.getRight().toNullable(), const [
-      CoinRate(crypto: 'BTC', currency: currency, rate: 46942.5),
-      CoinRate(crypto: 'ETH', currency: currency, rate: 1466),
-    ]);
+    expect(result.getRight().toNullable()?.rates, rates);
     verify(
       () => remote.getCoinRates(cryptos: cryptos, currency: currency),
     ).called(1);
+  });
+
+  test('saves loaded prices with the time from the clock', () async {
+    stubRemote().thenAnswer((_) async => models);
+
+    final result = await load();
+
+    expect(result, Right<Failure, CoinRatesSnapshot>(snapshot));
+    verify(() => local.saveRates(savedModel, currency: currency)).called(1);
+  });
+
+  test('returns prices while saving has not finished', () async {
+    stubRemote().thenAnswer((_) async => models);
+    stubSaveRates().thenAnswer((_) => Completer<void>().future);
+
+    expect(await load(), Right<Failure, CoinRatesSnapshot>(snapshot));
+  });
+
+  test('returns prices even when saving fails', () async {
+    stubRemote().thenAnswer((_) async => models);
+    stubSaveRates().thenAnswer(
+      (_) async =>
+          throw const CacheException(message: 'Could not save settings'),
+    );
+
+    expect(await load(), Right<Failure, CoinRatesSnapshot>(snapshot));
+  });
+
+  test('does not save when loading fails', () async {
+    stubRemote().thenThrow(
+      const NetworkException(message: 'No internet connection'),
+    );
+
+    await load();
+
+    verifyNever(() => local.saveRates(any(), currency: any(named: 'currency')));
+  });
+
+  group('saved prices', () {
+    When<Future<CoinRatesSnapshotModel?>> stubSaved() => when(
+      () => local.getSavedRates(
+        cryptos: any(named: 'cryptos'),
+        currency: any(named: 'currency'),
+      ),
+    );
+
+    Future<Either<Failure, CoinRatesSnapshot?>> read() =>
+        repository.getSavedCoinRates(cryptos: cryptos, currency: currency);
+
+    test('returns them as an entity', () async {
+      stubSaved().thenAnswer((_) async => savedModel);
+
+      expect(await read(), Right<Failure, CoinRatesSnapshot?>(snapshot));
+      verify(
+        () => local.getSavedRates(cryptos: cryptos, currency: currency),
+      ).called(1);
+    });
+
+    test('returns null when nothing is saved', () async {
+      stubSaved().thenAnswer((_) async => null);
+
+      expect(await read(), const Right<Failure, CoinRatesSnapshot?>(null));
+    });
+
+    test('turns CacheException into CacheFailure', () async {
+      stubSaved().thenThrow(
+        const CacheException(message: 'Could not read saved settings'),
+      );
+
+      expect(
+        await read(),
+        const Left<Failure, CoinRatesSnapshot?>(
+          CacheFailure(message: 'Could not read saved settings'),
+        ),
+      );
+    });
   });
 
   test('turns NetworkException into NetworkFailure', () async {
@@ -68,7 +166,7 @@ void main() {
       currency: currency,
     );
 
-    expect(result, const Left<Failure, List<CoinRate>>(NetworkFailure()));
+    expect(result, const Left<Failure, CoinRatesSnapshot>(NetworkFailure()));
   });
 
   test('turns ServerException into ServerFailure', () async {
@@ -86,7 +184,7 @@ void main() {
 
     expect(
       result,
-      const Left<Failure, List<CoinRate>>(
+      const Left<Failure, CoinRatesSnapshot>(
         ServerFailure(
           message: 'Too many requests, try again in a minute',
           statusCode: '429',

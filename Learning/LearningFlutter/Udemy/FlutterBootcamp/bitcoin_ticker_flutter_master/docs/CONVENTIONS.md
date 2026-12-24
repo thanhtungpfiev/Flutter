@@ -45,13 +45,16 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 - Data source **ném** exception (`ServerException`, `NetworkException`, …); repository **bắt** và trả `Failure`. Repository không để exception nào lọt ra ngoài.
 - Dữ liệu từ ngoài (JSON của API, dữ liệu đã lưu trên máy) phải kiểm tra kiểu tường minh (`is Map`, `is num`) trước khi dùng. Không ép `as` lên dữ liệu chưa kiểm.
 - File lưu trữ: đọc, ghi qua `FileSystem` của `package:file` nhận từ constructor, không gọi `File` của `dart:io` trong data source (test thay bằng `MemoryFileSystem`). Biết file chưa có bằng `exists()`, không bằng kiểu exception: `PathNotFoundException` chỉ có ở `dart:io`, `MemoryFileSystem` ném `FileSystemException`. Nội dung phải là JSON object, từng giá trị phải đúng kiểu; giá trị sai kiểu là "không có" (`null`), không phải lỗi.
+- Mọi hàm public của data source trên một file có nhiều khoá, đọc cũng như ghi, chạy lần lượt qua một hàng đợi trong data source đó. Một lần lưu là **một** lượt: đọc file cũ, sửa khoá của mình, giữ khoá khác, ghi. Nội dung cũ hỏng thì coi là rỗng; lỗi IO khi đọc file cũ thì lần lưu đó lỗi và file giữ nguyên. Lý do: ARCHITECTURE mục 5, mục 7.
+- Giờ hiện tại lấy từ `Clock` (`core/utils/typedefs.dart`) nhận qua constructor. Thời điểm trong model, entity và file luôn là UTC; chỉ formatter đổi sang giờ của máy.
+- Lưu cache là hệ quả của việc tải thì repository tự gọi, bằng `unawaited` qua một hàm riêng bắt `CacheException`, để lưu chậm hay lỗi không ảnh hưởng kết quả trả về.
 - Mọi thứ thuộc về nhà cung cấp (URL, id của coin, tên khoá lưu trữ) nằm trong data source, không rò lên domain.
 - Dependency ngoài (`http.Client`, timeout, kho lưu trữ) nhận qua constructor.
 
 ### presentation
 
 - Cubit chỉ gọi use case. Không gọi repository, data source, `http`, hay kho lưu trữ.
-- State là `sealed class`, bất biến, `Equatable`. Mọi state đều mang đủ dữ liệu để vẽ lại cả màn hình (ví dụ `currency` đang chọn).
+- State là `sealed class`, bất biến, `Equatable`. Mọi state đều mang đủ dữ liệu để vẽ lại cả màn hình (ví dụ `currency` đang chọn). Dữ liệu mà nhiều state có thể có (giá đang hiện) là một trường nullable ở lớp cha; state nào chắc chắn có thì bắt buộc trong constructor của nó.
 - Sau mỗi `await` trong Cubit: kiểm tra `isClosed` và kết quả có còn ứng với lựa chọn hiện tại không, rồi mới `emit`.
 - Việc phụ không được làm chậm luồng chính (ví dụ lưu loại tiền đã chọn) thì gọi use case bằng `unawaited(...)` và bỏ qua kết quả, không `emit` theo nó. Chỉ làm vậy khi repository bắt hết exception, để future không đợi đó không bao giờ ném.
 - Widget không chứa logic nghiệp vụ. Định dạng hiển thị đặt trong `formatters/` dưới dạng hàm thuần để test được.
@@ -61,7 +64,7 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 ### DI
 
 - Đăng ký trong `injection_container.dart`, mỗi feature một hàm `_init<Feature>()`, theo thứ tự presentation → domain → data → external.
-- Cubit: `registerFactory`. Use case, repository, data source, client, kho lưu trữ: `registerLazySingleton`. Biên ngoài (`http.Client`, `FileSystem`) bắt buộc lazy: `init()` không được dựng chúng, để test thay bằng bản giả trước lần dùng đầu. Giá trị lấy từ môi trường (`Platform.environment`) chỉ đọc trong `injection_container.dart` rồi truyền qua constructor.
+- Cubit: `registerFactory`. Use case, repository, data source, client, kho lưu trữ: `registerLazySingleton`. Data source giữ state (hàng đợi) không bao giờ `registerFactory`. Biên ngoài (`http.Client`, `FileSystem`, `Clock`) bắt buộc lazy: `init()` không được dựng chúng, để test thay bằng bản giả trước lần dùng đầu. Giá trị lấy từ môi trường (`Platform.environment`) chỉ đọc trong `injection_container.dart` rồi truyền qua constructor.
 - `sl()` chỉ được gọi trong `injection_container.dart` và `main.dart`.
 
 ## 3. Xử lý lỗi

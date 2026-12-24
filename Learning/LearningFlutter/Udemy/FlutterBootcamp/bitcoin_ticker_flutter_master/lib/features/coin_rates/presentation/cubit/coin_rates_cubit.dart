@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
-import 'package:bitcoin_ticker/features/coin_rates/domain/entities/coin_rate.dart';
+import 'package:bitcoin_ticker/features/coin_rates/domain/entities/coin_rates_snapshot.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/usecases/get_coin_rates.dart';
+import 'package:bitcoin_ticker/features/coin_rates/domain/usecases/get_saved_coin_rates.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/usecases/save_selected_currency.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,34 +13,64 @@ part 'coin_rates_state.dart';
 class CoinRatesCubit extends Cubit<CoinRatesState> {
   CoinRatesCubit({
     required GetCoinRates getCoinRates,
+    required GetSavedCoinRates getSavedCoinRates,
     required SaveSelectedCurrency saveSelectedCurrency,
   }) : _getCoinRates = getCoinRates,
+       _getSavedCoinRates = getSavedCoinRates,
        _saveSelectedCurrency = saveSelectedCurrency,
        super(const CoinRatesInitial(defaultCurrency));
 
   final GetCoinRates _getCoinRates;
+  final GetSavedCoinRates _getSavedCoinRates;
   final SaveSelectedCurrency _saveSelectedCurrency;
 
   Future<void> fetchRates(String currency) async {
+    final previous = state;
     // F10: one load at a time. Every load (start, Refresh, Retry, currency
     // picker, later the auto-refresh timer) must come through here.
-    if (state is CoinRatesLoading) return;
-    final isNewCurrency = currency != state.currency;
-    emit(CoinRatesLoading(currency));
+    if (previous is CoinRatesLoading) return;
+    final isNewCurrency = currency != previous.currency;
+    // F7: prices stay on screen while reloading, never under another currency.
+    final onScreen = isNewCurrency ? null : previous.snapshot;
+    emit(
+      CoinRatesLoading(
+        currency,
+        snapshot: onScreen,
+        hasFreshPrices: !isNewCurrency && previous is CoinRatesLoaded,
+      ),
+    );
+    final params = GetCoinRatesParams(cryptos: cryptoList, currency: currency);
+    // Not awaited, so a slow file never holds back the new prices. Asked for
+    // before the save below, so the read does not queue behind it.
+    final saved = onScreen == null ? _showSaved(params) : null;
     // F6: remember the pick without waiting, so a slow or failed save never
     // holds back the prices. Refresh and Retry keep the currency: no write.
     if (isNewCurrency) unawaited(_saveSelectedCurrency(currency));
-    final result = await _getCoinRates(
-      GetCoinRatesParams(cryptos: cryptoList, currency: currency),
-    );
+    final result = await _getCoinRates(params);
     // Safety net required by CONVENTIONS; the check at the top already
     // keeps another currency from being picked meanwhile.
     if (isClosed || state.currency != currency) return;
-    emit(
-      result.fold(
-        (failure) => CoinRatesError(currency, failure.message),
-        (rates) => CoinRatesLoaded(currency, rates),
-      ),
-    );
+    await result.fold((failure) async {
+      // The saved prices belong to the error: one state, one SnackBar.
+      final snapshot = onScreen ?? await saved;
+      if (isClosed || state.currency != currency) return;
+      emit(CoinRatesError(currency, failure.message, snapshot: snapshot));
+    }, (snapshot) async => emit(CoinRatesLoaded(currency, snapshot)));
+  }
+
+  /// Puts the saved prices on screen if the load is still waiting for new
+  /// ones, and returns them. Unreadable ones count as none.
+  Future<CoinRatesSnapshot?> _showSaved(GetCoinRatesParams params) async {
+    final saved = (await _getSavedCoinRates(params)).getOrElse((_) => null);
+    final current = state;
+    // `snapshot == null`: a late read must not replace newer prices.
+    if (saved != null &&
+        !isClosed &&
+        current is CoinRatesLoading &&
+        current.currency == params.currency &&
+        current.snapshot == null) {
+      emit(CoinRatesLoading(params.currency, snapshot: saved));
+    }
+    return saved;
   }
 }

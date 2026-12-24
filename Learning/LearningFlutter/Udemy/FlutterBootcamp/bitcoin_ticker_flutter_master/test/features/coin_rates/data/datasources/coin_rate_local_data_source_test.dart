@@ -2,6 +2,8 @@ import 'dart:io' as io;
 
 import 'package:bitcoin_ticker/core/error/exceptions.dart';
 import 'package:bitcoin_ticker/features/coin_rates/data/datasources/coin_rate_local_data_source.dart';
+import 'package:bitcoin_ticker/features/coin_rates/data/models/coin_rate_model.dart';
+import 'package:bitcoin_ticker/features/coin_rates/data/models/coin_rates_snapshot_model.dart';
 import 'package:file/local.dart';
 import 'package:file/memory.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +13,18 @@ void main() {
   const storePath = '$localAppData\\bitcoin_ticker\\local_store.json';
   const readFailed = CacheException(message: 'Could not read saved settings');
   const saveFailed = CacheException(message: 'Could not save settings');
+
+  const cryptos = ['BTC', 'ETH'];
+  CoinRatesSnapshotModel snapshot(String currency, double btc) =>
+      CoinRatesSnapshotModel(
+        rates: [
+          CoinRateModel(crypto: 'BTC', currency: currency, rate: btc),
+          CoinRateModel(crypto: 'ETH', currency: currency, rate: 1466),
+        ],
+        loadedAt: DateTime.utc(2026, 12, 24, 7, 5),
+      );
+  final usd = snapshot('USD', 46942.5);
+  final gbp = snapshot('GBP', 35000.25);
 
   late MemoryFileSystem fileSystem;
 
@@ -95,6 +109,145 @@ void main() {
     expect(await dataSource().getSelectedCurrency(), 'GBP');
   });
 
+  Future<CoinRatesSnapshotModel?> savedRates(
+    CoinRateLocalDataSource local,
+    String currency,
+  ) => local.getSavedRates(cryptos: cryptos, currency: currency);
+
+  test('returns the prices it saved with their time', () async {
+    await dataSource().saveRates(usd, currency: 'USD');
+
+    expect(await savedRates(dataSource(), 'USD'), usd);
+  });
+
+  test('returns null for a currency that was never saved', () async {
+    expect(await savedRates(dataSource(), 'USD'), isNull);
+
+    await dataSource().saveRates(usd, currency: 'USD');
+
+    expect(await savedRates(dataSource(), 'GBP'), isNull);
+  });
+
+  test('returns null when rates is not an object', () async {
+    writeStore('{"rates": [1]}');
+
+    expect(await savedRates(dataSource(), 'USD'), isNull);
+  });
+
+  group('throws CacheException when saved prices cannot be read because', () {
+    test('the file is not JSON', () async {
+      writeStore('{"rates": {');
+
+      await expectLater(savedRates(dataSource(), 'USD'), throwsA(readFailed));
+    });
+
+    test('LOCALAPPDATA is not set', () async {
+      await expectLater(
+        savedRates(dataSource(localAppDataPath: null), 'USD'),
+        throwsA(readFailed),
+      );
+    });
+  });
+
+  test('keeps the file when the old content cannot be read', () async {
+    var failReads = false;
+    fileSystem = MemoryFileSystem(
+      style: FileSystemStyle.windows,
+      opHandle: (path, operation) {
+        if (failReads && operation == FileSystemOp.read) {
+          throw io.FileSystemException('cannot read', path);
+        }
+      },
+    );
+    final local = dataSource();
+    await local.saveSelectedCurrency('GBP');
+
+    failReads = true;
+    await expectLater(
+      local.saveRates(usd, currency: 'USD'),
+      throwsA(saveFailed),
+    );
+    failReads = false;
+
+    expect(await local.getSelectedCurrency(), 'GBP');
+  });
+
+  test('replaces content that is not UTF-8 when saving', () async {
+    fileSystem.file(storePath)
+      ..createSync(recursive: true)
+      ..writeAsBytesSync([0xff, 0xfe, 0x00]);
+
+    await dataSource().saveSelectedCurrency('GBP');
+
+    expect(await dataSource().getSelectedCurrency(), 'GBP');
+  });
+
+  test('replaces rates that is not an object and keeps the currency', () async {
+    writeStore('{"selected_currency": "GBP", "rates": 7}');
+
+    await dataSource().saveRates(usd, currency: 'USD');
+
+    expect(await savedRates(dataSource(), 'USD'), usd);
+    expect(await dataSource().getSelectedCurrency(), 'GBP');
+  });
+
+  group('takes turns', () {
+    for (final currencyFirst in [true, false]) {
+      test('keeps both when the currency and prices are saved at the same '
+          'time, ${currencyFirst ? 'currency' : 'prices'} first', () async {
+        final local = dataSource();
+        final saves = [
+          () => local.saveSelectedCurrency('GBP'),
+          () => local.saveRates(usd, currency: 'USD'),
+        ];
+
+        await Future.wait([
+          for (final save in currencyFirst ? saves : saves.reversed) save(),
+        ]);
+
+        expect(await local.getSelectedCurrency(), 'GBP');
+        expect(await savedRates(local, 'USD'), usd);
+      });
+    }
+
+    test('keeps the prices of two currencies saved at the same time', () async {
+      final local = dataSource();
+
+      await Future.wait([
+        local.saveRates(usd, currency: 'USD'),
+        local.saveRates(gbp, currency: 'GBP'),
+      ]);
+
+      expect(await savedRates(local, 'USD'), usd);
+      expect(await savedRates(local, 'GBP'), gbp);
+    });
+
+    test('reads the prices of a save that is still running', () async {
+      final local = dataSource();
+
+      final save = local.saveRates(usd, currency: 'USD');
+      final read = savedRates(local, 'USD');
+
+      expect(await read, usd);
+      await save;
+    });
+
+    test('saves again after a failed save', () async {
+      final folder = fileSystem.file('$localAppData\\bitcoin_ticker')
+        ..createSync(recursive: true);
+      final local = dataSource();
+      await expectLater(
+        local.saveRates(usd, currency: 'USD'),
+        throwsA(saveFailed),
+      );
+
+      folder.deleteSync();
+      await local.saveRates(usd, currency: 'USD');
+
+      expect(await savedRates(local, 'USD'), usd);
+    });
+  });
+
   group('on the real file system', () {
     late io.Directory temp;
 
@@ -116,6 +269,21 @@ void main() {
       await local.saveSelectedCurrency('SEK');
 
       expect(await local.getSelectedCurrency(), 'SEK');
+    });
+
+    test('keeps both of two saves that overlap on the real disk', () async {
+      final local = CoinRateLocalDataSourceImpl(
+        fileSystem: const LocalFileSystem(),
+        localAppDataPath: temp.path,
+      );
+
+      await Future.wait([
+        local.saveSelectedCurrency('SEK'),
+        local.saveRates(usd, currency: 'USD'),
+      ]);
+
+      expect(await local.getSelectedCurrency(), 'SEK');
+      expect(await savedRates(local, 'USD'), usd);
     });
   });
 }

@@ -70,6 +70,7 @@ Bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, k
 | --- | --- | --- | --- | --- | --- |
 | ST-NF-01 | Cài từ file zip và khởi động | Phạm vi | Cao | có | Áp dụng |
 | ST-F1-01 | Xem giá ba coin khi mở app | F1, F3 | Cao | có | Áp dụng |
+| ST-F7-01 | Hiện giá đã lưu khi mở app | F7 | Cao | có | Áp dụng |
 | ST-F1-02 | Định dạng giá theo loại tiền | F1 | Cao | có | Áp dụng |
 | ST-F2-01 | Đổi loại tiền | F2 | Cao | có | Áp dụng |
 | ST-F2-02 | Đổi loại tiền liên tiếp | F2 | Trung bình | có | Đã bỏ: F9 không còn cho đổi liên tiếp; tiêu chí F2 về kết quả cũ vẫn được test cubit giữ |
@@ -77,15 +78,14 @@ Bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, k
 | ST-F4-01 | Tải lại bằng nút Refresh | F3, F4 | Cao | có | Áp dụng |
 | ST-F5-01 | Báo lỗi dễ hiểu khi mất mạng | F5 | Cao | có | Áp dụng |
 | ST-F9-02 | Dropdown mở lại sau khi tải lỗi | F9 | Cao | tắt | Áp dụng |
+| ST-F7-02 | Giữ giá đã lưu khi mất mạng | F7 | Cao | tắt | Áp dụng |
 | ST-F10-01 | Tải lại thì ẩn thông báo lỗi cũ | F10 | Trung bình | tắt | Áp dụng |
+| ST-F7-03 | Loại tiền chưa từng tải khi mất mạng | F7 | Trung bình | tắt | Áp dụng |
 | ST-F4-02 | Thử lại sau lỗi bằng Retry | F4 | Cao | tắt | Áp dụng |
 | ST-F1-03 | Đổi kích thước cửa sổ | F1 | Trung bình | có | Áp dụng |
 | ST-F11-01 | Kích thước cửa sổ tối thiểu | F11 | Trung bình | có | Áp dụng |
 | ST-F6-01 | Nhớ loại tiền đã chọn | F6 | Cao | có | Áp dụng |
 | ST-NF-02 | Đóng app | Phạm vi | Trung bình | có | Áp dụng |
-| ST-F7-01 | Hiện giá đã lưu khi mở app | F7 | Cao | có | Chờ B09 |
-| ST-F7-02 | Giữ giá đã lưu khi mất mạng | F7 | Cao | tắt | Chờ B09 |
-| ST-F7-03 | Loại tiền chưa từng tải khi mất mạng | F7 | Trung bình | tắt | Chờ B09 |
 | ST-F8-01 | Tự làm mới giá | F8 | Cao | có | Chờ B10 |
 | ST-F8-02 | Tự làm mới bị lỗi thì im lặng | F8 | Cao | có | Chờ B10 |
 | ST-F8-03 | Lỗi do người dùng bấm vẫn được báo | F8 | Trung bình | tắt | Chờ B10 |
@@ -125,10 +125,26 @@ Quy tắc giữ danh sách:
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Chạy `bitcoin_ticker.exe` và nhìn ngay vào cửa sổ | Trong lúc tải: thanh tiến trình chạy ngay dưới thanh tiêu đề; ba thẻ hiện `1 BTC = ? USD`, `1 ETH = ? USD`, `1 LTC = ? USD` |
+| 1 | Chạy `bitcoin_ticker.exe` và nhìn ngay vào cửa sổ | Trong lúc tải: thanh tiến trình chạy ngay dưới thanh tiêu đề. Chưa có giá `USD` đã lưu thì ba thẻ hiện `1 BTC = ? USD`, `1 ETH = ? USD`, `1 LTC = ? USD`; đã có thì ba thẻ hiện giá đó kèm nhãn `Prices from <ngày>, <giờ>` cạnh nút Refresh |
 | 2 | Đợi tối đa 35 giây | Thanh tiến trình biến mất. Ba thẻ hiện giá dạng `1 BTC = 46,942.50 USD`: có dấu phẩy hàng nghìn, đúng hai chữ số thập phân, kết thúc bằng `USD` |
 | 3 | Nhìn danh sách chọn loại tiền ở đáy cửa sổ | Đang hiện `USD` |
 | 4 | Mở coingecko.com, so giá Bitcoin theo USD | Giá trong app lệch không quá 2% |
+
+### ST-F7-01 — Hiện giá đã lưu khi mở app
+
+| | |
+| --- | --- |
+| Mục tiêu | Mở app là thấy ngay giá lần trước, có ghi rõ thời điểm, rồi được thay bằng giá mới |
+| Yêu cầu | F7 |
+| Ưu tiên | Cao |
+| Điều kiện trước | Đã từng tải giá `USD` thành công ở lần chạy trước, và lần đó đóng app khi đang chọn `USD`. App đang đóng (đang mở thì đóng). Máy có mạng. Ghi lại giờ hiện tại |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Chạy app và nhìn ngay vào ba thẻ | Ba thẻ hiện giá (không phải `?`) kèm nhãn cạnh nút Refresh, dạng `Prices from 24 Dec, 14:05`, đúng ngày và giờ của lần tải trước. Thanh tiến trình đang chạy |
+| 2 | Đợi tải xong | Nhãn `Prices from …` biến mất. Giá có thể đã đổi |
+
+Nếu tải xong trước khi kịp nhìn ở thao tác 1: đóng app rồi làm lại. Thử ba lần vẫn không kịp thì ghi `Không chạy được` kèm lý do.
 
 ### ST-F1-02 — Định dạng giá theo loại tiền
 
@@ -157,7 +173,7 @@ Quy tắc giữ danh sách:
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
 | 1 | Bấm vào danh sách ở đáy cửa sổ | Danh sách mở ra, có 21 mã loại tiền từ `AUD` đến `ZAR` |
-| 2 | Chọn `GBP` | Danh sách đóng lại và hiện `GBP`. Thanh tiến trình chạy. Ba thẻ đổi sang `? GBP` rồi sang giá kết thúc bằng `GBP` |
+| 2 | Chọn `GBP` | Danh sách đóng lại và hiện `GBP`. Thanh tiến trình chạy. Ba thẻ đổi sang `? GBP` (đã có giá `GBP` lưu sẵn thì sang giá đó kèm nhãn `Prices from <ngày>, <giờ>`) rồi sang giá mới kết thúc bằng `GBP`, không còn nhãn |
 | 3 | So con số của BTC với lúc còn là USD | Con số khác đi (giá theo bảng Anh thấp hơn theo đô la Mỹ) |
 
 ### ST-F9-01 — Dropdown bị khóa khi đang tải
@@ -208,7 +224,7 @@ Nếu tải xong trước khi kịp bấm ở thao tác 2: làm lại từ thao 
 | 2 | Bấm nút Refresh | Thanh tiến trình chạy |
 | 3 | Đợi tối đa 35 giây | Thanh thông báo ở đáy hiện đúng một trong hai câu `No internet connection` hoặc `Request timed out`, kèm nút `Retry` |
 | 4 | Đọc kỹ thanh thông báo | Không có con số mã lỗi; không có các chữ `Exception`, `Error:`, `null`, `type`; không có địa chỉ web |
-| 5 | Nhìn ba thẻ và danh sách loại tiền | Ba thẻ hiện `?` kèm `USD`. Danh sách vẫn hiện `USD` |
+| 5 | Nhìn ba thẻ, nút Refresh và danh sách loại tiền | Ba thẻ giữ nguyên giá `USD`; nhãn `Prices from <ngày>, <giờ>` hiện cạnh nút Refresh. Danh sách vẫn hiện `USD` |
 
 Sau ca này: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F9-02`); khi chạy riêng (sanity) thì bật mạng lại.
 
@@ -226,9 +242,25 @@ Sau ca này: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F9
 | 1 | Chọn `GBP` trong dropdown, đợi tối đa 35 giây cho tới khi thanh thông báo lỗi hiện | Có thanh thông báo lỗi mạng; dropdown hết xám và hiện `GBP` |
 | 2 | Bấm vào dropdown, chọn `USD` | Danh sách mở ra và chọn được; thanh tiến trình chạy |
 
-Sau ca này: đợi thanh thông báo lỗi hiện (tối đa 35 giây, lúc đó Refresh và dropdown mở lại); khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F10-01`); khi chạy riêng (sanity) thì bật mạng lại.
+Sau ca này: đợi thanh thông báo lỗi hiện (tối đa 35 giây, lúc đó Refresh và dropdown mở lại); khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F7-02`); khi chạy riêng (sanity) thì bật mạng lại.
 
 Phần "không có request thứ hai" của F10 không nhìn thấy được trên giao diện, nên chỉ được kiểm bằng test tự động, không có ca thủ công.
+
+### ST-F7-02 — Giữ giá đã lưu khi mất mạng
+
+| | |
+| --- | --- |
+| Mục tiêu | Mất mạng vẫn xem được giá lần trước và biết nó cũ |
+| Yêu cầu | F7 |
+| Ưu tiên | Cao |
+| Điều kiện trước | Đã từng tải giá `USD` thành công, và lần cuối đang chọn `USD`. App đang đóng (đang mở thì đóng). Máy **không** có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Chạy app | Ba thẻ hiện giá lần trước kèm nhãn `Prices from <ngày>, <giờ>` của lần tải đó |
+| 2 | Đợi tối đa 35 giây | Có thanh thông báo lỗi mạng. Ba thẻ **vẫn** hiện giá và nhãn; không thẻ nào đổi thành `?` |
+
+Sau ca này: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F10-01`); khi chạy riêng (sanity) thì bật mạng lại.
 
 ### ST-F10-01 — Tải lại thì ẩn thông báo lỗi cũ
 
@@ -246,7 +278,22 @@ Phần "không có request thứ hai" của F10 không nhìn thấy được tr�
 | 3 | Đợi tối đa 35 giây cho tới khi thanh thông báo lỗi hiện lại | Có thanh thông báo lỗi mạng mới |
 | 4 | Trong lúc thanh thông báo còn hiện, chọn `EUR` trong dropdown | Thanh thông báo cũ biến mất ngay khi chọn; thanh tiến trình chạy |
 
-Sau ca này: đợi thanh thông báo lỗi hiện (tối đa 35 giây, lúc đó Refresh và dropdown mở lại); khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F4-02`); khi chạy riêng (sanity) thì bật mạng lại.
+Sau ca này: đợi thanh thông báo lỗi hiện (tối đa 35 giây, lúc đó Refresh và dropdown mở lại); khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F7-03`); khi chạy riêng (sanity) thì bật mạng lại.
+
+### ST-F7-03 — Loại tiền chưa từng tải khi mất mạng
+
+| | |
+| --- | --- |
+| Mục tiêu | Không có giá đã lưu thì app nói thật là chưa có, không hiện giá của loại tiền khác |
+| Yêu cầu | F7 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang mở. Máy **không** có mạng. Chọn sẵn một loại tiền chưa từng chọn trên máy này (ví dụ `ILS`) |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Chọn loại tiền đó, đợi tối đa 35 giây | Ba thẻ hiện `?` kèm mã loại tiền vừa chọn. Không có nhãn `Prices from …`. Có thanh thông báo lỗi mạng |
+
+Sau ca này: chọn lại `USD` và đợi thanh thông báo lỗi hiện; khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F4-02`); khi chạy riêng (sanity) thì bật mạng lại.
 
 ### ST-F4-02 — Thử lại sau lỗi bằng Retry
 
@@ -261,7 +308,7 @@ Sau ca này: đợi thanh thông báo lỗi hiện (tối đa 35 giây, lúc đ�
 | --- | --- | --- |
 | 1 | Bấm nút Refresh, đợi thanh thông báo lỗi hiện | Có thanh thông báo kèm nút `Retry` |
 | 2 | Bật mạng lại, đợi Windows báo đã kết nối | — |
-| 3 | Bấm `Retry` trên thanh thông báo | Thanh tiến trình chạy, rồi ba thẻ hiện giá |
+| 3 | Bấm `Retry` trên thanh thông báo | Thanh tiến trình chạy, rồi ba thẻ hiện giá mới, không còn nhãn `Prices from …` |
 | 4 | Nhìn đáy cửa sổ | Không còn thanh thông báo lỗi |
 
 ### ST-F1-03 — Đổi kích thước cửa sổ
@@ -330,51 +377,6 @@ Sau ca này: chọn lại `USD`, để lần mở app sau (kể cả ST-F1-01 c�
 ## 7. Các ca chờ tính năng
 
 Đã chốt cùng yêu cầu F6–F8. Chưa chạy cho tới khi trạng thái ở mục 5 thành `Áp dụng`; lúc đó chuyển ca lên mục 6.
-
-### ST-F7-01 — Hiện giá đã lưu khi mở app
-
-| | |
-| --- | --- |
-| Mục tiêu | Mở app là thấy ngay giá lần trước, có ghi rõ thời điểm, rồi được thay bằng giá mới |
-| Yêu cầu | F7 |
-| Ưu tiên | Cao |
-| Điều kiện trước | Đã từng tải giá `USD` thành công ở lần chạy trước. App đang đóng. Máy có mạng. Ghi lại giờ hiện tại |
-
-| # | Thao tác | Kết quả mong đợi |
-| --- | --- | --- |
-| 1 | Chạy app và nhìn ngay vào ba thẻ | Ba thẻ hiện giá (không phải `?`) kèm nhãn cạnh nút Refresh, dạng `Prices from 24 Dec, 14:05`, đúng ngày và giờ của lần tải trước. Thanh tiến trình đang chạy |
-| 2 | Đợi tải xong | Nhãn `Prices from …` biến mất. Giá có thể đã đổi |
-
-### ST-F7-02 — Giữ giá đã lưu khi mất mạng
-
-| | |
-| --- | --- |
-| Mục tiêu | Mất mạng vẫn xem được giá lần trước và biết nó cũ |
-| Yêu cầu | F7 |
-| Ưu tiên | Cao |
-| Điều kiện trước | Đã từng tải giá `USD` thành công. App đang đóng. Máy **không** có mạng |
-
-| # | Thao tác | Kết quả mong đợi |
-| --- | --- | --- |
-| 1 | Chạy app | Ba thẻ hiện giá lần trước kèm nhãn `Prices from <ngày>, <giờ>` của lần tải đó |
-| 2 | Đợi tối đa 35 giây | Có thanh thông báo lỗi mạng. Ba thẻ **vẫn** hiện giá và nhãn; không thẻ nào đổi thành `?` |
-
-Sau ca này: bật mạng lại.
-
-### ST-F7-03 — Loại tiền chưa từng tải khi mất mạng
-
-| | |
-| --- | --- |
-| Mục tiêu | Không có giá đã lưu thì app nói thật là chưa có, không hiện giá của loại tiền khác |
-| Yêu cầu | F7 |
-| Ưu tiên | Trung bình |
-| Điều kiện trước | App đang mở. Máy **không** có mạng. Chọn sẵn một loại tiền chưa từng chọn trên máy này (ví dụ `ILS`) |
-
-| # | Thao tác | Kết quả mong đợi |
-| --- | --- | --- |
-| 1 | Chọn loại tiền đó, đợi tối đa 35 giây | Ba thẻ hiện `?` kèm mã loại tiền vừa chọn. Không có nhãn `Prices from …`. Có thanh thông báo lỗi mạng |
-
-Sau ca này: bật mạng lại.
 
 ### ST-F8-01 — Tự làm mới giá
 
