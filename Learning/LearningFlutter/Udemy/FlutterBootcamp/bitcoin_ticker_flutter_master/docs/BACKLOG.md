@@ -121,6 +121,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
 - [ ] **B09 — F7: Hiện giá đã lưu** · thiết kế + cài đặt
   - Xong khi:
     - Mọi tiêu chí của F7 có test xanh, kể cả dữ liệu lưu bị hỏng và loại tiền chưa từng tải.
+    - Các lần ghi file lưu trữ chạy lần lượt, phủ cả khoá loại tiền đã chọn của F6; có test hai lần ghi chồng nhau (review B08).
     - ST-F7-01, ST-F7-02, ST-F7-03 chuyển sang `Áp dụng` và được dời lên mục 6.
     - USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
 - [ ] **B10 — F8: Tự làm mới mỗi 60 giây** · thiết kế + cài đặt · cần architect (lần đầu có tác vụ định kỳ)

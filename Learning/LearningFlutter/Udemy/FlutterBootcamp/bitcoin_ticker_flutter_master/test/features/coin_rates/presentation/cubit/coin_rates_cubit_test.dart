@@ -101,7 +101,12 @@ void main() {
       CoinRatesLoading('EUR'),
       CoinRatesLoaded('EUR', eurRates),
     ],
-    verify: (_) => verify(() => getCoinRates(any())).called(1),
+    verify: (_) {
+      verify(() => getCoinRates(any())).called(1);
+      // A call skipped by the F10 guard must not save its currency either.
+      verify(() => saveSelectedCurrency('EUR')).called(1);
+      verifyNever(() => saveSelectedCurrency('JPY'));
+    },
   );
 
   final slowAfterClose = Completer<Either<Failure, List<CoinRate>>>();

@@ -15,7 +15,7 @@ App một màn hình hiển thị giá của **BTC, ETH, LTC** theo một loại
 | State management | Một `Cubit`, state sealed |
 | Kết quả có lỗi | `Either<Failure, T>` |
 | DI | Service locator `sl`, composition root ở `injection_container.dart` |
-| Test | 107 test trong cổng `tool/check.sh` (80 unit + widget cho data, domain, cubit, page, widget, formatter; 27 integration); 1 test end-to-end ngoài cổng (`integration_test/`) |
+| Test | 128 test trong cổng `tool/check.sh` (80 unit + widget cho data, domain, cubit, page, widget, formatter; 48 integration); 1 test end-to-end ngoài cổng (`integration_test/`) |
 
 ### Tech stack
 
