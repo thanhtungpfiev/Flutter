@@ -342,7 +342,7 @@ Sau ca này: chọn lại `USD`, để lần mở app sau (kể cả ST-F1-01 c�
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Chạy app và nhìn ngay vào ba thẻ | Ba thẻ hiện giá (không phải `?`) kèm nhãn `Prices from HH:mm`, với `HH:mm` là giờ của lần tải trước. Thanh tiến trình đang chạy |
+| 1 | Chạy app và nhìn ngay vào ba thẻ | Ba thẻ hiện giá (không phải `?`) kèm nhãn cạnh nút Refresh, dạng `Prices from 24 Dec, 14:05`, đúng ngày và giờ của lần tải trước. Thanh tiến trình đang chạy |
 | 2 | Đợi tải xong | Nhãn `Prices from …` biến mất. Giá có thể đã đổi |
 
 ### ST-F7-02 — Giữ giá đã lưu khi mất mạng
@@ -356,7 +356,7 @@ Sau ca này: chọn lại `USD`, để lần mở app sau (kể cả ST-F1-01 c�
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Chạy app | Ba thẻ hiện giá lần trước kèm nhãn `Prices from HH:mm` |
+| 1 | Chạy app | Ba thẻ hiện giá lần trước kèm nhãn `Prices from <ngày>, <giờ>` của lần tải đó |
 | 2 | Đợi tối đa 35 giây | Có thanh thông báo lỗi mạng. Ba thẻ **vẫn** hiện giá và nhãn; không thẻ nào đổi thành `?` |
 
 Sau ca này: bật mạng lại.
@@ -402,7 +402,7 @@ Sau ca này: bật mạng lại.
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
 | 1 | Ngắt mạng. Không chạm vào app trong 3 phút | **Không** có thanh thông báo lỗi nào bật lên |
-| 2 | Nhìn ba thẻ | Vẫn hiện giá cũ, kèm nhãn `Prices from HH:mm` |
+| 2 | Nhìn ba thẻ | Vẫn hiện giá cũ, kèm nhãn `Prices from <ngày>, <giờ>` |
 
 Sau ca này: bật mạng lại.
 
