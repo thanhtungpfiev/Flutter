@@ -118,7 +118,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - Mọi tiêu chí của F6 có test xanh, kể cả giá trị đã lưu không hợp lệ và lưu thất bại.
     - ST-F6-01 chuyển sang `Áp dụng` và được dời lên mục 6.
     - USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
-  - [ ] **người dùng** — Sanity: ST-F1-01, ST-F2-01, ST-F9-01, ST-F6-01
+  - [x] **người dùng** — Sanity: ST-F1-01, ST-F2-01, ST-F9-01, ST-F6-01 — đạt cả 4 (2026-12-24)
 - [ ] **B09 — F7: Hiện giá đã lưu** · thiết kế + cài đặt
   - Xong khi:
     - Mọi tiêu chí của F7 có test xanh, kể cả dữ liệu lưu bị hỏng và loại tiền chưa từng tải.
