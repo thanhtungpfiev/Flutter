@@ -125,7 +125,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - Các lần ghi file lưu trữ chạy lần lượt, phủ cả khoá loại tiền đã chọn của F6; có test hai lần ghi chồng nhau (review B08).
     - ST-F7-01, ST-F7-02, ST-F7-03 chuyển sang `Áp dụng` và được dời lên mục 6.
     - USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
-  - [ ] **người dùng** — Sanity: ST-F7-01, ST-F5-01, ST-F7-02, ST-F7-03, ST-F6-01
+  - [x] **người dùng** — Sanity: ST-F7-01, ST-F5-01, ST-F7-02, ST-F7-03, ST-F6-01 — đạt cả 5 (2026-12-25)
 - [ ] **B10 — F8: Tự làm mới mỗi 60 giây** · thiết kế + cài đặt · cần architect (lần đầu có tác vụ định kỳ)
   - Dùng lại cơ chế chặn request chồng nhau của F10 (B18), không cài cơ chế thứ hai.
   - Xong khi:
