@@ -186,3 +186,13 @@ Không có test tự động và không qua `tester`: mục không có `F..` và
 - **Câu hỏi mở, không chặn B40**: chữ trên thẻ giá (1,99:1) và trên thanh chọn loại tiền (2,03:1) thấp hơn nhiều so với mức 4,5:1 mà F12 đặt cho nhãn giờ. B40 chỉ ghi số thật. Đề xuất mở một yêu cầu riêng bằng `/requirement`; đó cũng có thể là lần đầu dùng `ui-designer`.
 - Agent mới có thể chưa hiện trong phiên đang mở: mở phiên mới trước khi dùng.
 - `git diff` chỉ giữ được mốc nếu người điều phối nhớ `git add` file thiết kế. Quên thì `reviewer` vẫn đối chiếu phần "Giao diện" với code, nhưng không biết nó đã bị sửa.
+
+## Điều chỉnh sau review
+
+Khác với các mục trên:
+
+- `ui-designer` gọi bổ sung khi review thấy thiếu phần "Giao diện" (`/next-item` bước 6); quyết từ yêu cầu, không chép code.
+- Điều yêu cầu chỉ cho phép hoặc không làm được thì đưa phương án; chỉ `BỊ CHẶN` khi không phương án nào đạt. Nội dung mục backlog cũng tính là đã quy định.
+- Đổi chuỗi trong `data/` cũng đạt 3.3a. Phần "Giao diện" cần package, state hay hạ tầng mới thì mục làm như `thiết kế + cài đặt`.
+- Đổi tiêu chí theo lời người dùng thì sửa cả ca `ST-F..`; `implementer` được báo khi file thiết kế chỉ có "Giao diện".
+- Sửa thêm `architect.md` (trái thứ tự 3b → 2) và thêm nền `AppBar` khi cuộn vào UI_GUIDELINES.

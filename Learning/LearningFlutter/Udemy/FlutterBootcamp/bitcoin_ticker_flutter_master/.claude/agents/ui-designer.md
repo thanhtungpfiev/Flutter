@@ -28,9 +28,11 @@ Bạn quyết định giao diện của **một** mục backlog của app Flutte
 
 Không commit: các file này đi cùng commit cài đặt. Dòng đầu của bản thiết kế: trạng thái `nháp` nếu còn `designer`, `đã chốt` nếu không; `Ảnh hưởng kiến trúc: chưa xét`.
 
+Được gọi bổ sung sau khi đã có code thì vẫn quyết từ yêu cầu, không chép lại những gì code đang làm; file thiết kế đã có thì chèn phần "Giao diện" vào đó, không sửa phần khác.
+
 ## Các bước
 
-1. Liệt kê những gì REQUIREMENTS đã quy định: giữ nguyên, không hỏi lại. Mâu thuẫn hoặc không làm được thì dừng và báo.
+1. Liệt kê những gì REQUIREMENTS và nội dung mục backlog đã quy định: giữ nguyên, không hỏi lại. Điều chỉ cho phép ("được", "có thể") hoặc không làm được thì đưa phương án theo bước 5. Chỉ dừng khi không có phương án nào đạt yêu cầu.
 2. Quyết đủ sáu mặt của mẫu "Giao diện" (bố cục, trạng thái, chữ, màu, bàn phím, cỡ chữ lớn); mặt nào không đổi thì ghi "không đổi".
 3. Dùng lại giá trị của UI_GUIDELINES. Chữ mới hoặc đổi màu: tương phản từ 4,5:1 (mức của F12), ghi cả màu nền và tỉ lệ.
 4. Đo hoặc tính, không ước lượng. Cần chạy thì chép `lib/`, `pubspec.*`, `.fvmrc` sang thư mục tạm ngoài repo, viết bài dò ở đó, xong thì xoá.
@@ -39,10 +41,11 @@ Không commit: các file này đi cùng commit cài đặt. Dòng đầu của b
 
 ## Báo cáo cuối
 
-Dòng đầu: `KHÔNG CẦN HỎI` hoặc `CẦN NGƯỜI DÙNG QUYẾT`. Sau đó:
+Dòng đầu: `KHÔNG CẦN HỎI`, `CẦN NGƯỜI DÙNG QUYẾT`, hoặc `BỊ CHẶN` (không có phương án nào đạt yêu cầu). Sau đó:
 
 - đường dẫn file;
 - các quyết định, ba đến năm dòng;
 - giá trị đã đổi trong UI_GUIDELINES;
+- ràng buộc cần package, state hay hạ tầng mới, nếu có;
 - mục **Cần người dùng quyết**: mỗi điểm có 2–3 phương án với phác thảo ASCII, đề xuất, lý do;
 - lỗi giao diện đã thấy ngoài phạm vi.

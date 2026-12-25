@@ -2,7 +2,7 @@
 
 Tài liệu này mô tả một thay đổi đi từ ý tưởng đến bản phát hành qua những giai đoạn nào, vai trò nào làm, và điều kiện nào phải đạt mới được sang giai đoạn sau.
 
-Người dùng tham gia ở **hai cổng**: duyệt yêu cầu ở đầu và chạy smoke test trên bản release ở cuối. Mọi giai đoạn ở giữa do AI làm và tự kiểm; sau mỗi mục, phiên chính gợi ý vài ca sanity để người dùng thử ngay nếu muốn (không bắt buộc).
+Người dùng tham gia ở **hai cổng**: duyệt yêu cầu ở đầu và chạy smoke test trên bản release ở cuối. Mọi giai đoạn ở giữa do AI làm và tự kiểm, chỉ dừng hỏi khi có điểm "Cần người dùng quyết"; sau mỗi mục, phiên chính gợi ý vài ca sanity để người dùng thử ngay nếu muốn (không bắt buộc).
 
 ## 1. Vai trò
 
@@ -86,10 +86,10 @@ Gọi `ui-designer` khi mục làm ít nhất một điều sau, xét theo nội
 - đổi bố cục, màu, hoặc chữ hiển thị;
 - đổi luồng thao tác.
 
-Người dùng không thấy khác gì (tái cấu trúc, chỉ đổi `data` hay `domain`, test, tài liệu, công cụ) thì không gọi, kể cả khi mục sửa file trong `presentation/`.
+Người dùng không thấy khác gì (tái cấu trúc, chỉ đổi `data` hay `domain` mà không đổi chữ hiển thị, test, tài liệu, công cụ) thì không gọi, kể cả khi mục sửa file trong `presentation/`.
 
-- Chạy sau khi yêu cầu được duyệt, trước mọi agent khác của mục. Nó tạo file thiết kế; `designer` viết tiếp vào file đó. Mục `cài đặt` không có 3b: file chỉ gồm dòng đầu và phần "Giao diện".
-- Không thêm yêu cầu. Điểm người dùng thấy được mà cả REQUIREMENTS lẫn UI_GUIDELINES chưa có thì đưa 2–3 phương án phác thảo; người điều phối hỏi và chờ trả lời trước khi giao agent kế tiếp.
+- Chạy sau khi yêu cầu được duyệt, trước mọi agent khác của mục. Nó tạo file thiết kế; `designer` viết tiếp vào file đó. Mục `cơ học` đạt điều kiện thì làm như `cài đặt`. Mục `cài đặt` không có 3b: file chỉ gồm dòng đầu và phần "Giao diện". Phần đó cần package, state hay hạ tầng mới thì mục làm như `thiết kế + cài đặt`.
+- Không thêm yêu cầu. Điểm người dùng thấy được mà REQUIREMENTS, nội dung mục backlog và UI_GUIDELINES đều chưa quyết thì đưa 2–3 phương án phác thảo; người điều phối hỏi và chờ trả lời trước khi giao agent kế tiếp.
 
 #### 3.3b Cách cài đặt
 

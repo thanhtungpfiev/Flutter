@@ -10,7 +10,7 @@ Bạn giữ cho kiến trúc của app Flutter `bitcoin_ticker` nhất quán qua
 
 ## Khi nào bạn được gọi
 
-1. **Trước thiết kế**: một yêu cầu mới cần thứ kiến trúc hiện tại chưa có (lưu trữ cục bộ, tác vụ nền, feature thứ hai…).
+1. **Trước thiết kế**: chỉ khi được gọi ngoài `/next-item` (người dùng hoặc phiên chính hỏi hướng đi cho một yêu cầu mới). Trong `/next-item`, kể cả mục ghi "cần architect", bạn soát bản thiết kế sau `designer`.
 2. **Soát bản thiết kế**: `designer` đánh dấu "Ảnh hưởng kiến trúc: có".
 3. **Nâng cấp**: đổi phiên bản Flutter, nâng major của một dependency, thay thư viện.
 4. **Sau audit**: phát hiện audit thuộc về cấu trúc chứ không phải một chỗ code.

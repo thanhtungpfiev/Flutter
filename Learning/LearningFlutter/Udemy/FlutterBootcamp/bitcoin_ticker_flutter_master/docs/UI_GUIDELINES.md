@@ -11,7 +11,7 @@ Cột Nguồn: `main.dart` là `lib/main.dart`; `price_screen.dart`, `crypto_car
 | Nền màn hình | `Colors.white` `#FFFFFF` | — | `main.dart` |
 | Thẻ: nền; chữ | `Colors.lightBlueAccent` `#40C4FF`; `Colors.white` | 1,99:1 | `crypto_card.dart` |
 | Thanh chọn loại tiền: nền; chữ; chữ khi tắt | `Colors.lightBlue` `#03A9F4`; `#E6E0E9`; trắng 38% | 2,03:1; tắt 1,42:1 | `price_screen.dart`; theme |
-| `AppBar`: nền; tên app và nhãn giờ; nhãn giờ cảnh báo | `#141218`; `#E6E0E9`; `Colors.amber` `#FFC107` | 14,35:1; 11,41:1 | theme; `price_screen.dart` |
+| `AppBar`: nền; tên app và nhãn giờ; nhãn giờ cảnh báo | `#141218` (nội dung cuộn bên dưới: `#211F26`); `#E6E0E9`; `Colors.amber` `#FFC107` | 14,35:1; 11,41:1 (khi cuộn: 12,57:1; 10,00:1) | theme; `price_screen.dart` |
 | Nút Refresh; khi tắt | `#CAC4D0`; `#E6E0E9` 38% | 10,91:1 | theme |
 | Thanh tiến trình: phần chạy; rãnh | `#D0BCFF`; `#4A4458` | — | theme |
 | SnackBar: nền; chữ; `Retry` | `#E6E0E9`; `#322F35`; `#6750A4` | 10,17:1; 4,97:1 | theme |
