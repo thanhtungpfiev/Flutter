@@ -141,10 +141,10 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - Test end-to-end không còn dựa vào việc nhãn `Prices from` biến mất để biết giá là giá mới.
     - USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
   - [x] **người dùng** — Sanity: ST-F7-01, ST-F2-01, ST-F12-01, ST-F4-02, ST-F12-02 — đạt cả 5 (2026-12-25)
-- [ ] **B11 — Phát hành 1.2.0** · `/release 1.2.0`
-  - [ ] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
-  - [ ] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F6-*`, `ST-F7-*`, `ST-F8-*`, `ST-F12-*`) trên bản giải nén từ file zip.
-  - [ ] Smoke đạt: `/release tag`.
+- [x] **B11 — Phát hành 1.2.0** · `/release 1.2.0`
+  - [x] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
+  - [x] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F6-*`, `ST-F7-*`, `ST-F8-*`, `ST-F12-*`) trên bản giải nén từ file zip. — đạt 22/22 (2026-12-25)
+  - [x] Smoke đạt: `/release tag`.
 - [ ] **B12 — Rút template cho các app khác vào `docs/` ở gốc repo (song ngữ)** · thiết kế
   - Gồm bộ tài liệu trong `docs/`, `CLAUDE.md`, `tool/check*`, và `.claude/` (agent, skill, hook) đã được dùng thật qua ít nhất một bản phát hành.
 
