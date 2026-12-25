@@ -1,95 +1,118 @@
 # Audit report — bitcoin_ticker
 
-Audit theo [AUDIT_CHECKLIST.md](AUDIT_CHECKLIST.md), ngày 2026-12-23, trước khi phát hành **1.1.0** (so với tag `bitcoin_ticker-v1.0.0`: thêm F9, F10, F11, tầng integration test, end-to-end, `tool/release.sh`). Lần audit trước: 2026-12-15, trước 1.0.0; kết quả lần đó nằm trong lịch sử git.
+Audit theo [AUDIT_CHECKLIST.md](AUDIT_CHECKLIST.md), ngày 2026-12-25, trước khi phát hành **1.2.0** (so với tag `bitcoin_ticker-v1.1.0`: thêm F6 nhớ loại tiền, F7 lưu giá, F8 tự làm mới 60 giây, F12 nhãn giờ của giá, và các mục nội bộ B21–B25, B30, B32–B37). Lần audit trước: 2026-12-23, trước 1.1.0; kết quả lần đó nằm trong lịch sử git.
 
 ## Môi trường & kết quả lệnh
 
-FVM `3.50.1` (ghim trong `.fvmrc`) → Flutter 3.50.1, Dart 3.14.0. Nền tảng mục tiêu: Windows. Cây làm việc sạch lúc bắt đầu (HEAD `8905541`).
+FVM `3.50.1` (ghim trong `.fvmrc`) → Flutter 3.50.1, Dart 3.14.0. Nền tảng mục tiêu: Windows. Cây làm việc sạch lúc bắt đầu (HEAD `9f9e87c`).
 
 | Lệnh | Kết quả |
 | --- | --- |
-| `bash tool/check.sh` (chạy 2 lần) | Xanh cả hai lần, 31,5 s. Format: 35 file, 0 đổi. Analyze: `No issues found!`. Unit + widget: 54/54 pass. Integration: 27/27 pass. Độ phủ domain + data: unit + widget **100,0%** (58/58), integration **79,3%** (46/58) |
-| `fvm flutter pub get` | `Got dependencies!` |
-| `fvm flutter pub outdated` | Trực tiếp: `flutter_bloc` 9.1.3 → 9.1.4 (bản vá, không cần làm). Dev: đã mới nhất. Transitive: `material_color_utilities`, `analyzer`, `test*`: do SDK ghim, không cần làm gì |
+| `bash tool/check.sh` | Xanh, 64 s. Format không đổi file nào; analyze sạch; 170 test unit + widget và 141 test integration đều pass. Độ phủ domain + data: unit + widget **100,0%** (174/174), integration **93,1%** (162/174) |
+| `fvm flutter pub get` | `Got dependencies!`; `git status` vẫn sạch, kể cả `windows/` |
+| `fvm flutter pub outdated` | Trực tiếp: `flutter_bloc` 9.1.3 → 9.1.4 (bản vá). Dev: đã mới nhất. Transitive: `material_color_utilities`, `analyzer`, `_fe_analyzer_shared`, `test*`; không cần làm gì |
 | `fvm flutter --version` | Flutter 3.50.1 • stable • Dart 3.14.0 |
 
-Bảng phiên bản trong ARCHITECTURE.md mục 1 khớp `pubspec.lock` (`material_ui` 1.14.0, `flutter_bloc` 9.1.3 / `bloc` 9.2.3, `equatable` 3.0.0, `fpdart` 1.2.0, `get_it` 9.3.0, `http` 1.7.0, `intl` 0.20.3, `bloc_test` 10.0.2, `mocktail` 1.0.5, `flutter_lints` 6.0.0). Số test ở ARCHITECTURE.md dòng 17 (54 + 27) khớp output của cổng.
+End-to-end không chạy lại trong lần audit này; người điều phối đã chạy, xanh 1/1 (lần đầu đỏ lúc build, xem cuối mục này).
 
-**CoinGecko, gọi trực tiếp `GET /api/v3/simple/price`** (đúng endpoint app gọi), ngày 2026-12-23:
+Bảng phiên bản ở ARCHITECTURE.md mục 1 khớp `pubspec.lock`; số test ở đó (311 = 170 + 141, và 1 end-to-end) khớp cổng. `windows/` không đổi gì so với `bitcoin_ticker-v1.1.0`.
 
-- `ids=bitcoin,ethereum,litecoin&vs_currencies=<cả 21 loại tiền của currenciesList>` → `200`, đủ 21 khoá số cho cả ba coin, **kể cả `ron`** (BTC 236945). Lý do giữ `RON` vẫn đúng.
-- `ids=bitcoin,notacoin&vs_currencies=xyz` → `200 {"bitcoin":{}}`: loại tiền không hỗ trợ cho ra object rỗng, coin không tồn tại thì mất khoá. Khớp LESSONS và các ca trong `coin_rate_remote_data_source_test.dart`.
-- `vs_currencies=usd` → `{"bitcoin":{"usd":47305},"ethereum":{"usd":1525.12},"litecoin":{"usd":41.83}}`: cùng cấu trúc với `test/fixtures/coin_rates_usd.json`.
-- Số đo F11: BTC vẫn là giá lớn nhất. BTC theo RUB 3,910,927 (7 chữ số), IDR 871,761,364, INR 4,390,845. Thêm một chữ số thì `99,999,999.99 RUB`, `99,999,999.99 INR` và `9,999,999,999 IDR` có cùng số chữ số và dấu phân cách; mã `RUB` rộng nhất. Kết luận "dài nhất là RUB" ở ARCHITECTURE.md mục 7 vẫn đúng.
+**CoinGecko, gọi trực tiếp `GET /api/v3/simple/price`** (đúng endpoint app gọi), ngày 2026-12-25:
 
-**Tái hiện bằng test tạm** (để trong scratchpad, đã xoá):
+- `ids=bitcoin,ethereum,litecoin` với cả 21 loại tiền của `currenciesList` → `200`, đủ 21 giá là số cho cả ba coin, **kể cả `ron`** (BTC 249699). Lý do giữ `RON` vẫn đúng.
+- `ids=bitcoin,notacoin&vs_currencies=xyz` → `200 {"bitcoin":{}}`, khớp LESSONS và ca test `the currency is missing`.
+- `vs_currencies=usd` → `{"bitcoin":{"usd":49994},"ethereum":{"usd":1593.05},"litecoin":{"usd":42.61}}`, cùng cấu trúc với `test/fixtures/coin_rates_usd.json`.
 
-- Danh sách loại tiền mở ra ở cỡ tối thiểu 350×470 (Segoe UI, nền Windows): cuộn được (`maxScrollExtent` 650 trên khung 374), thanh cuộn luôn hiện (`Scrollbar(thumbVisibility: true)`, `material_ui-1.14.0/lib/src/dropdown.dart:370-371`). Ở 1280×720 cũng vậy: 400 trên 624. Xem 6.2.
-- Chạy riêng `coin_rate_remote_data_source_test.dart` nhưng bỏ cả hai test `throws NetworkException …`: data source vẫn **30/30** dòng. Xem 7.3.
+**Phá code có chủ ý** trên bản sao của HEAD ngoài project, mỗi lần một chỗ, chạy cả bộ 311 test. 11 chỗ, 8 chỗ có test đỏ:
 
-**Độ phủ lúc 98,3% lúc 100%** (lần chạy cổng trước của người điều phối ra 57/58), tái hiện được:
+| Chỗ phá | Test |
+| --- | --- |
+| Bỏ câu kiểm loại tiền trong `_showSaved` | đỏ |
+| Bỏ câu kiểm `snapshot == null` trong `_showSaved` | đỏ |
+| Lần tự làm mới không được đánh dấu `isAutoRefresh` | đỏ (14) |
+| Lỗi im lặng vẫn bật SnackBar | đỏ (14) |
+| Mở danh sách loại tiền không đếm lại 60 giây | đỏ (6) |
+| `close()` không huỷ timer | đỏ (152) |
+| `loadedAt` không đổi sang UTC | đỏ (3) |
+| `saveSelectedCurrency` chạy ngoài hàng đợi | đỏ (1: chỉ bài trên đĩa thật) |
+| `getSelectedCurrency` chạy ngoài hàng đợi | **xanh**, xem 7.1 |
+| Lưu loại tiền trước khi đọc giá đã lưu | xanh; chỉ làm việc đọc đợi thêm một lần ghi, không đổi kết quả |
+| Bỏ `flush: true` khi ghi file | xanh; độ bền khi mất điện không kiểm được bằng test |
 
-- Danh sách file unit + widget đúng như cổng chạy, `fvm flutter test --concurrency=1 --coverage ...`: **57/58 cả 2/2 lần**, `get_coin_rates.dart` 7/8. Chạy song song (mặc định, 16 lõi, hoặc `--concurrency=8`): **58/58 cả 12/12 lần**, kể cả sau khi chạy xen `test/integration` và sau khi `touch` file nguồn hay file test để buộc biên dịch lại.
-- Chỉ chạy hai file, `--concurrency=1`: thứ tự `get_coin_rates_test.dart` → `coin_rates_cubit_test.dart` ra 10/58; thứ tự ngược lại ra 11/58. Dòng đó được tính là có chạy chỉ khi isolate của test cubit báo độ phủ của `get_coin_rates.dart` trước isolate của test use case.
-- Cách giải thích có khả năng nhất: `flutter_tools` dùng chung một `coverableLineCache` cho mọi isolate test (`packages/flutter_tools/lib/src/test/coverage_collector.dart:50,122` của SDK 3.50.1), nên kết quả của một dòng chỉ được gọi dạng const phụ thuộc vào isolate nào báo trước; khi chạy song song thì thứ tự xong của các isolate đổi theo tải máy. Dòng đó khớp với B22: `GetCoinRatesParams.empty()` (`get_coin_rates.dart:20`), chỉ được gọi dạng `const` ở `coin_rates_cubit_test.dart:22`. `lib/` không đổi; lần ra 57/58 là do thứ tự chạy, không phải code bị mất test.
-- Hệ quả cho B22: tiêu chí "chạy cổng 5 lần liên tiếp đều ra 100%" **đạt được ngay cả khi chưa sửa gì** (lần này 12/12 lần chạy song song ra 100%). Phép thử quyết định là `--concurrency=1`, hiện ra 98,3% mà không lần nào khác.
+**Test tạm** (trên bản sao, đã xoá):
+
+- Bốn lần đổi loại tiền, mỗi lần mở danh sách ở giây 59, có một lần tự làm mới xen giữa: thứ tự request đúng (`usd, sgd, sgd, sek, sek, rub, rub, ron, ron`), file lưu có đủ giá và giờ của cả năm loại tiền cùng `selected_currency` đúng.
+- Kịch bản của B28 (bấm Retry của lỗi `USD` khi thanh lỗi đang trượt ra và request `SGD` đang chạy): không có request thừa, màn hình kết thúc ở `SGD`. B28 là thiếu test, không phải lỗi của app.
+- File lưu hỏng ngoài các ca đã có test: JSON lồng 20.000 tầng cho ra `?`; file có BOM vẫn đọc được loại tiền. Một giờ tải nằm sát giới hạn của `DateTime` (năm 275760) làm `formatPricesFrom` ném `RangeError` khi vẽ. App không bao giờ ghi ra giá trị đó, chỉ có thể do sửa tay, nên không đáng xử lý.
+
+**Lỗi build end-to-end lần đầu** (`error C1083 … cpp_client_wrapper`, cùng lúc `flutter test` báo `PathNotFoundException` ở `native_assets.json`): **không tái hiện được** trên bản sao. Hai lệnh `flutter test` cùng lúc: 6/6 vòng xanh. `flutter build windows --debug` cùng lúc với `flutter test`: 2/2 lần build và 10/10 lần test xanh. Giải thích "hai lệnh Flutter dùng chung `build/`" vì vậy vẫn là suy đoán, chưa nên ghi vào LESSONS như một nguyên nhân. Không có dấu hiệu nào là lỗi của app.
 
 ## Tổng kết
 
-**Kết luận: SẴN SÀNG PHÁT HÀNH 1.1.0.** Không có High hay Medium. Mọi "Quyết định có chủ đích" đều được kiểm lại. Riêng một vế của quyết định "Không dùng `ConnectionChecker`" (map `SocketException`) không còn xảy ra với `http` 1.7.0 (xem 4.1); bản thân quyết định vẫn đúng.
+**Kết luận: SẴN SÀNG PHÁT HÀNH 1.2.0.** Không có High hay Medium.
 
 - **High (0)**, **Medium (0)**.
-- **Low (6)**, mới: 3.7, 4.1, 5.3, 6.2, 7.3, 9.1. Gom thành mục **B32** trong BACKLOG.
-- **Won't fix (2)**: 1.3, 4.3; lý do vẫn đúng (RON vẫn có giá qua `/simple/price` ngày 2026-12-23).
-- **5.2 chuyển từ Won't fix sang OK**: F10 (B18) bỏ qua mọi lần tải khi đang có request chạy, nên A → B → A nhanh không còn xảy ra.
-- Các mục backlog còn mở, đã biết từ review, **không tính lại thành phát hiện**: B22 (cổng độ phủ; xem 7.3), B23 (tài liệu còn tả một ngưỡng độ phủ và `lcov.info`, khối Lệnh thiếu `tool/release.sh`; xem 7.3, 9.1), B26 (rào chắn tag của `tool/release.sh`), B27 (integration test F9), B28 (số test, câu chữ, bài integration F10 khi đổi loại tiền giữa lúc tải), B31 (tài liệu và comment runner ghi đúng hai tầng test F11). Tất cả đều Low theo review và không chặn phát hành.
+- **Low (3)**: 3.7, 7.1, 9.1. Gom thành mục **B39** trong BACKLOG.
+- **Won't fix (2)**: 1.3, 4.3; lý do vẫn đúng.
+- Các "Quyết định có chủ đích" đều còn đúng.
+- Sáu phát hiện Low của lần trước (3.7, 4.1, 5.3, 6.2, 7.3, 9.1) đã đóng ở B32. Riêng một ý của 9.1 tái diễn: yêu cầu đã cài đặt vẫn nằm dưới tiêu đề "chưa làm", vì quy trình phát hành không có bước chuyển.
+- B26, B27, B28, B31 còn mở. Đã xét lại, đều vẫn là Low và không chặn bản này. Số dòng ghi trong B31 đã trôi: ARCHITECTURE "dòng ~194/~195" nay là 309/310, `price_screen_test.dart` "dòng ~205" nay là 419. Ý đầu của B28 (số test ở ARCHITECTURE mục 1) hiện đã khớp.
 
-Thứ tự sửa đề xuất (mọi thứ đều Low, không chặn bản này; tất cả nằm trong B32 và làm thành một commit):
+Các chỗ tính năng gặp nhau, theo yêu cầu soát của bản này:
 
-1. **6.2** (ca ST-F1-03, thao tác 2): sửa trước smoke 1.1.0 nếu kịp. Nếu không kịp thì khi giao smoke, dặn người dùng rằng "không có thanh cuộn" ở ca này là nói màn hình chính; danh sách đã mở luôn có thanh cuộn riêng. Đọc theo nghĩa đen thì ca Trung bình này không thể đạt.
-2. **5.3**, **4.1**: mỗi cái một test nhỏ, có đủ công cụ sẵn (`bloc_test`, `MockClient`).
-3. **7.3**: ghi điểm mù của độ phủ dòng vào TESTING.md mục 7; khi làm B22 thì dùng `--concurrency=1` làm phép thử.
-4. **3.7**, **9.1**: đồng bộ tài liệu và comment; làm cùng đợt với B23 thì gọn hơn.
+| Chỗ gặp nhau | Kết luận |
+| --- | --- |
+| Request chồng nhau (F8, F9, F10) | Mọi lần tải đi qua một câu chặn ở `coin_rates_cubit.dart:54`; request quá 30 giây bị huỷ, ngắn hơn chu kỳ 60 giây. Test đo được nhiều nhất một request mở cùng lúc, cả khi server treo |
+| Ghi file chồng nhau (F6, F7) | Mọi lượt đọc, ghi đi qua một hàng đợi trong một singleton; mỗi lần lưu giữ các khoá khác |
+| Timer khi đóng app | `close()` huỷ timer; `fetchRates` tạo timer sau `emit`, nên Cubit đã đóng không tạo được timer mới |
+| Nhãn sau lỗi | Giờ và giá nằm trong cùng `snapshot`; màu suy từ state. Lỗi thì hổ phách, giữ qua lần tải lại, về màu thường khi tải xong |
+
+Thứ tự sửa đề xuất (đều Low, không chặn, làm chung trong B39):
+
+1. **9.1 (b)**, câu hướng dẫn ở MANUAL_TEST: nên sửa trước smoke 1.2.0, vì nó đụng một ca Cao. Không kịp thì dặn người dùng khi giao smoke.
+2. **7.1**: thêm một test.
+3. **3.7**: sửa bốn comment.
+4. **9.1 (a)**: thêm bước vào `/release tag`; bản thân việc chuyển F6, F7, F8, F12 làm sau khi 1.2.0 có tag.
 
 ## Chi tiết
 
 | Mục | Trạng thái | Mức độ | Vị trí | Đề xuất |
 | --- | --- | --- | --- | --- |
-| 1.1 | OK | — | `lib/features/coin_rates/domain/**`, `lib/core/**` | `domain` chỉ import `equatable`, `fpdart`, `core/` và chính nó; không có `flutter`, `http`, `data`, `presentation`. |
-| 1.2 | OK | — | `injection_container.dart:17-29` | Repository và data source đi qua interface. Cubit phụ thuộc use case cụ thể `GetCoinRates`, đúng template. |
-| 1.3 | Won't fix | Low | `domain/constants/coin_constants.dart:3` | Như lần trước: giữ hằng số ở `domain` là chấp nhận được cho app cỡ này. `currenciesList` phụ thuộc nhà cung cấp (4.3). |
-| 1.4 | OK | — | `coin_rate_remote_data_source_test.dart:27-36` | Test `knows the CoinGecko id of every coin the app shows` vẫn giữ `cryptoList` ⊆ `coinGeckoIds`. |
-| 1.5 | OK | — | `data/mappers/coin_rate_mapper.dart`, `injection_container.dart:17`, `pubspec.yaml` | Đúng template: mapper dạng extension, `_initCoinRates()`, `fpdart`. |
-| 1.6 | OK | — | `injection_container.dart`, `main.dart:25` | Repository trả `Either`; `UseCase.call` duy nhất; data/domain lazy singleton, Cubit factory; `sl` chỉ dùng ở `injection_container.dart` và `main.dart`. F10 đặt cơ chế "một lần tải một lúc" ở đúng một chỗ (`coin_rates_cubit.dart:19`). |
-| 2.1 | OK | — | `coin_rate_remote_data_source.dart` (110 dòng), `price_screen.dart` | Data source tăng từ 84 lên 110 dòng vì phải kiểm response tường minh; vẫn chưa đáng tách. `PriceScreen` chỉ đọc state; định dạng nằm ở `formatters/`. |
-| 2.2 | OK | — | `coin_rate_remote_data_source.dart:18-22` | `http.Client` và `timeout` vào qua constructor. |
-| 2.3 | OK | — | ARCHITECTURE.md mục 8 | Chỉ ghi nhận. Thêm coin: `coin_constants.dart` + `coinGeckoIds`. Thêm loại tiền: `coin_constants.dart`, rồi đo lại chuỗi giá cho F11 (fixture của hai test F11, có thể cả `kMinClientWidth` trong runner; tài liệu thiếu một nơi, xem 9.1). Đổi nhà cung cấp, cache/retry: không đụng `domain`. |
-| 3.1 | OK | — | `README.md:56-58`, CONVENTIONS.md, `analysis_options.yaml` | Quy ước có ghi và có link. |
-| 3.2 | OK | — | `analysis_options.yaml` | Đủ ba chế độ strict và sáu rule của checklist; không bật `require_trailing_commas`. Analyze sạch, kể cả `integration_test/` và `tool/`. |
-| 3.3 | OK | — | — | `dart format` không đổi file nào (35 file). |
-| 3.4 | OK | — | — | Tên file và hậu tố nhất quán; file test integration đặt tên theo luồng (`*_flow_test.dart`). |
-| 3.5 | OK | — | — | `lib/` chỉ dùng `package:bitcoin_ticker/...` (ngoài `dart:`). Import tương đối `fixtures/fixture_reader.dart` trong `test/` chấp nhận được. |
-| 3.6 | OK | — | `test/features/coin_rates/` | Mirror đúng `lib/`; `test/integration/` theo luồng người dùng, đúng TESTING.md mục 1. |
-| 3.7 | Issue | Low | `crypto_card.dart:12`; `crypto_card_test.dart:17,19` | Comment của `price` lấy ví dụ `€41,080.00`, kiểu ký hiệu mà app không còn tạo ra từ khi sửa 6.3 (app ghi mã ISO, `41,080.00 EUR`). Test dùng lại đúng chuỗi đó, nên người đọc tưởng đây là định dạng thật. Đề xuất: đổi ví dụ thành `41,080.00 EUR` ở cả comment và test. (Comment runner `flutter_window.cpp:12` chỉ nêu widget test: đã có B31.) |
-| 4.1 | Issue | Low | `coin_rate_remote_data_source.dart:76-79`; `http-1.7.0/lib/src/io_client.dart:27-28,253`; AUDIT_CHECKLIST.md:30 | `ClientException` → `NetworkException` → `NetworkFailure`, `ServerException` → `ServerFailure`, đúng và có test. Nhưng nhánh `on SocketException` (dòng 78-79) **không có test nào** và không thể chạm tới với client thật: `IOClient` của `http` 1.7.0 gói `SocketException` thành `_ClientSocketException extends ClientException implements SocketException`, nên nhánh `on http.ClientException` ở trên đã bắt nó. Lý do cho vế "map `SocketException`" trong "Quyết định có chủ đích" vì vậy không còn đúng với `http` hiện tại; quyết định "không dùng `ConnectionChecker`" thì vẫn đúng. Không ảnh hưởng người dùng. Đề xuất rẻ nhất: thêm unit test với `MockClient` ném `SocketException` (`MockClient` không gói lại, nên chạm được nhánh này), để nhánh còn giữ cho client khác vẫn có test bảo vệ. Muốn bỏ nhánh (và `dart:io`, ARCHITECTURE.md mục 8) thì đó là việc của mục Web sau này. |
-| 4.2 | OK | — | `coin_rate_remote_data_source.dart:90-105`, `coin_rate_model.dart:20` | Body không phải JSON, không phải object, thiếu coin, coin không phải object, thiếu loại tiền, giá không phải số: cả 6 đều ra `Unexpected response from CoinGecko`, không status. Ghi chú: `CoinRateModel.fromJson` còn `as num`, chỉ an toàn vì `_coinEntry` đã kiểm từ trước. Nếu F7 (B09) đọc giá đã lưu qua `fromJson` thì phải kiểm ở đó; tiêu chí "dữ liệu lưu bị hỏng" của B09 đã buộc việc này. |
-| 4.3 | Won't fix | Low | `coin_constants.dart:19` | Gọi lại ngày 2026-12-23: cả 21 loại tiền, kể cả `RON`, đều có giá. Giữ quyết định. |
-| 4.4 | OK | — | `coin_rates_cubit.dart:29`, `price_screen.dart:24` | UI chỉ hiện `Failure.message`. Integration test 429 khẳng định không có `429` nào trên màn hình (`price_flow_test.dart:97`). |
-| 4.5 | OK | — | `coin_rate_remote_data_source.dart:56-62` | Có message riêng cho 429, có Retry và Refresh. F10 chặn request chồng nhau, nên bấm liên tục không tăng số lần gọi. Chưa đáng có backoff tự động. |
-| 5.1 | OK | — | `coin_rates_state.dart` | `sealed` Initial/Loading/Loaded/Error, `final`, `Equatable`, mọi state mang `currency`. |
-| 5.2 | OK | — | `coin_rates_cubit.dart:19`; `coin_rates_cubit_test.dart:66-88` | Trước đây là Won't fix. F10 bỏ qua `fetchRates` khi đang `CoinRatesLoading`, nên A → B → A nhanh không còn gửi được request thứ hai; có test cubit và integration (`stale_error_flow_test.dart:183-237`). Câu kiểm `state.currency != currency` sau `await` (dòng 26) hiện không thể đúng; ARCHITECTURE.md mục 4 ghi rõ đây là lưới an toàn có chủ đích. |
-| 5.3 | Issue | Low | `coin_rates_cubit.dart:26`; `coin_rates_cubit_test.dart`; TESTING.md:30; CONVENTIONS.md:54 | Code có kiểm `isClosed` sau `await`, nhưng **không test nào bảo vệ**: không bài nào trong `test/` đóng Cubit khi request đang chạy. TESTING.md mục 2 ghi test Cubit phải kiểm "không `emit` sau khi đóng". Xoá `isClosed` thì cổng vẫn xanh, dù `emit` sau `close` ném `StateError`. Hôm nay không ảnh hưởng người dùng: đóng cửa sổ Windows là kết thúc tiến trình. F8 (B10) sẽ thêm timer và làm việc đóng Cubit quan trọng hơn. Đề xuất: một `blocTest` giữ response bằng `Completer`, gọi `close()`, rồi trả lời; khẳng định chỉ có `[CoinRatesLoading]` và không có lỗi. |
-| 6.1 | OK | — | `price_screen.dart:14-55,90-94` | Thanh tiến trình, Refresh tắt khi tải, Retry trên SnackBar. F9: dropdown tắt khi tải. F10: SnackBar lỗi bị ẩn khi bắt đầu tải. Có widget test và integration test cho từng điều. |
-| 6.2 | Issue | Low | MANUAL_TEST.md:279 (ST-F1-03 thao tác 2); `material_ui-1.14.0/lib/src/dropdown.dart:370-371` | Bố cục đạt: cửa sổ không nhỏ hơn 350×470 (runner); ở đó không có gì cuộn được (widget test và integration test F11); các cỡ nhỏ hơn trong test vẫn cuộn được. Nhưng kết quả mong đợi của ST-F1-03 thao tác 2 viết "Danh sách nằm trọn trong cửa sổ, **không có thanh cuộn**; mở ra và chọn được", mà ngay trong ca, "danh sách" dùng cho cả nút chọn lẫn danh sách mở ra. Danh sách mở ra ở cỡ tối thiểu luôn cuộn và luôn hiện thanh cuộn (test tạm: 650 trên 374; ở 1280×720 cũng có, 400 trên 624). Đọc theo nghĩa đen thì ca Trung bình này **không thể đạt** trong smoke. Đề xuất: viết "Thanh chọn loại tiền nằm trọn trong cửa sổ; màn hình không có thanh cuộn. Danh sách mở ra (có thanh cuộn riêng) và chọn được". |
-| 6.3 | OK | — | `price_formatter.dart` | Mã ISO, thập phân theo loại tiền, phân cách nghìn, locale `en_US`. |
+| 1.1 | OK | — | `lib/features/coin_rates/domain/**`, `lib/core/**` | `domain` chỉ import `equatable`, `fpdart`, `core/` và chính nó. `package:file` chỉ có ở `data` và `injection_container.dart`. |
+| 1.2 | OK | — | `injection_container.dart:45-57` | Repository và hai data source đi qua interface. Cubit chỉ biết use case. |
+| 1.3 | Won't fix | Low | `domain/constants/coin_constants.dart` | Giữ hằng số ở `domain` là chấp nhận được cho app cỡ này. `currenciesList` nay còn là luật của F6 (mã đã lưu có hợp lệ không), nên càng hợp với `domain`. |
+| 1.4 | OK | — | `coin_rate_remote_data_source_test.dart` | Test `knows the CoinGecko id of every coin the app shows` giữ hai danh sách khớp nhau. |
+| 1.5 | OK | — | `data/mappers/coin_rate_mapper.dart`, `injection_container.dart:29` | Mapper dạng extension, `_initCoinRates()`, `fpdart`. Chỗ lệch template (`SaveSelectedCurrency` nhận thẳng `String`) đã ghi lý do ở ARCHITECTURE mục 7. |
+| 1.6 | OK | — | `injection_container.dart`, `main.dart:19,36` | Lifetime đúng: data source local giữ hàng đợi nên là singleton, Cubit là factory. `sl` chỉ dùng ở `injection_container.dart` và `main.dart`. |
+| 2.1 | OK | — | `coin_rate_local_data_source.dart` (159 dòng), `coin_rate_remote_data_source.dart` (134), `coin_rates_cubit.dart` (109), `price_screen.dart` (156) | Bốn file lớn nhất đều còn một trách nhiệm rõ; chưa đáng tách. `PriceScreen` chỉ đọc state và gọi formatter. |
+| 2.2 | OK | — | constructor của hai data source, repository, Cubit | `http.Client`, timeout, `FileSystem`, `LOCALAPPDATA`, `Clock`, chu kỳ đều vào qua constructor. `DateTime.now` chỉ có ở DI. |
+| 2.3 | OK | — | ARCHITECTURE.md mục 8 | Chỉ ghi nhận. Thêm cache đã làm được mà không đổi hướng phụ thuộc; `domain` chỉ đổi vì yêu cầu hiển thị giờ của giá. |
+| 3.1 | OK | — | `README.md`, CONVENTIONS.md, `analysis_options.yaml` | Có ghi, có link. |
+| 3.2 | OK | — | `analysis_options.yaml` | Đủ ba chế độ strict và sáu rule; không có `// ignore` nào. |
+| 3.3 | OK | — | — | `dart format` không đổi file nào. |
+| 3.4 | OK | — | — | Tên file và hậu tố nhất quán, đúng bảng ở CONVENTIONS mục 1. |
+| 3.5 | OK | — | — | `lib/` không có import tương đối. |
+| 3.6 | OK | — | `test/features/coin_rates/` | Mirror đúng `lib/`; `test/integration/` theo luồng người dùng. |
+| 3.7 | Issue | Low | `test/integration/currency_picker_flow_test.dart:14`, `min_window_size_flow_test.dart:16`, `price_flow_test.dart:12`, `stale_error_flow_test.dart:14` | Comment đầu file nói chỉ `http.Client` (hoặc "the HTTP boundary") bị thay, nhưng từ B08 cả bốn file cũng thay `FileSystem`. Ai chép mẫu theo comment mà quên thay `FileSystem` thì bài đọc đĩa thật và treo tới timeout (TESTING mục 4). Bốn file viết từ B08 trở đi ghi đúng. Đề xuất: thêm `FileSystem` vào bốn câu đó. |
+| 4.1 | OK | — | `coin_rate_repository_impl.dart` | `ServerException`, `NetworkException`, `CacheException` ra đúng `Failure`, mỗi nhánh có test. Nhánh `SocketException` trần đã có test từ B32. |
+| 4.2 | OK | — | `coin_rate_remote_data_source.dart:114-129`, `coin_rates_snapshot_model.dart:15-39` | Response hỏng: 6 kiểu đều ra `Unexpected response from CoinGecko`. File lưu hỏng: kiểm kiểu từng bước, coi như không có, có test. `as num` duy nhất còn lại (`coin_rate_model.dart:20`) chỉ nhận dữ liệu đã kiểm; giá đã lưu không đi qua nó. |
+| 4.3 | Won't fix | Low | `coin_constants.dart:19` | Gọi lại ngày 2026-12-25: cả 21 loại tiền, kể cả `RON`, đều có giá. Giữ quyết định. |
+| 4.4 | OK | — | `coin_rates_cubit.dart:84-90`, `price_screen.dart:24-35` | UI chỉ hiện `Failure.message`. Message của `CacheFailure` không tới được UI. |
+| 4.5 | OK | — | `coin_rate_remote_data_source.dart:56-63` | Có message riêng, Retry, Refresh. Từ F8 app tự thử lại sau 60 giây, nên càng không cần backoff. |
+| 5.1 | OK | — | `coin_rates_state.dart` | `sealed`, bất biến, `Equatable`; `hasFreshPrices` và `isSilent` đều nằm trong `props`. |
+| 5.2 | OK | — | `coin_rates_cubit.dart:54,78,82,101-104` | Một lần tải một lúc. Giá đã lưu về muộn không đè giá mới và không hiện dưới loại tiền khác; phá từng câu kiểm thì có test đỏ. |
+| 5.3 | OK | — | `coin_rates_cubit.dart:44-47,78,82,102` | Mỗi `await` đều kiểm `isClosed` trước khi `emit`. Có test đóng Cubit lúc đang tải, lúc đợi đọc file, và lúc đang tự làm mới. |
+| 6.1 | OK | — | `price_screen.dart:18-38,76-91` | Thanh tiến trình, Refresh, Retry. Lỗi tự làm mới im lặng và chỉ đổi màu nhãn, đúng F8, F12. |
+| 6.2 | OK | — | `flutter_window.cpp:13-14`, `price_screen.dart:51-53` | Nhãn, tên app và nút Refresh trọn vẹn ở 350×470, đo bằng font thật. Chuỗi giá dài nhất vẫn vừa: BTC theo RUB 4,099,913, theo IDR 920,955,935. IDR sắp thành 10 chữ số; `9,999,999,999 IDR` có cùng số chữ số và dấu phân cách với chuỗi RUB đã đo, nên không phải đổi cỡ cửa sổ. |
+| 6.3 | OK | — | `price_formatter.dart`, `load_time_formatter.dart` | Giá: mã ISO, thập phân theo loại tiền. Giờ: 24 giờ, độ lệch GMT lấy theo lúc tải, có test cho múi giờ lẻ và múi giờ âm. |
 | 6.4 | OK | — | — | Một `BlocConsumer`; chưa đo được rebuild thừa. |
-| 6.5 | OK | — | USER_MANUAL.md mục 6, CHANGELOG "Giới hạn đã biết", ARCHITECTURE.md mục 7 | Cỡ chữ Windows lớn hơn 100% làm dòng giá xuống dòng ở cỡ tối thiểu, nhưng vẫn cuộn tới được. Đây là giới hạn đã ghi rõ ở cả ba nơi. Refresh có tooltip. |
-| 7.1 | OK | — | `test/features/**`, `test/integration/**`, `integration_test/app_test.dart` | Mọi lớp đều có test; có thêm tầng integration (27 bài) và end-to-end (1 bài). Phần cần làm chặt hơn đã có B27 (F9), B28 (F10). Chỗ hở về đóng Cubit: xem 5.3. |
-| 7.2 | OK | — | `coin_rate_remote_data_source_test.dart` | 429, non-200, timeout, mất mạng (`ClientException`), 6 kiểu response 200 hỏng, coin không hỗ trợ, loại tiền không hỗ trợ (`{"bitcoin": {}}`, khớp response thật hôm nay). Nhánh `SocketException`: xem 4.1. |
-| 7.3 | Issue | Low | `tool/check.sh:49-53`; TESTING.md:88; `coin_rate_remote_data_source.dart:76-81` | Cổng xanh: unit + widget 100% (≥ 90%), integration 79,3% (≥ 70%). Phát hiện mới: độ phủ dòng **không thấy các nhánh `catch` chỉ gồm `throw const ...`**. Bỏ cả hai test `throws NetworkException …` thì data source vẫn 30/30 (đã chạy thử), nên xoá test timeout hay test mất mạng thì cổng không báo gì. TESTING.md mục 7 mới chỉ nêu trường hợp `? :`. Đề xuất: TESTING.md mục 7 ghi thêm điểm mù này (nhánh `catch` hay `?:` chỉ có hằng; constructor chỉ gọi dạng const), để reviewer đòi test cho từng nhánh lỗi thay vì dựa vào con số. Không đổi cổng. Lý do lúc 98,3% lúc 100%: xem "Môi trường"; dòng đó đã có B22. Khi làm B22, nên lấy `fvm flutter test --concurrency=1` trên danh sách file unit + widget làm phép thử, vì 5 lần chạy cổng song song có thể đều ra 100% dù chưa sửa. Tài liệu còn trỏ `coverage/lcov.info`: đã có B23. |
-| 7.4 | OK | — | `test/fixtures/coin_rates_usd.json` | Cùng cấu trúc với response thật hôm nay. Body giả trong integration test cũng cùng dạng. |
-| 8.1 | OK | — | `pubspec.yaml` | Không có bản major nào bị bỏ lỡ; `flutter_bloc` 9.1.4 chỉ là bản vá. Không còn `cupertino_icons`. |
-| 8.2 | OK | — | `.fvmrc`, `pubspec.yaml:6` | Ghim `3.50.1` (Dart 3.14.0), thoả `sdk: ^3.10.0`. |
-| 8.3 | OK | — | — | Không có secret; chỉ gọi `Uri.https`. |
+| 6.5 | OK | — | `price_screen.dart:66-74` | Hai màu nhãn có test tương phản từ 4,5:1. Màu không phải dấu hiệu duy nhất: giờ trên nhãn cũng cho biết giá cũ. Cỡ chữ Windows lớn: nhãn và Refresh vẫn trọn ở 225%, tên app bị rút gọn từ khoảng 120%, đã ghi ở USER_MANUAL và CHANGELOG. |
+| 7.1 | Issue | Low | `coin_rate_local_data_source.dart:53`; `coin_rate_local_data_source_test.dart:225` | Mọi lớp và mọi yêu cầu F1–F12 đều có test tự động và ca thủ công. Còn một chỗ hở: đưa `getSelectedCurrency` ra ngoài hàng đợi thì cả 311 test vẫn xanh, trong khi CONVENTIONS mục 2 đòi mọi hàm public đi qua hàng đợi và ba hàm còn lại đều có test giữ. Hôm nay vô hại, vì app chỉ gọi nó một lần trước khi có lần ghi nào. Đề xuất: thêm bài "đọc loại tiền khi lần lưu còn đang chạy", cùng dạng với bài của giá ở dòng 225. |
+| 7.2 | OK | — | `coin_rate_remote_data_source_test.dart`, `coin_rate_local_data_source_test.dart` | Đủ ca biên của checklist, thêm: body dừng giữa chừng, request bị huỷ, file không đọc được, không ghi được, không phải UTF-8, thiếu `LOCALAPPDATA`. |
+| 7.3 | OK | — | `tool/check.sh` | 100,0% và 93,1%, cách xa ngưỡng 90% và 70%. |
+| 7.4 | OK | — | `test/fixtures/coin_rates_usd.json` | Cùng cấu trúc với response thật hôm nay. |
+| 8.1 | OK | — | `pubspec.yaml` | Không bỏ lỡ bản major nào. `file` chuyển từ phụ thuộc bắc cầu sang trực tiếp, vẫn 7.0.1; lock không thêm package. |
+| 8.2 | OK | — | `.fvmrc`, `pubspec.yaml:6` | Dart 3.14.0 thoả `sdk: ^3.10.0`. |
+| 8.3 | OK | — | — | Không có secret; chỉ gọi `Uri.https`. File lưu chỉ có loại tiền, giá và giờ tải. |
 | 8.4 | N/A | — | — | Chỉ build Windows. |
-| 9.1 | Issue | Low | REQUIREMENTS.md:33, :76; LESSONS.md:34; MANUAL_TEST.md:315; ARCHITECTURE.md:202 | README đủ nội dung và đã mô tả cổng hai báo cáo (commit `8905541`). USER_MANUAL và CHANGELOG khớp code (F9, F10, F11 và giới hạn cỡ chữ; dòng "Áp dụng cho phiên bản" do `/release` bước 7 sửa). Ngoài những gì B23, B28, B31 đã ghi, còn các chỗ tài liệu đi sau code: (a) REQUIREMENTS.md:33 vẫn ghi "Giai đoạn 1c … **(chưa làm)**" dù F9–F11 đã xong và sắp phát hành; không bước nào của quy trình chuyển yêu cầu sang "Đã có". (b) REQUIREMENTS.md:76 "File … không xuất hiện trong `lcov.info` được tính là 0%" và LESSONS.md:34 "`check_coverage.dart` tính các file vắng mặt là 0%": thực tế file thuần khai báo được bỏ qua, file khác thì cổng đỏ bất kể tỉ lệ (`check_coverage.dart:13-25`; TESTING.md mục 7 ghi đúng). (c) MANUAL_TEST.md:315: "Đã chốt cùng yêu cầu F6–F11", trong khi mục 7 chỉ còn F6–F8. (d) ARCHITECTURE.md:202 (Thêm currency) chỉ nêu fixture F11 trong `price_screen_test.dart`, bỏ sót `min_window_size_flow_test.dart:28-36,215`, nơi cũng ghi cứng giá RUB dài nhất. Câu "kiểm tra CoinGecko có hỗ trợ trong `vs_currencies`" dễ đọc thành `supported_vs_currencies`, đúng cái bẫy LESSONS.md:15 đã nêu; nên viết "gọi thử `/simple/price` với loại tiền đó". Đề xuất: sửa cả bốn chỗ; REQUIREMENTS và MANUAL_TEST cần vai trò `requirement` hoặc người dùng duyệt. |
+| 9.1 | Issue | Low | (a) `REQUIREMENTS.md:36`, `.claude/skills/release/SKILL.md:45-51`; (b) `MANUAL_TEST.md:41` | README, ARCHITECTURE, USER_MANUAL, CHANGELOG khớp code; LESSONS không có mục nào hết đúng. Hai chỗ cần sửa. **(a)** F6, F7, F8, F12 đã xong nhưng nằm dưới "Giai đoạn 2 (chưa làm)". Audit 1.1.0 đã báo đúng lỗi này cho F9–F11 và chỉ sửa kết quả; `/release tag` không có bước chuyển yêu cầu sang "Đã có", nên bản nào cũng lặp lại. Đề xuất: thêm bước đó vào lượt hai của skill. **(b)** Thanh lỗi biến mất vì tự làm mới thì tài liệu bảo "làm lại từ thao tác 1". Với ST-F4-02 (Cao), điều đó xảy ra khi người dùng bật mạng quá chậm ở thao tác 2; lúc ấy mạng đã có, làm lại thao tác 1 không ra lỗi và ca bị ghi nhầm là không đạt. Đề xuất: thêm "với ST-F4-02 thì tắt mạng lại trước". Các ca còn lại đều có thể đạt và có thể hỏng với code hiện tại. |
