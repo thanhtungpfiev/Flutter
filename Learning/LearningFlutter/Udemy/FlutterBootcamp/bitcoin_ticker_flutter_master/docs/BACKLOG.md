@@ -178,6 +178,15 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
   - [ ] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
   - [ ] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F13-*`) trên bản giải nén từ file zip.
   - [ ] Smoke đạt: `/release tag`.
+- [ ] **B45 — Thêm bước mockup bấm được vào `/requirement`** · thiết kế
+  - Vì sao: F13 đã chọn hướng từ ba mockup trước khi viết yêu cầu, nhưng quy trình chưa ghi bước này. Phác thảo ASCII của mục 3.3a đủ để chọn bố cục, không cho thấy màu, độ mờ hay thao tác.
+  - Khi nào: yêu cầu thêm màn hình, đổi phong cách, hoặc có luồng nhiều bước. Thay đổi giao diện nhỏ hơn vẫn dùng phác thảo ASCII ở 3.3a; người dùng không thấy khác thì bỏ qua.
+  - Chạy trong `/requirement`, trước khi viết tiêu chí chấp nhận: 2–3 mockup HTML bấm được, người dùng chọn một. Luồng nhiều bước thì kèm một sơ đồ luồng. Không dùng Figma.
+  - Mockup phải có đủ: bình thường, đang tải, lỗi, chưa có dữ liệu, dữ liệu cũ, và mọi cỡ bố cục, kể cả cửa sổ tối thiểu; trạng thái nào không áp dụng thì ghi rõ. Mockup F13 thiếu cảnh lỗi ở ba hàng và cỡ Vừa nên `ui-designer` phải tự quyết sau.
+  - Mockup chỉ minh họa; REQUIREMENTS là chuẩn khi lệch. Màu và tương phản vẫn do `ui-designer` đo lại.
+  - Lưu bản được chọn trong repo và dẫn link từ dòng `F..`; mục này chốt thư mục và cách đặt tên. Đưa cả mockup hướng A của F13 vào đó, vì link hiện tại chỉ người dùng mở được.
+  - Cập nhật skill `/requirement` (kể cả mục "Không làm", để không mâu thuẫn với việc vẽ mockup), WORKFLOW (giai đoạn 1 và 3.3a), `ui-designer` (đọc mockup đã chọn), bảng tài liệu trong CLAUDE.md.
+  - Xong khi: các file trên thống nhất về điều kiện, thứ tự và nơi lưu; yêu cầu không đụng giao diện vẫn đi theo luồng cũ; mockup F13 mở được từ repo không cần mạng; cổng xanh.
 - [ ] **B12 — Rút template cho các app khác vào `docs/` ở gốc repo (song ngữ)** · thiết kế
   - Gồm bộ tài liệu trong `docs/`, `CLAUDE.md`, `tool/check*`, và `.claude/` (agent, skill, hook) đã được dùng thật qua ít nhất một bản phát hành.
   - Ngoại lệ: `ui-designer` (B40) được đưa vào với nhãn "thử nghiệm", tới khi có app dùng nó thật qua một bản phát hành.
