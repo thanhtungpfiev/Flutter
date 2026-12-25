@@ -153,13 +153,38 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
   - Agent làm chủ `docs/UI_GUIDELINES.md`: ngắn, ghi màu, cỡ chữ, khoảng cách, mẫu thông báo lỗi **đang có** trong app; không đổi giao diện.
   - Cập nhật WORKFLOW (vai trò, giai đoạn, điều kiện gọi), `/next-item`, `designer` (làm theo phần "Giao diện"), `reviewer` (đối chiếu phần đó), bảng tài liệu và lệnh trong CLAUDE.md, câu về nhãn loại việc ở đầu file này.
   - Xong khi: các file trên thống nhất về thứ tự và điều kiện gọi; mục không đụng giao diện vẫn đi theo luồng cũ; mọi giá trị trong UI_GUIDELINES khớp code; cổng xanh. Dùng thử thật ở app refactor tiếp theo, không chặn mục này.
+- [ ] **B41 — F13: Màu Dracula và thẻ giá mới** · thiết kế + cài đặt
+  - `ui-designer` quyết định giao diện cho toàn bộ F13 ở mục này (màu, cỡ chữ, ngưỡng ba cột / ba hàng, thanh đáy, bảng chọn, thông báo lỗi, mọi trạng thái); B42 và B43 dùng lại, chỉ gọi lại khi thiếu.
+  - Cài đặt: màu, thẻ giá, bố cục ba cột / ba hàng. `AppBar`, dropdown và SnackBar giữ chỗ và cách hoạt động cũ, chỉ đổi sang màu Dracula.
+  - Xong khi:
+    - Tiêu chí "Màu", "Thẻ giá", "Bố cục" của F13 có test xanh, kể cả tương phản và hai phía của ngưỡng đổi bố cục với font thật; phần "thanh đáy không che thẻ" thuộc B42.
+    - Dòng F1 trong REQUIREMENTS và mọi ca thủ công ghi dạng `1 BTC = …` đã sửa cho khớp.
+    - UI_GUIDELINES, ARCHITECTURE, USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
+- [ ] **B42 — F13: Thanh đáy và thông báo lỗi bằng kính** · thiết kế + cài đặt
+  - Cài đặt: thanh đáy (nút loại tiền, nhãn giờ, Refresh, tiến trình), bỏ `AppBar`, thông báo lỗi kính thay SnackBar. Nút loại tiền tạm mở danh sách dropdown cũ tới B43.
+  - Xong khi:
+    - Tiêu chí "Thanh đáy", "Thông báo lỗi", "Kính" của F13 và phần cuộn của "Bố cục" có test xanh; mọi tiêu chí của F3, F4, F5, F8, F10, F11, F12 vẫn có test xanh.
+    - Các dòng F3, F4, F11, F12 trong REQUIREMENTS đã sửa theo bảng của F13.
+    - ST-F13-01, ST-F13-02, ST-F13-04 chuyển sang `Áp dụng` và được dời lên mục 6. Mọi ca ghi `Coin Ticker`, thanh tiêu đề trong app, chỗ của thanh tiến trình hay màu vàng hổ phách được sửa cho khớp.
+    - UI_GUIDELINES, ARCHITECTURE, USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
+- [ ] **B43 — F13: Bảng chọn loại tiền** · thiết kế + cài đặt
+  - Xong khi:
+    - Tiêu chí "Bảng chọn loại tiền" của F13 có test xanh, kể cả bàn phím, bốn cách đóng và cỡ 350 × 470; mọi tiêu chí của F2, F6, F8, F9 vẫn có test xanh.
+    - Dòng F2, F9 trong REQUIREMENTS đã sửa theo bảng của F13; không còn `DropdownButton` trong `lib/`.
+    - ST-F13-03 chuyển sang `Áp dụng` và được dời lên mục 6; mọi ca ghi "dropdown" hoặc danh sách có thanh cuộn được sửa cho khớp.
+    - Test end-to-end chọn loại tiền qua bảng mới và chạy xanh.
+    - UI_GUIDELINES, ARCHITECTURE, USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
+- [ ] **B44 — Phát hành 1.3.0** · `/release 1.3.0`
+  - [ ] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
+  - [ ] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F13-*`) trên bản giải nén từ file zip.
+  - [ ] Smoke đạt: `/release tag`.
 - [ ] **B12 — Rút template cho các app khác vào `docs/` ở gốc repo (song ngữ)** · thiết kế
   - Gồm bộ tài liệu trong `docs/`, `CLAUDE.md`, `tool/check*`, và `.claude/` (agent, skill, hook) đã được dùng thật qua ít nhất một bản phát hành.
   - Ngoại lệ: `ui-designer` (B40) được đưa vào với nhãn "thử nghiệm", tới khi có app dùng nó thật qua một bản phát hành.
   - Phạm vi: chỉ cho các app Flutter trong repo này, không làm bản cho mọi loại app.
   - Template tách hai phần: **quy trình** (backlog, vai trò, lệnh, mẫu debug log và bản thiết kế, LESSONS, quy ước commit; không chứa chi tiết riêng của Flutter hay bitcoin_ticker) và **kỹ thuật Flutter** (`tool/check*`, `tool/release.sh`, ARCHITECTURE, CONVENTIONS, TESTING, mục kỹ thuật của checklist audit; ghi rõ phần nào chỉ cho Windows desktop). Sau này cần cho loại app khác thì chỉ viết lại phần kỹ thuật.
 
-Tiêu chí chấp nhận của F6–F8 và F12 nằm ở REQUIREMENTS.md mục 2.
+Tiêu chí chấp nhận của F6–F8, F12 và F13 nằm ở REQUIREMENTS.md mục 2.
 
 ## Phát hiện review
 

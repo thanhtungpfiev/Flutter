@@ -88,8 +88,12 @@ Bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, k
 | ST-F8-02 | Tự làm mới bị lỗi thì im lặng | F8 | Cao | có | Áp dụng |
 | ST-F8-03 | Lỗi do người dùng bấm vẫn được báo | F8 | Trung bình | tắt | Áp dụng |
 | ST-F12-02 | Nhãn đổi màu khi giá cũ | F12 | Cao | có | Áp dụng |
+| ST-F13-04 | Thông báo lỗi không che giá | F13 | Cao | có | Chờ B42 |
 | ST-F1-03 | Đổi kích thước cửa sổ | F1 | Trung bình | có | Áp dụng |
 | ST-F11-01 | Kích thước cửa sổ tối thiểu | F11 | Trung bình | có | Áp dụng |
+| ST-F13-01 | Giao diện mới khi có giá | F13 | Trung bình | có | Chờ B42 |
+| ST-F13-02 | Bố cục theo cỡ cửa sổ | F13 | Trung bình | có | Chờ B42 |
+| ST-F13-03 | Bảng chọn loại tiền | F13 | Cao | có | Chờ B43 |
 | ST-F6-01 | Nhớ loại tiền đã chọn | F6 | Cao | có | Áp dụng |
 | ST-NF-02 | Đóng app | Phạm vi | Trung bình | có | Áp dụng |
 
@@ -455,4 +459,70 @@ Sau ca này: chọn lại `USD`, để lần mở app sau (kể cả ST-F1-01 c�
 
 ## 7. Các ca chờ tính năng
 
-Hiện không có ca nào chờ.
+### ST-F13-01 — Giao diện mới khi có giá
+
+| | |
+| --- | --- |
+| Mục tiêu | Nhìn là đọc được giá ngay, và mọi nút điều khiển nằm một chỗ |
+| Yêu cầu | F13 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang mở ở cỡ lúc mới mở (1280 × 720), đang chọn `USD`, đang hiện giá, máy có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Nhìn toàn bộ cửa sổ | Nền tối. Ba thẻ xếp ba cột: Bitcoin tím, Ethereum hồng, Litecoin xanh cyan. Trên mỗi thẻ có tên coin, mã, giá và `USD`; giá là chữ lớn nhất. Không còn dòng `Coin Ticker` bên trong cửa sổ |
+| 2 | Nhìn đáy cửa sổ | Một thanh nổi có nút `USD`, nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>` và nút Refresh. Nền thanh mờ, thấy được màu phía sau |
+| 3 | Bấm Refresh | Thanh tiến trình chạy trên thanh đáy, tối đa 35 giây; nút `USD` và Refresh mờ đi trong lúc đó. Giá vẫn hiện trên thẻ. Tải xong thì nhãn đổi sang giờ mới |
+
+### ST-F13-02 — Bố cục theo cỡ cửa sổ
+
+| | |
+| --- | --- |
+| Mục tiêu | Kéo cửa sổ tới cỡ nào cũng đọc được đủ ba giá |
+| Yêu cầu | F13 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang mở, máy có mạng. Chọn `RUB` (giá dài nhất), đợi tải xong |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Kéo hẹp cửa sổ từ từ, từ cỡ lúc mới mở tới nhỏ nhất | Tới một lúc ba cột chuyển thành ba hàng. Ở mọi cỡ, mỗi giá nằm trọn trên một dòng, không bị cắt; không có sọc vàng đen báo tràn |
+| 2 | Ở cỡ nhỏ nhất, nhìn toàn bộ cửa sổ | Thấy trọn ba thẻ và thanh đáy, không cần cuộn, không phần nào che phần nào |
+| 3 | Phóng to toàn màn hình | Ba thẻ trở lại ba cột; thanh đáy vẫn sát đáy cửa sổ |
+
+Sau ca này: chọn lại `USD`.
+
+### ST-F13-03 — Bảng chọn loại tiền
+
+| | |
+| --- | --- |
+| Mục tiêu | Đổi loại tiền nhanh bằng chuột hoặc chỉ bằng bàn phím |
+| Yêu cầu | F13 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang mở, đang chọn `USD`, đang hiện giá, máy có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Bấm nút `USD` ở thanh đáy | Bảng mở ngay trên thanh, hiện đủ 21 mã từ `AUD` đến `ZAR`, không có thanh cuộn; `USD` được tô màu |
+| 2 | Bấm ra ngoài bảng. Mở lại rồi bấm nút `USD`. Mở lại rồi bấm Esc | Cả ba lần bảng đều đóng; vẫn là `USD`, thanh tiến trình không chạy vì việc đóng |
+| 3 | Mở bảng, bấm `JPY` | Bảng đóng, nút hiện `JPY`, thanh tiến trình chạy; trong 35 giây ba thẻ hiện giá theo `JPY` |
+| 4 | Không dùng chuột: Tab tới nút loại tiền, Enter, dùng phím mũi tên tới `USD`, Enter | Luôn thấy rõ đang đứng ở nút nào, mã nào. Bảng đóng, ba thẻ hiện giá theo `USD` trong 35 giây |
+| 5 | Kéo cửa sổ về nhỏ nhất, mở bảng | Vẫn thấy đủ 21 mã, không phải cuộn; bấm được `ZAR` |
+
+Sau ca này: chọn lại `USD`.
+
+### ST-F13-04 — Thông báo lỗi không che giá
+
+| | |
+| --- | --- |
+| Mục tiêu | Khi lỗi vẫn đọc được giá cũ và biết cách thử lại |
+| Yêu cầu | F13 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang mở ở cỡ nhỏ nhất, đang chọn `USD`, đang hiện giá. Máy có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Ngắt mạng, bấm Refresh, đợi tối đa 35 giây | Ngay trên thanh đáy hiện thông báo `No internet connection` hoặc `Request timed out`, có nút `Retry`. Cả ba giá và thanh đáy vẫn thấy đủ, không bị che. Nhãn giờ đổi màu và có thêm dấu hiệu khác lúc bình thường, không chỉ là màu |
+| 2 | Phóng to toàn màn hình | Thông báo vẫn ngay trên thanh đáy, không che giá |
+| 3 | Bật mạng lại, đợi Windows báo đã kết nối, bấm `Retry` | Thông báo biến mất ngay; thanh tiến trình chạy; tải xong thì nhãn đổi sang giờ mới và trở về màu bình thường |
+
+Nếu thông báo biến mất trước thao tác 3 vì app tự làm mới: tắt mạng lại rồi làm lại từ thao tác 1.

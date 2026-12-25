@@ -37,6 +37,36 @@ Mỗi yêu cầu có tiêu chí chấp nhận kiểm được bằng test tự �
 | F11 | Kích thước cửa sổ tối thiểu | Windows không cho kéo cửa sổ nhỏ hơn một kích thước tối thiểu. `architect` đo con số (rộng × cao) trên app thật và ghi vào ARCHITECTURE.md. Ở đúng kích thước đó: ba thẻ giá và dropdown nằm trọn trong cửa sổ, không cần cuộn; chuỗi giá dài nhất trong 21 loại tiền (ví dụ BTC theo `RUB`) không bị cắt và không xuống dòng; dropdown mở được và chọn được. Kích thước lúc mở app (1280 × 720) và cách hiển thị khi phóng to (F1) không đổi. Bố cục được kiểm bằng widget test ở đúng kích thước tối thiểu; giới hạn kéo cửa sổ được kiểm bằng ca thủ công |
 | F12 | Luôn hiện giờ của giá | Trên thẻ có giá thì luôn có nhãn ghi giá đó được tải lúc nào, ở mọi trạng thái (tải xong, đang tải, tải lỗi, giá lấy từ bản lưu); thẻ hiện `?` thì không có nhãn. Nhãn nằm trên `AppBar`, cạnh nút Refresh, có ngày, giờ, phút, giây theo giờ của máy (24 giờ) và múi giờ của máy viết theo độ lệch GMT, dạng `Prices from 24 Dec, 14:05:32 GMT+7` (múi giờ lẻ thì `GMT+5:30`); ở kích thước cửa sổ tối thiểu (F11) không vừa thì tách nhãn thành hai dòng (`Prices from 24 Dec,` và `14:05:32 GMT+7`), giữ đủ chữ. Mỗi lần tải thành công (mở app, Refresh, Retry, đổi loại tiền, tự làm mới), nhãn đổi sang giờ của lần tải đó cùng lúc với giá, kể cả khi con số không đổi. Đổi loại tiền thì nhãn theo giá của loại tiền mới. Nhãn có màu bình thường khi giá đến từ lần tải gần nhất; có màu cảnh báo khi giá lấy từ bản lưu hoặc lần tải gần nhất bị lỗi. Trong lúc tải lại cùng loại tiền, giờ và màu của nhãn giữ nguyên tới khi có kết quả. Cả hai màu có độ tương phản với nền `AppBar` từ 4,5:1 trở lên. Nhãn, tên app và nút Refresh không bị cắt ở kích thước cửa sổ tối thiểu |
 
+### Giai đoạn 2b (chưa làm)
+
+Mockup người dùng đã chọn ngày 2026-12-25: [hướng A](https://claude.ai/artifact/BjxUtvqLUFKz1XoiQdHsA5), chỉ người dùng mở được. Mockup minh họa phong cách; chỗ nào lệch thì bảng dưới là chuẩn.
+
+| Mã | Yêu cầu | Tiêu chí chấp nhận |
+| --- | --- | --- |
+| F13 | Giao diện Dracula + kính | Xem các nhóm tiêu chí ngay dưới bảng |
+
+Tiêu chí của F13:
+
+- **Màu**: mọi màu lấy từ bảng Dracula (`#282A36`, `#21222C`, `#191A21`, `#44475A`, `#F8F8F2`, `#BD93F9`, `#FF79C6`, `#8BE9FD`, `#50FA7B`, `#FFB86C`, `#FF5555`) hoặc pha từ các màu đó. BTC, ETH, LTC mỗi coin một màu nhận diện: tím, hồng, xanh cyan. Mọi chữ có tương phản từ 4,5:1 trở lên, kể cả chữ trên kính khi phía sau là chỗ sáng nhất có thể; phần tử đang bị khóa không tính.
+- **Thẻ giá**: mỗi coin một thẻ, nền đặc, gồm tên coin (`Bitcoin`), mã (`BTC`), giá và mã loại tiền, tách riêng nhau; giá là chữ lớn nhất trên thẻ. Chưa có giá thì chỗ giá hiện `?`. Định dạng số như F1. Có hình ký hiệu coin trang trí, trình đọc màn hình bỏ qua hình này.
+- **Bố cục**: ba cột khi chuỗi giá dài nhất của F11 (`99,999,999.99`) nằm trọn một dòng trong cột ở cỡ chữ giá lớn; hẹp hơn thì ba hàng. `ui-designer` đo ngưỡng (ước tính 1160 px) và ghi vào UI_GUIDELINES.md. Mọi tiêu chí của F11 vẫn đúng ở 350 × 470. Nội dung cao hơn cửa sổ thì cuộn được, và cuộn tới cuối thì thanh đáy không che thẻ nào.
+- **Thanh đáy**: một thanh kính nổi sát đáy, luôn thấy, gồm nút loại tiền, nhãn giờ của F12 và nút Refresh; thanh tiến trình của F3 nằm trên thanh này. Trong cửa sổ không còn `AppBar` và dòng `Coin Ticker`; tên app chỉ ở thanh tiêu đề Windows. Khi nhãn mang màu cảnh báo thì có thêm một dấu hiệu không phải màu (biểu tượng hoặc hình dạng khác lúc bình thường).
+- **Bảng chọn loại tiền**: bấm nút loại tiền thì mở bảng kính ngay trên thanh đáy, hiện đủ 21 mã cùng lúc, không cuộn, kể cả ở 350 × 470; mã đang dùng được tô màu. Đóng khi chọn xong, bấm ra ngoài, bấm lại nút, hoặc Esc; ba cách sau không đổi loại tiền và không tải lại. Bàn phím: Tab tới nút, Enter mở, phím mũi tên di chuyển giữa các mã, Enter chọn; luôn thấy rõ đang đứng ở mã nào. Khóa khi đang tải như F9; mở bảng thì đếm lại 60 giây như F8.
+- **Thông báo lỗi**: một thanh kính ngay trên thanh đáy, có câu lỗi và nút `Retry`; không che giá trên thẻ nào và không che thanh đáy, ở mọi cỡ cửa sổ từ 350 × 470. Câu chữ như F5, lúc hiện và lúc ẩn như F8 và F10.
+- **Kính**: chỉ thanh đáy, bảng chọn và thông báo lỗi là kính (nền mờ nhìn xuyên thấy màu phía sau, có viền sáng), làm bằng `BackdropFilter` của Flutter. Không thêm package, không mô phỏng khúc xạ.
+
+F13 đổi cách hiển thị của các yêu cầu đã có, người dùng duyệt ngày 2026-12-25. Mục backlog nào đổi hành vi thì sửa dòng tương ứng trong bảng "Đã có" ở cùng commit:
+
+| Yêu cầu | Đang ghi | Thành |
+| --- | --- | --- |
+| F1 | Thẻ dạng `1 BTC = 46,942.50 USD` | Tên coin, mã, giá, loại tiền tách riêng |
+| F2, F9 | Dropdown | Nút loại tiền và bảng chọn; quy tắc khóa giữ nguyên |
+| F3, F4 | Thanh tiến trình dưới `AppBar`; Refresh trên `AppBar`; Retry trên SnackBar | Cả hai trên thanh đáy; Retry trên thông báo kính |
+| F11 | Ba thẻ và dropdown nằm trọn trong cửa sổ | Ba thẻ và thanh đáy; con số 350 × 470 không đổi |
+| F12 | Nhãn trên `AppBar`, tương phản tính với nền `AppBar`, tên app không bị cắt | Nhãn trên thanh đáy, tương phản tính với kính, không còn tên app; câu chữ, cách tách hai dòng và quy tắc đổi màu giữ nguyên |
+
+Cố ý không làm trong F13: giao diện sáng hay chọn theme, biểu đồ, % thay đổi 24 giờ, gõ chữ để nhảy tới loại tiền, đổi cỡ mở app (1280 × 720).
+
 ## 3. Yêu cầu phi chức năng
 
 ### Hiệu năng
