@@ -38,7 +38,7 @@ Chung cho cả hai cách:
 - Mỗi ca tự đủ: làm đúng "Điều kiện trước" là chạy được, không phụ thuộc ca khác.
 - Một ca `Đạt` khi **mọi** dòng kết quả mong đợi đều đúng. Chỉ cần một dòng sai là `Không đạt`: ghi số thao tác bị sai và nguyên văn thứ đã thấy.
 - Gặp `Too many requests, try again in a minute` trong lúc chạy: đó là giới hạn của CoinGecko, không phải lỗi của ca đang chạy. Đợi một phút rồi làm lại thao tác đó. (Trừ khi ca đang kiểm chính thông báo lỗi.)
-- App tự tải lại giá mỗi 60 giây, nên thanh thông báo lỗi có thể biến mất trước khi kịp đọc hoặc bấm `Retry` (ST-F5-01, ST-F10-01, ST-F4-02). Gặp vậy thì làm lại từ thao tác 1.
+- App tự tải lại giá mỗi 60 giây, nên thanh thông báo lỗi có thể biến mất trước khi kịp đọc hoặc bấm `Retry` (ST-F5-01, ST-F10-01, ST-F4-02). Gặp vậy thì làm lại từ thao tác 1; với ST-F4-02 thì tắt mạng lại trước đã, vì thao tác 2 của ca đó đã bật mạng.
 
 Sanity test:
 
