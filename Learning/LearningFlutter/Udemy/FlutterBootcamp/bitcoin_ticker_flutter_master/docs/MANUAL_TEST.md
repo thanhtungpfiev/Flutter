@@ -78,6 +78,7 @@ Bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, k
 | ST-F9-01 | Dropdown bị khóa khi đang tải | F9 | Trung bình | có | Áp dụng |
 | ST-F4-01 | Tải lại bằng nút Refresh | F3, F4 | Cao | có | Áp dụng |
 | ST-F8-01 | Tự làm mới giá | F8 | Cao | có | Áp dụng |
+| ST-F12-01 | Nhãn giờ luôn hiện và đổi sau mỗi lần tải | F12 | Cao | có | Chờ B38 |
 | ST-F5-01 | Báo lỗi dễ hiểu khi mất mạng | F5 | Cao | có | Áp dụng |
 | ST-F9-02 | Dropdown mở lại sau khi tải lỗi | F9 | Cao | tắt | Áp dụng |
 | ST-F7-02 | Giữ giá đã lưu khi mất mạng | F7 | Cao | tắt | Áp dụng |
@@ -86,6 +87,7 @@ Bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, k
 | ST-F4-02 | Thử lại sau lỗi bằng Retry | F4 | Cao | tắt | Áp dụng |
 | ST-F8-02 | Tự làm mới bị lỗi thì im lặng | F8 | Cao | có | Áp dụng |
 | ST-F8-03 | Lỗi do người dùng bấm vẫn được báo | F8 | Trung bình | tắt | Áp dụng |
+| ST-F12-02 | Nhãn đổi màu khi giá cũ | F12 | Cao | có | Chờ B38 |
 | ST-F1-03 | Đổi kích thước cửa sổ | F1 | Trung bình | có | Áp dụng |
 | ST-F11-01 | Kích thước cửa sổ tối thiểu | F11 | Trung bình | có | Áp dụng |
 | ST-F6-01 | Nhớ loại tiền đã chọn | F6 | Cao | có | Áp dụng |
@@ -422,4 +424,35 @@ Sau ca này: chọn lại `USD`, để lần mở app sau (kể cả ST-F1-01 c�
 
 ## 7. Các ca chờ tính năng
 
-Hiện không có ca nào chờ.
+Đã chốt cùng yêu cầu F12. Chưa chạy cho tới khi trạng thái ở mục 5 thành `Áp dụng`; lúc đó chuyển ca lên mục 6.
+
+### ST-F12-01 — Nhãn giờ luôn hiện và đổi sau mỗi lần tải
+
+| | |
+| --- | --- |
+| Mục tiêu | Lúc nào cũng biết giá trên thẻ được tải lúc nào |
+| Yêu cầu | F12 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang mở, đang hiện giá, máy có mạng. Đồng hồ Windows hiện được giây (bấm vào đồng hồ trên thanh tác vụ) |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Bấm Refresh, đợi tải xong rồi nhìn cạnh nút Refresh | Có nhãn ghi ngày, giờ, phút, giây và múi giờ, ví dụ `24 Dec, 14:05:32 GMT+7`. Giờ khớp đồng hồ của máy lúc tải xong (lệch tối đa 5 giây); múi giờ khớp cài đặt của Windows (Việt Nam là `GMT+7`). Nhãn không biến mất |
+| 2 | Đợi khoảng 5 giây, bấm Refresh lần nữa, đợi tải xong | Trong lúc tải, nhãn giữ giờ cũ. Tải xong thì nhãn đổi sang giờ mới |
+| 3 | Không chạm vào app trong 70 giây | Sau lần tự làm mới, nhãn tự đổi sang giờ mới, muộn hơn giờ ở thao tác 2 khoảng 60 giây |
+| 4 | Chọn loại tiền khác, đợi tải xong | Nhãn hiện giờ của lần tải loại tiền mới, màu bình thường |
+| 5 | Kéo cửa sổ về kích thước nhỏ nhất | Tên app, nhãn và nút Refresh đều hiện đủ, không bị cắt |
+
+### ST-F12-02 — Nhãn đổi màu khi giá cũ
+
+| | |
+| --- | --- |
+| Mục tiêu | Nhìn nhãn là biết app không cập nhật được giá |
+| Yêu cầu | F12 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang mở. Máy có mạng. Bấm Refresh, đợi tải xong, ghi lại giờ trên nhãn |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Ngắt mạng, bấm Refresh, đợi tối đa 35 giây | Có thanh thông báo lỗi mạng. Nhãn vẫn ghi giờ đã ghi lại, và đổi sang màu cảnh báo |
+| 2 | Bật mạng lại, đợi Windows báo đã kết nối, bấm Refresh, đợi tải xong | Nhãn đổi sang giờ mới và trở về màu bình thường |

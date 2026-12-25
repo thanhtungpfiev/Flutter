@@ -133,14 +133,21 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - ST-F8-01, ST-F8-02, ST-F8-03 chuyển sang `Áp dụng` và được dời lên mục 6.
     - USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
   - [x] **người dùng** — Sanity: ST-F2-01, ST-F8-01, ST-F4-02, ST-F8-02, ST-F8-03 — đạt cả 5 (2026-12-25)
+- [ ] **B38 — F12: Luôn hiện giờ của giá** · thiết kế + cài đặt
+  - Đổi hành vi nhãn của F7: trước đây nhãn chỉ hiện khi giá cũ. Đo lại bề rộng nhãn có giây và múi giờ ở cửa sổ tối thiểu, nhãn hiện tại chỉ còn dư khoảng 10 px (design B09, mục Bố cục nhãn).
+  - Xong khi:
+    - Mọi tiêu chí của F12 có test xanh, kể cả bố cục ở kích thước cửa sổ tối thiểu với font thật và độ tương phản của hai màu.
+    - ST-F12-01, ST-F12-02 chuyển sang `Áp dụng` và được dời lên mục 6. Các ca đang ghi nhãn "biến mất" hoặc "không còn nhãn" (ST-F7-01, ST-F2-01, ST-F4-02) và mọi ca ghi dạng nhãn cũ được sửa cho khớp.
+    - Test end-to-end không còn dựa vào việc nhãn `Prices from` biến mất để biết giá là giá mới.
+    - USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
 - [ ] **B11 — Phát hành 1.2.0** · `/release 1.2.0`
   - [ ] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
-  - [ ] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F6-*`, `ST-F7-*`, `ST-F8-*`) trên bản giải nén từ file zip.
+  - [ ] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F6-*`, `ST-F7-*`, `ST-F8-*`, `ST-F12-*`) trên bản giải nén từ file zip.
   - [ ] Smoke đạt: `/release tag`.
 - [ ] **B12 — Rút template cho các app khác vào `docs/` ở gốc repo (song ngữ)** · thiết kế
   - Gồm bộ tài liệu trong `docs/`, `CLAUDE.md`, `tool/check*`, và `.claude/` (agent, skill, hook) đã được dùng thật qua ít nhất một bản phát hành.
 
-Tiêu chí chấp nhận của F6–F8 nằm ở REQUIREMENTS.md mục 2.
+Tiêu chí chấp nhận của F6–F8 và F12 nằm ở REQUIREMENTS.md mục 2.
 
 ## Phát hiện review
 
