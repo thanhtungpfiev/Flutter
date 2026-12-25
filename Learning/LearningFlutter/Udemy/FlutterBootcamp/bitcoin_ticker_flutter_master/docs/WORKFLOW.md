@@ -46,7 +46,7 @@ Sau giai đoạn 6, nếu mục có thay đổi người dùng thấy được, 
 | 9 | Test end-to-end | Tự động | Kết quả `integration_test` trên Windows | Xanh |
 | 10 | Build | Tự động: `bash tool/release.sh <phiên bản>` | `dist/bitcoin_ticker-<phiên bản>-windows.zip` kèm USER_MANUAL và release note song ngữ (`RELEASE_NOTES.md`, bản sao của `docs/release-notes/<phiên bản>.md`) | Build thành công |
 | 11 | Smoke test | **Người dùng** | Một file kết quả trong [test-runs/](test-runs/README.md), mỗi ca của [MANUAL_TEST.md](MANUAL_TEST.md) một dòng | **Người dùng chấp nhận** |
-| 12 | Phát hành | Phiên chính | Commit phiên bản, tag `bitcoin_ticker-v<phiên bản>`, GitHub Release dùng đúng file zip và release note đã qua smoke test | Người dùng duyệt release note và đồng ý đẩy lên GitHub |
+| 12 | Phát hành | Phiên chính | Commit phiên bản, tag `bitcoin_ticker-v<phiên bản>`, GitHub Release dùng đúng file zip và release note đã qua smoke test; bản có yêu cầu mới thì thêm commit chuyển các yêu cầu đó sang "Đã có" trong REQUIREMENTS (người dùng duyệt) | Người dùng duyệt release note và đồng ý đẩy lên GitHub |
 
 Bản chỉ sửa lỗi (tăng số cuối của phiên bản) được bỏ qua giai đoạn 8 nếu lần audit gần nhất chưa quá một bản phát hành.
 
@@ -124,7 +124,7 @@ Mỗi quyết định để lại một dòng trong bảng Quyết định thi�
 
 - `/release` chạy lần lượt: cổng chất lượng → đồng bộ tài liệu → audit → end-to-end → tăng `version` trong `pubspec.yaml` và chuyển mục "Chưa phát hành" của CHANGELOG thành phiên bản mới → viết release note song ngữ từ mục đó → build → nén zip → dừng chờ người dùng.
 - Người dùng đọc release note của phiên bản (nó nằm trong zip nên cũng được kiểm), rồi chạy các ca đang áp dụng của MANUAL_TEST trên bản giải nén từ `dist/`, ghi kết quả vào file trong `test-runs/`.
-- Đạt khi mọi ca ưu tiên Cao đạt và người dùng đã quyết định về từng ca Trung bình không đạt (MANUAL_TEST mục 4). Khi đó `/release tag` commit phiên bản và gắn tag. Ca Cao không đạt: mỗi ca là một bug theo mục 4, rồi build lại và chạy lại toàn bộ.
+- Đạt khi mọi ca ưu tiên Cao đạt và người dùng đã quyết định về từng ca Trung bình không đạt (MANUAL_TEST mục 4). Khi đó `/release tag` commit phiên bản và gắn tag; bản có yêu cầu mới thì sau tag thêm một commit chuyển các yêu cầu của bản đó sang "Đã có" trong REQUIREMENTS, người dùng duyệt trước khi sửa. Ca Cao không đạt: mỗi ca là một bug theo mục 4, rồi build lại và chạy lại toàn bộ.
 - Mỗi bản phát hành là một mục trong BACKLOG, trong đó smoke test là một dòng mang nhãn **người dùng**; việc đang chờ người dùng luôn nhìn thấy được ở đó.
 - "Phát hành" của app này dừng ở file zip, tag và GitHub Release (file zip đính kèm và release note song ngữ Anh–Việt, đúng như bản đã smoke test). CHANGELOG là lịch sử cho người phát triển, không vào zip. Push và đăng release chỉ làm khi người dùng đồng ý. Không có trình cài đặt, không ký số, không đưa lên Store.
 

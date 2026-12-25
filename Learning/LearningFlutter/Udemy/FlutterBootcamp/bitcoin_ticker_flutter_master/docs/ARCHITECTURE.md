@@ -15,7 +15,7 @@ App một màn hình hiển thị giá của **BTC, ETH, LTC** theo một loại
 | State management | Một `Cubit`, state sealed; Cubit giữ timer tự làm mới (F8) |
 | Kết quả có lỗi | `Either<Failure, T>` |
 | DI | Service locator `sl`, composition root ở `injection_container.dart` |
-| Test | 311 test trong cổng `tool/check.sh` (170 unit + widget cho data, domain, cubit, page, widget, formatter; 141 integration); 1 test end-to-end ngoài cổng (`integration_test/`) |
+| Test | 312 test trong cổng `tool/check.sh` (171 unit + widget cho data, domain, cubit, page, widget, formatter; 141 integration); 1 test end-to-end ngoài cổng (`integration_test/`) |
 
 ### Tech stack
 
@@ -345,7 +345,7 @@ Test dựng app bằng `init()` phải thay **cả hai** biên ngoài, `http.Cli
 | Layer | File test | Kiểm tra |
 | --- | --- | --- |
 | Data source | `coin_rate_remote_data_source_test.dart` | `cryptoList` khớp `coinGeckoIds`, một request cho mọi coin + đúng thứ tự, coin không hỗ trợ, 429, non-200, 6 kiểu response 200 không dùng được, lỗi không lường trước, lỗi mạng (`ClientException`, `SocketException` trần), timeout; F8: request quá giờ bị huỷ, kể cả khi body dừng giữa chừng |
-| Data source (local) | `coin_rate_local_data_source_test.dart` | `MemoryFileSystem(style: FileSystemStyle.windows)`: lưu rồi đọc lại; chưa lưu thì `null`; giá trị không phải chuỗi thì `null`; đọc lỗi (không phải JSON, JSON không phải object, thiếu `LOCALAPPDATA`) và ghi lỗi (thư mục `bitcoin_ticker` là một file, thiếu `LOCALAPPDATA`) ném `CacheException` kèm message; lưu đè được file hỏng. Một bài trên đĩa thật trong thư mục tạm, viết bằng `test()`. Giá đã lưu (F7): đọc lại đúng giá và giờ; loại tiền chưa lưu, `rates` không phải object thì `null`; đọc lỗi ném `CacheException`; lỗi IO khi đọc file cũ thì lưu lỗi và file giữ nguyên; nội dung không phải UTF-8 và `rates` hỏng được ghi đè, giữ khoá khác; hàng đợi: hai lần lưu chồng nhau giữ đủ cả hai (cả trên đĩa thật), đọc giữa lần lưu thấy giá mới, lưu lại được sau lần lỗi |
+| Data source (local) | `coin_rate_local_data_source_test.dart` | `MemoryFileSystem(style: FileSystemStyle.windows)`: lưu rồi đọc lại; chưa lưu thì `null`; giá trị không phải chuỗi thì `null`; đọc lỗi (không phải JSON, JSON không phải object, thiếu `LOCALAPPDATA`) và ghi lỗi (thư mục `bitcoin_ticker` là một file, thiếu `LOCALAPPDATA`) ném `CacheException` kèm message; lưu đè được file hỏng. Một bài trên đĩa thật trong thư mục tạm, viết bằng `test()`. Giá đã lưu (F7): đọc lại đúng giá và giờ; loại tiền chưa lưu, `rates` không phải object thì `null`; đọc lỗi ném `CacheException`; lỗi IO khi đọc file cũ thì lưu lỗi và file giữ nguyên; nội dung không phải UTF-8 và `rates` hỏng được ghi đè, giữ khoá khác; hàng đợi: hai lần lưu chồng nhau giữ đủ cả hai (cả trên đĩa thật), đọc giữa lần lưu thấy giá mới và loại tiền mới, lưu lại được sau lần lỗi |
 | Model | `coin_rate_model_test.dart` | `fromJson` (cả số nguyên), `toJson` |
 | Model | `coin_rates_snapshot_model_test.dart` | `tryFromJson` trả `null` khi thiếu coin, giá là chuỗi, giờ thiếu hoặc không đọc được, không phải object; giờ đọc ra là UTC, kể cả chuỗi không có múi giờ; `toJson` ghi UTC, khoá theo ticker |
 | Mapper | `coin_rate_mapper_test.dart` | `toEntity()` giữ nguyên `crypto`, `currency`, `rate`; cả với snapshot |

@@ -23,7 +23,7 @@ disable-model-invocation: true
    Mỗi câu hỏi đưa sẵn phương án, phương án khuyên dùng đặt đầu. Không hỏi thứ đã có câu trả lời trong tài liệu.
 4. Phát hiện yêu cầu mâu thuẫn với phạm vi ở REQUIREMENTS mục 1 hoặc với một quyết định có chủ đích: nói rõ và hỏi người dùng có muốn đổi phạm vi không.
 5. Viết ra, chưa commit:
-   - `docs/REQUIREMENTS.md`: một dòng `F<số kế tiếp>` với tiêu chí chấp nhận kiểm được. Yêu cầu phi chức năng mới thì thêm vào mục 3 kèm số đo.
+   - `docs/REQUIREMENTS.md`: một dòng `F<số kế tiếp>` với tiêu chí chấp nhận kiểm được, đặt dưới mục "chưa làm" của mục 2; chưa có mục đó thì tạo, cùng dạng bảng với "Đã có". Yêu cầu phi chức năng mới thì thêm vào mục 3 kèm số đo.
    - `docs/MANUAL_TEST.md`: một hoặc nhiều ca `ST-F<số>-<số>` theo đúng cấu trúc của file (mục tiêu, yêu cầu, ưu tiên, điều kiện trước, bảng thao tác và kết quả mong đợi). Thêm dòng vào bảng ở mục 5 với trạng thái `Chờ <mã mục backlog>` và viết ca ở mục 7. Mỗi ca tự đủ, chạy được mà không cần ca khác; mỗi thao tác người dùng làm được trên bản release; mỗi kết quả mong đợi là thứ nhìn thấy được và có số cụ thể (bao nhiêu giây, câu chữ nào).
    - `docs/BACKLOG.md`: các mục `B<số kế tiếp>` đủ nhỏ cho một commit, ghi loại việc (`cơ học`, `cài đặt`, `thiết kế + cài đặt`) và tiêu chí "Xong khi". Mục nào cần thứ kiến trúc hiện tại chưa có (package mới, loại hạ tầng mới, sửa `lib/core/`) thì ghi thêm "cần architect".
 6. Trình bày cho người dùng: tiêu chí chấp nhận, các ca kiểm thử thủ công (mã, mục tiêu, ưu tiên), danh sách mục backlog. Hỏi duyệt.
