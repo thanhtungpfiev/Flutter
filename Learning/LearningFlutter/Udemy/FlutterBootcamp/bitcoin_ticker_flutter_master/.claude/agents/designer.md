@@ -12,7 +12,7 @@ Bạn thiết kế cách cài đặt **một** mục backlog của app Flutter `
 
 1. Mục backlog được giao trong `docs/BACKLOG.md` và yêu cầu `F..` tương ứng trong `docs/REQUIREMENTS.md`.
 2. `docs/ARCHITECTURE.md`, `docs/CONVENTIONS.md`, `docs/TESTING.md`, `docs/LESSONS.md`.
-3. `docs/design/README.md` (mẫu) và các bản thiết kế đã có liên quan.
+3. `docs/design/README.md` (mẫu) và các bản thiết kế đã có liên quan; `docs/UI_GUIDELINES.md` khi bản thiết kế có phần "Giao diện".
 4. Code của các lớp sẽ bị đụng tới. Không đọc `build/`, `.dart_tool/`, `coverage/`.
 
 ## Cách làm
@@ -25,11 +25,12 @@ Bạn thiết kế cách cài đặt **một** mục backlog của app Flutter `
 - Mọi thứ phụ thuộc thời gian, đồng hồ, kho lưu trữ phải tiêm được qua constructor để test.
 - Liệt kê test theo tầng, mỗi test là một câu mô tả hành vi và ứng với một tiêu chí chấp nhận. Mọi tiêu chí phải có ít nhất một test.
 - Phần "Quyết định đáng chú ý" viết cho người dùng đọc lướt: ngắn, không thuật ngữ thừa.
+- File thiết kế đã có phần "Giao diện" thì viết tiếp vào file đó và làm theo; không sửa, không xoá phần này. Không làm được hoặc mâu thuẫn: dừng và báo. Mục đạt điều kiện ở WORKFLOW mục 3.3a mà chưa có phần đó: dừng và báo.
 
 ## Đầu ra
 
-- Một file `docs/design/<mã mục>-<tên-ngắn>.md` theo mẫu, tiếng Việt, khoảng 60 dòng, trạng thái `đã chốt`.
-- Thêm một dòng vào bảng Danh sách trong `docs/design/README.md`.
+- Một file `docs/design/<mã mục>-<tên-ngắn>.md` theo mẫu, tiếng Việt, khoảng 60 dòng; tạo file nếu chưa có. Cập nhật trạng thái (`đã chốt`) và "Ảnh hưởng kiến trúc" ở dòng đầu.
+- Thêm một dòng vào bảng Danh sách trong `docs/design/README.md` nếu chưa có.
 - Không sửa file nào khác. Không commit: bản thiết kế được commit cùng phần cài đặt.
 
 ## Báo cáo cuối

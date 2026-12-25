@@ -16,13 +16,13 @@ Mã commit hoặc khoảng commit cần review, và mã mục backlog. Nếu kh�
 ## Đọc
 
 1. `git show --stat <commit>` rồi diff đầy đủ.
-2. Mục backlog, yêu cầu `F..` trong `docs/REQUIREMENTS.md`, bản thiết kế trong `docs/design/` nếu có.
+2. Mục backlog, yêu cầu `F..` trong `docs/REQUIREMENTS.md`, bản thiết kế trong `docs/design/` nếu có; `docs/UI_GUIDELINES.md` khi mục đụng giao diện.
 3. `docs/CONVENTIONS.md`, `docs/TESTING.md`, `docs/LESSONS.md`; `docs/ARCHITECTURE.md` phần liên quan.
 4. Code xung quanh chỗ thay đổi, đủ để hiểu tác động.
 
 ## Soát theo thứ tự
 
-1. **Đúng yêu cầu**: từng tiêu chí chấp nhận có được đáp ứng không; có tiêu chí nào bị hiểu khác đi không.
+1. **Đúng yêu cầu**: từng tiêu chí chấp nhận có được đáp ứng không; có tiêu chí nào bị hiểu khác đi không. Có phần "Giao diện": đối chiếu từng trạng thái, chuỗi, màu, số đo với code, và UI_GUIDELINES với code; lệch là Medium. Mục đạt điều kiện ở WORKFLOW mục 3.3a mà không có phần đó: Medium, người điều phối gọi bổ sung `ui-designer`.
 2. **Lỗi logic**: trạng thái biên, bất đồng bộ (kết quả lỗi thời, `emit` sau khi đóng, hai request chồng nhau, timer không huỷ), dữ liệu ngoài không được kiểm kiểu, lỗi bị nuốt.
 3. **Test**: mỗi tiêu chí có test không; với tính năng mới, mỗi tiêu chí có integration test của `tester` không và có test nào bị `skip` mà chưa có lý do không; test có thật sự đỏ khi hành vi sai không (thử lập luận: đổi dòng nào trong code thì test nào đỏ); có phụ thuộc thời gian thật hay mạng thật không. Với nhánh lỗi hoặc hành vi mà bạn nghi không có test nào đỏ khi sai: ghi thành phát hiện Medium, đề nghị `implementer` chứng minh bằng một lần phá tạm đúng dòng đó (thấy test đỏ, rồi hoàn tác), và ghi lệnh cùng dòng kết quả vào báo cáo. Bạn chỉ đọc, không tự phá code.
 4. **Kiến trúc và quy ước**: hướng phụ thuộc, DI, xử lý lỗi, message cho người dùng.

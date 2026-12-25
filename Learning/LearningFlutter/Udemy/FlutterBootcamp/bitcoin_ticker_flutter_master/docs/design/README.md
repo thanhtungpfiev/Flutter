@@ -1,6 +1,6 @@
 # Bản thiết kế
 
-Mỗi mục backlog loại `thiết kế + cài đặt` có một file `docs/design/<mã mục>-<tên-ngắn>.md`, ví dụ `B08-remember-currency.md`. Agent `designer` viết, agent `architect` soát khi thiết kế đụng cấu trúc chung, agent `implementer` làm theo, agent `reviewer` đối chiếu.
+Mỗi mục backlog loại `thiết kế + cài đặt` có một file `docs/design/<mã mục>-<tên-ngắn>.md`, ví dụ `B08-remember-currency.md`. Agent `designer` viết, agent `architect` soát khi thiết kế đụng cấu trúc chung, agent `implementer` làm theo, agent `reviewer` đối chiếu. Mục đụng giao diện ([WORKFLOW.md](../WORKFLOW.md) mục 3.3a) thì `ui-designer` tạo file và viết phần "Giao diện" trước, kể cả mục `cài đặt`.
 
 Bản thiết kế trả lời "làm thế nào" cho một yêu cầu đã duyệt. Nó không thêm, bớt hay nới yêu cầu. Tối đa khoảng 60 dòng: đủ để người cài đặt không phải tự quyết điều gì quan trọng, không đủ dài để chép lại code.
 
@@ -9,11 +9,23 @@ Bản thiết kế trả lời "làm thế nào" cho một yêu cầu đã duy�
 ```markdown
 # <Mã mục> — <Tên>
 
-Yêu cầu: F.. trong REQUIREMENTS.md · Trạng thái: nháp / đã chốt / đã cài đặt · Ảnh hưởng kiến trúc: có / không
+Yêu cầu: F.. trong REQUIREMENTS.md · Trạng thái: nháp / đã chốt / đã cài đặt · Ảnh hưởng kiến trúc: có / không / chưa xét
 
 ## Quyết định đáng chú ý
 Viết cho người dùng đọc lướt, 3–6 dòng. Package mới (tên, phiên bản, vì sao, đã kiểm tra hỗ trợ Windows).
 Thay đổi về state, về dữ liệu lưu trên máy, về hành vi người dùng nhìn thấy. Phương án đã loại và lý do.
+
+## Giao diện
+Chỉ khi mục đụng giao diện. `ui-designer` viết, agent khác không sửa. Khoảng 25 dòng; giá trị đã có thì trỏ tới UI_GUIDELINES.
+- Bố cục: ở cửa sổ tối thiểu, ở ngưỡng đổi bố cục, ở cỡ mở app. Phác thảo ASCII khi thêm hoặc dời phần tử.
+- Trạng thái:
+  | Trạng thái (bình thường, đang tải, rỗng, lỗi, dữ liệu cũ) | Thấy gì | Bấm được gì |
+  | --- | --- | --- |
+- Chữ: nguyên văn mọi chuỗi mới hoặc đổi.
+- Màu: mã màu, màu nền, tỉ lệ tương phản.
+- Bàn phím: thứ tự Tab, phím kích hoạt, focus nằm đâu sau thao tác.
+- Cỡ chữ lớn (tới 225%): cái gì phải đọc trọn, cái gì được rút gọn.
+- Người dùng quyết: từng điểm, `chờ người dùng` hoặc `người dùng chọn <phương án>, <ngày>`; phương án đã loại.
 
 ## Thay đổi theo lớp
 | Lớp | File | Thêm / sửa | Nội dung |
@@ -49,3 +61,4 @@ Khi "Ảnh hưởng kiến trúc: có", agent `architect` ghi kết luận soát
 | B09 | [B09-saved-prices.md](B09-saved-prices.md) | đã cài đặt |
 | B10 | [B10-auto-refresh.md](B10-auto-refresh.md) | đã cài đặt |
 | B38 | [B38-price-time.md](B38-price-time.md) | đã cài đặt |
+| B40 | [B40-ui-designer-agent.md](B40-ui-designer-agent.md) | đã cài đặt |

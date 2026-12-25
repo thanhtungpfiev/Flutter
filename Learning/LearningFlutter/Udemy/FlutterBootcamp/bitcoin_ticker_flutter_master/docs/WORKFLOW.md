@@ -11,7 +11,8 @@ Người dùng tham gia ở **hai cổng**: duyệt yêu cầu ở đầu và ch
 | Chủ sản phẩm | **Người dùng** | Quyết định app làm gì; chấp nhận bản phát hành | `test-runs/` |
 | Phân tích yêu cầu | Phiên chính (`/requirement`) | Hỏi, viết yêu cầu kiểm được, chia mục backlog | REQUIREMENTS, MANUAL_TEST, BACKLOG |
 | Kiến trúc sư | Agent `architect` | Cấu trúc chung, tech stack, quyết định xuyên suốt nhiều mục | ARCHITECTURE, CONVENTIONS |
-| Thiết kế | Agent `designer` | Cách cài đặt một mục backlog | `design/` |
+| Giao diện | Agent `ui-designer` | Người dùng thấy gì và thao tác ra sao trong một mục | UI_GUIDELINES, phần "Giao diện" của `design/` |
+| Thiết kế | Agent `designer` | Cách cài đặt một mục backlog | `design/` (trừ phần "Giao diện") |
 | Lập trình | Agent `implementer`, `chore` | Code, test, tài liệu của chính thay đổi đó | code, `test/`, CHANGELOG (mục "Chưa phát hành") |
 | Kiểm thử | Agent `tester` | Viết integration test từ yêu cầu, độc lập với người cài đặt | `test/integration/`, `integration_test/` |
 | Review | Agent `reviewer` | Soát **một commit** so với yêu cầu và thiết kế | — (chỉ đọc) |
@@ -30,10 +31,13 @@ Bốn vai trò soát lỗi khác nhau về phạm vi và nhịp: kiểm thử th
 | --- | --- | --- | --- | --- |
 | 1 | Yêu cầu | Người dùng + phân tích | Mục `F..` trong [REQUIREMENTS.md](REQUIREMENTS.md), ca kiểm thử thủ công `ST-F..` tương ứng, mục `B..` trong [BACKLOG.md](BACKLOG.md) | **Người dùng duyệt** |
 | 2 | Kiến trúc | `architect` — chỉ khi thay đổi đụng cấu trúc chung | Quyết định ghi trong [ARCHITECTURE.md](ARCHITECTURE.md) mục Quyết định thiết kế | Không mâu thuẫn yêu cầu phi chức năng |
-| 3 | Thiết kế | `designer` | Bản thiết kế trong [design/](design/README.md) | Không vi phạm ARCHITECTURE và [CONVENTIONS.md](CONVENTIONS.md) |
+| 3a | Giao diện | `ui-designer` — chỉ khi mục đụng giao diện (mục 3.3a) | Phần "Giao diện" của bản thiết kế; [UI_GUIDELINES.md](UI_GUIDELINES.md) nếu giá trị dùng chung đổi | Không còn điểm nào `chờ người dùng` |
+| 3b | Cách cài đặt | `designer` | Bản thiết kế trong [design/](design/README.md) | Không vi phạm ARCHITECTURE và [CONVENTIONS.md](CONVENTIONS.md); phần "Giao diện" giữ nguyên |
 | 4 | Code | `implementer` hoặc `chore` | Code + test + tài liệu, một commit | `bash tool/check.sh` xanh (hook chặn commit nếu đỏ) |
 | 5 | Kiểm thử độc lập | `tester` — chỉ cho mục `thiết kế + cài đặt` | Integration test viết từ tiêu chí chấp nhận, một commit | Mọi tiêu chí có test xanh |
 | 6 | Review | `reviewer` | Danh sách phát hiện | Không còn High hoặc Medium |
+
+Thứ tự chạy là 3a → 3b → 2 → 4: `architect` soát bản thiết kế nên chạy sau 3b.
 
 Sau giai đoạn 6, nếu mục có thay đổi người dùng thấy được, phiên chính **gợi ý sanity test**: vài ca của [MANUAL_TEST.md](MANUAL_TEST.md) để người dùng thử ngay trên bản chạy từ mã nguồn. Đây không phải cổng: mục đã xong và đã commit, người dùng thử lúc nào cũng được, ca không đạt thì thành bug theo mục 4.
 
@@ -73,6 +77,21 @@ Gọi `architect` khi thay đổi có ít nhất một trong các dấu hiệu:
 Mỗi quyết định để lại một dòng trong bảng Quyết định thiết kế của ARCHITECTURE: quyết định, lý do, phương án đã loại. Điểm cần người dùng quyết (đổi hướng so với kết luận đã chấp nhận, thay đổi người dùng thấy được mà REQUIREMENTS không quy định) thì người điều phối hỏi người dùng và chờ trả lời trước khi sang giai đoạn Code. Mục Tech stack của ARCHITECTURE luôn khớp `pubspec.lock` và `.fvmrc`.
 
 ### 3.3 Thiết kế
+
+#### 3.3a Giao diện
+
+Gọi `ui-designer` khi mục làm ít nhất một điều sau, xét theo nội dung mục và yêu cầu `F..`, không theo nhãn:
+
+- thêm màn hình hoặc widget;
+- đổi bố cục, màu, hoặc chữ hiển thị;
+- đổi luồng thao tác.
+
+Người dùng không thấy khác gì (tái cấu trúc, chỉ đổi `data` hay `domain`, test, tài liệu, công cụ) thì không gọi, kể cả khi mục sửa file trong `presentation/`.
+
+- Chạy sau khi yêu cầu được duyệt, trước mọi agent khác của mục. Nó tạo file thiết kế; `designer` viết tiếp vào file đó. Mục `cài đặt` không có 3b: file chỉ gồm dòng đầu và phần "Giao diện".
+- Không thêm yêu cầu. Điểm người dùng thấy được mà cả REQUIREMENTS lẫn UI_GUIDELINES chưa có thì đưa 2–3 phương án phác thảo; người điều phối hỏi và chờ trả lời trước khi giao agent kế tiếp.
+
+#### 3.3b Cách cài đặt
 
 - Chỉ cần cho mục loại `thiết kế + cài đặt`.
 - Bản thiết kế theo mẫu ở [design/README.md](design/README.md), khoảng 60 dòng. Phần **Quyết định đáng chú ý** viết cho người dùng đọc lướt.
@@ -146,7 +165,7 @@ Dùng `/fix-bug`. Chi tiết và mẫu ghi chép ở [bugs/README.md](bugs/READM
 | --- | --- | --- |
 | Chốt yêu cầu, điều phối, điều tra bug khó | Model của phiên chính | — |
 | Kiến trúc, thiết kế | Opus, effort `xhigh` | `architect`, `designer` |
-| Review, audit | Opus, effort `high` | `reviewer`, `auditor` |
+| Giao diện, review, audit | Opus, effort `high` | `ui-designer`, `reviewer`, `auditor` |
 | Viết code và test theo thiết kế đã có; kiểm thử độc lập | Sonnet, effort `medium` | `implementer`, `tester` |
 | Đồng bộ tài liệu | Sonnet, effort `low` | `doc-writer` |
 | Đổi tên, chuyển file, tăng phiên bản | Haiku | `chore` |
@@ -159,7 +178,7 @@ Nguyên tắc tiết kiệm token:
 - Trạng thái nằm trong file (BACKLOG, bản thiết kế, debug log), không nằm trong hội thoại.
 - Agent chỉ đọc tài liệu cần cho giai đoạn của nó (bảng "Đọc gì, khi nào" trong [CLAUDE.md](../CLAUDE.md)).
 - Việc lặp lại và tất định thì viết thành script trong `tool/`, không để model làm tay.
-- Vai trò tốn kém (kiến trúc, audit) chỉ gọi khi có dấu hiệu ở mục 3.2 hoặc theo nhịp phát hành, không gọi cho mọi mục.
+- Vai trò tốn kém (kiến trúc, giao diện, audit) chỉ gọi khi có dấu hiệu ở mục 3.2, đạt điều kiện ở mục 3.3a hoặc theo nhịp phát hành, không gọi cho mọi mục.
 
 ## 6. "Xong" nghĩa là gì
 
