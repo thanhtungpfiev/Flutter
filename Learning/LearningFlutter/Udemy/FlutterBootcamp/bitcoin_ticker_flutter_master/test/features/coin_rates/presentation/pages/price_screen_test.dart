@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:bitcoin_ticker/features/coin_rates/domain/entities/coin_rate.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/entities/coin_rates_snapshot.dart';
@@ -7,6 +8,8 @@ import 'package:bitcoin_ticker/features/coin_rates/presentation/cubit/coin_rates
 import 'package:bitcoin_ticker/features/coin_rates/presentation/formatters/price_formatter.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/pages/price_screen.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
+import 'package:bitcoin_ticker/injection_container.dart';
+import 'package:bitcoin_ticker/main.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -21,9 +24,12 @@ class MockCoinRatesCubit extends MockCubit<CoinRatesState>
 void main() {
   late MockCoinRatesCubit cubit;
 
-  // In the machine's time, so the expected label holds in any zone.
-  final loadedAt = DateTime(2026, 12, 24, 14, 5).toUtc();
-  const label = 'Prices from 24 Dec, 14:05';
+  // The screen gets a fixed zone, so the label holds on any machine.
+  final loadedAt = DateTime.utc(2026, 12, 24, 7, 5, 32);
+  Duration gmtPlus7(DateTime _) => const Duration(hours: 7);
+  const label = 'Prices from 24 Dec, 14:05:32 GMT+7';
+  // Matches the label on one line as well as on two.
+  final anyLabel = find.textContaining('Prices from');
   final eurRates = CoinRatesSnapshot(
     rates: const [
       CoinRate(crypto: 'BTC', currency: 'EUR', rate: 40000),
@@ -42,6 +48,7 @@ void main() {
     WidgetTester tester,
     CoinRatesState state, {
     ThemeData? theme,
+    PriceScreen? screen,
   }) {
     when(() => cubit.state).thenReturn(state);
     return tester.pumpWidget(
@@ -49,7 +56,7 @@ void main() {
         theme: theme,
         home: BlocProvider<CoinRatesCubit>.value(
           value: cubit,
-          child: const PriceScreen(),
+          child: screen ?? PriceScreen(gmtOffsetAt: gmtPlus7),
         ),
       ),
     );
@@ -98,51 +105,170 @@ void main() {
     verifyNever(() => cubit.fetchRates(any()));
   });
 
-  group('F7 saved prices', () {
-    final labels = find.textContaining('Prices from');
+  group('F12 price time', () {
+    Color colourOf(WidgetTester tester, Finder text) =>
+        tester.renderObject<RenderParagraph>(text).text.style!.color!;
 
-    for (final (name, state) in [
-      ('loading', CoinRatesLoading('EUR', snapshot: eurRates)),
+    for (final (colour, moment, state) in [
+      ('normal', 'once loaded', CoinRatesLoaded('EUR', eurRates)),
       (
-        'a failed load',
+        'normal',
+        'while reloading fresh prices',
+        CoinRatesLoading('EUR', snapshot: eurRates, hasFreshPrices: true),
+      ),
+      (
+        'warning',
+        'while loading saved prices',
+        CoinRatesLoading('EUR', snapshot: eurRates),
+      ),
+      (
+        'warning',
+        'after a failed load',
         CoinRatesError('EUR', 'No internet connection', snapshot: eurRates),
       ),
+      (
+        'warning',
+        'after a failed auto refresh',
+        CoinRatesError(
+          'EUR',
+          'No internet connection',
+          snapshot: eurRates,
+          isSilent: true,
+        ),
+      ),
     ]) {
-      testWidgets('shows the prices and their time during $name', (
+      testWidgets('shows the load time in the $colour colour $moment', (
         tester,
       ) async {
         await pumpScreen(tester, state);
 
         expect(find.text('1 BTC = 40,000.00 EUR'), findsOneWidget);
         expect(find.text(label), findsOneWidget);
+        final appName = colourOf(tester, find.text('🤑 Coin Ticker'));
+        final shown = colourOf(tester, find.text(label));
+        if (colour == 'normal') {
+          expect(shown, appName);
+        } else {
+          expect(shown, isNot(appName));
+          expect(shown, Colors.amber);
+        }
       });
     }
 
-    for (final (name, state) in [
-      ('once loaded', CoinRatesLoaded('EUR', eurRates)),
-      (
-        'while reloading fresh ones',
-        CoinRatesLoading('EUR', snapshot: eurRates, hasFreshPrices: true),
-      ),
+    for (final (name, state) in const [
+      ('while loading', CoinRatesLoading('EUR')),
+      ('after a failed load', CoinRatesError('EUR', 'No internet connection')),
     ]) {
-      testWidgets('shows the prices without a time $name', (tester) async {
+      testWidgets('shows placeholders and no time when there are no prices '
+          '$name', (tester) async {
         await pumpScreen(tester, state);
 
-        expect(find.text('1 BTC = 40,000.00 EUR'), findsOneWidget);
-        expect(labels, findsNothing);
+        expect(find.text('1 BTC = ? EUR'), findsOneWidget);
+        expect(anyLabel, findsNothing);
       });
     }
 
-    testWidgets('shows placeholders and no time when there are no prices', (
+    testWidgets('changes the time with the new load even when no price '
+        'changed', (tester) async {
+      final states = StreamController<CoinRatesState>();
+      addTearDown(states.close);
+      whenListen(
+        cubit,
+        states.stream,
+        initialState: CoinRatesLoaded('EUR', eurRates),
+      );
+      await pumpScreen(tester, CoinRatesLoaded('EUR', eurRates));
+      expect(find.text(label), findsOneWidget);
+
+      states.add(
+        CoinRatesLoading('EUR', snapshot: eurRates, hasFreshPrices: true),
+      );
+      await tester.pump();
+      expect(find.text(label), findsOneWidget);
+
+      states.add(
+        CoinRatesLoaded(
+          'EUR',
+          CoinRatesSnapshot(
+            rates: eurRates.rates,
+            loadedAt: loadedAt.add(const Duration(seconds: 60)),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('1 BTC = 40,000.00 EUR'), findsOneWidget);
+      expect(find.text('Prices from 24 Dec, 14:06:32 GMT+7'), findsOneWidget);
+      expect(find.text(label), findsNothing);
+    });
+
+    for (final (season, month) in [('winter', 1), ('summer', 7)]) {
+      testWidgets("uses the machine's time zone unless told otherwise, in "
+          '$season', (tester) async {
+        final local = DateTime(2026, month, 15, 14, 5, 32);
+        final offset = local.timeZoneOffset;
+        final minutes = offset.inMinutes.abs();
+        final zone =
+            'GMT${offset.isNegative ? '-' : '+'}${minutes ~/ 60}'
+            '${minutes % 60 == 0 ? '' : ':${'${minutes % 60}'.padLeft(2, '0')}'}';
+        final snapshot = CoinRatesSnapshot(
+          rates: eurRates.rates,
+          loadedAt: local.toUtc(),
+        );
+
+        await pumpScreen(
+          tester,
+          CoinRatesLoaded('EUR', snapshot),
+          screen: const PriceScreen(),
+        );
+
+        final day = month == 1 ? '15 Jan' : '15 Jul';
+        expect(find.text('Prices from $day, 14:05:32 $zone'), findsOneWidget);
+      });
+    }
+
+    testWidgets('keeps both label colours readable on the app bar', (
       tester,
     ) async {
-      await pumpScreen(
-        tester,
-        const CoinRatesError('EUR', 'No internet connection'),
-      );
+      // The real app, so the colours come from its own theme.
+      sl.registerFactory<CoinRatesCubit>(() => cubit);
+      addTearDown(sl.reset);
+      final states = StreamController<CoinRatesState>();
+      addTearDown(states.close);
+      final loaded = CoinRatesLoaded('EUR', eurRates);
+      when(() => cubit.state).thenReturn(loaded);
+      whenListen(cubit, states.stream, initialState: loaded);
+      await tester.pumpWidget(const MyApp(startCurrency: 'EUR'));
 
-      expect(find.text('1 BTC = ? EUR'), findsOneWidget);
-      expect(labels, findsNothing);
+      double contrastWithBar() {
+        final text = colourOf(tester, anyLabel);
+        final bar = tester
+            .widget<Material>(
+              find
+                  .descendant(
+                    of: find.byType(AppBar),
+                    matching: find.byType(Material),
+                  )
+                  .first,
+            )
+            .color!;
+        expect(text.a, 1);
+        expect(bar.a, 1);
+        final a = text.computeLuminance();
+        final b = bar.computeLuminance();
+        return (max(a, b) + 0.05) / (min(a, b) + 0.05);
+      }
+
+      final normal = colourOf(tester, anyLabel);
+      expect(contrastWithBar(), greaterThanOrEqualTo(4.5));
+
+      states.add(
+        CoinRatesError('EUR', 'No internet connection', snapshot: eurRates),
+      );
+      await tester.pump();
+
+      expect(colourOf(tester, anyLabel), isNot(normal));
+      expect(contrastWithBar(), greaterThanOrEqualTo(4.5));
     });
   });
 
@@ -282,15 +408,19 @@ void main() {
 
       // One more digit than any of today's prices; RUB has decimals, so it
       // is longer than IDR.
-      // The widest label: May, two-digit day.
+      // The widest label: May, two-digit day, and with [longestZone] the
+      // longest time zone there is; together it reads 28 May, 23:59:59.
       final longestRates = CoinRatesSnapshot(
         rates: const [
           CoinRate(crypto: 'BTC', currency: 'RUB', rate: 99999999.99),
           CoinRate(crypto: 'ETH', currency: 'RUB', rate: 1234567.89),
           CoinRate(crypto: 'LTC', currency: 'RUB', rate: 45678.9),
         ],
-        loadedAt: DateTime(2026, 5, 28, 23, 59).toUtc(),
+        loadedAt: DateTime.utc(2026, 5, 28, 11, 14, 59),
       );
+      const longestLabel = 'Prices from 28 May, 23:59:59 GMT+12:45';
+      Duration longestZone(DateTime _) =>
+          const Duration(hours: 12, minutes: 45);
       final longestPrice = '1 BTC = ${formatPrice(99999999.99, 'RUB')}';
 
       Future<void> pumpAtMinimumSize(WidgetTester tester) {
@@ -325,52 +455,112 @@ void main() {
         variant: windows,
       );
 
-      testWidgets(
-        'fits the app name, the label and Refresh on the app bar at the '
-        'minimum window size',
-        (tester) async {
-          resizeWindow(tester, minWidth, minHeight);
-          await pumpScreen(
-            tester,
-            CoinRatesError(
-              'RUB',
-              'No internet connection',
-              snapshot: longestRates,
-            ),
-            // Inside the test, so the theme follows the Windows platform.
-            theme: ThemeData(fontFamilyFallback: ['Segoe UI Emoji']),
-          );
+      Future<void> pumpBar(WidgetTester tester, double width) {
+        resizeWindow(tester, width, minHeight);
+        // A RenderFlex overflow is reported as a test failure by itself.
+        return pumpScreen(
+          tester,
+          CoinRatesError(
+            'RUB',
+            'No internet connection',
+            snapshot: longestRates,
+          ),
+          // Inside the test, so the theme follows the Windows platform.
+          theme: ThemeData(fontFamilyFallback: ['Segoe UI Emoji']),
+          screen: PriceScreen(gmtOffsetAt: longestZone),
+        );
+      }
 
-          final title = find.text('🤑 Coin Ticker');
-          final labelText = find.text('Prices from 28 May, 23:59');
-          for (final text in [title, labelText]) {
-            final paragraph = tester.renderObject<RenderParagraph>(text);
+      void expectUncut(WidgetTester tester, Finder text) {
+        final paragraph = tester.renderObject<RenderParagraph>(text);
+        expect(
+          paragraph.getMaxIntrinsicWidth(double.infinity),
+          lessThanOrEqualTo(paragraph.size.width),
+        );
+        expect(
+          paragraph.size.height,
+          paragraph.getMinIntrinsicHeight(double.infinity),
+        );
+      }
+
+      /// The whole label, on the toolbar, left of a Refresh button that is
+      /// inside the window.
+      void expectWholeLabelAndRefresh(WidgetTester tester, double width) {
+        expect(
+          tester.widget<Text>(anyLabel).data!.replaceAll('\n', ' '),
+          longestLabel,
+        );
+        expectUncut(tester, anyLabel);
+        final labelRect = tester.getRect(anyLabel);
+        expect(labelRect.top, greaterThanOrEqualTo(0));
+        expect(labelRect.bottom, lessThanOrEqualTo(kToolbarHeight));
+        final button = tester.getRect(find.byType(IconButton));
+        expect(labelRect.right, lessThanOrEqualTo(button.left));
+        expect(button.right, lessThanOrEqualTo(width));
+      }
+
+      // `null` is the minimum window width, known only once the tests run.
+      for (final (name, fixedWidth, lines) in [
+        ('the minimum window size', null, 2),
+        ('419 px wide', 419.0, 2),
+        ('420 px wide', 420.0, 1),
+      ]) {
+        testWidgets(
+          'fits the app name, the label and Refresh on the app bar at $name',
+          (tester) async {
+            final width = fixedWidth ?? minWidth;
+
+            await pumpBar(tester, width);
+
+            expectWholeLabelAndRefresh(tester, width);
+            final paragraph = tester.renderObject<RenderParagraph>(anyLabel);
+            final painter = TextPainter(
+              text: paragraph.text,
+              textDirection: TextDirection.ltr,
+              textScaler: paragraph.textScaler,
+            )..layout(maxWidth: paragraph.size.width);
+            expect(painter.computeLineMetrics(), hasLength(lines));
+            painter.dispose();
+            final title = find.text('🤑 Coin Ticker');
+            expectUncut(tester, title);
             expect(
-              paragraph.getMaxIntrinsicWidth(double.infinity),
-              lessThanOrEqualTo(paragraph.size.width),
+              tester.getRect(title).right,
+              lessThan(tester.getRect(anyLabel).left),
             );
-            expect(
-              paragraph.size.height,
-              paragraph.getMinIntrinsicHeight(double.infinity),
+            for (final scrollable in tester.stateList<ScrollableState>(
+              find.byType(Scrollable),
+            )) {
+              expect(scrollable.position.maxScrollExtent, 0);
+            }
+            final window = Offset.zero & Size(width, minHeight);
+            final picker = tester.getRect(currencyPicker);
+            expect(window.intersect(picker), picker);
+          },
+          variant: windows,
+        );
+      }
+
+      for (final (name, fixedWidth) in [
+        ('the minimum window size', null),
+        ('420 px wide', 420.0),
+      ]) {
+        testWidgets(
+          'keeps the whole label and Refresh in the window at the largest '
+          'Windows text size, at $name',
+          (tester) async {
+            final width = fixedWidth ?? minWidth;
+            tester.platformDispatcher.textScaleFactorTestValue = 2.25;
+            addTearDown(
+              tester.platformDispatcher.clearTextScaleFactorTestValue,
             );
-          }
-          final labelRect = tester.getRect(labelText);
-          expect(tester.getRect(title).right, lessThan(labelRect.left));
-          expect(
-            labelRect.right,
-            lessThanOrEqualTo(tester.getRect(find.byType(IconButton)).left),
-          );
-          for (final scrollable in tester.stateList<ScrollableState>(
-            find.byType(Scrollable),
-          )) {
-            expect(scrollable.position.maxScrollExtent, 0);
-          }
-          final window = Offset.zero & Size(minWidth, minHeight);
-          final picker = tester.getRect(currencyPicker);
-          expect(window.intersect(picker), picker);
-        },
-        variant: windows,
-      );
+
+            await pumpBar(tester, width);
+
+            expectWholeLabelAndRefresh(tester, width);
+          },
+          variant: windows,
+        );
+      }
 
       testWidgets(
         'keeps the longest price on one line at the minimum window size',

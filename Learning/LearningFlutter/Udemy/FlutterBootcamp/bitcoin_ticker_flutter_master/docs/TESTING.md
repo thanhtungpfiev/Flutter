@@ -37,12 +37,14 @@ Test mới cho một nhánh lỗi phải kiểm cả **message** người dùng 
 - Bọc widget trong `MaterialApp` và `BlocProvider.value` với `MockCubit`; đặt state bằng `when(() => cubit.state)`.
 - Kiểm thứ người dùng thấy và làm được: chữ hiển thị, nút bật hay tắt, bấm thì gọi đúng hàm của Cubit.
 - Tìm widget bằng chữ, tooltip hoặc kiểu. Chỉ thêm `Key` khi không còn cách nào khác.
+- Múi giờ: nhãn giờ (F12) viết theo múi giờ của máy. Widget test truyền `gmtOffsetAt` cố định vào `PriceScreen`, để chuỗi mong đợi đúng trên mọi máy; chỉ bài kiểm giá trị mặc định mới dùng múi giờ của máy.
+- Nhãn giờ có hai dạng: một dòng, và hai dòng (`\n` sau dấu phẩy) khi cửa sổ hẹp hơn 420 px nhân cỡ chữ. `find.text` với dạng một dòng không khớp dạng hai dòng: đổi `\n` thành dấu cách rồi mới so, hoặc tìm bằng regex có `,\s` giữa ngày và giờ. Cửa sổ test mặc định rộng 800 nên nhãn một dòng.
 - Bố cục: kiểm ở các kích thước cửa sổ trong ARCHITECTURE.md mục 9 và khẳng định không có lỗi tràn.
 - Bố cục phụ thuộc bề rộng chữ thật (hiện chỉ có nhóm F11 trong `price_screen_test.dart` và `test/integration/min_window_size_flow_test.dart`) thì đo bằng Segoe UI của máy:
   - Trong `setUpAll`, nạp `%WINDIR%\Fonts\segoeui.ttf` (đọc `WINDIR` từ `Platform.environment`) bằng `FontLoader('Segoe UI')`.
   - Mỗi test chạy với `variant: TargetPlatformVariant.only(TargetPlatform.windows)` để theme chọn Segoe UI.
   - Thiếu file thì `fail` với message nêu đường dẫn, không `skip`. Vì vậy cổng chỉ chạy được trên Windows (lý do ở ARCHITECTURE.md mục 7).
-  - Đo chữ trên `AppBar` (nhãn giờ của F7, cạnh tên app có emoji) thì nạp thêm `%WINDIR%\Fonts\seguiemj.ttf` bằng `FontLoader('Segoe UI Emoji')` và bọc màn hình bằng `ThemeData(fontFamilyFallback: ['Segoe UI Emoji'])` tạo **trong** thân test (tạo ngoài thì theme không theo nền Windows). Thiếu font này, emoji chỉ rộng 14,2 px thay vì 30,2 px và test xanh giả.
+  - Đo chữ trên `AppBar` (nhãn giờ của F12, cạnh tên app có emoji) thì nạp thêm `%WINDIR%\Fonts\seguiemj.ttf` bằng `FontLoader('Segoe UI Emoji')` và bọc màn hình bằng `ThemeData(fontFamilyFallback: ['Segoe UI Emoji'])` tạo **trong** thân test (tạo ngoài thì theme không theo nền Windows). Thiếu font này, emoji chỉ rộng 14,2 px thay vì 30,2 px và test xanh giả.
   - Không chép file font vào repo: giấy phép của Microsoft không cho phân phối lại.
   - Font đã nạp có hiệu lực cho cả file test. Test không chạy với nền Windows vẫn dùng font test mặc định, mỗi ký tự rộng 1 em. Các widget test khác giữ font mặc định đó.
 
@@ -57,12 +59,13 @@ Mục đích: bắt lỗi ở chỗ nối giữa các lớp mà unit test không
 - Không dựng `CoinRateLocalDataSource` (kể cả gián tiếp qua `sl` lấy repository, use case, Cubit) trong `setUp` rồi dùng trong `testWidgets`: hàng đợi của nó ra đời ngoài vùng FakeAsync, lượt đầu không bao giờ chạy và bài treo tới timeout.
 - Mỗi luồng chính một bài, viết theo hành động của người dùng: mở app thấy giá → đổi loại tiền → bấm Refresh thì thấy giá mới → API lỗi thì thấy message và Retry → Retry thành công thì thấy giá.
 - Không gọi mạng thật, không đọc ghi đĩa thật, không chờ thời gian thật.
+- Đổi cách viết giờ thì chạy cả bộ test thêm hai lần với múi giờ khác, không đưa vào cổng: `TZ=IST-5:30 fvm.bat flutter test` và `TZ=NST3:30 fvm.bat flutter test`. Dart trên Windows theo biến này. Tên đúng ba chữ cái, dấu ngược với GMT; sai dạng thì thành GMT+0 mà không báo.
 - Với tính năng mới, tầng này do agent `tester` viết, không phải người cài đặt: đi từ tiêu chí chấp nhận trong REQUIREMENTS, không đọc bản thiết kế và unit test. Mỗi tiêu chí chấp nhận có ít nhất một bài; tên nhóm mang mã yêu cầu (`group('F7 cached prices', ...)`).
 
 ## 5. End-to-end (`integration_test/`)
 
 - Chạy app thật trên Windows với API CoinGecko thật: `fvm flutter test integration_test -d windows` (Git Bash: `fvm.bat`). Mỗi lần chạy build lại bản Debug, mất khoảng 20–40 giây khi đã có cache build.
-- Bài hiện có: `integration_test/app_test.dart` gọi `main()` thật, pump từng 250 ms tới tối đa 45 giây (dài hơn timeout 30 giây của data source) cho tới khi thẻ BTC hiện `1 BTC = <số> <mã>` **và** không còn chữ `Prices from` trên màn hình, với mã bất kỳ trong `currenciesList`: máy chạy bài có thể đã lưu loại tiền khác (F6), và bài này dùng chung file lưu với app thật. Giá đã lưu của máy (F7) hiện ngay cả khi API hỏng, nên chỉ có giá thì chưa đủ. App hiện SnackBar lỗi thì bài đỏ ngay với message đó, ví dụ `CoinGecko call failed after 3 s; the app shows: "No internet connection"`.
+- Bài hiện có: `integration_test/app_test.dart` gọi `main()` thật, pump từng 250 ms tới tối đa 45 giây (dài hơn timeout 30 giây của data source) cho tới khi thẻ BTC hiện `1 BTC = <số> <mã>` **và** nhãn giờ (F12), đổi `\n` thành dấu cách, bằng `formatPricesFrom` của một giây nằm giữa lúc bài bắt đầu và hiện tại, với mã bất kỳ trong `currenciesList`: máy chạy bài có thể đã lưu loại tiền khác (F6), và bài này dùng chung file lưu với app thật. Giá đã lưu của máy (F7) hiện ngay cả khi API hỏng, nên chỉ có giá thì chưa đủ; giờ của nó cũ hơn lúc bài bắt đầu nên không được tính. App hiện SnackBar lỗi thì bài đỏ ngay với message đó, ví dụ `CoinGecko call failed after 3 s; the app shows: "No internet connection"`.
 - `app.main()` gọi `init()`, đăng ký mọi thứ vào `sl`. File có `tearDown(() => sl.reset())`; thiếu nó thì bài thứ hai gọi `app.main()` đỏ với `Type Client is already registered inside GetIt`. Thêm bài mới vào `integration_test/app_test.dart` thì giữ `tearDown` này; tạo file mới thì thêm `tearDown` tương tự.
 - Chỉ kiểm điều mà các tầng dưới không thể: app khởi động được, gọi được API qua mạng thật, hiện được giá là một con số.
 - Không khẳng định giá trị cụ thể của giá. Dùng thời gian chờ dài (request đầu qua proxy có thể hơn 10 giây).

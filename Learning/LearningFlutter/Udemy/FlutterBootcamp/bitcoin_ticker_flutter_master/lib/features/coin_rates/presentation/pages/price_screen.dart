@@ -1,13 +1,16 @@
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/cubit/coin_rates_cubit.dart';
+import 'package:bitcoin_ticker/features/coin_rates/presentation/formatters/load_time_formatter.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/formatters/price_formatter.dart';
-import 'package:bitcoin_ticker/features/coin_rates/presentation/formatters/saved_time_formatter.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PriceScreen extends StatelessWidget {
-  const PriceScreen({super.key});
+  const PriceScreen({super.key, this.gmtOffsetAt = machineGmtOffsetAt});
+
+  /// The machine's time zone, injected so tests can fix it.
+  final Duration Function(DateTime time) gmtOffsetAt;
 
   @override
   Widget build(BuildContext context) {
@@ -36,22 +39,39 @@ class PriceScreen extends StatelessWidget {
       builder: (context, state) {
         final isLoading = state is CoinRatesLoading;
         final snapshot = state.snapshot;
-        // F7: prices a load has just brought need no time; older ones do.
-        final showsTime = switch (state) {
-          CoinRatesLoaded() => false,
-          CoinRatesLoading(:final hasFreshPrices) => !hasFreshPrices,
-          _ => true,
+        // F12: whether the latest load brought these prices.
+        final isFresh = switch (state) {
+          CoinRatesLoaded() => true,
+          CoinRatesLoading(:final hasFreshPrices) => hasFreshPrices,
+          _ => false,
         };
+        // On one line the longest label fits beside the app name from 415 px.
+        // Larger Windows text needs that much more room, or the label pushes
+        // Refresh out of the window.
+        final twoLines =
+            MediaQuery.sizeOf(context).width <
+            MediaQuery.textScalerOf(context).scale(420);
         return Scaffold(
           appBar: AppBar(
             title: const Text('🤑 Coin Ticker'),
             actions: [
-              if (snapshot != null && showsTime)
+              if (snapshot != null)
                 Text(
-                  formatPricesFrom(snapshot.loadedAt),
-                  // 12 px already cuts the app name off at the minimum
-                  // window size (F11).
-                  style: const TextStyle(fontSize: 11, letterSpacing: 0),
+                  formatPricesFrom(
+                    snapshot.loadedAt,
+                    gmtOffset: gmtOffsetAt(snapshot.loadedAt),
+                    twoLines: twoLines,
+                  ),
+                  textAlign: TextAlign.end,
+                  style: TextStyle(
+                    // `null` keeps the colour of the app bar's text.
+                    color: isFresh ? null : Colors.amber,
+                    fontSize: 11,
+                    letterSpacing: 0,
+                    // With the default line height, two lines are taller than
+                    // the toolbar from 200% Windows text size and get cut.
+                    height: 1.1,
+                  ),
                 ),
               IconButton(
                 tooltip: 'Refresh',

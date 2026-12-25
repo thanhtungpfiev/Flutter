@@ -97,9 +97,13 @@ void main() {
   final progressBar = find.byType(LinearProgressIndicator);
   final anyLabel = find.textContaining('Prices from');
 
+  // The window of a test is wide, so the label is on one line. [when] is a
+  // load on a full minute; the zone is the machine's.
   Finder label(String when) => find.descendant(
     of: find.byType(AppBar),
-    matching: find.text('Prices from $when'),
+    matching: find.textContaining(
+      RegExp('^Prices from $when:00 GMT[+-]\\d{1,2}(:\\d{2})?\$'),
+    ),
   );
 
   void expectCards(String btc, String eth, String ltc, String currency) {
@@ -236,7 +240,7 @@ void main() {
 
   group('F7 cached prices on opening the app and changing currency', () {
     testWidgets('shows the saved prices and label while loading, then the new '
-        'prices without a label', (tester) async {
+        'prices with their own time', (tester) async {
       await openApp(tester);
       hold = true;
       now = DateTime(2026, 12, 27, 7);
@@ -255,12 +259,12 @@ void main() {
       await release(tester, 'usd', newer);
 
       expectNewerUsd();
-      expect(anyLabel, findsNothing);
+      expect(label('27 Dec, 07:00'), findsOneWidget);
       expect(progressBar, findsNothing);
     });
 
     testWidgets('shows the saved prices of the picked currency while loading, '
-        'then the new prices without a label', (tester) async {
+        'then the new prices with their own time', (tester) async {
       await openApp(tester);
       now = DateTime(2026, 12, 25, 9, 30);
       await pick(tester, 'SGD');
@@ -272,18 +276,21 @@ void main() {
       expect(label('24 Dec, 14:05'), findsOneWidget);
       expect(find.textContaining('SGD'), findsNothing);
       expect(progressBar, findsOneWidget);
+      now = DateTime(2026, 12, 26, 8, 15);
 
       await release(tester, 'usd', newer);
 
       expectNewerUsd();
-      expect(anyLabel, findsNothing);
+      expect(label('26 Dec, 08:15'), findsOneWidget);
     });
 
-    testWidgets('shows no label after a successful first load', (tester) async {
+    testWidgets('labels the prices of a successful first load with its time', (
+      tester,
+    ) async {
       await openApp(tester);
 
       expectUsd();
-      expect(anyLabel, findsNothing);
+      expect(label('24 Dec, 14:05'), findsOneWidget);
     });
   });
 
@@ -321,7 +328,9 @@ void main() {
       await reopenApp(tester);
 
       expect(
-        find.textContaining(RegExp(r'^Prices from 0?3 Jan, 09:04$')),
+        find.textContaining(
+          RegExp(r'^Prices from 0?3 Jan, 09:04:00 GMT[+-]\d{1,2}(:\d{2})?$'),
+        ),
         findsOneWidget,
       );
     });
@@ -413,10 +422,8 @@ void main() {
   });
 
   group('F7 cached prices while reloading the same currency', () {
-    testWidgets('keeps freshly loaded prices without a label during Refresh, '
-        'and shows the label with their load time only when it fails', (
-      tester,
-    ) async {
+    testWidgets('keeps the label with their load time during Refresh of '
+        'freshly loaded prices, and after it fails', (tester) async {
       await openApp(tester);
       now = DateTime(2026, 12, 24, 16, 20);
       hold = true;
@@ -425,7 +432,7 @@ void main() {
 
       expect(progressBar, findsOneWidget);
       expectUsd();
-      expect(anyLabel, findsNothing);
+      expect(label('24 Dec, 14:05'), findsOneWidget);
 
       await release(tester, 'usd', offline);
 
@@ -448,11 +455,12 @@ void main() {
       expect(find.text(offlineMessage), findsNothing);
       expectUsd();
       expect(label('24 Dec, 14:05'), findsOneWidget);
+      now = DateTime(2026, 12, 24, 19);
 
       await release(tester, 'usd', newer);
 
       expectNewerUsd();
-      expect(anyLabel, findsNothing);
+      expect(label('24 Dec, 19:00'), findsOneWidget);
     });
 
     testWidgets('keeps the label during Refresh of saved prices shown after a '
@@ -480,7 +488,7 @@ void main() {
       respond = newer;
       now = DateTime(2026, 12, 24, 15);
       await tapRefresh(tester);
-      expect(anyLabel, findsNothing);
+      expect(label('24 Dec, 15:00'), findsOneWidget);
       respond = offline;
       now = DateTime(2026, 12, 24, 17);
 
@@ -546,11 +554,12 @@ void main() {
       respond = offline;
       await openApp(tester);
       respond = ok;
+      now = DateTime(2026, 12, 24, 14, 30);
 
       await tapRetry(tester);
 
       expectUsd();
-      expect(anyLabel, findsNothing);
+      expect(label('24 Dec, 14:30'), findsOneWidget);
     });
   });
 
@@ -681,10 +690,11 @@ void main() {
       disk.file(appFolder).createSync(recursive: true);
 
       await openApp(tester);
+      now = DateTime(2026, 12, 24, 14, 10);
       await tapRefresh(tester);
 
       expectUsd();
-      expect(anyLabel, findsNothing);
+      expect(label('24 Dec, 14:10'), findsOneWidget);
       expect(find.byType(SnackBar), findsNothing);
     });
   });

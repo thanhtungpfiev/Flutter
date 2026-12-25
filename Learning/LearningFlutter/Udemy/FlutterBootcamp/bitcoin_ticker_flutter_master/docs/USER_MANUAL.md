@@ -18,7 +18,7 @@ Giao diện bằng tiếng Anh. Từ trên xuống:
 
 | Vùng | Nội dung |
 | --- | --- |
-| Thanh tiêu đề | Tên ứng dụng và nút **Refresh** (mũi tên tròn) ở góc phải. Khi giá trên thẻ là giá cũ, có thêm nhãn `Prices from <ngày>, <giờ>` sát bên trái nút Refresh. Ngay dưới là thanh tiến trình, chỉ hiện khi đang tải |
+| Thanh tiêu đề | Tên ứng dụng và nút **Refresh** (mũi tên tròn) ở góc phải. Hễ thẻ có giá thì sát bên trái nút Refresh có nhãn `Prices from <ngày>, <giờ> GMT<độ lệch>`; cửa sổ hẹp thì nhãn tách thành hai dòng. Ngay dưới là thanh tiến trình, chỉ hiện khi đang tải |
 | Ba thẻ giá | Mỗi thẻ một coin, dạng `1 BTC = 46,942.50 USD` |
 | Thanh chọn loại tiền | Ở đáy cửa sổ, một danh sách thả xuống với 21 loại tiền; mờ đi trong lúc đang tải |
 
@@ -28,13 +28,20 @@ Giao diện bằng tiếng Anh. Từ trên xuống:
 
 Mở ứng dụng là giá được tải ngay, theo loại tiền bạn chọn lần trước; lần đầu mở là đô la Mỹ (USD). Trong lúc tải, thẻ hiện giá đã lưu của loại tiền đó nếu có; chưa từng tải được thì hiện `?`.
 
-Nhãn `Prices from 24 Dec, 14:05` cho biết giá trên thẻ được tải lúc nào: ngày và giờ theo giờ của máy, kiểu 24 giờ. Giá mới tải xong thì nhãn biến mất.
+Nhãn `Prices from 24 Dec, 14:05:32 GMT+7` cho biết giá trên thẻ được tải lúc nào: ngày, giờ, phút, giây theo giờ của máy, kiểu 24 giờ, kèm múi giờ của máy viết theo độ lệch so với GMT (múi giờ lẻ thì như `GMT+5:30`). Nhãn đổi sang giờ mới sau mỗi lần tải thành công, kể cả khi giá không đổi. Thẻ hiện `?` thì không có nhãn.
+
+Màu của nhãn:
+
+- **Trắng xám** (màu của chữ trên thanh tiêu đề): giá đến từ lần tải gần nhất.
+- **Vàng hổ phách**: giá lấy từ bản đã lưu, hoặc lần tải gần nhất bị lỗi.
+
+Trong lúc tải lại cùng loại tiền, giờ và màu giữ nguyên cho tới khi có kết quả.
 
 Cách đọc giá: `1 BTC = 46,942.50 USD` nghĩa là một Bitcoin đổi được 46.942,50 đô la Mỹ. Dấu phẩy ngăn hàng nghìn, dấu chấm ngăn phần thập phân. Loại tiền không dùng số lẻ (yên Nhật, rupiah Indonesia) thì giá không có phần thập phân.
 
 ### Đổi loại tiền
 
-Bấm vào danh sách ở đáy cửa sổ và chọn mã loại tiền. Giá được tải lại theo loại tiền mới; trong lúc chờ, thẻ hiện giá đã lưu của loại tiền đó (kèm nhãn) hoặc `?`. Lần mở sau, ứng dụng dùng lại loại tiền bạn chọn.
+Bấm vào danh sách ở đáy cửa sổ và chọn mã loại tiền. Giá được tải lại theo loại tiền mới; trong lúc chờ, thẻ hiện giá đã lưu của loại tiền đó (kèm nhãn giờ màu vàng hổ phách) hoặc `?`. Lần mở sau, ứng dụng dùng lại loại tiền bạn chọn.
 
 Trong lúc đang tải (thanh tiến trình chạy), danh sách mờ đi và không mở được, giống nút **Refresh**. Tải xong, kể cả khi lỗi, thì chọn lại được.
 
@@ -44,7 +51,7 @@ Các loại tiền: AUD, BRL, CAD, CNY, EUR, GBP, HKD, IDR, ILS, INR, JPY, MXN, 
 
 Khi đang mở, kể cả lúc thu nhỏ, ứng dụng tự tải lại giá mỗi 60 giây. Muốn có giá mới ngay thì bấm nút **Refresh**. Mở ứng dụng, bấm **Refresh** hay **Retry**, đổi loại tiền hoặc mở danh sách loại tiền đều đếm lại 60 giây từ đầu.
 
-Trong lúc đang tải, dù là tự tải hay do bạn bấm, thanh tiến trình chạy, nút **Refresh** và danh sách loại tiền mờ đi. Giá đang hiện ở nguyên trên thẻ cho tới khi có giá mới. Nếu lần tải đó lỗi, nhãn `Prices from …` hiện ra để báo giá trên thẻ là của lần tải trước. Lần tự tải bị lỗi thì không có thông báo; ứng dụng thử lại sau 60 giây.
+Trong lúc đang tải, dù là tự tải hay do bạn bấm, thanh tiến trình chạy, nút **Refresh** và danh sách loại tiền mờ đi. Giá đang hiện ở nguyên trên thẻ cho tới khi có giá mới. Nếu lần tải đó lỗi, nhãn `Prices from …` giữ giờ của lần tải trước và đổi sang màu vàng hổ phách. Lần tự tải bị lỗi thì không có thông báo; ứng dụng thử lại sau 60 giây.
 
 ### Đổi kích thước cửa sổ
 
@@ -52,7 +59,7 @@ Cửa sổ kéo to tuỳ ý. Kéo nhỏ thì cửa sổ dừng ở một kích t
 
 ## 4. Khi có lỗi
 
-Lần tải lúc mở ứng dụng hoặc do bạn yêu cầu (Refresh, Retry, đổi loại tiền) mà lỗi thì có một thanh thông báo ở đáy cửa sổ, kèm nút **Retry** để thử lại. Thanh thông báo biến mất ngay khi một lần tải mới bắt đầu: khi bạn bấm Retry, Refresh, đổi loại tiền, hoặc khi ứng dụng tự tải lại (thường trong vòng một phút). Giá đã có vẫn ở trên thẻ, kèm nhãn `Prices from …` cho biết thời điểm tải; loại tiền chưa từng tải được thì thẻ hiện `?`.
+Lần tải lúc mở ứng dụng hoặc do bạn yêu cầu (Refresh, Retry, đổi loại tiền) mà lỗi thì có một thanh thông báo ở đáy cửa sổ, kèm nút **Retry** để thử lại. Thanh thông báo biến mất ngay khi một lần tải mới bắt đầu: khi bạn bấm Retry, Refresh, đổi loại tiền, hoặc khi ứng dụng tự tải lại (thường trong vòng một phút). Giá đã có vẫn ở trên thẻ, kèm nhãn `Prices from …` màu vàng hổ phách cho biết thời điểm tải; loại tiền chưa từng tải được thì thẻ hiện `?`.
 
 | Thông báo | Ý nghĩa | Nên làm gì |
 | --- | --- | --- |
@@ -68,7 +75,7 @@ Lần tải lúc mở ứng dụng hoặc do bạn yêu cầu (Refresh, Retry, �
 
 **Mở lại ứng dụng thì loại tiền quay về USD?** Bình thường thì không: ứng dụng nhớ loại tiền bạn chọn lần cuối. Nó quay về USD, không báo lỗi, khi không đọc được lựa chọn đã lưu: file `%LOCALAPPDATA%\bitcoin_ticker\local_store.json` bị xoá, bị sửa hỏng, hoặc không ghi được. Chọn lại loại tiền là file được ghi lại. Đóng ứng dụng ngay sau khi chọn thì lựa chọn đó có thể chưa kịp lưu.
 
-**Không có mạng thì có xem được giá cũ không?** Có. Ứng dụng lưu giá tải được gần nhất của từng loại tiền. Mở ứng dụng hoặc chọn loại tiền đó là thấy giá, kèm nhãn `Prices from <ngày>, <giờ>`. Loại tiền chưa từng tải được trên máy này thì hiện `?`. Nếu file lưu bị xoá hoặc bị sửa hỏng thì coi như chưa lưu gì, không báo lỗi.
+**Không có mạng thì có xem được giá cũ không?** Có. Ứng dụng lưu giá tải được gần nhất của từng loại tiền. Mở ứng dụng hoặc chọn loại tiền đó là thấy giá, kèm nhãn `Prices from <ngày>, <giờ> GMT<độ lệch>` màu vàng hổ phách. Loại tiền chưa từng tải được trên máy này thì hiện `?`. Nếu file lưu bị xoá hoặc bị sửa hỏng thì coi như chưa lưu gì, không báo lỗi.
 
 **Ứng dụng có lưu hay gửi dữ liệu gì của tôi không?** Ứng dụng chỉ lưu loại tiền đã chọn, cùng giá tải được gần nhất của từng loại tiền và thời điểm tải, trong `%LOCALAPPDATA%\bitcoin_ticker\`. Thứ duy nhất gửi đi là yêu cầu hỏi giá tới CoinGecko, gồm mã ba coin và mã loại tiền đang chọn.
 
@@ -78,8 +85,8 @@ Lần tải lúc mở ứng dụng hoặc do bạn yêu cầu (Refresh, Retry, �
 - Chỉ ba coin BTC, ETH, LTC; không thêm bớt được.
 - Dùng gói miễn phí của CoinGecko nên có lúc bị giới hạn lượt hỏi giá.
 - Loại tiền đã chọn và giá đã lưu gắn với tài khoản Windows trên máy này, không theo thư mục giải nén: mọi bản giải nén trên cùng máy dùng chung. Chúng không đi theo sang máy khác.
-- Giá đã lưu không có hạn dùng: để lâu không tải được thì vẫn hiện giá cũ. Xem ngày và giờ trên nhãn.
+- Giá đã lưu không có hạn dùng: để lâu không tải được thì vẫn hiện giá cũ. Xem ngày, giờ và màu của nhãn.
 - Chu kỳ tự cập nhật là 60 giây, không đổi và không tắt được.
 - Để danh sách loại tiền mở quá 60 giây thì ứng dụng vẫn tự tải lại; loại tiền chọn đúng lúc đang tải bị bỏ qua, không báo. Đợi tải xong rồi chọn lại.
 - Đóng ứng dụng ngay khi giá vừa hiện, hoặc mở hai cửa sổ ứng dụng cùng lúc, thì có thể mất một lần lưu.
-- Kích thước cửa sổ tối thiểu tính cho cỡ chữ 100% của Windows (Settings > Accessibility > Text size). Đặt cỡ chữ lớn hơn thì ở kích thước đó dòng giá có thể xuống dòng và phải cuộn, và khi có nhãn `Prices from …` thì tên ứng dụng bị rút gọn bằng `…`; kéo cửa sổ to ra thì hết.
+- Kích thước cửa sổ tối thiểu tính cho cỡ chữ 100% của Windows (Settings > Accessibility > Text size). Đặt cỡ chữ lớn hơn thì ở kích thước đó dòng giá có thể xuống dòng và phải cuộn; từ khoảng 120%, hễ có giá là tên ứng dụng bị rút gọn bằng `…` để nhường chỗ cho nhãn giờ (nhãn vẫn đọc trọn). Kéo cửa sổ to ra thì hết.

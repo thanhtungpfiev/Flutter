@@ -78,7 +78,7 @@ Bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, k
 | ST-F9-01 | Dropdown bị khóa khi đang tải | F9 | Trung bình | có | Áp dụng |
 | ST-F4-01 | Tải lại bằng nút Refresh | F3, F4 | Cao | có | Áp dụng |
 | ST-F8-01 | Tự làm mới giá | F8 | Cao | có | Áp dụng |
-| ST-F12-01 | Nhãn giờ luôn hiện và đổi sau mỗi lần tải | F12 | Cao | có | Chờ B38 |
+| ST-F12-01 | Nhãn giờ luôn hiện và đổi sau mỗi lần tải | F12 | Cao | có | Áp dụng |
 | ST-F5-01 | Báo lỗi dễ hiểu khi mất mạng | F5 | Cao | có | Áp dụng |
 | ST-F9-02 | Dropdown mở lại sau khi tải lỗi | F9 | Cao | tắt | Áp dụng |
 | ST-F7-02 | Giữ giá đã lưu khi mất mạng | F7 | Cao | tắt | Áp dụng |
@@ -87,7 +87,7 @@ Bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, k
 | ST-F4-02 | Thử lại sau lỗi bằng Retry | F4 | Cao | tắt | Áp dụng |
 | ST-F8-02 | Tự làm mới bị lỗi thì im lặng | F8 | Cao | có | Áp dụng |
 | ST-F8-03 | Lỗi do người dùng bấm vẫn được báo | F8 | Trung bình | tắt | Áp dụng |
-| ST-F12-02 | Nhãn đổi màu khi giá cũ | F12 | Cao | có | Chờ B38 |
+| ST-F12-02 | Nhãn đổi màu khi giá cũ | F12 | Cao | có | Áp dụng |
 | ST-F1-03 | Đổi kích thước cửa sổ | F1 | Trung bình | có | Áp dụng |
 | ST-F11-01 | Kích thước cửa sổ tối thiểu | F11 | Trung bình | có | Áp dụng |
 | ST-F6-01 | Nhớ loại tiền đã chọn | F6 | Cao | có | Áp dụng |
@@ -128,7 +128,7 @@ Quy tắc giữ danh sách:
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Chạy `bitcoin_ticker.exe` và nhìn ngay vào cửa sổ | Trong lúc tải: thanh tiến trình chạy ngay dưới thanh tiêu đề. Chưa có giá `USD` đã lưu thì ba thẻ hiện `1 BTC = ? USD`, `1 ETH = ? USD`, `1 LTC = ? USD`; đã có thì ba thẻ hiện giá đó kèm nhãn `Prices from <ngày>, <giờ>` cạnh nút Refresh |
+| 1 | Chạy `bitcoin_ticker.exe` và nhìn ngay vào cửa sổ | Trong lúc tải: thanh tiến trình chạy ngay dưới thanh tiêu đề. Chưa có giá `USD` đã lưu thì ba thẻ hiện `1 BTC = ? USD`, `1 ETH = ? USD`, `1 LTC = ? USD`; đã có thì ba thẻ hiện giá đó kèm nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>` cạnh nút Refresh, màu cảnh báo (vàng hổ phách) |
 | 2 | Đợi tối đa 35 giây | Thanh tiến trình biến mất. Ba thẻ hiện giá dạng `1 BTC = 46,942.50 USD`: có dấu phẩy hàng nghìn, đúng hai chữ số thập phân, kết thúc bằng `USD` |
 | 3 | Nhìn danh sách chọn loại tiền ở đáy cửa sổ | Đang hiện `USD` |
 | 4 | Mở coingecko.com, so giá Bitcoin theo USD | Giá trong app lệch không quá 2% |
@@ -140,12 +140,12 @@ Quy tắc giữ danh sách:
 | Mục tiêu | Mở app là thấy ngay giá lần trước, có ghi rõ thời điểm, rồi được thay bằng giá mới |
 | Yêu cầu | F7 |
 | Ưu tiên | Cao |
-| Điều kiện trước | Đã từng tải giá `USD` thành công ở lần chạy trước, và lần đó đóng app khi đang chọn `USD`. Máy có mạng. App đang mở, đang chọn `USD`: bấm Refresh, đợi tải xong, ghi lại ngày và giờ, rồi đóng app |
+| Điều kiện trước | Đã từng tải giá `USD` thành công ở lần chạy trước, và lần đó đóng app khi đang chọn `USD`. Máy có mạng. App đang mở, đang chọn `USD`: bấm Refresh, đợi tải xong, đọc ngày và giờ (tới giây) trên nhãn ngay trước khi đóng app, ghi lại, rồi đóng app |
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Chạy app và nhìn ngay vào ba thẻ | Ba thẻ hiện giá (không phải `?`) kèm nhãn cạnh nút Refresh, dạng `Prices from 24 Dec, 14:05`, đúng ngày và giờ đã ghi (lệch tối đa một phút). Thanh tiến trình đang chạy |
-| 2 | Đợi tải xong | Nhãn `Prices from …` biến mất. Giá có thể đã đổi |
+| 1 | Chạy app và nhìn ngay vào ba thẻ | Ba thẻ hiện giá (không phải `?`) kèm nhãn cạnh nút Refresh, dạng `Prices from 24 Dec, 14:05:32 GMT+7`, màu cảnh báo (vàng hổ phách), đúng ngày và giờ đã ghi, tới giây. Thanh tiến trình đang chạy |
+| 2 | Đợi tải xong | Nhãn đổi sang giờ của lần tải vừa xong, màu bình thường. Giá có thể đã đổi |
 
 Nếu tải xong trước khi kịp nhìn ở thao tác 1: ghi lại ngày và giờ mới (lúc tải vừa xong), đóng app rồi làm lại. Thử ba lần vẫn không kịp thì ghi `Không chạy được` kèm lý do.
 
@@ -176,7 +176,7 @@ Nếu tải xong trước khi kịp nhìn ở thao tác 1: ghi lại ngày và g
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
 | 1 | Bấm vào danh sách ở đáy cửa sổ | Danh sách mở ra, có 21 mã loại tiền từ `AUD` đến `ZAR` |
-| 2 | Chọn `GBP` | Danh sách đóng lại và hiện `GBP`. Thanh tiến trình chạy. Ba thẻ đổi sang `? GBP` (đã có giá `GBP` lưu sẵn thì sang giá đó kèm nhãn `Prices from <ngày>, <giờ>`) rồi sang giá mới kết thúc bằng `GBP`, không còn nhãn |
+| 2 | Chọn `GBP` | Danh sách đóng lại và hiện `GBP`. Thanh tiến trình chạy. Ba thẻ đổi sang `? GBP` (đã có giá `GBP` lưu sẵn thì sang giá đó kèm nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>`, màu cảnh báo (vàng hổ phách)) rồi sang giá mới kết thúc bằng `GBP`, nhãn mang giờ của lần tải này, màu bình thường |
 | 3 | So con số của BTC với lúc còn là USD | Con số khác đi (giá theo bảng Anh thấp hơn theo đô la Mỹ) |
 
 ### ST-F9-01 — Dropdown bị khóa khi đang tải
@@ -226,6 +226,23 @@ Nếu tải xong trước khi kịp bấm ở thao tác 2: làm lại từ thao 
 | 1 | Không chạm vào app trong 3 phút, bấm giờ mỗi lần thanh tiến trình tự hiện | Thanh tiến trình tự hiện ít nhất 2 lần; hai lần liên tiếp cách nhau từ 55 đến 70 giây |
 | 2 | Sau một lần tự làm mới, đợi khoảng 40 giây rồi bấm Refresh, và bấm giờ tới lần tự làm mới kế tiếp | Lần kế tiếp đến khoảng 60 giây sau lúc bấm Refresh, không phải khoảng 20 giây |
 
+### ST-F12-01 — Nhãn giờ luôn hiện và đổi sau mỗi lần tải
+
+| | |
+| --- | --- |
+| Mục tiêu | Lúc nào cũng biết giá trên thẻ được tải lúc nào |
+| Yêu cầu | F12 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang mở, đang hiện giá, máy có mạng. Đồng hồ Windows hiện được giây (bấm vào đồng hồ trên thanh tác vụ) |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Bấm Refresh, đợi tải xong rồi nhìn cạnh nút Refresh | Có nhãn ghi ngày, giờ, phút, giây và múi giờ, ví dụ `Prices from 24 Dec, 14:05:32 GMT+7`. Giờ khớp đồng hồ của máy lúc tải xong (lệch tối đa 5 giây); múi giờ khớp cài đặt của Windows (Việt Nam là `GMT+7`). Nhãn không biến mất |
+| 2 | Đợi khoảng 5 giây, bấm Refresh lần nữa, đợi tải xong | Trong lúc tải, nhãn giữ giờ cũ. Tải xong thì nhãn đổi sang giờ mới |
+| 3 | Không chạm vào app trong 70 giây | Sau lần tự làm mới, nhãn tự đổi sang giờ mới, muộn hơn giờ ở thao tác 2 khoảng 60 giây |
+| 4 | Chọn loại tiền khác, đợi tải xong | Nhãn hiện giờ của lần tải loại tiền mới, màu bình thường |
+| 5 | Kéo cửa sổ về kích thước nhỏ nhất | Nhãn tách thành hai dòng, vẫn đủ chữ `Prices from`, ngày, giờ, phút, giây và múi giờ. Tên app, cả hai dòng của nhãn và nút Refresh đều hiện đủ, không bị cắt |
+
 ### ST-F5-01 — Báo lỗi dễ hiểu khi mất mạng
 
 | | |
@@ -241,7 +258,7 @@ Nếu tải xong trước khi kịp bấm ở thao tác 2: làm lại từ thao 
 | 2 | Bấm nút Refresh | Thanh tiến trình chạy |
 | 3 | Đợi tối đa 35 giây | Thanh thông báo ở đáy hiện đúng một trong hai câu `No internet connection` hoặc `Request timed out`, kèm nút `Retry` |
 | 4 | Đọc kỹ thanh thông báo | Không có con số mã lỗi; không có các chữ `Exception`, `Error:`, `null`, `type`; không có địa chỉ web |
-| 5 | Nhìn ba thẻ, nút Refresh và danh sách loại tiền | Ba thẻ giữ nguyên giá `USD`; nhãn `Prices from <ngày>, <giờ>` hiện cạnh nút Refresh. Danh sách vẫn hiện `USD` |
+| 5 | Nhìn ba thẻ, nút Refresh và danh sách loại tiền | Ba thẻ giữ nguyên giá `USD`; nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>` cạnh nút Refresh giữ nguyên giờ và đổi sang màu cảnh báo (vàng hổ phách). Danh sách vẫn hiện `USD` |
 
 Sau ca này: khi chạy smoke thì ghi lại ngày và giờ trên nhãn ở thao tác 5 (`ST-F7-02` đối chiếu với nó) và giữ mạng tắt cho ca kế tiếp (`ST-F9-02`); khi chạy riêng (sanity) thì bật mạng lại.
 
@@ -270,11 +287,11 @@ Phần "không có request thứ hai" của F10 không nhìn thấy được tr�
 | Mục tiêu | Mất mạng vẫn xem được giá lần trước và biết nó cũ |
 | Yêu cầu | F7 |
 | Ưu tiên | Cao |
-| Điều kiện trước | Đã từng tải giá `USD` thành công, và lần cuối đang chọn `USD`. App đang đóng (đang mở thì đóng). Máy **không** có mạng. Biết ngày và giờ của lần tải `USD` thành công gần nhất: khi chạy smoke là giờ trên nhãn ở `ST-F5-01` thao tác 5; khi chạy riêng (sanity) thì trước khi ngắt mạng bấm Refresh ở `USD`, đợi tải xong rồi ghi lại |
+| Điều kiện trước | Đã từng tải giá `USD` thành công, và lần cuối đang chọn `USD`. App đang đóng (đang mở thì đóng). Máy **không** có mạng. Biết ngày và giờ (tới giây) của lần tải `USD` thành công gần nhất, đọc trên nhãn ngay trước khi đóng app: khi chạy smoke, app đang mất mạng nên nhãn vẫn ghi giờ của lần tải đó; khi chạy riêng (sanity) thì trước khi ngắt mạng bấm Refresh ở `USD`, đợi tải xong, rồi ngắt mạng, đọc nhãn và đóng app |
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Chạy app | Ba thẻ hiện giá lần trước kèm nhãn `Prices from <ngày>, <giờ>`, đúng ngày và giờ của lần tải `USD` thành công gần nhất (lệch tối đa một phút) |
+| 1 | Chạy app | Ba thẻ hiện giá lần trước kèm nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>`, màu cảnh báo (vàng hổ phách), đúng ngày và giờ của lần tải `USD` thành công gần nhất, tới giây |
 | 2 | Đợi tối đa 35 giây | Có thanh thông báo lỗi mạng. Ba thẻ **vẫn** hiện giá và nhãn; không thẻ nào đổi thành `?` |
 
 Sau ca này: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F10-01`); khi chạy riêng (sanity) thì bật mạng lại.
@@ -308,7 +325,7 @@ Sau ca này: đợi thanh thông báo lỗi hiện (tối đa 35 giây, lúc đ�
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Chọn loại tiền đó, đợi tối đa 35 giây | Ba thẻ hiện `?` kèm mã loại tiền vừa chọn. Không có nhãn `Prices from …`. Có thanh thông báo lỗi mạng |
+| 1 | Chọn loại tiền đó, đợi tối đa 35 giây | Ba thẻ hiện `?` kèm mã loại tiền vừa chọn. Không có nhãn giờ cạnh nút Refresh. Có thanh thông báo lỗi mạng |
 
 Sau ca này: chọn lại `USD` và đợi thanh thông báo lỗi hiện; khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F4-02`); khi chạy riêng (sanity) thì bật mạng lại.
 
@@ -325,7 +342,7 @@ Sau ca này: chọn lại `USD` và đợi thanh thông báo lỗi hiện; khi c
 | --- | --- | --- |
 | 1 | Bấm nút Refresh, đợi thanh thông báo lỗi hiện | Có thanh thông báo kèm nút `Retry` |
 | 2 | Bật mạng lại, đợi Windows báo đã kết nối | — |
-| 3 | Bấm `Retry` trên thanh thông báo | Thanh tiến trình chạy, rồi ba thẻ hiện giá mới, không còn nhãn `Prices from …` |
+| 3 | Bấm `Retry` trên thanh thông báo | Thanh tiến trình chạy, rồi ba thẻ hiện giá mới; nhãn đổi sang giờ mới, màu bình thường |
 | 4 | Nhìn đáy cửa sổ | Không còn thanh thông báo lỗi |
 
 ### ST-F8-02 — Tự làm mới bị lỗi thì im lặng
@@ -340,7 +357,7 @@ Sau ca này: chọn lại `USD` và đợi thanh thông báo lỗi hiện; khi c
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
 | 1 | Ngắt mạng. Không chạm vào app trong 3 phút | **Không** có thanh thông báo lỗi nào bật lên |
-| 2 | Nhìn ba thẻ | Vẫn hiện giá cũ, kèm nhãn `Prices from <ngày>, <giờ>` |
+| 2 | Nhìn ba thẻ | Vẫn hiện giá cũ, kèm nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>`, màu cảnh báo (vàng hổ phách) |
 
 Sau ca này: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F8-03`); khi chạy riêng (sanity) thì bật mạng lại.
 
@@ -358,6 +375,20 @@ Sau ca này: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F8
 | 1 | Bấm Refresh, đợi tối đa 35 giây | Có thanh thông báo lỗi mạng kèm nút `Retry` |
 
 Sau ca này: bật mạng lại.
+
+### ST-F12-02 — Nhãn đổi màu khi giá cũ
+
+| | |
+| --- | --- |
+| Mục tiêu | Nhìn nhãn là biết app không cập nhật được giá |
+| Yêu cầu | F12 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang mở. Máy có mạng. Bấm Refresh, đợi tải xong, ghi lại giờ trên nhãn |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Ngắt mạng, bấm Refresh, đợi tối đa 35 giây | Có thanh thông báo lỗi mạng. Nhãn vẫn ghi giờ đã ghi lại, và đổi sang màu cảnh báo (vàng hổ phách) |
+| 2 | Bật mạng lại, đợi Windows báo đã kết nối, bấm Refresh, đợi tải xong | Nhãn đổi sang giờ mới và trở về màu bình thường |
 
 ### ST-F1-03 — Đổi kích thước cửa sổ
 
@@ -424,35 +455,4 @@ Sau ca này: chọn lại `USD`, để lần mở app sau (kể cả ST-F1-01 c�
 
 ## 7. Các ca chờ tính năng
 
-Đã chốt cùng yêu cầu F12. Chưa chạy cho tới khi trạng thái ở mục 5 thành `Áp dụng`; lúc đó chuyển ca lên mục 6.
-
-### ST-F12-01 — Nhãn giờ luôn hiện và đổi sau mỗi lần tải
-
-| | |
-| --- | --- |
-| Mục tiêu | Lúc nào cũng biết giá trên thẻ được tải lúc nào |
-| Yêu cầu | F12 |
-| Ưu tiên | Cao |
-| Điều kiện trước | App đang mở, đang hiện giá, máy có mạng. Đồng hồ Windows hiện được giây (bấm vào đồng hồ trên thanh tác vụ) |
-
-| # | Thao tác | Kết quả mong đợi |
-| --- | --- | --- |
-| 1 | Bấm Refresh, đợi tải xong rồi nhìn cạnh nút Refresh | Có nhãn ghi ngày, giờ, phút, giây và múi giờ, ví dụ `24 Dec, 14:05:32 GMT+7`. Giờ khớp đồng hồ của máy lúc tải xong (lệch tối đa 5 giây); múi giờ khớp cài đặt của Windows (Việt Nam là `GMT+7`). Nhãn không biến mất |
-| 2 | Đợi khoảng 5 giây, bấm Refresh lần nữa, đợi tải xong | Trong lúc tải, nhãn giữ giờ cũ. Tải xong thì nhãn đổi sang giờ mới |
-| 3 | Không chạm vào app trong 70 giây | Sau lần tự làm mới, nhãn tự đổi sang giờ mới, muộn hơn giờ ở thao tác 2 khoảng 60 giây |
-| 4 | Chọn loại tiền khác, đợi tải xong | Nhãn hiện giờ của lần tải loại tiền mới, màu bình thường |
-| 5 | Kéo cửa sổ về kích thước nhỏ nhất | Tên app, nhãn và nút Refresh đều hiện đủ, không bị cắt |
-
-### ST-F12-02 — Nhãn đổi màu khi giá cũ
-
-| | |
-| --- | --- |
-| Mục tiêu | Nhìn nhãn là biết app không cập nhật được giá |
-| Yêu cầu | F12 |
-| Ưu tiên | Cao |
-| Điều kiện trước | App đang mở. Máy có mạng. Bấm Refresh, đợi tải xong, ghi lại giờ trên nhãn |
-
-| # | Thao tác | Kết quả mong đợi |
-| --- | --- | --- |
-| 1 | Ngắt mạng, bấm Refresh, đợi tối đa 35 giây | Có thanh thông báo lỗi mạng. Nhãn vẫn ghi giờ đã ghi lại, và đổi sang màu cảnh báo |
-| 2 | Bật mạng lại, đợi Windows báo đã kết nối, bấm Refresh, đợi tải xong | Nhãn đổi sang giờ mới và trở về màu bình thường |
+Hiện không có ca nào chờ.

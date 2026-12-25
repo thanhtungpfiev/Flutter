@@ -133,7 +133,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - ST-F8-01, ST-F8-02, ST-F8-03 chuyển sang `Áp dụng` và được dời lên mục 6.
     - USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
   - [x] **người dùng** — Sanity: ST-F2-01, ST-F8-01, ST-F4-02, ST-F8-02, ST-F8-03 — đạt cả 5 (2026-12-25)
-- [ ] **B38 — F12: Luôn hiện giờ của giá** · thiết kế + cài đặt
+- [x] **B38 — F12: Luôn hiện giờ của giá** · thiết kế + cài đặt
   - Đổi hành vi nhãn của F7: trước đây nhãn chỉ hiện khi giá cũ. Đo lại bề rộng nhãn có giây và múi giờ ở cửa sổ tối thiểu, nhãn hiện tại chỉ còn dư khoảng 10 px (design B09, mục Bố cục nhãn).
   - Xong khi:
     - Mọi tiêu chí của F12 có test xanh, kể cả bố cục ở kích thước cửa sổ tối thiểu với font thật và độ tương phản của hai màu.

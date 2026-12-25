@@ -14,8 +14,9 @@ Quy tắc:
 ### Thêm
 
 - Ứng dụng nhớ loại tiền đã chọn và dùng lại khi mở lần sau (F6).
-- Giá tải được gần nhất của từng loại tiền được lưu và hiện ngay khi mở ứng dụng hoặc đổi loại tiền, kèm nhãn `Prices from <ngày>, <giờ>` cạnh nút **Refresh**; mất mạng hay tải lỗi vẫn xem được giá đó (F7).
-- Giá tự tải lại mỗi 60 giây khi ứng dụng đang mở; lần tự tải bị lỗi thì không bật thông báo, giá cũ ở lại kèm nhãn giờ (F8).
+- Giá tải được gần nhất của từng loại tiền được lưu và hiện ngay khi mở ứng dụng hoặc đổi loại tiền, kèm nhãn `Prices from <ngày>, <giờ> GMT<độ lệch>` cạnh nút **Refresh**; mất mạng hay tải lỗi vẫn xem được giá đó (F7).
+- Giá tự tải lại mỗi 60 giây khi ứng dụng đang mở; lần tự tải bị lỗi thì không bật thông báo, giá cũ ở lại, nhãn giờ đổi sang màu vàng hổ phách (F8).
+- Hễ có giá là thanh tiêu đề có nhãn cho biết giá được tải lúc nào, tới giây và kèm múi giờ, ví dụ `Prices from 24 Dec, 14:05:32 GMT+7`; nhãn màu vàng hổ phách khi giá lấy từ bản lưu hoặc lần tải gần nhất bị lỗi; cửa sổ hẹp thì nhãn tách hai dòng (F12).
 
 ### Đổi
 

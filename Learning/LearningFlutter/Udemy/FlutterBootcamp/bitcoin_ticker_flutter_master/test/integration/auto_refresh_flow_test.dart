@@ -75,6 +75,12 @@ void main() {
   final progressBar = find.byType(LinearProgressIndicator);
   final anyLabel = find.textContaining('Prices from');
 
+  // The window of a test is wide, so the label is on one line. [when] is a
+  // load on a full minute; the zone is the machine's.
+  Finder label(String when) => find.textContaining(
+    RegExp('^Prices from $when:00 GMT[+-]\\d{1,2}(:\\d{2})?\$'),
+  );
+
   void expectCards(String btc, String eth, String ltc, String currency) {
     expect(find.text('1 BTC = $btc $currency'), findsOneWidget);
     expect(find.text('1 ETH = $eth $currency'), findsOneWidget);
@@ -180,11 +186,12 @@ void main() {
       await openApp(tester);
       expectUsd();
       api.respond = newer;
+      wall = DateTime(2026, 12, 24, 14, 6);
 
       await autoRefresh(tester);
 
       expectNewerUsd();
-      expect(anyLabel, findsNothing);
+      expect(label('24 Dec, 14:06'), findsOneWidget);
       expect(snackBar, findsNothing);
       expect(progressBar, findsNothing);
     });
@@ -226,6 +233,7 @@ void main() {
         'still on the cards', (tester) async {
       await openApp(tester);
       api.hold = true;
+      wall = DateTime(2026, 12, 24, 14, 6);
 
       await autoRefresh(tester);
 
@@ -233,7 +241,7 @@ void main() {
       expect(refreshEnabled(tester), isFalse);
       expect(pickerEnabled(tester), isFalse);
       expectUsd();
-      expect(anyLabel, findsNothing);
+      expect(label('24 Dec, 14:05'), findsOneWidget);
       await tester.tap(refresh);
       await tester.tap(picker);
       await settle(tester);
@@ -244,6 +252,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expectNewerUsd();
+      expect(label('24 Dec, 14:06'), findsOneWidget);
       expect(refreshEnabled(tester), isTrue);
       expect(pickerEnabled(tester), isTrue);
     });
@@ -280,7 +289,7 @@ void main() {
       await openApp(tester);
 
       expectNewerUsd();
-      expect(find.text('Prices from 24 Dec, 14:06'), findsOneWidget);
+      expect(label('24 Dec, 14:06'), findsOneWidget);
     });
   });
 
@@ -313,12 +322,13 @@ void main() {
         api
           ..stall = null
           ..respond = newer;
+        wall = DateTime(2026, 12, 24, 15);
         for (var i = 0; i < 100; i++) {
           await wait(tester, second);
         }
         await tester.pumpAndSettle();
         expectNewerUsd();
-        expect(anyLabel, findsNothing);
+        expect(label('24 Dec, 15:00'), findsOneWidget);
         expect(api.maxPending, 1);
       });
     }
@@ -485,7 +495,7 @@ void main() {
         expect(snackBar, findsNothing);
         expect(retry, findsNothing);
         expectUsd();
-        expect(find.text('Prices from 24 Dec, 14:05'), findsOneWidget);
+        expect(label('24 Dec, 14:05'), findsOneWidget);
         expect(progressBar, findsNothing);
         expect(refreshEnabled(tester), isTrue);
         expect(pickerEnabled(tester), isTrue);
@@ -504,11 +514,12 @@ void main() {
         expect(anyLabel, findsOneWidget);
       }
       api.respond = newer;
+      wall = DateTime(2026, 12, 24, 14, 10);
 
       await autoRefresh(tester);
 
       expectNewerUsd();
-      expect(anyLabel, findsNothing);
+      expect(label('24 Dec, 14:10'), findsOneWidget);
       expect(snackBar, findsNothing);
     });
 
@@ -533,12 +544,13 @@ void main() {
       api.respond = offline;
       await openApp(tester);
       api.respond = ok;
+      wall = DateTime(2026, 12, 24, 14, 6);
 
       await autoRefresh(tester);
 
       expectUsd();
       expect(snackBar, findsNothing);
-      expect(anyLabel, findsNothing);
+      expect(label('24 Dec, 14:06'), findsOneWidget);
     });
 
     testWidgets('hides the error bar of a failed Refresh and adds none', (

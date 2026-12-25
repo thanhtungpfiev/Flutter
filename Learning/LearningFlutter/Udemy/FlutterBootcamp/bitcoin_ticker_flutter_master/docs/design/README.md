@@ -48,3 +48,4 @@ Khi "Ảnh hưởng kiến trúc: có", agent `architect` ghi kết luận soát
 | B08 | [B08-remember-currency.md](B08-remember-currency.md) | đã cài đặt |
 | B09 | [B09-saved-prices.md](B09-saved-prices.md) | đã cài đặt |
 | B10 | [B10-auto-refresh.md](B10-auto-refresh.md) | đã cài đặt |
+| B38 | [B38-price-time.md](B38-price-time.md) | đã cài đặt |
