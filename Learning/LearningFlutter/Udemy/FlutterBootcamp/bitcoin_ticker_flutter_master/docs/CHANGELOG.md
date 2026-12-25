@@ -17,6 +17,14 @@ Quy tắc:
 - Giá tải được gần nhất của từng loại tiền được lưu và hiện ngay khi mở ứng dụng hoặc đổi loại tiền, kèm nhãn `Prices from <ngày>, <giờ>` cạnh nút **Refresh**; mất mạng hay tải lỗi vẫn xem được giá đó (F7).
 - Giá tự tải lại mỗi 60 giây khi ứng dụng đang mở; lần tự tải bị lỗi thì không bật thông báo, giá cũ ở lại kèm nhãn giờ (F8).
 
+### Đổi
+
+- Thanh thông báo lỗi đang hiện cũng biến mất khi ứng dụng tự tải lại, không chỉ khi bạn bấm Retry, Refresh hay đổi loại tiền (F8, F10).
+
+### Giới hạn đã biết
+
+- Để danh sách loại tiền mở quá 60 giây thì ứng dụng vẫn tự tải lại; loại tiền chọn đúng lúc đang tải bị bỏ qua, không báo. Đợi tải xong rồi chọn lại (F8).
+
 ## 1.1.0 — 2026-12-23
 
 Smoke test: đạt 13/13 ca đang áp dụng của MANUAL_TEST.md (8 Cao, 5 Trung bình).

@@ -15,7 +15,7 @@ App một màn hình hiển thị giá của **BTC, ETH, LTC** theo một loại
 | State management | Một `Cubit`, state sealed; Cubit giữ timer tự làm mới (F8) |
 | Kết quả có lỗi | `Either<Failure, T>` |
 | DI | Service locator `sl`, composition root ở `injection_container.dart` |
-| Test | 243 test trong cổng `tool/check.sh` (153 unit + widget cho data, domain, cubit, page, widget, formatter; 90 integration); 1 test end-to-end ngoài cổng (`integration_test/`) |
+| Test | 274 test trong cổng `tool/check.sh` (153 unit + widget cho data, domain, cubit, page, widget, formatter; 121 integration); 1 test end-to-end ngoài cổng (`integration_test/`) |
 
 ### Tech stack
 
@@ -333,7 +333,7 @@ Test dựng app bằng `init()` phải thay **cả hai** biên ngoài, `http.Cli
 | Thêm coin | `cryptoList` (domain) **và** `coinGeckoIds` (data source) — hai nơi phải khớp; test `knows the CoinGecko id of every coin the app shows` báo đỏ nếu quên nơi thứ hai. Giá đã lưu trước đó thiếu coin mới nên được coi là không có cho tới lần tải thành công kế tiếp |
 | Thêm currency | `currenciesList`; gọi thử `/simple/price` với loại tiền đó để chắc CoinGecko trả giá. Đo chuỗi giá BTC của loại tiền mới theo quy tắc ở dòng "Cửa sổ tối thiểu" của mục 7. Nếu nó dài hơn `1 BTC = 99,999,999.99 RUB` thì đổi fixture của nhóm F11 trong `price_screen_test.dart` và fixture RUB trong `test/integration/min_window_size_flow_test.dart`, rồi nới `kMinClientWidth` |
 | Đổi nhà cung cấp giá | Viết `CoinRateRemoteDataSource` mới, đổi đăng ký trong `injection_container.dart`; domain và presentation không đổi |
-| Đổi chu kỳ tự làm mới | Giá trị mặc định của `refreshInterval` trong `CoinRatesCubit`; REQUIREMENTS mục 3 không cho nhanh hơn 60 giây. Chu kỳ phải dài hơn timeout của data source remote, nếu không lần đến hạn sẽ bị câu chặn F10 bỏ qua. Test dựa vào con số 60: nhóm F8 của cubit và `stale_error_flow_test.dart`; bài end-to-end chờ 45 giây, phải ngắn hơn chu kỳ |
+| Đổi chu kỳ tự làm mới | Giá trị mặc định của `refreshInterval` trong `CoinRatesCubit`; REQUIREMENTS mục 3 không cho nhanh hơn 60 giây. Chu kỳ phải dài hơn timeout của data source remote, nếu không lần đến hạn sẽ bị câu chặn F10 bỏ qua. Test dựa vào con số 60: nhóm F8 của cubit, `stale_error_flow_test.dart` và `test/integration/auto_refresh_flow_test.dart`; bài end-to-end chờ 45 giây, phải ngắn hơn chu kỳ |
 | Thêm cache / retry | Cache: thêm hàm vào `CoinRateLocalDataSource` có sẵn, thêm khoá vào cùng file `local_store.json`, khóa đặt trong data source. Mọi hàm public mới, đọc hay ghi, phải chạy qua hàng đợi của data source; lưu thì dùng chung đường đọc, sửa, ghi cả file đang có (mục 5, mục 7). Retry: bọc data source remote (decorator). Cubit không đổi |
 | Lưu thêm một thiết lập không thuộc việc xem giá (theme, ngôn ngữ…), hoặc feature thứ hai cần loại tiền đã chọn | Tách thiết lập ra repository riêng (ví dụ `SettingsRepository` trong `lib/features/settings/` hoặc `core/`), chuyển `getSelectedCurrency`/`saveSelectedCurrency` sang đó, và ghi một dòng ở mục 7. Trước lúc đó giữ trong `CoinRateRepository` (mục 7) |
 | Đổi tên thư mục hoặc file lưu (`bitcoin_ticker\local_store.json`, trong data source) | Đổi là đổi chỗ lưu: người dùng mất loại tiền đã chọn và giá đã lưu một lần. Ghi vào CHANGELOG và USER_MANUAL, sửa đường dẫn ở mục 1 |

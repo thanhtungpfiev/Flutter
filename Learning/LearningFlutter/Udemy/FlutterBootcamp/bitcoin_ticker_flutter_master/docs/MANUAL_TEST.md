@@ -222,7 +222,7 @@ Nếu tải xong trước khi kịp bấm ở thao tác 2: làm lại từ thao 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
 | 1 | Không chạm vào app trong 3 phút, bấm giờ mỗi lần thanh tiến trình tự hiện | Thanh tiến trình tự hiện ít nhất 2 lần; hai lần liên tiếp cách nhau từ 55 đến 70 giây |
-| 2 | Ngay sau một lần tự làm mới, bấm Refresh, rồi bấm giờ tới lần tự làm mới kế tiếp | Lần kế tiếp đến sau khoảng 60 giây tính từ lúc bấm Refresh, không sớm hơn |
+| 2 | Sau một lần tự làm mới, đợi khoảng 40 giây rồi bấm Refresh, và bấm giờ tới lần tự làm mới kế tiếp | Lần kế tiếp đến khoảng 60 giây sau lúc bấm Refresh, không phải khoảng 20 giây |
 
 ### ST-F5-01 — Báo lỗi dễ hiểu khi mất mạng
 

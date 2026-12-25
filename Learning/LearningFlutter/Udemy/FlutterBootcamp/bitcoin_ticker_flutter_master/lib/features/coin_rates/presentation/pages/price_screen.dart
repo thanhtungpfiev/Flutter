@@ -105,9 +105,8 @@ class PriceScreen extends StatelessWidget {
                         ],
                         // F8: no auto refresh while the user is choosing; a
                         // pick made during a load is dropped.
-                        onTap: context
-                            .read<CoinRatesCubit>()
-                            .restartAutoRefresh,
+                        onTap: () =>
+                            context.read<CoinRatesCubit>().restartAutoRefresh(),
                         onChanged: isLoading
                             ? null
                             : (currency) {
