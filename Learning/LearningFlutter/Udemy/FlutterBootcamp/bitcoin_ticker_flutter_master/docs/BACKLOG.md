@@ -145,8 +145,19 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
   - [x] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
   - [x] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F6-*`, `ST-F7-*`, `ST-F8-*`, `ST-F12-*`) trên bản giải nén từ file zip. — đạt 22/22 (2026-12-25)
   - [x] Smoke đạt: `/release tag`.
+- [ ] **B40 — Thêm agent `ui-designer` cho quyết định UI/UX** · thiết kế
+  - Vì sao: `designer` lo cách cài đặt và không có tiêu chí UI/UX; UI/UX chỉ được soát ở mục 6 của AUDIT_CHECKLIST, lúc sắp phát hành.
+  - Tạo `.claude/agents/ui-designer.md`. Chỉ gọi khi mục thêm màn hình hoặc widget, đổi bố cục, màu, chữ hiển thị hay luồng thao tác; chạy sau khi yêu cầu được duyệt và trước `designer`.
+  - Agent quyết định: bố cục theo kích thước cửa sổ, đủ trạng thái (đang tải, rỗng, lỗi, dữ liệu cũ), câu chữ, màu và độ tương phản, bàn phím, cỡ chữ lớn. Không viết code, không thêm yêu cầu, không quyết định kiến trúc.
+  - Đầu ra: phần "Giao diện" trong bản thiết kế của mục (thêm vào mẫu ở `docs/design/README.md`). Có quyết định người dùng nhìn thấy được mà REQUIREMENTS không quy định thì đưa 2–3 phương án phác thảo vào "Cần người dùng quyết".
+  - Agent làm chủ `docs/UI_GUIDELINES.md`: ngắn, ghi màu, cỡ chữ, khoảng cách, mẫu thông báo lỗi **đang có** trong app; không đổi giao diện.
+  - Cập nhật WORKFLOW (vai trò, giai đoạn, điều kiện gọi), `/next-item`, `designer` (làm theo phần "Giao diện"), `reviewer` (đối chiếu phần đó), bảng tài liệu và lệnh trong CLAUDE.md, câu về nhãn loại việc ở đầu file này.
+  - Xong khi: các file trên thống nhất về thứ tự và điều kiện gọi; mục không đụng giao diện vẫn đi theo luồng cũ; mọi giá trị trong UI_GUIDELINES khớp code; cổng xanh. Dùng thử thật ở app refactor tiếp theo, không chặn mục này.
 - [ ] **B12 — Rút template cho các app khác vào `docs/` ở gốc repo (song ngữ)** · thiết kế
   - Gồm bộ tài liệu trong `docs/`, `CLAUDE.md`, `tool/check*`, và `.claude/` (agent, skill, hook) đã được dùng thật qua ít nhất một bản phát hành.
+  - Ngoại lệ: `ui-designer` (B40) được đưa vào với nhãn "thử nghiệm", tới khi có app dùng nó thật qua một bản phát hành.
+  - Phạm vi: chỉ cho các app Flutter trong repo này, không làm bản cho mọi loại app.
+  - Template tách hai phần: **quy trình** (backlog, vai trò, lệnh, mẫu debug log và bản thiết kế, LESSONS, quy ước commit; không chứa chi tiết riêng của Flutter hay bitcoin_ticker) và **kỹ thuật Flutter** (`tool/check*`, `tool/release.sh`, ARCHITECTURE, CONVENTIONS, TESTING, mục kỹ thuật của checklist audit; ghi rõ phần nào chỉ cho Windows desktop). Sau này cần cho loại app khác thì chỉ viết lại phần kỹ thuật.
 
 Tiêu chí chấp nhận của F6–F8 và F12 nằm ở REQUIREMENTS.md mục 2.
 
