@@ -302,6 +302,7 @@ void main() {
           'while the server $name', (tester) async {
         await openApp(tester);
         api.stall = stall;
+        wall = DateTime(2026, 12, 24, 14, 30);
 
         for (var i = 0; i < 600; i++) {
           await wait(tester, second);
@@ -317,7 +318,7 @@ void main() {
         }
         expect(api.calls.length, greaterThanOrEqualTo(7));
         expectUsd();
-        expect(anyLabel, findsOneWidget);
+        expect(label('24 Dec, 14:05'), findsOneWidget);
 
         api
           ..stall = null
@@ -507,11 +508,12 @@ void main() {
     ) async {
       await openApp(tester);
       api.respond = offline;
+      wall = DateTime(2026, 12, 24, 14, 6);
       for (var i = 0; i < 4; i++) {
         await autoRefresh(tester);
         expect(snackBar, findsNothing);
         expectUsd();
-        expect(anyLabel, findsOneWidget);
+        expect(label('24 Dec, 14:05'), findsOneWidget);
       }
       api.respond = newer;
       wall = DateTime(2026, 12, 24, 14, 10);

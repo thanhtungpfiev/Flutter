@@ -260,7 +260,7 @@ Nếu tải xong trước khi kịp bấm ở thao tác 2: làm lại từ thao 
 | 4 | Đọc kỹ thanh thông báo | Không có con số mã lỗi; không có các chữ `Exception`, `Error:`, `null`, `type`; không có địa chỉ web |
 | 5 | Nhìn ba thẻ, nút Refresh và danh sách loại tiền | Ba thẻ giữ nguyên giá `USD`; nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>` cạnh nút Refresh giữ nguyên giờ và đổi sang màu cảnh báo (vàng hổ phách). Danh sách vẫn hiện `USD` |
 
-Sau ca này: khi chạy smoke thì ghi lại ngày và giờ trên nhãn ở thao tác 5 (`ST-F7-02` đối chiếu với nó) và giữ mạng tắt cho ca kế tiếp (`ST-F9-02`); khi chạy riêng (sanity) thì bật mạng lại.
+Sau ca này: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F9-02`); khi chạy riêng (sanity) thì bật mạng lại.
 
 ### ST-F9-02 — Dropdown mở lại sau khi tải lỗi
 

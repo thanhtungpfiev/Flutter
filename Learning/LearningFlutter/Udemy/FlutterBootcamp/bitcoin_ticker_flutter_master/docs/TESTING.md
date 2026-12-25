@@ -40,7 +40,7 @@ Test mới cho một nhánh lỗi phải kiểm cả **message** người dùng 
 - Múi giờ: nhãn giờ (F12) viết theo múi giờ của máy. Widget test truyền `gmtOffsetAt` cố định vào `PriceScreen`, để chuỗi mong đợi đúng trên mọi máy; chỉ bài kiểm giá trị mặc định mới dùng múi giờ của máy.
 - Nhãn giờ có hai dạng: một dòng, và hai dòng (`\n` sau dấu phẩy) khi cửa sổ hẹp hơn 420 px nhân cỡ chữ. `find.text` với dạng một dòng không khớp dạng hai dòng: đổi `\n` thành dấu cách rồi mới so, hoặc tìm bằng regex có `,\s` giữa ngày và giờ. Cửa sổ test mặc định rộng 800 nên nhãn một dòng.
 - Bố cục: kiểm ở các kích thước cửa sổ trong ARCHITECTURE.md mục 9 và khẳng định không có lỗi tràn.
-- Bố cục phụ thuộc bề rộng chữ thật (hiện chỉ có nhóm F11 trong `price_screen_test.dart` và `test/integration/min_window_size_flow_test.dart`) thì đo bằng Segoe UI của máy:
+- Bố cục phụ thuộc bề rộng chữ thật (hiện chỉ có nhóm F11 trong `price_screen_test.dart`, `test/integration/min_window_size_flow_test.dart` và nhóm `F12 label at the minimum window size` trong `test/integration/price_time_label_flow_test.dart`) thì đo bằng Segoe UI của máy:
   - Trong `setUpAll`, nạp `%WINDIR%\Fonts\segoeui.ttf` (đọc `WINDIR` từ `Platform.environment`) bằng `FontLoader('Segoe UI')`.
   - Mỗi test chạy với `variant: TargetPlatformVariant.only(TargetPlatform.windows)` để theme chọn Segoe UI.
   - Thiếu file thì `fail` với message nêu đường dẫn, không `skip`. Vì vậy cổng chỉ chạy được trên Windows (lý do ở ARCHITECTURE.md mục 7).

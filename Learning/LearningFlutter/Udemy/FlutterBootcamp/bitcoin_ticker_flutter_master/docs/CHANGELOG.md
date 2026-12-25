@@ -25,6 +25,7 @@ Quy tắc:
 ### Giới hạn đã biết
 
 - Để danh sách loại tiền mở quá 60 giây thì ứng dụng vẫn tự tải lại; loại tiền chọn đúng lúc đang tải bị bỏ qua, không báo. Đợi tải xong rồi chọn lại (F8).
+- Đặt cỡ chữ Windows (Settings > Accessibility > Text size) từ khoảng 120% thì ở kích thước cửa sổ nhỏ nhất, hễ có giá là tên ứng dụng bị rút gọn bằng `…` để nhường chỗ cho nhãn giờ; nhãn vẫn đọc trọn. Kéo cửa sổ to ra thì hết (F12).
 
 ## 1.1.0 — 2026-12-23
 

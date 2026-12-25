@@ -533,8 +533,9 @@ void main() {
     ) async {
       await openApp(tester);
       respond = offline;
+      now = DateTime(2026, 12, 24, 16);
       await tapRefresh(tester);
-      expect(anyLabel, findsOneWidget);
+      expect(label('24 Dec, 14:05'), findsOneWidget);
       hold = true;
 
       await pick(tester, 'SGD');
@@ -669,7 +670,9 @@ void main() {
       tester,
     ) async {
       await openApp(tester);
+      now = DateTime(2026, 12, 25, 9, 30);
       await pick(tester, 'SGD');
+      now = DateTime(2026, 12, 26, 10, 45);
       await pick(tester, 'SEK');
       respond = offline;
 
@@ -678,10 +681,10 @@ void main() {
       expectCards('37,123.40', '1,170.80', '31.15', 'SEK');
       await pick(tester, 'SGD');
       expectSgd();
-      expect(anyLabel, findsOneWidget);
+      expect(label('25 Dec, 09:30'), findsOneWidget);
       await pick(tester, 'USD');
       expectUsd();
-      expect(anyLabel, findsOneWidget);
+      expect(label('24 Dec, 14:05'), findsOneWidget);
     });
 
     testWidgets('still shows loaded prices, without any error, when nothing '

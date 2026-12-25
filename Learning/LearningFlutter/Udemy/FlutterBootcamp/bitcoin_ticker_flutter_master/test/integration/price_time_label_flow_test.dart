@@ -448,24 +448,38 @@ void main() {
     final windows = TargetPlatformVariant.only(TargetPlatform.windows);
 
     setUpAll(() async {
-      final runner = File(
-        'windows/runner/flutter_window.cpp',
-      ).readAsStringSync();
-      double constant(String name) => double.parse(
-        RegExp(
+      const runnerPath = 'windows/runner/flutter_window.cpp';
+      final runner = File(runnerPath).readAsStringSync();
+      double constant(String name) {
+        final matches = RegExp(
           '^constexpr int $name = (\\d+);\$',
           multiLine: true,
-        ).allMatches(runner).single.group(1)!,
-      );
+        ).allMatches(runner).toList();
+        if (matches.length != 1) {
+          fail(
+            'Expected exactly one line "constexpr int $name = <n>;" in '
+            '$runnerPath.',
+          );
+        }
+        return double.parse(matches.single.group(1)!);
+      }
+
       minSize = Size(constant('kMinClientWidth'), constant('kMinClientHeight'));
 
       // Without the real fonts the widths mean nothing (TESTING.md 3).
-      final windir = Platform.environment['WINDIR']!;
+      final windir = Platform.environment['WINDIR'];
+      if (windir == null || windir.isEmpty) {
+        fail('WINDIR is not set; F12 tests measure with its fonts.');
+      }
       for (final (family, file) in [
         ('Segoe UI', 'segoeui.ttf'),
         ('Segoe UI Emoji', 'seguiemj.ttf'),
       ]) {
-        final bytes = File('$windir\\Fonts\\$file').readAsBytesSync();
+        final fontFile = File('$windir\\Fonts\\$file');
+        if (!fontFile.existsSync()) {
+          fail('$family not found at ${fontFile.path}');
+        }
+        final bytes = fontFile.readAsBytesSync();
         await (FontLoader(
           family,
         )..addFont(Future.value(ByteData.sublistView(bytes)))).load();

@@ -202,6 +202,28 @@ void main() {
       expect(find.text(label), findsNothing);
     });
 
+    testWidgets('writes the time zone that applied when the prices were '
+        'loaded, not the one that applies now', (tester) async {
+      // The clocks went back an hour between the load and now.
+      final change = DateTime.utc(2025, 10, 26, 1);
+      final snapshot = CoinRatesSnapshot(
+        rates: eurRates.rates,
+        loadedAt: DateTime.utc(2025, 10, 25, 7, 5, 32),
+      );
+
+      await pumpScreen(
+        tester,
+        CoinRatesLoaded('EUR', snapshot),
+        screen: PriceScreen(
+          gmtOffsetAt: (time) => Duration(hours: time.isBefore(change) ? 2 : 1),
+        ),
+      );
+
+      expect(find.text('Prices from 25 Oct, 09:05:32 GMT+2'), findsOneWidget);
+    });
+
+    // These two tell the seasons apart only on a machine whose time zone has
+    // daylight saving time.
     for (final (season, month) in [('winter', 1), ('summer', 7)]) {
       testWidgets("uses the machine's time zone unless told otherwise, in "
           '$season', (tester) async {
@@ -491,6 +513,7 @@ void main() {
           longestLabel,
         );
         expectUncut(tester, anyLabel);
+        expect(tester.widget<Text>(anyLabel).textAlign, TextAlign.end);
         final labelRect = tester.getRect(anyLabel);
         expect(labelRect.top, greaterThanOrEqualTo(0));
         expect(labelRect.bottom, lessThanOrEqualTo(kToolbarHeight));
