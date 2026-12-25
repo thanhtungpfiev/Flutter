@@ -1,6 +1,6 @@
 # Audit checklist — bitcoin_ticker
 
-Bộ tiêu chí audit cho project `bitcoin_ticker` (1 feature `coin_rates`, Clean Architecture + Cubit + get_it, API CoinGecko, ~200 dòng code).
+Bộ tiêu chí audit cho project `bitcoin_ticker` (1 feature `coin_rates`, Clean Architecture + Cubit + get_it, API CoinGecko, ~1.200 dòng code trong `lib/`).
 
 > Nguyên tắc chung: project nhỏ — mọi đề xuất (đặc biệt SOLID / design pattern) phải trả lời được câu hỏi *"có đáng không?"*. Tránh over-engineering.
 
@@ -86,12 +86,14 @@ Cả ba đã được sửa, xem [AUDIT_REPORT.md](AUDIT_REPORT.md).
 - [ ] **4.3** Currency không được CoinGecko hỗ trợ → response trả gì, app hiển thị gì? Gọi thử `/simple/price` với từng currency trong `currenciesList` — danh sách `supported_vs_currencies` có thể lệch với endpoint này.
 - [ ] **4.4** Message hiển thị cho user thân thiện; không lộ `e.toString()` hay status code giả lên UI.
 - [ ] **4.5** HTTP 429 — thông báo đủ chưa, có cần retry/backoff không?
+- [ ] **4.6** Lưu trữ cục bộ (F6, F7): file vắng, hỏng hoặc sai kiểu thì coi như chưa lưu; đọc, ghi lỗi (IO) không chặn việc xem giá và không lộ lên UI; các lượt đọc, ghi chồng nhau chạy lần lượt và không làm mất khoá khác trong file.
 
 ## 5. State management (Cubit)
 
 - [ ] **5.1** Đủ state: initial / loading / success / failure; state sealed + immutable + `Equatable`.
 - [ ] **5.2** Response lỗi thời: đã chặn bằng so sánh `state.currency` — còn lọt trường hợp đổi A → B → A nhanh (hai request A đều được nhận)? Có đáng xử lý không?
 - [ ] **5.3** Không `emit` sau khi Cubit đã `close`.
+- [ ] **5.4** Tác vụ định kỳ (F8): timer bị huỷ khi Cubit `close` và không được tạo lại sau đó; không có request thứ hai khi một request đang chạy; đếm lại đúng lúc theo REQUIREMENTS; lần tự chạy bị lỗi thì im lặng.
 
 ## 6. UI/UX (`presentation/pages`, `presentation/widgets`)
 
@@ -117,7 +119,7 @@ Cả ba đã được sửa, xem [AUDIT_REPORT.md](AUDIT_REPORT.md).
 
 ## 9. Tài liệu
 
-- [ ] **9.1** README: cách chạy, API dùng, kiến trúc, cách chạy test, coding convention, các quyết định có chủ đích ở trên.
+- [ ] **9.1** README: cách chạy, API dùng, kiến trúc, cách chạy test, coding convention, các quyết định có chủ đích ở trên. Trạng thái yêu cầu trong REQUIREMENTS.md mục 2 ("Đã có" / "chưa làm") khớp bản đã phát hành gần nhất.
 
 ---
 
