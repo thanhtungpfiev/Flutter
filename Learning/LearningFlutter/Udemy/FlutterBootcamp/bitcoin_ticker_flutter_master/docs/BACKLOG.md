@@ -140,7 +140,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - ST-F12-01, ST-F12-02 chuyển sang `Áp dụng` và được dời lên mục 6. Các ca đang ghi nhãn "biến mất" hoặc "không còn nhãn" (ST-F7-01, ST-F2-01, ST-F4-02) và mọi ca ghi dạng nhãn cũ được sửa cho khớp.
     - Test end-to-end không còn dựa vào việc nhãn `Prices from` biến mất để biết giá là giá mới.
     - USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
-  - [ ] **người dùng** — Sanity: ST-F7-01, ST-F2-01, ST-F12-01, ST-F4-02, ST-F12-02
+  - [x] **người dùng** — Sanity: ST-F7-01, ST-F2-01, ST-F12-01, ST-F4-02, ST-F12-02 — đạt cả 5 (2026-12-25)
 - [ ] **B11 — Phát hành 1.2.0** · `/release 1.2.0`
   - [ ] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
   - [ ] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F6-*`, `ST-F7-*`, `ST-F8-*`, `ST-F12-*`) trên bản giải nén từ file zip.
