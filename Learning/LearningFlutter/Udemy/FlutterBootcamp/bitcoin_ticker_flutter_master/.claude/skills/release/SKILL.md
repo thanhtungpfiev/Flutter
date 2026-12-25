@@ -49,13 +49,14 @@ Chỉ làm khi người dùng đã điền file kết quả hoặc đã nói k�
 1. Hoàn tất file kết quả trong `docs/test-runs/` theo lời người dùng: không tự điền `Đạt` cho ca họ chưa nhắc tới, hỏi lại. Áp điều kiện đạt ở `docs/MANUAL_TEST.md` mục 4: còn ca Cao không đạt thì ghi kết luận `KHÔNG ĐẠT`, commit file kết quả (`Udemy bitcoin ticker Record smoke test of <phiên bản>`) và chuyển sang mục "Khi smoke test không đạt". Ca Trung bình không đạt thì hỏi người dùng quyết định từng ca và ghi quyết định vào kết luận. Đạt: ghi kết luận `ĐẠT`, cập nhật bảng "Các lần chạy", và trong `docs/CHANGELOG.md` thay "chờ smoke test" bằng ngày hôm nay.
 2. Commit `pubspec.yaml`, file kết quả và `docs/test-runs/README.md`, `docs/CHANGELOG.md`, `docs/USER_MANUAL.md` và `docs/release-notes/<phiên bản>.md`: `Udemy bitcoin ticker Release <phiên bản>`.
 3. Hỏi người dùng xác nhận rồi mới gắn tag có chú thích: `git tag -a bitcoin_ticker-v<phiên bản> -m "bitcoin_ticker <phiên bản>"`.
-4. **Release note**: dùng nguyên `docs/release-notes/<phiên bản>.md` đã viết ở lượt một và đã nằm trong zip. Không viết lại, không sửa: GitHub phải hiện đúng thứ người dùng đã kiểm.
-5. **Đẩy lên GitHub**, chỉ khi người dùng đồng ý, và hỏi riêng từng bước vì đây là việc ra bên ngoài:
+4. **Chuyển yêu cầu sang "Đã có"**: trong `docs/REQUIREMENTS.md` mục 2, chuyển các yêu cầu `F..` của bản vừa có tag từ mục "chưa làm" sang bảng "Đã có", giữ nguyên văn, xếp theo thứ tự số; mục "chưa làm" không còn yêu cầu nào thì bỏ cả mục. Người dùng duyệt trước khi sửa. Commit riêng `Udemy bitcoin ticker Sync docs with code`, để nó đi cùng lần push nhánh ở bước đẩy lên GitHub. Bản không có yêu cầu mới thì bỏ qua bước này.
+5. **Release note**: dùng nguyên `docs/release-notes/<phiên bản>.md` đã viết ở lượt một và đã nằm trong zip. Không viết lại, không sửa: GitHub phải hiện đúng thứ người dùng đã kiểm.
+6. **Đẩy lên GitHub**, chỉ khi người dùng đồng ý, và hỏi riêng từng bước vì đây là việc ra bên ngoài:
    1. Push nhánh hiện tại và tag: `git push origin <nhánh>` rồi `git push origin refs/tags/bitcoin_ticker-v<phiên bản>`. Phải push tag trước bước sau, nếu không `gh` sẽ tự tạo một tag nhẹ khác ở đầu nhánh.
    2. Tạo release **nháp**: `gh release create bitcoin_ticker-v<phiên bản> dist/bitcoin_ticker-<phiên bản>-windows.zip --verify-tag --draft --title "bitcoin_ticker <phiên bản>" --notes-file docs/release-notes/<phiên bản>.md`. Đưa link cho người dùng xem.
    3. Kiểm bằng `gh api repos/<owner>/<repo>/releases`: tag đúng, file đính kèm cùng kích thước với file trong `dist/`.
    4. Người dùng duyệt thì publish: `gh release edit bitcoin_ticker-v<phiên bản> --draft=false`. Repo chứa nhiều app: hỏi người dùng bản này có được gắn nhãn "Latest" không; không thì thêm `--latest=false`.
-6. Không push hay tạo release nào ngoài các bước người dùng đã đồng ý ở trên.
+7. Không push hay tạo release nào ngoài các bước người dùng đã đồng ý ở trên.
 
 Mẫu release note (`docs/release-notes/<phiên bản>.md`): mỗi ngôn ngữ một khối `<details>` thu gọn được, tiếng Anh mở sẵn. GitHub không có tab, và tiêu đề trong release note không có mã neo, nên link kiểu `#tiếng-việt` không nhảy được; đừng dùng. Giữ một dòng trống sau `<summary>` và trước `</details>`, thiếu thì Markdown bên trong không được hiển thị.
 

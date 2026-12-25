@@ -14,10 +14,11 @@ import 'package:material_ui/material_ui.dart';
 import '../fixtures/fixture_reader.dart';
 
 /// F11 from the user's side: real DI graph from `init()`, only `http.Client`
-/// is replaced. The window is set to the minimum size the Windows runner
-/// enforces, read from its single source so the test follows the runner.
-/// Text is measured with the real Segoe UI (docs/TESTING.md section 3);
-/// the default test font is far wider and would wrap lines falsely.
+/// and `FileSystem` are replaced. The window is set to the minimum size the
+/// Windows runner enforces, read from its single source so the test follows
+/// the runner. Text is measured with the real Segoe UI (docs/TESTING.md
+/// section 3); the default test font is far wider and would wrap lines
+/// falsely.
 void main() {
   late Size minSize;
   // `vs_currencies` of every request the app sent, in order.

@@ -232,6 +232,16 @@ void main() {
       await save;
     });
 
+    test('reads the currency of a save that is still running', () async {
+      final local = dataSource();
+
+      final save = local.saveSelectedCurrency('GBP');
+      final read = local.getSelectedCurrency();
+
+      expect(await read, 'GBP');
+      await save;
+    });
+
     test('saves again after a failed save', () async {
       final folder = fileSystem.file('$localAppData\\bitcoin_ticker')
         ..createSync(recursive: true);

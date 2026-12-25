@@ -12,9 +12,9 @@ import 'package:material_ui/material_ui.dart';
 import '../fixtures/fixture_reader.dart';
 
 /// F9 from the user's side: real DI graph from `init()`, only `http.Client`
-/// is replaced. A request can be held open with a [Completer] to keep the
-/// app in "loading" for as long as the test needs, without waiting on real
-/// time.
+/// and `FileSystem` are replaced. A request can be held open with a
+/// [Completer] to keep the app in "loading" for as long as the test needs,
+/// without waiting on real time.
 void main() {
   // Answers per `vs_currencies` when the request is not held.
   late http.Response Function(String currency) respond;

@@ -9,8 +9,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../fixtures/fixture_reader.dart';
 
-/// Real DI graph from `init()`; only the HTTP boundary is replaced, so a
-/// wrong registration or a message lost between layers turns these red.
+/// Real DI graph from `init()`; only `http.Client` and `FileSystem` are
+/// replaced, so a wrong registration or a message lost between layers turns
+/// these red.
 void main() {
   // Answers per `vs_currencies`; a test swaps it to simulate the API state.
   late http.Response Function(String currency) respond;
