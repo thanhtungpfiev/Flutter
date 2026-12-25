@@ -38,6 +38,7 @@ Chung cho cả hai cách:
 - Mỗi ca tự đủ: làm đúng "Điều kiện trước" là chạy được, không phụ thuộc ca khác.
 - Một ca `Đạt` khi **mọi** dòng kết quả mong đợi đều đúng. Chỉ cần một dòng sai là `Không đạt`: ghi số thao tác bị sai và nguyên văn thứ đã thấy.
 - Gặp `Too many requests, try again in a minute` trong lúc chạy: đó là giới hạn của CoinGecko, không phải lỗi của ca đang chạy. Đợi một phút rồi làm lại thao tác đó. (Trừ khi ca đang kiểm chính thông báo lỗi.)
+- App tự tải lại giá mỗi 60 giây, nên thanh thông báo lỗi có thể biến mất trước khi kịp đọc hoặc bấm `Retry` (ST-F5-01, ST-F10-01, ST-F4-02). Gặp vậy thì làm lại từ thao tác 1.
 
 Sanity test:
 
@@ -64,7 +65,7 @@ Sanity test không có ngưỡng riêng: ca nào không đạt cũng là một b
 
 ## 5. Danh sách ca
 
-Bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, không theo mã ca (mã không đổi, không dùng lại). Cột **Mạng** là trạng thái mạng khi bắt đầu ca: `có` hoặc `tắt`. Cụm ca tắt mạng chạy liền nhau để mạng chỉ tắt một lần.
+Bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, không theo mã ca (mã không đổi, không dùng lại). Cột **Mạng** là trạng thái mạng khi bắt đầu ca: `có` hoặc `tắt`. Các ca tắt mạng chạy liền nhau để ít phải tắt, bật mạng.
 
 | Mã | Tên | Yêu cầu | Ưu tiên | Mạng | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
@@ -76,19 +77,19 @@ Bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, k
 | ST-F2-02 | Đổi loại tiền liên tiếp | F2 | Trung bình | có | Đã bỏ: F9 không còn cho đổi liên tiếp; tiêu chí F2 về kết quả cũ vẫn được test cubit giữ |
 | ST-F9-01 | Dropdown bị khóa khi đang tải | F9 | Trung bình | có | Áp dụng |
 | ST-F4-01 | Tải lại bằng nút Refresh | F3, F4 | Cao | có | Áp dụng |
+| ST-F8-01 | Tự làm mới giá | F8 | Cao | có | Áp dụng |
 | ST-F5-01 | Báo lỗi dễ hiểu khi mất mạng | F5 | Cao | có | Áp dụng |
 | ST-F9-02 | Dropdown mở lại sau khi tải lỗi | F9 | Cao | tắt | Áp dụng |
 | ST-F7-02 | Giữ giá đã lưu khi mất mạng | F7 | Cao | tắt | Áp dụng |
 | ST-F10-01 | Tải lại thì ẩn thông báo lỗi cũ | F10 | Trung bình | tắt | Áp dụng |
 | ST-F7-03 | Loại tiền chưa từng tải khi mất mạng | F7 | Trung bình | tắt | Áp dụng |
 | ST-F4-02 | Thử lại sau lỗi bằng Retry | F4 | Cao | tắt | Áp dụng |
+| ST-F8-02 | Tự làm mới bị lỗi thì im lặng | F8 | Cao | có | Áp dụng |
+| ST-F8-03 | Lỗi do người dùng bấm vẫn được báo | F8 | Trung bình | tắt | Áp dụng |
 | ST-F1-03 | Đổi kích thước cửa sổ | F1 | Trung bình | có | Áp dụng |
 | ST-F11-01 | Kích thước cửa sổ tối thiểu | F11 | Trung bình | có | Áp dụng |
 | ST-F6-01 | Nhớ loại tiền đã chọn | F6 | Cao | có | Áp dụng |
 | ST-NF-02 | Đóng app | Phạm vi | Trung bình | có | Áp dụng |
-| ST-F8-01 | Tự làm mới giá | F8 | Cao | có | Chờ B10 |
-| ST-F8-02 | Tự làm mới bị lỗi thì im lặng | F8 | Cao | có | Chờ B10 |
-| ST-F8-03 | Lỗi do người dùng bấm vẫn được báo | F8 | Trung bình | tắt | Chờ B10 |
 
 Quy tắc giữ danh sách:
 
@@ -209,6 +210,20 @@ Nếu tải xong trước khi kịp bấm ở thao tác 2: làm lại từ thao 
 | 2 | Bấm nút đó | Thanh tiến trình chạy. Nút mờ đi và bấm không có tác dụng trong lúc tải |
 | 3 | Đợi tối đa 35 giây | Thanh tiến trình biến mất, nút sáng lại, ba thẻ hiện giá theo đúng loại tiền đang chọn |
 
+### ST-F8-01 — Tự làm mới giá
+
+| | |
+| --- | --- |
+| Mục tiêu | Giá tự cập nhật mỗi 60 giây mà người dùng không phải bấm gì |
+| Yêu cầu | F8 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang mở, đang hiện giá, máy có mạng. Có đồng hồ bấm giây |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Không chạm vào app trong 3 phút, bấm giờ mỗi lần thanh tiến trình tự hiện | Thanh tiến trình tự hiện ít nhất 2 lần; hai lần liên tiếp cách nhau từ 55 đến 70 giây |
+| 2 | Ngay sau một lần tự làm mới, bấm Refresh, rồi bấm giờ tới lần tự làm mới kế tiếp | Lần kế tiếp đến sau khoảng 60 giây tính từ lúc bấm Refresh, không sớm hơn |
+
 ### ST-F5-01 — Báo lỗi dễ hiểu khi mất mạng
 
 | | |
@@ -311,6 +326,37 @@ Sau ca này: chọn lại `USD` và đợi thanh thông báo lỗi hiện; khi c
 | 3 | Bấm `Retry` trên thanh thông báo | Thanh tiến trình chạy, rồi ba thẻ hiện giá mới, không còn nhãn `Prices from …` |
 | 4 | Nhìn đáy cửa sổ | Không còn thanh thông báo lỗi |
 
+### ST-F8-02 — Tự làm mới bị lỗi thì im lặng
+
+| | |
+| --- | --- |
+| Mục tiêu | Mất mạng trong lúc để app mở không làm bật thông báo lỗi lặp đi lặp lại |
+| Yêu cầu | F8 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang mở, đang hiện giá vừa tải. Máy đang có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Ngắt mạng. Không chạm vào app trong 3 phút | **Không** có thanh thông báo lỗi nào bật lên |
+| 2 | Nhìn ba thẻ | Vẫn hiện giá cũ, kèm nhãn `Prices from <ngày>, <giờ>` |
+
+Sau ca này: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F8-03`); khi chạy riêng (sanity) thì bật mạng lại.
+
+### ST-F8-03 — Lỗi do người dùng bấm vẫn được báo
+
+| | |
+| --- | --- |
+| Mục tiêu | Việc im lặng ở ST-F8-02 không nuốt mất lỗi của thao tác người dùng chủ động làm |
+| Yêu cầu | F8 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang mở, đang hiện giá. Máy **không** có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Bấm Refresh, đợi tối đa 35 giây | Có thanh thông báo lỗi mạng kèm nút `Retry` |
+
+Sau ca này: bật mạng lại.
+
 ### ST-F1-03 — Đổi kích thước cửa sổ
 
 | | |
@@ -376,49 +422,4 @@ Sau ca này: chọn lại `USD`, để lần mở app sau (kể cả ST-F1-01 c�
 
 ## 7. Các ca chờ tính năng
 
-Đã chốt cùng yêu cầu F6–F8. Chưa chạy cho tới khi trạng thái ở mục 5 thành `Áp dụng`; lúc đó chuyển ca lên mục 6.
-
-### ST-F8-01 — Tự làm mới giá
-
-| | |
-| --- | --- |
-| Mục tiêu | Giá tự cập nhật mỗi 60 giây mà người dùng không phải bấm gì |
-| Yêu cầu | F8 |
-| Ưu tiên | Cao |
-| Điều kiện trước | App đang mở, đang hiện giá, máy có mạng. Có đồng hồ bấm giây |
-
-| # | Thao tác | Kết quả mong đợi |
-| --- | --- | --- |
-| 1 | Không chạm vào app trong 3 phút, bấm giờ mỗi lần thanh tiến trình tự hiện | Thanh tiến trình tự hiện ít nhất 2 lần; hai lần liên tiếp cách nhau từ 55 đến 70 giây |
-| 2 | Ngay sau một lần tự làm mới, bấm Refresh, rồi bấm giờ tới lần tự làm mới kế tiếp | Lần kế tiếp đến sau khoảng 60 giây tính từ lúc bấm Refresh, không sớm hơn |
-
-### ST-F8-02 — Tự làm mới bị lỗi thì im lặng
-
-| | |
-| --- | --- |
-| Mục tiêu | Mất mạng trong lúc để app mở không làm bật thông báo lỗi lặp đi lặp lại |
-| Yêu cầu | F8 |
-| Ưu tiên | Cao |
-| Điều kiện trước | App đang mở, đang hiện giá vừa tải. Máy đang có mạng |
-
-| # | Thao tác | Kết quả mong đợi |
-| --- | --- | --- |
-| 1 | Ngắt mạng. Không chạm vào app trong 3 phút | **Không** có thanh thông báo lỗi nào bật lên |
-| 2 | Nhìn ba thẻ | Vẫn hiện giá cũ, kèm nhãn `Prices from <ngày>, <giờ>` |
-
-Sau ca này: bật mạng lại.
-
-### ST-F8-03 — Lỗi do người dùng bấm vẫn được báo
-
-| | |
-| --- | --- |
-| Mục tiêu | Việc im lặng ở ST-F8-02 không nuốt mất lỗi của thao tác người dùng chủ động làm |
-| Yêu cầu | F8 |
-| Ưu tiên | Trung bình |
-| Điều kiện trước | App đang mở, đang hiện giá. Máy **không** có mạng |
-
-| # | Thao tác | Kết quả mong đợi |
-| --- | --- | --- |
-| 1 | Bấm Refresh, đợi tối đa 35 giây | Có thanh thông báo lỗi mạng kèm nút `Retry` |
-
-Sau ca này: bật mạng lại.
+Hiện không có ca nào chờ.

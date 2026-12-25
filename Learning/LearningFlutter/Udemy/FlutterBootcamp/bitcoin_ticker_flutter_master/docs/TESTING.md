@@ -52,6 +52,7 @@ Mục đích: bắt lỗi ở chỗ nối giữa các lớp mà unit test không
 
 - Dựng app bằng đúng `init()` của `injection_container.dart`, rồi ghi đè các biên ngoài bằng bản giả (`MockClient`, kho lưu trữ trong bộ nhớ), rồi `pumpWidget(await createApp())`. Gọi `sl.reset()` trong `tearDown`.
 - Kho lưu trữ trong bộ nhớ là `MemoryFileSystem(style: FileSystemStyle.windows)`, đăng ký thay `FileSystem` của `init()`. Mọi test dựng bằng `init()` phải thay nó: quên thì `createApp()` đọc đĩa thật, IO thật không hoàn thành trong `testWidgets`, và bài treo tới timeout. "Mở lại app": giữ cùng một `MemoryFileSystem`, `sl.reset()`, `init()`, thay lại các biên ngoài, rồi `pumpWidget(await createApp())`.
+- App tự tải lại giá mỗi 60 giây (F8): `pump` tổng cộng từ 60 giây trở lên kể từ lần tải cuối là có thêm một request. Bài không kiểm việc đó thì chờ ngắn hơn. Không cần tự dọn timer: `testWidgets` gỡ cây widget là Cubit đóng.
 - Đồng hồ là đăng ký `Clock` của `init()`. Bài kiểm giờ trên nhãn thì gỡ đăng ký và thay bằng hàm trả giờ cố định, như `http.Client`.
 - Không dựng `CoinRateLocalDataSource` (kể cả gián tiếp qua `sl` lấy repository, use case, Cubit) trong `setUp` rồi dùng trong `testWidgets`: hàng đợi của nó ra đời ngoài vùng FakeAsync, lượt đầu không bao giờ chạy và bài treo tới timeout.
 - Mỗi luồng chính một bài, viết theo hành động của người dùng: mở app thấy giá → đổi loại tiền → bấm Refresh thì thấy giá mới → API lỗi thì thấy message và Retry → Retry thành công thì thấy giá.
@@ -75,7 +76,7 @@ Mục đích: bắt lỗi ở chỗ nối giữa các lớp mà unit test không
 - **Một hành vi một test.** Nhiều tình huống cùng dạng thì dùng bảng dữ liệu và vòng lặp trong `group`.
 - **Kiểm hành vi, không kiểm cài đặt.** Không khẳng định thứ tự gọi nội bộ hay tên hàm private; đổi cách cài đặt mà hành vi giữ nguyên thì test không được đỏ.
 - **Mỗi nhánh lỗi có test riêng; độ phủ không thay được việc này.** Mỗi `catch` và mỗi nhánh báo lỗi phải có một test chạy đúng nhánh đó và khẳng định kết quả của nó. Các điểm mù của độ phủ dòng xem mục 7.
-- **Không phụ thuộc thời gian thật.** Timer, timeout, "bây giờ" đều tiêm từ ngoài vào; trong test dùng `fakeAsync` hoặc giá trị cố định. Không dùng `Future.delayed` để chờ.
+- **Không phụ thuộc thời gian thật.** Timer, timeout, "bây giờ" đều tiêm từ ngoài vào; trong test dùng thời gian giả hoặc giá trị cố định. Thời gian giả là của `testWidgets` (`tester.pump(duration)`), kể cả cho bài không dựng widget, như nhóm F8 của Cubit; test đó tự `close` Cubit trước khi hết thân. Không dùng `Future.delayed` để chờ.
 - **Fixture giống response thật.** File trong `test/fixtures/` có cấu trúc lấy từ đúng endpoint app gọi. Khi kết luận về hành vi API thì gọi thử API thật, không suy ra từ tài liệu.
 - **Dữ liệu lệch nhau có chủ ý.** Dùng giá trị khác nhau cho các trường cùng kiểu (`crypto: 'ETH', currency: 'EUR'`) để nhầm trường là test đỏ.
 - **Sửa bug thì thêm test tái hiện bug đó** và ghi mã debug log vào tên nhóm hoặc comment khi lý do không tự rõ.

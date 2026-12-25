@@ -17,7 +17,8 @@ class PriceScreen extends StatelessWidget {
           // F10: an error from an earlier load must not sit next to a new one.
           case CoinRatesLoading():
             ScaffoldMessenger.of(context).clearSnackBars();
-          case CoinRatesError(:final currency, :final message):
+          // F8: a failed auto refresh is silent.
+          case CoinRatesError(isSilent: false, :final currency, :final message):
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
               ..showSnackBar(
@@ -102,6 +103,11 @@ class PriceScreen extends StatelessWidget {
                               child: Text(currency),
                             ),
                         ],
+                        // F8: no auto refresh while the user is choosing; a
+                        // pick made during a load is dropped.
+                        onTap: context
+                            .read<CoinRatesCubit>()
+                            .restartAutoRefresh,
                         onChanged: isLoading
                             ? null
                             : (currency) {

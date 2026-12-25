@@ -430,6 +430,43 @@ void main() {
     verify(() => cubit.fetchRates('EUR')).called(1);
   });
 
+  group('F8 auto refresh', () {
+    testWidgets('shows no SnackBar for a failed auto refresh, only the prices '
+        'and their time', (tester) async {
+      whenListen(
+        cubit,
+        Stream.value(
+          CoinRatesError(
+            'EUR',
+            'No internet connection',
+            snapshot: eurRates,
+            isSilent: true,
+          ),
+        ),
+        initialState: CoinRatesLoading('EUR', snapshot: eurRates),
+      );
+      await pumpScreen(tester, CoinRatesLoading('EUR', snapshot: eurRates));
+      await tester.pump(); // deliver the error state
+      await tester.pump(const Duration(seconds: 1)); // time to slide in
+
+      expect(find.byType(SnackBar), findsNothing);
+      expect(find.text('1 BTC = 40,000.00 EUR'), findsOneWidget);
+      expect(find.text(label), findsOneWidget);
+    });
+
+    testWidgets('counts the 60 seconds again when the currency list opens', (
+      tester,
+    ) async {
+      await pumpScreen(tester, CoinRatesLoaded('EUR', eurRates));
+
+      await tester.tap(find.byType(DropdownButton<String>));
+      await tester.pumpAndSettle();
+
+      verify(() => cubit.restartAutoRefresh()).called(1);
+      verifyNever(() => cubit.fetchRates(any()));
+    });
+  });
+
   group('F10 stale error SnackBar', () {
     const message = 'No internet connection';
     late StreamController<CoinRatesState> states;

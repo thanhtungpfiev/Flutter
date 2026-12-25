@@ -37,10 +37,18 @@ final class CoinRatesLoaded extends CoinRatesState {
 }
 
 final class CoinRatesError extends CoinRatesState {
-  const CoinRatesError(super.currency, this.message, {super.snapshot});
+  const CoinRatesError(
+    super.currency,
+    this.message, {
+    super.snapshot,
+    this.isSilent = false,
+  });
 
   final String message;
 
+  /// An auto refresh failed: the UI stays quiet.
+  final bool isSilent;
+
   @override
-  List<Object?> get props => [...super.props, message];
+  List<Object?> get props => [...super.props, message, isSilent];
 }

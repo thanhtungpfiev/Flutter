@@ -15,19 +15,42 @@ class CoinRatesCubit extends Cubit<CoinRatesState> {
     required GetCoinRates getCoinRates,
     required GetSavedCoinRates getSavedCoinRates,
     required SaveSelectedCurrency saveSelectedCurrency,
+    Duration refreshInterval = const Duration(seconds: 60),
   }) : _getCoinRates = getCoinRates,
        _getSavedCoinRates = getSavedCoinRates,
        _saveSelectedCurrency = saveSelectedCurrency,
+       _refreshInterval = refreshInterval,
        super(const CoinRatesInitial(defaultCurrency));
 
   final GetCoinRates _getCoinRates;
   final GetSavedCoinRates _getSavedCoinRates;
   final SaveSelectedCurrency _saveSelectedCurrency;
 
-  Future<void> fetchRates(String currency) async {
+  /// F8: must stay longer than the request timeout, or the next auto refresh
+  /// finds the load still running and is skipped.
+  final Duration _refreshInterval;
+  Timer? _autoRefresh;
+
+  /// Counts a full interval again before the next auto refresh (F8).
+  void restartAutoRefresh() {
+    _autoRefresh?.cancel();
+    _autoRefresh = Timer.periodic(
+      _refreshInterval,
+      (_) => unawaited(fetchRates(state.currency, isAutoRefresh: true)),
+    );
+  }
+
+  @override
+  Future<void> close() {
+    _autoRefresh?.cancel();
+    return super.close();
+  }
+
+  /// Only the auto-refresh timer passes [isAutoRefresh].
+  Future<void> fetchRates(String currency, {bool isAutoRefresh = false}) async {
     final previous = state;
     // F10: one load at a time. Every load (start, Refresh, Retry, currency
-    // picker, later the auto-refresh timer) must come through here.
+    // picker, the auto-refresh timer) must come through here.
     if (previous is CoinRatesLoading) return;
     final isNewCurrency = currency != previous.currency;
     // F7: prices stay on screen while reloading, never under another currency.
@@ -39,6 +62,9 @@ class CoinRatesCubit extends Cubit<CoinRatesState> {
         hasFreshPrices: !isNewCurrency && previous is CoinRatesLoaded,
       ),
     );
+    // F8: counted from the start of a load. After the emit, which throws on a
+    // closed cubit, so no timer is created once it is closed.
+    restartAutoRefresh();
     final params = GetCoinRatesParams(cryptos: cryptoList, currency: currency);
     // Not awaited, so a slow file never holds back the new prices. Asked for
     // before the save below, so the read does not queue behind it.
@@ -54,7 +80,14 @@ class CoinRatesCubit extends Cubit<CoinRatesState> {
       // The saved prices belong to the error: one state, one SnackBar.
       final snapshot = onScreen ?? await saved;
       if (isClosed || state.currency != currency) return;
-      emit(CoinRatesError(currency, failure.message, snapshot: snapshot));
+      emit(
+        CoinRatesError(
+          currency,
+          failure.message,
+          snapshot: snapshot,
+          isSilent: isAutoRefresh,
+        ),
+      );
     }, (snapshot) async => emit(CoinRatesLoaded(currency, snapshot)));
   }
 

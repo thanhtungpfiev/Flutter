@@ -50,6 +50,7 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 - Lưu cache là hệ quả của việc tải thì repository tự gọi, bằng `unawaited` qua một hàm riêng bắt `CacheException`, để lưu chậm hay lỗi không ảnh hưởng kết quả trả về.
 - Mọi thứ thuộc về nhà cung cấp (URL, id của coin, tên khoá lưu trữ) nằm trong data source, không rò lên domain.
 - Dependency ngoài (`http.Client`, timeout, kho lưu trữ) nhận qua constructor.
+- Request quá timeout phải bị **huỷ** (`http.AbortableRequest`), không chỉ thôi chờ, và timeout phủ cả phần đọc body. Data source tự ném `TimeoutException`; không dựa vào `RequestAbortedException`, vì nó là `ClientException` nên sẽ thành lỗi mất mạng. Lý do: ARCHITECTURE mục 7.
 
 ### presentation
 
@@ -59,6 +60,7 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 - Việc phụ không được làm chậm luồng chính (ví dụ lưu loại tiền đã chọn) thì gọi use case bằng `unawaited(...)` và bỏ qua kết quả, không `emit` theo nó. Chỉ làm vậy khi repository bắt hết exception, để future không đợi đó không bao giờ ném.
 - Widget không chứa logic nghiệp vụ. Định dạng hiển thị đặt trong `formatters/` dưới dạng hàm thuần để test được.
 - Tài nguyên có vòng đời (`Timer`, `StreamSubscription`) phải huỷ trong `close()`.
+- Tác vụ định kỳ: `Timer` nằm trong Cubit, chu kỳ nhận qua constructor và có giá trị mặc định. Đến hạn thì gọi đúng hàm tải mà thao tác của người dùng gọi, để chỉ có một câu chặn. Test bằng thời gian giả của `testWidgets` với chu kỳ thật, không rút ngắn chu kỳ. Lý do: ARCHITECTURE mục 7.
 - Chuỗi trên UI bằng tiếng Anh.
 
 ### DI

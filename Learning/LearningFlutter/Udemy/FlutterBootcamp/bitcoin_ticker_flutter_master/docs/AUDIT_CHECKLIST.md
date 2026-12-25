@@ -27,7 +27,7 @@ Kết quả ghi vào `AUDIT_REPORT.md` (cùng thư mục), mỗi mục của che
 
 ## Quyết định có chủ đích (không báo là lỗi)
 
-- **Không dùng `ConnectionChecker`**: `internet_connection_checker_plus` báo "offline" sai sau proxy công ty. Data source tự map `ClientException` / `SocketException` / `TimeoutException` → `NetworkException` → `NetworkFailure`. Với `http` ≥ 1.1 (pubspec `^1.1.0`; đã kiểm ở 1.7.0), `IOClient` gói `SocketException` thành một `ClientException`, nên lỗi mạng thật đi qua nhánh `ClientException`; nhánh `SocketException` chỉ để phòng client khác ném nó trần, và có unit test riêng bằng `MockClient`. Xem `docs/clean-architecture-migration-plan.md` ở gốc repo (mục "Connectivity check behind a proxy").
+- **Không dùng `ConnectionChecker`**: `internet_connection_checker_plus` báo "offline" sai sau proxy công ty. Data source tự map `ClientException` / `SocketException` / `TimeoutException` → `NetworkException` → `NetworkFailure`. Với `http` ≥ 1.1 (pubspec `^1.7.0`; đã kiểm ở 1.7.0), `IOClient` gói `SocketException` thành một `ClientException`, nên lỗi mạng thật đi qua nhánh `ClientException`; nhánh `SocketException` chỉ để phòng client khác ném nó trần, và có unit test riêng bằng `MockClient`. Xem `docs/clean-architecture-migration-plan.md` ở gốc repo (mục "Connectivity check behind a proxy").
 - **Timeout 30s**: request đầu tiên qua proxy công ty có thể > 10s.
 - **Một request cho mọi coin** (`/simple/price?ids=...`): để nằm trong rate limit của gói free.
 - **Không có logging service**: app một màn hình, chưa cần `LoggingService` / `AppLogger`.

@@ -482,4 +482,183 @@ void main() {
       ],
     );
   });
+
+  // blocTest runs on real time. testWidgets is used only for its fake time:
+  // no widget is built. Every test closes the cubit, or its timer is still
+  // pending when the test ends.
+  group('F8 auto refresh', () {
+    const message = 'No internet connection';
+    const minute = Duration(seconds: 60);
+    const second = Duration(seconds: 1);
+    // Currency of every load the use case was asked for, in order.
+    late List<String> asked;
+    late Either<Failure, CoinRatesSnapshot> answer;
+    // While set, a load waits for it instead of answering at once.
+    Completer<Either<Failure, CoinRatesSnapshot>>? held;
+
+    setUp(() {
+      asked = [];
+      answer = Right(eurRates);
+      held = null;
+      when(() => getCoinRates(any())).thenAnswer((invocation) async {
+        final params =
+            invocation.positionalArguments.first as GetCoinRatesParams;
+        asked.add(params.currency);
+        return held?.future ?? Future.value(answer);
+      });
+    });
+
+    testWidgets('loads the selected currency again every 60 seconds, not '
+        'earlier', (tester) async {
+      final cubit = buildCubit();
+      await cubit.fetchRates('EUR');
+
+      await tester.pump(minute - second);
+      expect(asked, ['EUR']);
+
+      await tester.pump(second);
+      expect(asked, ['EUR', 'EUR']);
+
+      for (var i = 0; i < 3; i++) {
+        await tester.pump(minute);
+      }
+      expect(asked, List.filled(5, 'EUR'));
+
+      await cubit.close();
+    });
+
+    for (final (action, failFirst, currency) in [
+      ('Refresh', false, 'EUR'),
+      ('Retry after a failure', true, 'EUR'),
+      ('another currency is picked', false, 'JPY'),
+    ]) {
+      testWidgets('counts 60 seconds again after $action', (tester) async {
+        if (failFirst) answer = const Left(NetworkFailure());
+        final cubit = buildCubit();
+        await cubit.fetchRates('EUR');
+        await tester.pump(const Duration(seconds: 50));
+        answer = Right(eurRates);
+        await cubit.fetchRates(currency);
+        asked.clear();
+
+        await tester.pump(minute - second);
+        expect(asked, isEmpty);
+
+        await tester.pump(second);
+        expect(asked, [currency]);
+
+        await cubit.close();
+      });
+    }
+
+    testWidgets('does not start a second request when the minute is up during '
+        'a load, and refreshes again afterwards', (tester) async {
+      held = Completer();
+      final cubit = buildCubit();
+      final load = cubit.fetchRates('EUR');
+
+      await tester.pump(const Duration(seconds: 150));
+      expect(asked, ['EUR']);
+
+      held!.complete(Right(eurRates));
+      held = null;
+      await load;
+      await tester.pump(const Duration(seconds: 30));
+      expect(asked, ['EUR', 'EUR']);
+
+      await cubit.close();
+    });
+
+    testWidgets('keeps the prices and marks the failure of an auto refresh as '
+        'silent', (tester) async {
+      final cubit = buildCubit();
+      await cubit.fetchRates('EUR');
+      answer = const Left(NetworkFailure());
+
+      await tester.pump(minute);
+
+      expect(
+        cubit.state,
+        CoinRatesError('EUR', message, snapshot: eurRates, isSilent: true),
+      );
+      await cubit.close();
+    });
+
+    testWidgets('does not mark a failure as silent when the user asked for the '
+        'load', (tester) async {
+      final cubit = buildCubit();
+      await cubit.fetchRates('EUR');
+      await tester.pump(minute);
+      answer = const Left(NetworkFailure());
+
+      await cubit.fetchRates('EUR');
+
+      expect(cubit.state, CoinRatesError('EUR', message, snapshot: eurRates));
+      await cubit.close();
+    });
+
+    testWidgets('keeps refreshing after a failed auto refresh', (tester) async {
+      final cubit = buildCubit();
+      await cubit.fetchRates('EUR');
+      answer = const Left(NetworkFailure());
+      await tester.pump(minute);
+      answer = Right(eurRates);
+
+      await tester.pump(minute);
+
+      expect(asked, hasLength(3));
+      expect(cubit.state, CoinRatesLoaded('EUR', eurRates));
+      await cubit.close();
+    });
+
+    testWidgets('brings prices when the first load failed', (tester) async {
+      answer = const Left(NetworkFailure());
+      final cubit = buildCubit();
+      await cubit.fetchRates('EUR');
+      answer = Right(eurRates);
+
+      await tester.pump(minute);
+
+      expect(cubit.state, CoinRatesLoaded('EUR', eurRates));
+      await cubit.close();
+    });
+
+    testWidgets('stops refreshing once closed', (tester) async {
+      final cubit = buildCubit();
+      await cubit.fetchRates('EUR');
+
+      await cubit.close();
+      await tester.pump(minute * 2);
+
+      expect(asked, ['EUR']);
+    });
+
+    testWidgets('leaves no timer behind when closed during a load', (
+      tester,
+    ) async {
+      held = Completer();
+      final cubit = buildCubit();
+      final load = cubit.fetchRates('EUR');
+
+      await cubit.close();
+      held!.complete(Right(eurRates));
+      await load;
+
+      // A timer still pending here fails the test by itself.
+    });
+
+    testWidgets('counts 60 seconds again when asked to', (tester) async {
+      final cubit = buildCubit();
+      await cubit.fetchRates('EUR');
+      await tester.pump(const Duration(seconds: 50));
+
+      cubit.restartAutoRefresh();
+
+      await tester.pump(minute - second);
+      expect(asked, ['EUR']);
+      await tester.pump(second);
+      expect(asked, ['EUR', 'EUR']);
+      await cubit.close();
+    });
+  });
 }

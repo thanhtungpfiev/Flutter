@@ -249,7 +249,9 @@ void main() {
       await openAppOffline(tester);
       final before = sent.length;
 
-      for (var i = 0; i < 60; i++) {
+      // Short of 60 seconds: the auto refresh (F8) starts a load then, and
+      // that hides the bar.
+      for (var i = 0; i < 55; i++) {
         await tester.pump(const Duration(seconds: 1));
       }
       await tester.pumpAndSettle();

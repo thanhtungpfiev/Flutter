@@ -188,4 +188,53 @@ void main() {
       throwsA(const NetworkException(message: 'Request timed out')),
     );
   });
+
+  test('aborts the request when it times out', () async {
+    late http.BaseRequest sent;
+    final dataSource = CoinRateRemoteDataSourceImpl(
+      MockClient.streaming((request, _) {
+        sent = request;
+        return Completer<http.StreamedResponse>().future;
+      }),
+      timeout: Duration.zero,
+    );
+    await expectLater(
+      dataSource.getCoinRates(cryptos: ['BTC'], currency: 'USD'),
+      throwsA(const NetworkException(message: 'Request timed out')),
+    );
+
+    var aborted = false;
+    unawaited(
+      (sent as http.Abortable).abortTrigger!.then((_) => aborted = true),
+    );
+    await pumpEventQueue();
+
+    expect(aborted, isTrue);
+  });
+
+  // The headers arrive, the body never ends: the timeout must cover the body
+  // too. A short real timeout: nothing here waits on anything else.
+  test('times out and aborts when the body stops halfway', () async {
+    final body = StreamController<List<int>>();
+    late http.BaseRequest sent;
+    final dataSource = CoinRateRemoteDataSourceImpl(
+      MockClient.streaming((request, _) async {
+        sent = request;
+        return http.StreamedResponse(body.stream, 200);
+      }),
+      timeout: Duration.zero,
+    );
+    await expectLater(
+      dataSource.getCoinRates(cryptos: ['BTC'], currency: 'USD'),
+      throwsA(const NetworkException(message: 'Request timed out')),
+    );
+
+    var aborted = false;
+    unawaited(
+      (sent as http.Abortable).abortTrigger!.then((_) => aborted = true),
+    );
+    await pumpEventQueue();
+
+    expect(aborted, isTrue);
+  });
 }

@@ -52,7 +52,7 @@ class CoinRateRemoteDataSourceImpl implements CoinRateRemoteDataSource {
         'vs_currencies': currency.toLowerCase(),
       });
 
-      final response = await _client.get(uri).timeout(_timeout);
+      final response = await _get(uri);
       if (response.statusCode != 200) {
         throw ServerException(
           message: response.statusCode == 429
@@ -85,6 +85,30 @@ class CoinRateRemoteDataSourceImpl implements CoinRateRemoteDataSource {
       // stay out of the UI.
       throw const ServerException(message: _failedMessage);
     }
+  }
+
+  /// Like `_client.get`, but the request is aborted once [_timeout] is over,
+  /// so a hung one does not stay alive next to the next load. The timeout
+  /// covers the body too.
+  Future<http.Response> _get(Uri uri) {
+    final abort = Completer<void>();
+    final request = http.AbortableRequest(
+      'GET',
+      uri,
+      abortTrigger: abort.future,
+    );
+    return _client
+        .send(request)
+        .then(http.Response.fromStream)
+        .timeout(
+          _timeout,
+          onTimeout: () {
+            abort.complete();
+            // Not RequestAbortedException: it is a ClientException, which
+            // would read as being offline.
+            throw TimeoutException('Request timed out', _timeout);
+          },
+        );
   }
 
   DataMap _decodeObject(String body) {

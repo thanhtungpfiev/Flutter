@@ -42,7 +42,9 @@ Các loại tiền: AUD, BRL, CAD, CNY, EUR, GBP, HKD, IDR, ILS, INR, JPY, MXN, 
 
 ### Cập nhật giá
 
-Giá **không** tự cập nhật. Bấm nút **Refresh** để tải giá mới nhất. Nút mờ đi trong lúc đang tải. Giá đang hiện ở nguyên trên thẻ cho tới khi có giá mới. Nếu lần tải đó lỗi, nhãn `Prices from …` hiện ra để báo giá trên thẻ là của lần tải trước.
+Khi đang mở, kể cả lúc thu nhỏ, ứng dụng tự tải lại giá mỗi 60 giây. Muốn có giá mới ngay thì bấm nút **Refresh**. Mở ứng dụng, bấm **Refresh** hay **Retry**, đổi loại tiền hoặc mở danh sách loại tiền đều đếm lại 60 giây từ đầu.
+
+Trong lúc đang tải, dù là tự tải hay do bạn bấm, thanh tiến trình chạy, nút **Refresh** và danh sách loại tiền mờ đi. Giá đang hiện ở nguyên trên thẻ cho tới khi có giá mới. Nếu lần tải đó lỗi, nhãn `Prices from …` hiện ra để báo giá trên thẻ là của lần tải trước. Lần tự tải bị lỗi thì không có thông báo; ứng dụng thử lại sau 60 giây.
 
 ### Đổi kích thước cửa sổ
 
@@ -50,13 +52,13 @@ Cửa sổ kéo to tuỳ ý. Kéo nhỏ thì cửa sổ dừng ở một kích t
 
 ## 4. Khi có lỗi
 
-Lỗi hiện trong một thanh thông báo ở đáy cửa sổ, kèm nút **Retry** để thử lại. Thanh thông báo ở lại cho tới khi bạn bấm Retry, Refresh hoặc đổi loại tiền, và biến mất ngay khi lần tải mới bắt đầu. Giá đã có vẫn ở trên thẻ, kèm nhãn `Prices from …` cho biết thời điểm tải; loại tiền chưa từng tải được thì thẻ hiện `?`.
+Lần tải lúc mở ứng dụng hoặc do bạn yêu cầu (Refresh, Retry, đổi loại tiền) mà lỗi thì có một thanh thông báo ở đáy cửa sổ, kèm nút **Retry** để thử lại. Thanh thông báo biến mất ngay khi một lần tải mới bắt đầu: khi bạn bấm Retry, Refresh, đổi loại tiền, hoặc khi ứng dụng tự tải lại (thường trong vòng một phút). Giá đã có vẫn ở trên thẻ, kèm nhãn `Prices from …` cho biết thời điểm tải; loại tiền chưa từng tải được thì thẻ hiện `?`.
 
 | Thông báo | Ý nghĩa | Nên làm gì |
 | --- | --- | --- |
 | `No internet connection` | Không kết nối được tới CoinGecko | Kiểm tra mạng, rồi bấm Retry |
 | `Request timed out` | Chờ quá 30 giây không có trả lời | Mạng chậm hoặc bị chặn; thử lại sau |
-| `Too many requests, try again in a minute` | CoinGecko giới hạn số lần hỏi giá | Đợi khoảng một phút rồi bấm Retry; đừng bấm Refresh liên tục |
+| `Too many requests, try again in a minute` | CoinGecko giới hạn số lần hỏi giá | Đợi khoảng một phút, ứng dụng tự tải lại; đừng bấm Refresh liên tục |
 | `Failed to load coin rates` | CoinGecko báo lỗi | Thử lại sau vài phút |
 | `Unexpected response from CoinGecko` | CoinGecko trả dữ liệu ứng dụng không đọc được, hoặc đã ngừng hỗ trợ loại tiền đang chọn | Chọn loại tiền khác; nếu loại nào cũng lỗi thì thử lại sau |
 
@@ -77,5 +79,7 @@ Lỗi hiện trong một thanh thông báo ở đáy cửa sổ, kèm nút **Ret
 - Dùng gói miễn phí của CoinGecko nên có lúc bị giới hạn lượt hỏi giá.
 - Loại tiền đã chọn và giá đã lưu gắn với tài khoản Windows trên máy này, không theo thư mục giải nén: mọi bản giải nén trên cùng máy dùng chung. Chúng không đi theo sang máy khác.
 - Giá đã lưu không có hạn dùng: để lâu không tải được thì vẫn hiện giá cũ. Xem ngày và giờ trên nhãn.
+- Chu kỳ tự cập nhật là 60 giây, không đổi và không tắt được.
+- Để danh sách loại tiền mở quá 60 giây thì ứng dụng vẫn tự tải lại; loại tiền chọn đúng lúc đang tải bị bỏ qua, không báo. Đợi tải xong rồi chọn lại.
 - Đóng ứng dụng ngay khi giá vừa hiện, hoặc mở hai cửa sổ ứng dụng cùng lúc, thì có thể mất một lần lưu.
 - Kích thước cửa sổ tối thiểu tính cho cỡ chữ 100% của Windows (Settings > Accessibility > Text size). Đặt cỡ chữ lớn hơn thì ở kích thước đó dòng giá có thể xuống dòng và phải cuộn, và khi có nhãn `Prices from …` thì tên ứng dụng bị rút gọn bằng `…`; kéo cửa sổ to ra thì hết.
