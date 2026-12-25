@@ -132,6 +132,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - Mọi tiêu chí của F8 có test xanh; test về chu kỳ 60 giây không chờ thời gian thật.
     - ST-F8-01, ST-F8-02, ST-F8-03 chuyển sang `Áp dụng` và được dời lên mục 6.
     - USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
+  - [ ] **người dùng** — Sanity: ST-F2-01, ST-F8-01, ST-F4-02, ST-F8-02, ST-F8-03
 - [ ] **B11 — Phát hành 1.2.0** · `/release 1.2.0`
   - [ ] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
   - [ ] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F6-*`, `ST-F7-*`, `ST-F8-*`) trên bản giải nén từ file zip.
