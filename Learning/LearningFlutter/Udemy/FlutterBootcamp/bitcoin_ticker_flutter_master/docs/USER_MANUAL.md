@@ -14,11 +14,11 @@ Gỡ bỏ: đóng ứng dụng rồi xoá thư mục đã giải nén. Muốn xo
 
 ## 2. Màn hình
 
-Giao diện bằng tiếng Anh. Từ trên xuống:
+Giao diện bằng tiếng Anh, nền tối theo bảng màu Dracula. Từ trên xuống:
 
 | Vùng | Nội dung |
 | --- | --- |
-| Ba thẻ giá | Mỗi thẻ một coin: tên (`Bitcoin`, `Ethereum`, `Litecoin`), mã (`BTC`, `ETH`, `LTC`), giá ở cỡ chữ lớn nhất và mã loại tiền bên dưới. Cửa sổ rộng (từ 1160 px ở cỡ chữ 100%) thì ba thẻ xếp ba cột; hẹp hơn thì ba hàng, tên và mã bên trái, giá và loại tiền bên phải |
+| Ba thẻ giá | Mỗi thẻ một coin: tên (`Bitcoin`, `Ethereum`, `Litecoin`), mã (`BTC`, `ETH`, `LTC`), giá ở cỡ chữ lớn nhất và mã loại tiền bên dưới. Mỗi coin một màu (Bitcoin tím, Ethereum hồng, Litecoin xanh cyan) và một ký hiệu trang trí (`₿`, `Ξ`, `Ł`). Giá luôn nằm trên một dòng, dài quá chỗ thì chữ thu nhỏ lại. Cửa sổ rộng (từ 1160 px ở cỡ chữ 100%) thì ba thẻ xếp ba cột; hẹp hơn thì ba hàng, tên và mã bên trái, giá và loại tiền bên phải |
 | Thanh đáy | Một thanh mờ như kính nổi sát đáy cửa sổ, luôn thấy. Bên trái là nút loại tiền (mở bảng chọn 21 loại tiền), bên phải là nút **Refresh** (mũi tên tròn). Hễ thẻ có giá thì ở giữa có nhãn `Prices from <ngày>, <giờ> GMT<độ lệch>`; cửa sổ hẹp thì nhãn tách thành hai dòng. Khi đang tải, thanh tiến trình chạy ở mép dưới và hai nút mờ đi |
 
 ## 3. Cách dùng
@@ -46,7 +46,7 @@ Bấm nút loại tiền ở thanh đáy thì một bảng mở ngay trên thanh
 
 Dùng bàn phím: nhấn **Tab** tới nút loại tiền, **Enter** hoặc **Space** để mở bảng, phím mũi tên để đi giữa các mã, **Enter** hoặc **Space** để chọn. Mã đang đứng có viền xanh.
 
-Trong lúc đang tải (thanh tiến trình chạy), nút loại tiền mờ đi và không mở được bảng, giống nút **Refresh**. Tải xong, kể cả khi lỗi, thì chọn lại được. Ứng dụng tự tải lại đúng lúc bảng đang mở thì bảng ở lại, các mã mờ đi; tải xong thì chọn tiếp được.
+Trong lúc đang tải (thanh tiến trình chạy), nút loại tiền mờ đi và không mở được bảng, giống nút **Refresh**. Tải xong, kể cả khi lỗi, thì chọn lại được. Ứng dụng tự tải lại đúng lúc bảng đang mở thì bảng ở lại, các mã mờ đi; tải xong thì chọn tiếp được. Thanh thông báo lỗi, nếu đang hiện, tạm ẩn trong lúc bảng mở.
 
 Các loại tiền: AUD, BRL, CAD, CNY, EUR, GBP, HKD, IDR, ILS, INR, JPY, MXN, NOK, NZD, PLN, RON, RUB, SEK, SGD, USD, ZAR.
 

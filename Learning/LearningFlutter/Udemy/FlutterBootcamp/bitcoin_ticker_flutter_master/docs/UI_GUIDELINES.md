@@ -2,7 +2,7 @@
 
 File này ghi giao diện **đang có** của app; agent `ui-designer` làm chủ. Đổi một giá trị trong code thì sửa ở đây trong cùng commit.
 
-Cột Nguồn: `main.dart` là `lib/main.dart`; `price_screen.dart`, `crypto_card.dart`, `bottom_bar.dart`, `error_notice.dart`, `glass_panel.dart`, `coin_rate_remote_data_source.dart` nằm trong `lib/features/coin_rates/`. "theme" là giá trị mặc định của `ThemeData` dựng trong `main.dart`, không viết trong code app; đo ngày 2026-12-25 với `material_ui` 1.14.0, nâng package thì đo lại.
+Cột Nguồn: `main.dart` là `lib/main.dart`; `price_screen.dart`, `crypto_card.dart`, `bottom_bar.dart`, `currency_panel.dart`, `error_notice.dart`, `glass_panel.dart`, `coin_rate_remote_data_source.dart` nằm trong `lib/features/coin_rates/`. "theme" là giá trị mặc định của `ThemeData` dựng trong `main.dart`, không viết trong code app; đo ngày 2026-12-25 với `material_ui` 1.14.0, nâng package thì đo lại.
 
 ## Màu
 
