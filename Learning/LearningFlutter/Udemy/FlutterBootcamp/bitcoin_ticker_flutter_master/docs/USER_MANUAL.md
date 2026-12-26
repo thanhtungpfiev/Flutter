@@ -1,6 +1,6 @@
 # Hướng dẫn sử dụng — Coin Ticker
 
-Áp dụng cho phiên bản **1.2.0**. Những gì mới ở phiên bản này nằm ở `RELEASE_NOTES.md`, cạnh file này trong gói cài đặt.
+Áp dụng cho phiên bản **1.3.0**. Những gì mới ở phiên bản này nằm ở `RELEASE_NOTES.md`, cạnh file này trong gói cài đặt.
 
 Coin Ticker là ứng dụng Windows hiển thị giá hiện tại của Bitcoin (BTC), Ethereum (ETH) và Litecoin (LTC) theo loại tiền bạn chọn. Giá lấy từ CoinGecko. Ứng dụng chỉ để xem giá; không mua bán, không cần tài khoản.
 
@@ -14,7 +14,7 @@ Gỡ bỏ: đóng ứng dụng rồi xoá thư mục đã giải nén. Muốn xo
 
 ## 2. Màn hình
 
-Giao diện bằng tiếng Anh, nền tối theo bảng màu Dracula. Từ trên xuống:
+Thanh tiêu đề Windows ghi `Coin Ticker`. Giao diện bằng tiếng Anh, chỉ có nền tối (bảng màu Dracula), không theo chế độ sáng của Windows. Từ trên xuống:
 
 | Vùng | Nội dung |
 | --- | --- |
@@ -58,11 +58,11 @@ Trong lúc đang tải, dù là tự tải hay do bạn bấm, thanh tiến trì
 
 ### Đổi kích thước cửa sổ
 
-Cửa sổ kéo to tuỳ ý. Kéo nhỏ thì cửa sổ dừng ở một kích thước tối thiểu; ở đó vẫn thấy trọn ba thẻ giá và thanh đáy, không cần cuộn. Khi phải cuộn (cửa sổ thấp với cỡ chữ lớn), cuộn tới cuối thì không thẻ nào bị thanh đáy che. Kéo đổi cỡ thì bố cục đổi ngay giữa ba cột và ba hàng.
+Cửa sổ kéo to tuỳ ý. Kéo nhỏ thì cửa sổ dừng ở một kích thước tối thiểu; ở đó, với cỡ chữ Windows 100%, vẫn thấy trọn ba thẻ giá và thanh đáy, không cần cuộn. Đặt cỡ chữ từ khoảng 120% thì ở kích thước đó có thể phải cuộn; kéo cửa sổ to ra thì hết. Khi phải cuộn, cuộn tới cuối thì không thẻ nào bị thanh đáy che. Kéo đổi cỡ thì bố cục đổi ngay giữa ba cột và ba hàng.
 
 ## 4. Khi có lỗi
 
-Lần tải lúc mở ứng dụng hoặc do bạn yêu cầu (Refresh, Retry, đổi loại tiền) mà lỗi thì có một thanh thông báo ngay trên thanh đáy, kèm nút **Retry** để thử lại; thanh này không che giá trên thẻ. Thanh thông báo biến mất ngay khi một lần tải mới bắt đầu: khi bạn bấm Retry, Refresh, đổi loại tiền, hoặc khi ứng dụng tự tải lại (thường trong vòng một phút). Giá đã có vẫn ở trên thẻ, kèm nhãn `Prices from …` màu cam nhạt cho biết thời điểm tải; loại tiền chưa từng tải được thì thẻ hiện `?`.
+Lần tải lúc mở ứng dụng hoặc do bạn yêu cầu (Refresh, Retry, đổi loại tiền) mà lỗi thì có một thanh thông báo ngay trên thanh đáy, kèm nút **Retry** để thử lại; thanh này không che giá trên thẻ, và câu lỗi được gửi tới trình đọc màn hình của Windows. Thanh thông báo biến mất ngay khi một lần tải mới bắt đầu: khi bạn bấm Retry, Refresh, đổi loại tiền, hoặc khi ứng dụng tự tải lại (thường trong vòng một phút). Giá đã có vẫn ở trên thẻ, kèm nhãn `Prices from …` màu cam nhạt cho biết thời điểm tải; loại tiền chưa từng tải được thì thẻ hiện `?`.
 
 | Thông báo | Ý nghĩa | Nên làm gì |
 | --- | --- | --- |

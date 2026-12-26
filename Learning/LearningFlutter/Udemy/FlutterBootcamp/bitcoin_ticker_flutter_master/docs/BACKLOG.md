@@ -179,10 +179,10 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - Test end-to-end chọn loại tiền qua bảng mới và chạy xanh.
     - UI_GUIDELINES, ARCHITECTURE, USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
   - [x] **người dùng** — Sanity: ST-F2-01, ST-F9-02, ST-F13-04, ST-F13-03, ST-F6-01 — đạt cả 5 (2026-12-26)
-- [ ] **B44 — Phát hành 1.3.0** · `/release 1.3.0`
-  - [ ] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
-  - [ ] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F13-*`) trên bản giải nén từ file zip.
-  - [ ] Smoke đạt: `/release tag`.
+- [x] **B44 — Phát hành 1.3.0** · `/release 1.3.0`
+  - [x] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
+  - [x] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F13-*`) trên bản giải nén từ file zip. — đạt 26/26 (2026-12-27)
+  - [x] Smoke đạt: `/release tag`.
 - [ ] **B45 — Thêm bước mockup bấm được vào `/requirement`** · thiết kế
   - Vì sao: F13 đã chọn hướng từ ba mockup trước khi viết yêu cầu, nhưng quy trình chưa ghi bước này. Phác thảo ASCII của mục 3.3a đủ để chọn bố cục, không cho thấy màu, độ mờ hay thao tác.
   - Khi nào: yêu cầu thêm màn hình, đổi phong cách, hoặc có luồng nhiều bước. Thay đổi giao diện nhỏ hơn vẫn dùng phác thảo ASCII ở 3.3a; người dùng không thấy khác thì bỏ qua.

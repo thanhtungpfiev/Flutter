@@ -11,6 +11,14 @@ Quy tắc:
 
 ## Chưa phát hành
 
+## 1.3.0 — 2026-12-27
+
+Smoke test: đạt 26/26 ca đang áp dụng của MANUAL_TEST.md (17 Cao, 9 Trung bình).
+
+### Thêm
+
+- Khi có thông báo lỗi, ứng dụng gửi câu lỗi tới trình đọc màn hình của Windows để đọc ngay; lần tự tải lại bị lỗi thì không gửi (F5, F8).
+
 ### Đổi
 
 - Giao diện chuyển sang nền tối theo bảng màu Dracula; mỗi thẻ giá hiện tên coin, mã, giá (chữ lớn nhất) và loại tiền tách riêng, mỗi coin một màu và một ký hiệu hiện trọn trong thẻ; nhãn giờ của giá cũ đổi từ vàng hổ phách sang cam nhạt (F13).
@@ -20,6 +28,11 @@ Quy tắc:
 - Danh sách loại tiền phải cuộn được thay bằng một bảng kính mở ngay trên thanh đáy, hiện đủ 21 mã cùng lúc; đóng bằng cách bấm ra ngoài, bấm lại nút hoặc Esc, và dùng được chỉ bằng bàn phím (F13).
 - Ứng dụng tự tải lại giá lúc bảng chọn đang mở thì bảng ở lại, các mã mờ đi cho tới khi tải xong; lựa chọn không còn bị bỏ mà không báo (F8, F9).
 - Tên ở thanh tiêu đề Windows đổi từ `bitcoin_ticker` thành `Coin Ticker` (F13).
+
+### Giới hạn đã biết
+
+- Đặt cỡ chữ Windows (Settings > Accessibility > Text size) từ khoảng 120% thì ở kích thước cửa sổ nhỏ nhất có thể phải cuộn mới thấy đủ ba thẻ. Kéo cửa sổ to ra thì hết (F11, F13).
+- Chỉ có giao diện nền tối, không theo chế độ sáng của Windows (F13).
 
 ## 1.2.0 — 2026-12-25
 
