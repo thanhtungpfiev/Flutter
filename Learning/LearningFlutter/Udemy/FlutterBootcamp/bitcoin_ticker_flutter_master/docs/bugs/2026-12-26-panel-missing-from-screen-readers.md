@@ -54,6 +54,8 @@ Test bảo vệ, trong `price_screen_test.dart`: `lets a screen reader reach all
 
 Tái hiện lại bằng client MSAA trên bản build mới: 0 lỗi `AXTree`, đọc đủ 21 mã, bấm lại nút thì bảng đóng.
 
+Người dùng chạy lại sanity ST-F2-01, ST-F13-03 bằng `fvm flutter run -d windows` ngày 2026-12-26: đạt, terminal không còn lỗi.
+
 ## 6. Nhìn lại
 
 - Bản thiết kế và `tester` đều ghi "chưa thử trên cửa sổ Windows thật". Log của `flutter run` là chỗ duy nhất lộ ra lỗi.
