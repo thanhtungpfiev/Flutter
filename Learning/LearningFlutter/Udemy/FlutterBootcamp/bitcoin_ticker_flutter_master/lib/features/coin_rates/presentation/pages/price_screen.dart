@@ -140,13 +140,16 @@ class _PriceScreenState extends State<PriceScreen> {
                 ))
                   // Under the open panel it keeps its place, so the cards keep
                   // their height.
-                  Visibility.maintain(
-                    visible: !_panel.isShowing,
-                    child: ErrorNotice(
-                      message: message,
-                      layout: layout,
-                      retryFocus: _retryFocus,
-                      onRetry: () => _fetch(currency),
+                  ExcludeSemantics(
+                    excluding: _panel.isShowing,
+                    child: Visibility.maintain(
+                      visible: !_panel.isShowing,
+                      child: ErrorNotice(
+                        message: message,
+                        layout: layout,
+                        retryFocus: _retryFocus,
+                        onRetry: () => _fetch(currency),
+                      ),
                     ),
                   ),
                 OverlayPortal.overlayChildLayoutBuilder(
@@ -160,7 +163,15 @@ class _PriceScreenState extends State<PriceScreen> {
                       children: [
                         // Takes every click outside the panel, the button
                         // under it too: that one can only close.
-                        ModalBarrier(onDismiss: _closePanel),
+                        // Not a ModalBarrier: that hides the bar from screen
+                        // readers, and the panel hangs from the bar there.
+                        GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          excludeFromSemantics: true,
+                          onTap: _closePanel,
+                          onSecondaryTap: _closePanel,
+                          onTertiaryTapUp: (_) => _closePanel(),
+                        ),
                         Positioned.fill(
                           // The shadow of the panel would darken the bar.
                           child: ClipPath(
@@ -208,7 +219,10 @@ class _PriceScreenState extends State<PriceScreen> {
                     refreshFocus: _refreshFocus,
                     isPanelOpen: _panel.isShowing,
                     showsCurrencyRing: _lastInputWasKey,
-                    onCurrencyPressed: _openPanel,
+                    // A screen reader can press the button under the panel.
+                    onCurrencyPressed: _panel.isShowing
+                        ? _closePanel
+                        : _openPanel,
                     onRefresh: () => _fetch(state.currency),
                   ),
                 ),

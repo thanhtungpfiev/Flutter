@@ -36,6 +36,7 @@ Các mục dưới đây được rút từ lịch sử commit và báo cáo aud
 - **Hộp chữ không phải nét chữ.** Với `height: 1`, nét của `₿` (Segoe UI Bold) chạy tới 1,016 lần cỡ chữ, lòi khỏi đáy hộp; test đo `getRect` của chữ vẫn xanh trong khi người dùng thấy hình bị cụt. Đặt hay kiểm một glyph trang trí sát mép thì tính theo nét đo được (bảng ở UI_GUIDELINES), và xem ảnh thật. *Nguồn: mục B41, người dùng báo 2026-12-26.*
 
 - **Engine Windows bỏ qua cờ `liveRegion`** (đọc mã nguồn engine 3.50.1): thứ cần trình đọc màn hình đọc ngay thì gọi `SemanticsService.sendAnnouncement`. *Nguồn: mục B42.*
+- **Không đặt `ModalBarrier` trong lớp nổi của `OverlayPortal`.** Nó giấu semantics của mọi thứ phía sau, gồm cả `child` mà lớp nổi treo vào, nên cả lớp nổi rơi khỏi cây; Windows in `Failed to update ui::AXTree` và trình đọc màn hình kẹt ở cây cũ. Dùng `GestureDetector` trong suốt, và kiểm bằng cách đi từ gốc cây (`_reachableLabels` trong `price_screen_test.dart`): `getSemantics` của từng ô vẫn xanh. *Nguồn: [debug log](bugs/2026-12-26-panel-missing-from-screen-readers.md).*
 - **`BoxShadow` của Flutter vẽ cả dưới hộp** (CSS `box-shadow` thì không), nên bóng của một tấm kính làm tối luôn phần phía sau nhìn qua kính. Tính màu kính thì tính cả bóng, hoặc đọc điểm ảnh. *Nguồn: mục B42.*
 
 ## Công cụ

@@ -36,7 +36,7 @@ class _PriceScreenState {
 class _AroundBar extends CustomClipper<Path> { const _AroundBar(Rect bar); } // price_screen.dart
 ```
 
-- **Chỗ đặt**: `OverlayPortal.overlayChildLayoutBuilder` bọc `BottomBar`, `controller: _panel`. Lớp nổi là `Stack`: `ModalBarrier(onDismiss: _closePanel)`, trên nó là `Positioned.fill` > `ClipPath(_AroundBar)` > `Stack` > `Positioned(left: 0, right: 0, bottom: …)` > `Center(heightFactor: 1)` > `CurrencyPanel`. `bottom` = chiều cao overlay − đỉnh thanh đáy (lấy từ `childPaintTransform`) + 12 (Rộng) hoặc 8. Bảng đi theo thanh khi kéo cửa sổ hay khi thanh thành hai tầng.
+- **Chỗ đặt**: `OverlayPortal.overlayChildLayoutBuilder` bọc `BottomBar`, `controller: _panel`. Lớp nổi là `Stack`: `GestureDetector` trong suốt gọi `_closePanel` (bản đầu dùng `ModalBarrier`, đổi ngày 2026-12-26, xem [debug log](../bugs/2026-12-26-panel-missing-from-screen-readers.md)), trên nó là `Positioned.fill` > `ClipPath(_AroundBar)` > `Stack` > `Positioned(left: 0, right: 0, bottom: …)` > `Center(heightFactor: 1)` > `CurrencyPanel`. `bottom` = chiều cao overlay − đỉnh thanh đáy (lấy từ `childPaintTransform`) + 12 (Rộng) hoặc 8. Bảng đi theo thanh khi kéo cửa sổ hay khi thanh thành hai tầng.
 - **`_AroundBar`** cắt bỏ hình thanh đáy (bo góc 32, `PathFillType.evenOdd`): bảng vẽ sau thanh, không cắt thì bóng của nó phủ tối nửa trên nút loại tiền.
 - **Thông báo lỗi** khi bảng mở: bọc `Visibility.maintain(visible: !_panel.isShowing)`. Nó giữ nguyên chỗ nên thẻ không đổi chiều cao, không vẽ, không bấm được.
 - **`_panel.isShowing` là nguồn duy nhất** cho "bảng đang mở"; gọi `show`, `hide` trong `setState` để mũi tên và thông báo lỗi vẽ lại.

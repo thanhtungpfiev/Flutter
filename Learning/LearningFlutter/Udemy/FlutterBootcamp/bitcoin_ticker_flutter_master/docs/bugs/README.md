@@ -65,4 +65,4 @@ Dùng thang của [AUDIT_CHECKLIST.md](../AUDIT_CHECKLIST.md): **High** là sai 
 
 | Ngày | Bug | Mức độ | Bài học |
 | --- | --- | --- | --- |
-| | | | |
+| 2026-12-26 | [Trình đọc màn hình không thấy bảng chọn, lỗi `ui::AXTree`](2026-12-26-panel-missing-from-screen-readers.md) | Medium | `ModalBarrier` không đi cùng `OverlayPortal` |

@@ -69,6 +69,22 @@ Future<ByteData> _screenPixels(WidgetTester tester) async {
   return pixels;
 }
 
+/// What a screen reader comes across, going through the whole window.
+List<String> _reachableLabels(WidgetTester tester) {
+  final labels = <String>[];
+  void visit(SemanticsNode node) {
+    if (node.label.isNotEmpty) labels.add(node.label);
+    node
+        .debugListChildrenInOrder(DebugSemanticsDumpOrder.traversalOrder)
+        .forEach(visit);
+  }
+
+  visit(
+    tester.binding.renderViews.single.owner!.semanticsOwner!.rootSemanticsNode!,
+  );
+  return labels;
+}
+
 void main() {
   late MockCoinRatesCubit cubit;
 
@@ -2263,6 +2279,60 @@ void main() {
       expect(find.text('Retry').hitTestable(), findsOneWidget);
     }, variant: windows);
 
+    for (final (name, state) in [
+      ('with prices', loaded),
+      ('with an error', failed),
+    ]) {
+      testWidgets('lets a screen reader reach all 21 currencies, $name', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        await pumpAt(tester, state);
+        await open(tester);
+
+        // Windows drops every update of a panel that is not in this tree.
+        expect(_reachableLabels(tester), containsAll(currenciesList));
+
+        await emit(tester, refreshing);
+        expect(_reachableLabels(tester), containsAll(currenciesList));
+
+        await press(tester, LogicalKeyboardKey.escape);
+        expect(_reachableLabels(tester), isNot(contains('USD')));
+        semantics.dispose();
+      }, variant: windows);
+    }
+
+    testWidgets('hides the error under the panel from a screen reader', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpAt(tester, failed);
+      expect(_reachableLabels(tester), contains('Retry'));
+
+      await open(tester);
+      expect(_reachableLabels(tester), isNot(contains('Retry')));
+
+      await press(tester, LogicalKeyboardKey.escape);
+      expect(_reachableLabels(tester), contains('Retry'));
+      semantics.dispose();
+    }, variant: windows);
+
+    testWidgets('closes when a screen reader presses the button again', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpAt(tester, loaded);
+      await open(tester);
+
+      // A screen reader presses the button itself, not what lies over it.
+      tester.semantics.tap(find.semantics.byLabel('Currency EUR'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CurrencyPanel), findsNothing);
+      verifyNever(() => cubit.fetchRates(any()));
+      semantics.dispose();
+    }, variant: windows);
+
     testWidgets('follows the bar when the window is resized', (tester) async {
       await pumpAt(tester, loaded);
       await open(tester);
@@ -2279,6 +2349,14 @@ void main() {
 
     for (final (how, close) in <(String, Future<void> Function(WidgetTester))>[
       ('a click on the background', (t) => t.tapAt(const Offset(5, 5))),
+      (
+        'a right click on the background',
+        (t) => t.tapAt(const Offset(5, 5), buttons: kSecondaryButton),
+      ),
+      (
+        'a middle click on the background',
+        (t) => t.tapAt(const Offset(5, 5), buttons: kTertiaryButton),
+      ),
       (
         'a click on Refresh',
         (t) => t.tapAt(t.getCenter(find.byType(IconButton))),
