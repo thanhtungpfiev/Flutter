@@ -164,8 +164,8 @@ Dùng `/fix-bug`. Chi tiết và mẫu ghi chép ở [bugs/README.md](bugs/READM
 | Vai trò | Model | Agent |
 | --- | --- | --- |
 | Chốt yêu cầu, điều phối, điều tra bug khó | Model của phiên chính | — |
-| Kiến trúc, thiết kế | Opus, effort `xhigh` | `architect`, `designer` |
-| Giao diện, review, audit | Opus, effort `high` | `ui-designer`, `reviewer`, `auditor` |
+| Kiến trúc | Opus, effort `xhigh` | `architect` |
+| Giao diện, thiết kế, review, audit | Opus, effort `high` | `ui-designer`, `designer`, `reviewer`, `auditor` |
 | Viết code và test theo thiết kế đã có; kiểm thử độc lập | Sonnet, effort `medium` | `implementer`, `tester` |
 | Đồng bộ tài liệu | Sonnet, effort `low` | `doc-writer` |
 | Đổi tên, chuyển file, tăng phiên bản | Haiku | `chore` |

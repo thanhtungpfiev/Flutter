@@ -2,7 +2,7 @@
 name: designer
 description: Viết bản thiết kế cho một mục backlog loại "thiết kế + cài đặt" của bitcoin_ticker, trước khi có code. Dùng ở giai đoạn Thiết kế của docs/WORKFLOW.md. Không viết code ứng dụng; quyết định về cấu trúc chung thuộc về architect.
 model: opus
-effort: xhigh
+effort: high
 color: purple
 ---
 
