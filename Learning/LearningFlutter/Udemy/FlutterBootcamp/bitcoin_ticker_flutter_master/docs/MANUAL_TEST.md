@@ -196,7 +196,7 @@ Nếu tải xong trước khi kịp nhìn ở thao tác 1: ghi lại ngày và g
 | --- | --- | --- |
 | 1 | Chọn `EUR` trong dropdown | Thanh tiến trình chạy; nút loại tiền mờ đi và hiện `EUR` |
 | 2 | Trong lúc thanh tiến trình còn chạy, bấm vào dropdown | Danh sách loại tiền không mở ra |
-| 3 | Đợi tối đa 35 giây cho tới khi thanh tiến trình biến mất | Trên ba thẻ, dưới giá là `EUR`; dropdown hết xám |
+| 3 | Đợi tối đa 35 giây cho tới khi thanh tiến trình biến mất | Trên ba thẻ, dưới giá là `EUR`; dropdown hết mờ |
 | 4 | Bấm vào dropdown, chọn `USD` | Danh sách mở ra và chọn được; sau khi tải xong, trên ba thẻ dưới giá là `USD` |
 
 Nếu tải xong trước khi kịp bấm ở thao tác 2: làm lại từ thao tác 1 với một loại tiền khác. Thử ba lần vẫn không kịp thì ghi `Không chạy được` kèm lý do.
@@ -277,7 +277,7 @@ Sau ca này: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F9
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Chọn `GBP` trong dropdown, đợi tối đa 35 giây cho tới khi thanh thông báo lỗi hiện | Có thanh thông báo lỗi mạng; dropdown hết xám và hiện `GBP` |
+| 1 | Chọn `GBP` trong dropdown, đợi tối đa 35 giây cho tới khi thanh thông báo lỗi hiện | Có thanh thông báo lỗi mạng; dropdown hết mờ và hiện `GBP` |
 | 2 | Bấm vào dropdown, chọn `USD` | Danh sách mở ra và chọn được; thanh tiến trình chạy |
 
 Sau ca này: đợi thanh thông báo lỗi hiện (tối đa 35 giây, lúc đó Refresh và dropdown mở lại); khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F7-02`); khi chạy riêng (sanity) thì bật mạng lại.

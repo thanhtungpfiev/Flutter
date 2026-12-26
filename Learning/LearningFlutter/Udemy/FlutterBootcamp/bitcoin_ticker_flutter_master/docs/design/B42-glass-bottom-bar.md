@@ -57,7 +57,7 @@ class _PriceScreenState { // owns and disposes currencyFocus, refreshFocus, retr
 ## Luồng
 
 1. **Bắt đầu tải** (mọi nguồn): state sang `CoinRatesLoading` → thông báo lỗi không còn được dựng, thẻ cao trở lại, hai nút mờ, tiến trình chạy. `_onState` ghi `_focusAfterLoad ??=` nút loại tiền nếu nó đang giữ focus; Refresh nếu Refresh hoặc `Retry` đang giữ; còn lại `null`. Dùng `??=` vì `CoinRatesLoading` có thể tới hai lần (giá đã lưu).
-2. **Tải xong hoặc lỗi**: lấy `_focusAfterLoad` ra rồi xoá; sau khung hình đó, nếu `FocusScope.of(context).focusedChild` là `null` thì `requestFocus()`. Người dùng đã ở chỗ khác thì không giành lại. Bấm chuột không đặt focus nên không hiện vòng.
+2. **Tải xong hoặc lỗi**: lấy `_focusAfterLoad` ra rồi xoá; sau khung hình đó, nếu `FocusScope.of(context).focusedChild` là `null` thì `requestFocus()`. Người dùng đã ở chỗ khác thì không giành lại. Dùng chuột thì không để lại focus nên không hiện vòng: `Retry` và Refresh không tự lấy focus khi bấm; `DropdownButton` thì có (trước khi gọi `onTap`), nên `onTap` bỏ focus đó đi khi danh sách được mở bằng con trỏ (`_NoFocusAfterPointer` trong `bottom_bar.dart`, B43 xoá cùng dropdown).
 3. **Lỗi do người dùng**: như bước 2, thêm `SemanticsService.sendAnnouncement(View.of(context), message, TextDirection.ltr)`. Lỗi của lần tự làm mới (`isSilent`): không thông báo, không đọc, chỉ nhãn đổi màu và hình.
 4. **Mở danh sách**: `onTap` gọi `restartAutoRefresh()` như cũ; đang tải thì không mở được.
 
@@ -110,4 +110,5 @@ class _PriceScreenState { // owns and disposes currencyFocus, refreshFocus, retr
 - REQUIREMENTS F8 và F10: chữ "SnackBar" đã thay bằng "thông báo lỗi", người dùng duyệt ngày 2026-12-26; hành vi không đổi. Đi cùng commit cài đặt.
 - Ở 350 × 470 với cỡ chữ 225%, câu lỗi dài nhất làm kính chiếm gần hết cửa sổ, chỉ còn 84 px cho thẻ; vẫn cuộn đọc được cả ba giá. Ở 100% không gặp.
 - Nhãn dài nhất vừa thanh một dòng nhưng sát: ở 540 px dư 10 px, ở 928 px và 225% dư 9 px. `Flexible` cho nó xuống dòng chứ không tràn.
+- Giới hạn đã biết, để B43 xử lý: người dùng Tab tới một nút, chuyển sang cửa sổ khác, app tự làm mới, họ quay lại đúng lúc đang tải thì tải xong không nút nào có focus; quay lại sau khi tải xong thì đúng.
 - Chưa thử: Narrator đọc thật câu lỗi (mới kiểm lệnh gửi đi và mã nguồn engine); nên nghe thử một lần khi chạy sanity.

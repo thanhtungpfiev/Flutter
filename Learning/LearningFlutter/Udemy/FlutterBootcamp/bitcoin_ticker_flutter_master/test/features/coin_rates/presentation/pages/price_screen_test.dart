@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:ui' as ui;
 
+import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/entities/coin_rate.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/entities/coin_rates_snapshot.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/cubit/coin_rates_cubit.dart';
@@ -24,6 +25,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/price_card.dart';
+import '../../../../helpers/reveal_currency.dart';
 import '../../../../helpers/segoe_ui.dart';
 
 class MockCoinRatesCubit extends MockCubit<CoinRatesState>
@@ -1935,6 +1937,24 @@ void main() {
       expect(focused(), control);
     }
 
+    const ring = BorderSide(color: Color(0xFF8BE9FD), width: 2, strokeAlign: 3);
+
+    BorderSide currencyRing(WidgetTester tester) {
+      final box = tester.widget<DecoratedBox>(
+        find
+            .ancestor(
+              of: find.byType(DropdownButton<String>),
+              matching: find.byWidgetPredicate(
+                (widget) =>
+                    widget is DecoratedBox &&
+                    widget.decoration is ShapeDecoration,
+              ),
+            )
+            .first,
+      );
+      return ((box.decoration as ShapeDecoration).shape as OutlinedBorder).side;
+    }
+
     testWidgets('tabs from Retry to the currency to Refresh', (tester) async {
       await pumpWith(tester, error);
       expect(focused(), isNull);
@@ -2003,8 +2023,6 @@ void main() {
       });
     }
 
-    const ring = BorderSide(color: Color(0xFF8BE9FD), width: 2, strokeAlign: 3);
-
     for (final (control, button) in [
       ('Retry', find.byType(TextButton)),
       ('Refresh', find.byType(IconButton)),
@@ -2032,29 +2050,128 @@ void main() {
     }
 
     testWidgets('draws the focus ring on the currency button', (tester) async {
-      BorderSide side() {
-        final box = tester.widget<DecoratedBox>(
-          find
-              .ancestor(
-                of: find.byType(DropdownButton<String>),
-                matching: find.byWidgetPredicate(
-                  (widget) =>
-                      widget is DecoratedBox &&
-                      widget.decoration is ShapeDecoration,
-                ),
-              )
-              .first,
-        );
-        return ((box.decoration as ShapeDecoration).shape as OutlinedBorder)
-            .side;
-      }
-
       await pumpWith(tester, error);
-      expect(side(), isNot(ring));
+      expect(currencyRing(tester), isNot(ring));
 
       await tabTo(tester, 'currency');
 
-      expect(side(), ring);
+      expect(currencyRing(tester), ring);
+    });
+
+    final picker = find.byType(DropdownButton<String>);
+
+    /// A mouse click, or with [dragOff] a press that leaves the button first.
+    Future<void> click(
+      WidgetTester tester,
+      Offset at, {
+      bool dragOff = false,
+    }) async {
+      final mouse = await tester.startGesture(
+        at,
+        kind: PointerDeviceKind.mouse,
+      );
+      if (dragOff) await mouse.moveBy(const Offset(0, -300));
+      await mouse.up();
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> load(WidgetTester tester) async {
+      await emit(tester, const CoinRatesLoading('EUR'));
+      await emit(tester, CoinRatesLoaded('EUR', eurRates));
+    }
+
+    void expectNoFocusOnCurrency(WidgetTester tester) {
+      expect(focused(), isNull);
+      expect(currencyRing(tester), isNot(ring));
+    }
+
+    testWidgets('leaves no focus or ring after a pick with the mouse', (
+      tester,
+    ) async {
+      await pumpWith(tester, error);
+
+      await click(tester, tester.getCenter(picker));
+      await revealCurrency(tester, 'GBP');
+      await tester.pumpAndSettle();
+      await click(tester, tester.getCenter(find.text('GBP').last));
+
+      verify(() => cubit.fetchRates('GBP')).called(1);
+      expectNoFocusOnCurrency(tester);
+      await load(tester);
+      expectNoFocusOnCurrency(tester);
+    });
+
+    testWidgets('leaves no focus or ring after the list is opened with the '
+        'mouse and clicked away', (tester) async {
+      await pumpWith(tester, error);
+
+      await click(tester, tester.getCenter(picker));
+      expect(find.byType(ListView), findsOneWidget);
+      await click(tester, const Offset(5, 5));
+
+      expect(find.byType(ListView), findsNothing);
+      expectNoFocusOnCurrency(tester);
+      await load(tester);
+      expectNoFocusOnCurrency(tester);
+    });
+
+    for (final (what, initial, dragOff) in [
+      ('a press dragged off the button', error, true),
+      ('a click on the locked button', const CoinRatesLoading('EUR'), false),
+    ]) {
+      testWidgets('keeps the ring after Esc following $what', (tester) async {
+        await pumpWith(tester, initial);
+        final at = tester.getCenter(picker);
+        final mouse = await tester.startGesture(
+          at,
+          kind: PointerDeviceKind.mouse,
+        );
+        if (dragOff) await mouse.moveBy(const Offset(0, -300));
+        await mouse.up();
+        await tester.pump();
+        expect(find.byType(ListView), findsNothing);
+        if (initial != error) await emit(tester, error);
+
+        await tabTo(tester, 'currency');
+        await press(tester, LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        await press(tester, LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+
+        expect(focused(), 'currency');
+        expect(currencyRing(tester), ring);
+      });
+    }
+
+    testWidgets('gives the focus back to the currency after a pick with the '
+        'keyboard', (tester) async {
+      await pumpWith(tester, error);
+      await tabTo(tester, 'currency');
+
+      await press(tester, LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      await press(tester, LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      await load(tester);
+
+      expect(focused(), 'currency');
+      expect(currencyRing(tester), ring);
+    });
+
+    testWidgets('takes the arrows and Enter in a list opened with the mouse', (
+      tester,
+    ) async {
+      await pumpWith(tester, error);
+      final next = currenciesList[currenciesList.indexOf('EUR') + 1];
+
+      await click(tester, tester.getCenter(picker));
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      await press(tester, LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+
+      verify(() => cubit.fetchRates(next)).called(1);
+      expectNoFocusOnCurrency(tester);
     });
   });
 }
