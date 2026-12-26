@@ -19,7 +19,7 @@ button:focus-visible{outline:2px solid #8BE9FD;outline-offset:2px}
 </head>
 <body>
 <h1>F13: mockup Dracula + kính (hướng A)</h1>
-<p>Người dùng chọn ngày 2026-12-25. Bấm thử được: nút loại tiền, Refresh, Retry; giá là số giả. Mockup chỉ minh họa phong cách. Chỗ nào lệch thì theo <a href="../../REQUIREMENTS.md">REQUIREMENTS</a> (F13) và <a href="../B41-dracula-glass-ui.md">bản thiết kế B41</a>; mục "Người dùng quyết" ở đó liệt kê các chỗ khác mockup.</p>
+<p>Người dùng chọn ngày 2026-12-25; ngày 2026-12-26 đổi hình ký hiệu coin thành trọn hình trong thẻ. Bấm thử được: nút loại tiền, Refresh, Retry; giá là số giả. Mockup chỉ minh họa phong cách. Chỗ nào lệch thì theo <a href="../../REQUIREMENTS.md">REQUIREMENTS</a> (F13) và <a href="../B41-dracula-glass-ui.md">bản thiết kế B41</a>; mục "Người dùng quyết" ở đó liệt kê các chỗ khác mockup.</p>
 <section><h2>Bình thường, 1280 × 720</h2><div data-scene="wide" data-state='{"cur":"USD"}'></div></section>
 <section><h2>Chọn loại tiền, 1280 × 720</h2><div data-scene="wide" data-state='{"cur":"USD","open":true}'></div></section>
 <section><h2>Mất mạng, giá cũ, 1280 × 720</h2><div data-scene="wide" data-state='{"cur":"USD","stale":true,"error":true}'></div></section>
@@ -32,7 +32,7 @@ button:focus-visible{outline:2px solid #8BE9FD;outline-offset:2px}
 <div style="position:relative;width:1280px;height:720px;box-sizing:border-box;overflow:hidden;background:#191A21;color:#F8F8F2;font-family:'Segoe UI Variable Display','Segoe UI',system-ui,sans-serif;padding:20px;display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:16px">
 <sc-for list="{{ coins }}" as="coin" hint-placeholder-count="3">
 <div style="position:relative;overflow:hidden;border-radius:28px;background:#282A36;padding:32px 30px;display:flex;flex-direction:column;gap:28px">
-<div aria-hidden="true" style="position:absolute;left:0;right:0;bottom:-96px;text-align:center;font-size:460px;line-height:1;font-weight:700;color:{{ coin.color }};opacity:0.5">{{ coin.glyph }}</div>
+<div aria-hidden="true" style="position:absolute;left:0;right:0;bottom:117px;text-align:center;font-family:'Segoe UI',system-ui,sans-serif;font-size:320px;line-height:1;font-weight:700;color:{{ coin.color }};opacity:0.5">{{ coin.glyph }}</div>
 <div style="position:relative;display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:24px;font-weight:600">{{ coin.name }}</span><span style="font-size:16px;font-weight:600;color:{{ coin.color }}">{{ coin.code }}</span></div>
 <div style="position:relative;display:flex;flex-direction:column;gap:4px"><span style="font-size:50px;line-height:1.1;font-weight:600;letter-spacing:-1px;white-space:nowrap;font-variant-numeric:tabular-nums">{{ coin.price }}</span><span style="font-size:18px;color:#C9CBDA">{{ cur }}</span></div>
 </div>
@@ -59,7 +59,7 @@ button:focus-visible{outline:2px solid #8BE9FD;outline-offset:2px}
 <div style="position:relative;width:350px;height:470px;box-sizing:border-box;overflow:hidden;background:#191A21;color:#F8F8F2;font-family:'Segoe UI Variable Display','Segoe UI',system-ui,sans-serif;padding:12px;display:flex;flex-direction:column;gap:8px">
 <sc-for list="{{ coins }}" as="coin" hint-placeholder-count="3">
 <div style="position:relative;overflow:hidden;box-sizing:border-box;height:114px;flex:none;border-radius:22px;background:#282A36;padding:0 18px;display:flex;align-items:center;justify-content:space-between">
-<div aria-hidden="true" style="position:absolute;left:-14px;top:-26px;font-size:150px;line-height:1;font-weight:700;color:{{ coin.color }};opacity:0.16">{{ coin.glyph }}</div>
+<div aria-hidden="true" style="position:absolute;left:117px;top:6px;transform:translateX(-50%);font-family:'Segoe UI',system-ui,sans-serif;font-size:90px;line-height:1;font-weight:700;color:{{ coin.color }};opacity:0.25">{{ coin.glyph }}</div>
 <div style="position:relative;display:flex;flex-direction:column;gap:2px"><span style="font-size:17px;font-weight:600">{{ coin.name }}</span><span style="font-size:13px;font-weight:600;color:{{ coin.color }}">{{ coin.code }}</span></div>
 <div style="position:relative;display:flex;flex-direction:column;align-items:flex-end;gap:2px"><span style="font-size:26px;line-height:1.15;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums">{{ coin.price }}</span><span style="font-size:13px;color:#C9CBDA">{{ cur }}</span></div>
 </div>

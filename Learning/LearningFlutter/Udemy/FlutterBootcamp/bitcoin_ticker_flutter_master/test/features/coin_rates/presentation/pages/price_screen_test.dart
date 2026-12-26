@@ -25,6 +25,29 @@ import '../../../../helpers/segoe_ui.dart';
 class MockCoinRatesCubit extends MockCubit<CoinRatesState>
     implements CoinRatesCubit {}
 
+/// Where the strokes of each coin symbol are, as parts of the font size from
+/// the left and top of its text box: Segoe UI Bold, line height 1. The box is
+/// not the strokes: those of the bitcoin sign end below it.
+const _symbolInk = {
+  '₿': Rect.fromLTRB(0.061, 0.125, 0.547, 1.016),
+  'Ξ': Rect.fromLTRB(0.029, 0.214, 0.524, 0.914),
+  'Ł': Rect.fromLTRB(0.001, 0.214, 0.497, 0.914),
+};
+
+/// The strokes of [symbol] on screen; [text] finds the text that draws it.
+Rect _inkOf(WidgetTester tester, Finder text, String symbol) {
+  final box = tester.getRect(text);
+  // The line height is 1, so the box is as high as the font is large.
+  final size = box.height;
+  final ink = _symbolInk[symbol]!;
+  return Rect.fromLTRB(
+    box.left + ink.left * size,
+    box.top + ink.top * size,
+    box.left + ink.right * size,
+    box.top + ink.bottom * size,
+  );
+}
+
 void main() {
   late MockCoinRatesCubit cubit;
 
@@ -662,6 +685,9 @@ void main() {
     final windows = TargetPlatformVariant.only(TargetPlatform.windows);
     final picker = find.byType(DropdownButton<String>);
 
+    // Where the symbol lies next to the texts depends on real glyph widths.
+    setUpAll(loadSegoeUi);
+
     final states = <String, CoinRatesState>{
       'while loading': const CoinRatesLoading('EUR'),
       'with prices': CoinRatesLoaded('EUR', eurRates),
@@ -894,17 +920,27 @@ void main() {
             find.descendant(of: card, matching: find.text(text));
         for (final text in [name, code, price, 'EUR']) {
           expectReadable(tester, onCard(text));
-          // In rows the symbol lies behind the name and code.
-          if (inRows) {
-            expectReadable(
-              tester,
-              onCard(text),
-              background: Color.alphaBlend(
-                colourOf(tester, onCard(symbol)),
-                backgroundOf(tester, onCard(text)),
-              ),
-            );
-          }
+        }
+        if (!inRows) continue;
+        // A taller card or larger text can put the symbol behind the name
+        // and the price, never behind the two codes: they would be too faint.
+        for (final text in [name, price]) {
+          expectReadable(
+            tester,
+            onCard(text),
+            background: Color.alphaBlend(
+              colourOf(tester, onCard(symbol)),
+              backgroundOf(tester, onCard(text)),
+            ),
+          );
+        }
+        final ink = _inkOf(tester, onCard(symbol), symbol);
+        for (final text in [code, 'EUR']) {
+          expect(
+            ink.overlaps(tester.getRect(onCard(text))),
+            isFalse,
+            reason: '$symbol lies behind $text',
+          );
         }
       }
     }
@@ -1142,37 +1178,211 @@ void main() {
       }
     }
 
-    for (final (width, height) in [
-      (1160.0, 470.0),
-      (1280.0, 720.0),
-      (1920.0, 1000.0),
+    const symbols = ['₿', 'Ξ', 'Ł'];
+
+    Rect inkIn(WidgetTester tester, int i) =>
+        _inkOf(tester, inCard(i, symbols[i]), symbols[i]);
+
+    /// The strokes of all three symbols are inside their cards, drawn at one
+    /// size on one baseline.
+    void expectWholeSymbols(WidgetTester tester) {
+      final cards = cardRects(tester);
+      final boxes = [
+        for (var i = 0; i < 3; i++) tester.getRect(inCard(i, symbols[i])),
+      ];
+      for (var i = 0; i < 3; i++) {
+        final ink = inkIn(tester, i);
+        expect(
+          cards[i].expandToInclude(ink),
+          cards[i],
+          reason: '${symbols[i]} is cut: $ink in ${cards[i]}',
+        );
+        expect(boxes[i].height, moreOrLessEquals(boxes[0].height));
+        expect(
+          boxes[i].top - cards[i].top,
+          moreOrLessEquals(boxes[0].top - cards[0].top),
+        );
+      }
+    }
+
+    // The sizes of the design: the font size, the height of the bitcoin
+    // strokes, and what is left under them.
+    for (final (width, height, fontSize, inkHeight, below) in [
+      (1160.0, 470.0, 35.0, 32.0, 7.0),
+      (1264.0, 681.0, 201.0, 179.0, 24.0),
+      (1920.0, 1010.0, 320.0, 285.0, 24.0),
+      (350.0, 470.0, 60.0, 53.0, 11.0),
+      (540.0, 470.0, 60.0, 53.0, 11.0),
+    ]) {
+      testWidgets('keeps the whole symbol inside each card, as large as its '
+          'height allows, ${width.toInt()}x${height.toInt()}', (tester) async {
+        await pumpApp(tester, longestRub, width: width, height: height);
+
+        expectWholeSymbols(tester);
+        final ink = inkIn(tester, 0);
+        expect(
+          tester.getRect(inCard(0, '₿')).height,
+          moreOrLessEquals(fontSize, epsilon: 1),
+        );
+        expect(ink.height, moreOrLessEquals(inkHeight, epsilon: 1));
+        expect(
+          cardRects(tester)[0].bottom - ink.bottom,
+          moreOrLessEquals(below, epsilon: 1),
+        );
+      }, variant: windows);
+    }
+
+    for (final (width, height, gap) in [
+      (1160.0, 470.0, 7.0),
+      (1264.0, 681.0, 53.0),
+      (1920.0, 1010.0, 276.0),
     ]) {
       testWidgets('never draws the symbol behind text in three columns, '
           '${width.toInt()}x${height.toInt()}', (tester) async {
         await pumpApp(tester, longestRub, width: width, height: height);
 
-        for (final (i, symbol) in ['₿', 'Ξ', 'Ł'].indexed) {
-          final rect = tester.getRect(inCard(i, symbol));
+        for (var i = 0; i < 3; i++) {
           final currency = tester.getRect(inCard(i, 'RUB'));
-          expect(rect.top, greaterThanOrEqualTo(currency.bottom + 15.99));
+          expect(inkIn(tester, i).top, greaterThan(currency.bottom));
           expect(
-            rect.center.dx,
+            tester.getRect(inCard(i, symbols[i])).center.dx,
             moreOrLessEquals(cardRects(tester)[i].center.dx),
           );
         }
+        expect(
+          inkIn(tester, 0).top - tester.getRect(inCard(0, 'RUB')).bottom,
+          moreOrLessEquals(gap, epsilon: 1),
+        );
       }, variant: windows);
     }
 
-    testWidgets('centres the symbol on the left of a row', (tester) async {
-      await pumpApp(tester, longestRub, width: 700, height: 470);
+    // Under 35 of height the symbol would be only a dot. Only larger text in
+    // a low window leaves that little.
+    for (final (height, drawn) in [(488.0, true), (487.0, false)]) {
+      testWidgets('${drawn ? 'draws' : 'leaves out'} the symbol of three '
+          'columns, ${height.toInt()} high, text at 1.25', (tester) async {
+        await pumpApp(
+          tester,
+          longestRub,
+          width: 1397,
+          height: height,
+          textScale: 1.25,
+        );
 
-      for (final (i, symbol) in ['₿', 'Ξ', 'Ł'].indexed) {
-        final rect = tester.getRect(inCard(i, symbol));
-        final card = cardRects(tester)[i];
-        expect(rect.left, moreOrLessEquals(card.left - 14));
-        expect(rect.center.dy, moreOrLessEquals(card.center.dy));
+        final room =
+            cardRects(tester)[0].bottom -
+            tester.getRect(inCard(0, 'RUB')).bottom;
+        expect(room, moreOrLessEquals(drawn ? 35 : 34, epsilon: 0.5));
+        for (var i = 0; i < 3; i++) {
+          // The box the symbol is scaled into: empty paints nothing.
+          final box = tester.getSize(
+            find.ancestor(
+              of: inCard(i, symbols[i]),
+              matching: find.byType(FittedBox),
+            ),
+          );
+          expect(box.isEmpty, !drawn);
+        }
+        if (drawn) expectWholeSymbols(tester);
+      }, variant: windows);
+    }
+
+    for (final width in [540.0, 700.0]) {
+      testWidgets('centres the symbol left of the middle of a row, '
+          '${width.toInt()} wide', (tester) async {
+        await pumpApp(tester, longestRub, width: width, height: 470);
+
+        for (var i = 0; i < 3; i++) {
+          final card = cardRects(tester)[i];
+          expect(
+            tester.getRect(inCard(i, symbols[i])).center.dx,
+            moreOrLessEquals(card.center.dx - 46),
+          );
+        }
+        expect(
+          inkIn(tester, 0).center.dy,
+          moreOrLessEquals(cardRects(tester)[0].center.dy, epsilon: 0.5),
+        );
+      }, variant: windows);
+    }
+
+    for (final (width, textScale) in [(369.0, 1.25), (350.0, 2.25)]) {
+      testWidgets('centres the whole symbol in a stacked card, '
+          '${width.toInt()} wide, text at $textScale', (tester) async {
+        await pumpApp(
+          tester,
+          longestRub,
+          width: width,
+          height: 470,
+          textScale: textScale,
+        );
+
+        expectWholeSymbols(tester);
+        for (var i = 0; i < 3; i++) {
+          final card = cardRects(tester)[i];
+          expect(
+            tester.getRect(inCard(i, symbols[i])).center.dx,
+            moreOrLessEquals(card.center.dx),
+          );
+          expect(
+            inkIn(tester, i).overlaps(
+              tester.getRect(inCard(i, const ['BTC', 'ETH', 'LTC'][i])),
+            ),
+            isFalse,
+          );
+          expect(
+            inkIn(tester, i).overlaps(tester.getRect(inCard(i, 'RUB'))),
+            isFalse,
+          );
+        }
+        expect(
+          inkIn(tester, 0).center.dy,
+          moreOrLessEquals(cardRects(tester)[0].center.dy, epsilon: 0.5),
+        );
+      }, variant: windows);
+    }
+
+    for (final width in [350.0, 540.0]) {
+      for (final (state, price) in [
+        (longestRub, '99,999,999.99'),
+        (longestIdr, '1,406,250,000'),
+      ]) {
+        testWidgets('draws the symbol over no text, $price '
+            '${state.currency} at ${width.toInt()}x470', (tester) async {
+          await pumpApp(tester, state, width: width, height: 470);
+
+          for (final (i, (name, code)) in [
+            ('Bitcoin', 'BTC'),
+            ('Ethereum', 'ETH'),
+            ('Litecoin', 'LTC'),
+          ].indexed) {
+            final ink = inkIn(tester, i);
+            for (final text in [
+              name,
+              code,
+              if (i == 0) price,
+              if (i == 1) '1,234,567.89',
+              if (i == 2) '45,678.90',
+              state.currency,
+            ]) {
+              // IDR has no decimals.
+              final shown = state.currency == 'IDR'
+                  ? switch (text) {
+                      '1,234,567.89' => '1,234,568',
+                      '45,678.90' => '45,679',
+                      _ => text,
+                    }
+                  : text;
+              expect(
+                ink.overlaps(tester.getRect(inCard(i, shown))),
+                isFalse,
+                reason: '${symbols[i]} lies behind $shown',
+              );
+            }
+          }
+        }, variant: windows);
       }
-    }, variant: windows);
+    }
 
     testWidgets('stacks the card and shrinks the price instead of cutting it', (
       tester,

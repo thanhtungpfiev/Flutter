@@ -49,17 +49,22 @@ class CryptoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final coin = _coins[cryptoCurrency]!;
+    // The delegate sets the height, and with it the font size. The screen
+    // asks this card for its natural height, which rules out LayoutBuilder.
     final symbol = CustomSingleChildLayout(
-      delegate: _SymbolLayout(isWide: _isWide),
-      child: Text(
-        coin.symbol,
-        // Decoration, so it does not grow with the Windows text size.
-        textScaler: TextScaler.noScaling,
-        style: TextStyle(
-          color: coin.color.withValues(alpha: _isWide ? 0.5 : 0.12),
-          fontSize: _isWide ? 460 : 150,
-          fontWeight: FontWeight.w700,
-          height: 1,
+      delegate: _SymbolLayout(layout),
+      child: FittedBox(
+        child: Text(
+          coin.symbol,
+          // Decoration, so it does not grow with the Windows text size.
+          textScaler: TextScaler.noScaling,
+          style: TextStyle(
+            color: coin.color.withValues(alpha: _isWide ? 0.5 : 0.25),
+            // The largest size of any card; FittedBox only scales down.
+            fontSize: _SymbolLayout.maxWideFontSize,
+            fontWeight: FontWeight.w700,
+            height: 1,
+          ),
         ),
       ),
     );
@@ -84,8 +89,8 @@ class CryptoCard extends StatelessWidget {
     );
   }
 
-  /// The symbol takes what is left under the currency, so it is never behind
-  /// a text: at 50% opacity it would make them unreadable.
+  /// The symbol gets only what is left under the currency, so it is never
+  /// behind a text: at 50% opacity it would make them unreadable.
   Widget _column(
     ({String name, String symbol, Color color}) coin,
     Widget symbol,
@@ -105,7 +110,6 @@ class CryptoCard extends StatelessWidget {
           _price(Alignment.centerLeft),
           const SizedBox(height: 4),
           _currency(),
-          const SizedBox(height: 16),
           Expanded(child: symbol),
         ],
       ),
@@ -206,26 +210,56 @@ class CryptoCard extends StatelessWidget {
   );
 }
 
-/// Places the symbol: in a column, centred and reaching 96 below the card but
-/// never above its space; in a row, 14 past the left edge, centred vertically.
+/// Sizes and places the symbol so that all its strokes stay in the card. The
+/// space it is given is what is left under the currency in a column, and the
+/// whole card in a row.
 class _SymbolLayout extends SingleChildLayoutDelegate {
-  const _SymbolLayout({required this.isWide});
+  const _SymbolLayout(this.layout);
 
-  final bool isWide;
+  final CryptoCardLayout layout;
+
+  static const double maxWideFontSize = 320;
+  static const double _maxRowFontSize = 160;
+
+  /// Under this height a column has room for no more than a dot.
+  static const double _minWideHeight = 35;
+
+  // Top and bottom of the strokes of the bitcoin sign in Segoe UI Bold, in
+  // font sizes from the top of its line: they end below the line. It is the
+  // tallest of the three symbols, the other two lie within it.
+  static const double _inkTop = 0.125;
+  static const double _inkBottom = 1.016;
+
+  bool get _isWide => layout == CryptoCardLayout.wide;
+
+  /// The strokes take 70% of the height: 0.7 / (1.016 - 0.125) = 0.785.
+  double _fontSize(double height) {
+    if (_isWide && height < _minWideHeight) return 0;
+    return min(0.785 * height, _isWide ? maxWideFontSize : _maxRowFontSize);
+  }
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      const BoxConstraints();
+      BoxConstraints.tightFor(height: _fontSize(constraints.maxHeight));
 
   @override
-  Offset getPositionForChild(Size size, Size childSize) => isWide
-      ? Offset(
-          (size.width - childSize.width) / 2,
-          max(0, size.height + 96 - childSize.height),
-        )
-      : Offset(-14, (size.height - childSize.height) / 2);
+  Offset getPositionForChild(Size size, Size childSize) {
+    final fontSize = childSize.height;
+    // In a column the strokes end 24 above the bottom of the card, less in a
+    // low one; in a row they are centred.
+    final top = _isWide
+        ? size.height - min(24, 0.15 * size.height) - _inkBottom * fontSize
+        : size.height / 2 - (_inkTop + _inkBottom) / 2 * fontSize;
+    // Side by side, the gap between the name and the price is left of the
+    // middle of the card.
+    final shift = switch (layout) {
+      CryptoCardLayout.medium || CryptoCardLayout.small => 46,
+      CryptoCardLayout.wide || CryptoCardLayout.stacked => 0,
+    };
+    return Offset((size.width - childSize.width) / 2 - shift, top);
+  }
 
   @override
   bool shouldRelayout(_SymbolLayout oldDelegate) =>
-      isWide != oldDelegate.isWide;
+      layout != oldDelegate.layout;
 }

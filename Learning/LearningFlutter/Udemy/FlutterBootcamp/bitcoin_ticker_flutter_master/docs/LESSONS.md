@@ -30,6 +30,8 @@ Các mục dưới đây được rút từ lịch sử commit và báo cáo aud
 - **`package:flutter/material.dart` đã bị deprecated từ Flutter 3.47.** Dùng `package:material_ui/material_ui.dart`. Sau khi chạy `dart fix`, import mới nằm sai thứ tự và `directives_ordering` sẽ báo. *Nguồn: mục B03, B04.*
 - **Thêm plugin phải xét cả cây phụ thuộc bắc cầu, không chỉ gói cài đặt cho Windows.** FFI plugin bắc cầu vẫn được build vào bản Windows: `shared_preferences` 2.5.6 kéo `jni` qua `shared_preferences_android` ≥ 2.5.0, và bản Release có thêm `dartjni.dll` chỉ khi máy build có JDK, nên zip phát hành phụ thuộc máy build. Sau `pub get`, kiểm `git status windows/` (CONVENTIONS mục 5). *Nguồn: mục B08.*
 
+- **Hộp chữ không phải nét chữ.** Với `height: 1`, nét của `₿` (Segoe UI Bold) chạy tới 1,016 lần cỡ chữ, lòi khỏi đáy hộp; test đo `getRect` của chữ vẫn xanh trong khi người dùng thấy hình bị cụt. Đặt hay kiểm một glyph trang trí sát mép thì tính theo nét đo được (bảng ở UI_GUIDELINES), và xem ảnh thật. *Nguồn: mục B41, người dùng báo 2026-12-26.*
+
 ## Công cụ
 
 - **Trong Git Bash phải gõ `fvm.bat`.** Bash không tự tìm file `.bat`. `fvm.bat use <phiên bản>` treo khi chạy không tương tác; sửa `.fvmrc` bằng tay. *Nguồn: mục B01.*

@@ -13,7 +13,7 @@ Mọi màu lấy từ bảng Dracula hoặc pha từ bảng đó (F13). Mã màu
 | Nền màn hình | `#191A21` | — | `main.dart` |
 | Thẻ: nền; tên coin, giá và `?`; mã loại tiền | `#282A36`; `#F8F8F2`; `#CECFCC` (`#F8F8F2` 80% trên nền thẻ) | 13,36:1; 9,10:1 | `crypto_card.dart` |
 | Màu nhận diện, dùng cho mã coin: BTC; ETH; LTC | `#BD93F9`; `#FF79C6`; `#8BE9FD` | 5,90:1; 5,97:1; 10,29:1 | `crypto_card.dart` |
-| Hình ký hiệu coin: ba cột; ba hàng | màu nhận diện mờ 50%, không có chữ đè lên; mờ 12%, nằm sau tên và mã | mã coin trên hình 12%: 4,75:1; 4,90:1; 7,54:1 | `crypto_card.dart` |
+| Hình ký hiệu coin: ba cột; ba hàng và xếp dọc | màu nhận diện mờ 50%, không có chữ đè lên; mờ 25%, chỉ tên coin và giá được đè lên | tên và giá trên hình 25%, BTC; ETH; LTC: 8,40:1; 8,55:1; 6,85:1 | `crypto_card.dart` |
 | `AppBar`: nền, kể cả khi nội dung cuộn bên dưới; tên app và nhãn giờ; nhãn giờ cảnh báo | `#21222C`; `#F8F8F2`; `#FFB86C` | 14,81:1; 9,27:1 | `main.dart`; `price_screen.dart` |
 | Nút Refresh; khi tắt | `#F8F8F2`; `#F8F8F2` 38% | 14,81:1; tắt 3,34:1 | `main.dart` |
 | Thanh tiến trình: phần chạy; rãnh | `#50FA7B`; `#44475A` | — | `main.dart` |
@@ -31,7 +31,7 @@ Font Segoe UI, lấy từ theme. Ba cỡ cửa sổ (Rộng, Vừa, Nhỏ) ở m
 | Giá, đậm 600, khoảng dòng 1,1 | 50, giãn chữ −1 | 36 | 26 | `crypto_card.dart` |
 | Tên coin; mã coin, đậm 600 | 24; 16 | 17; 13 | 17; 13 | `crypto_card.dart` |
 | Mã loại tiền trên thẻ | 18 | 13 | 13 | `crypto_card.dart` |
-| Hình ký hiệu coin, đậm 700, không theo cỡ chữ Windows | 460 | 150 | 150 | `crypto_card.dart` |
+| Hình ký hiệu coin, đậm 700, không theo cỡ chữ Windows; `V` ở mục Khoảng cách | 0,785 × `V`, tối đa 320 | 0,785 × `V`, tối đa 160 | như Vừa | `crypto_card.dart` |
 
 | Chữ, mọi cỡ cửa sổ | Giá trị | Nguồn |
 | --- | --- | --- |
@@ -49,8 +49,12 @@ Giá luôn một dòng: dài hơn chỗ có sẵn thì thu nhỏ cho vừa, khô
 | Quanh các thẻ, ngang; dọc; khe giữa hai thẻ | Rộng 20; 20; 16. Vừa và Nhỏ 12; 8; 8 | `price_screen.dart` |
 | Trong thẻ, Rộng | bo góc 28; ngang 30, trên 32; tên tới giá 28, giá tới loại tiền 4 | `crypto_card.dart` |
 | Trong thẻ, Vừa và Nhỏ | bo góc 22; ngang 18, dọc ít nhất 8; giữa hai dòng 2 | `crypto_card.dart` |
+| Hình ký hiệu, Rộng | `V` = từ đáy dòng loại tiền tới đáy thẻ; canh giữa ngang; đáy nét của `₿` cách đáy thẻ 24, hoặc 15% `V` nếu nhỏ hơn; `V` dưới 35 thì không vẽ | `crypto_card.dart` |
+| Hình ký hiệu, Vừa và Nhỏ; xếp dọc | `V` = chiều cao thẻ; nét của `₿` canh giữa dọc; tâm lệch trái 46 so với giữa thẻ; xếp dọc thì đúng giữa | `crypto_card.dart` |
 | `AppBar` | 60 = thanh 56 + tiến trình 4 | theme; `price_screen.dart` |
 | Dải chọn loại tiền | cao 150, đệm dưới 30, sát đáy | `price_screen.dart` |
+
+Nét của hình ký hiệu luôn nằm trọn trong thẻ. Hộp chữ không phải nét: với khoảng dòng 1, nét của `₿` chạy từ 0,125 tới 1,016 lần cỡ chữ tính từ đỉnh hộp, tức lòi khỏi đáy hộp; `Ξ` và `Ł` từ 0,214 tới 0,914.
 
 ## Cửa sổ
 

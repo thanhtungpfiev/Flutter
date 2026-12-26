@@ -35,22 +35,55 @@ Số đo, Segoe UI thật, engine Windows và widget test ra cùng một số: `
 | Tên coin / mã (đậm 600) | 24 / 16 | 17 / 13 | 17 / 13 |
 | Giá (đậm 600, khoảng dòng 1,1) | **50**, giãn chữ −1 | **36** | **26** |
 | Mã loại tiền (thường) | 18 | 13 | 13 |
-| Hình ký hiệu `₿` `Ξ` `Ł` (đậm 700, không theo cỡ chữ Windows) | 460, mờ 50% | 150, mờ 12% | 150, mờ 12% |
+| Hình ký hiệu `₿` `Ξ` `Ł` (đậm 700, không theo cỡ chữ Windows) | 0,785 × `V`, tối đa 320; mờ 50% | 0,785 × `V`, tối đa 160; mờ 25% | như Vừa |
 
 ```
 Rộng                                  Vừa và Nhỏ
 +------------+ +------------+ +---+   +--------------------------------+
-| Bitcoin BTC| | Ethereum   | |   |   | Bitcoin          46,942.50     |
-|            | |            | |   |   | BTC                    USD     |
-| 46,942.50  | | 2,481.36   | |   |   +--------------------------------+
-| USD        | | USD        | |   |   | Ethereum          2,481.36     |
-|    ₿       | |     Ξ      | |   |   | ETH                    USD     |
+| Bitcoin BTC| | Ethereum   | |   |   | Bitcoin    ₿     46,942.50     |
+| 46,942.50  | | 2,481.36   | |   |   | BTC                    USD     |
+| USD        | | USD        | |   |   +--------------------------------+
+|     ₿      | |     Ξ      | |   |   | Ethereum   Ξ      2,481.36     |
+|            | |            | |   |   | ETH                    USD     |
 +------------+ +------------+ +---+   +--------------------------------+
 ```
 
-- Rộng: tên trái, mã phải, cùng đường chân chữ; cách 28 tới giá; cách 4 tới loại tiền. Hình ký hiệu canh giữa, thò 96 dưới đáy thẻ, nhưng đỉnh không cao hơn 16 dưới dòng loại tiền: **không bao giờ nằm sau chữ** (trên hình mờ 50% chữ chỉ còn 2,3–5,2:1).
-- Vừa và Nhỏ: tên trên mã, sát trái; giá trên loại tiền, sát phải; hai khối canh giữa theo chiều dọc, khe trong khối 2. Hình ký hiệu lệch trái −14, canh giữa dọc, nằm sau tên coin.
+- Rộng: tên trái, mã phải, cùng đường chân chữ; cách 28 tới giá; cách 4 tới loại tiền. Hình ký hiệu **không bao giờ nằm sau chữ** (trên hình mờ 50% chữ chỉ còn 2,3–5,3:1).
+- Vừa và Nhỏ: tên trên mã, sát trái; giá trên loại tiền, sát phải; hai khối canh giữa theo chiều dọc, khe trong khối 2.
+- **Hình ký hiệu**: nét của cả ba hình nằm trọn trong thẻ ở mọi cỡ cửa sổ; quy tắc ngay dưới.
 - Giá luôn một dòng. Dài hơn chỗ có sẵn thì thu nhỏ cho vừa, không cắt, không xuống dòng; ở 100% chuỗi dài nhất không bị thu.
+
+**Hình ký hiệu [B41, B42]** (sửa ngày 2026-12-26). Cả ba thẻ dùng một cỡ chữ và một đường chân chữ. "Khung nét" là phần từ đỉnh tới đáy nét của `₿`, hình cao nhất; `Ξ` và `Ł` nằm gọn bên trong. Nét thật, Segoe UI đậm 700, khoảng dòng 1, tính theo cỡ chữ, gốc là góc trên trái hộp chữ (dưới theme của app và trong CSS):
+
+| | Trái – phải | Trên – dưới | Rộng × cao |
+| --- | --- | --- | --- |
+| `₿` | 0,061 – 0,547 | 0,125 – **1,016** (lòi khỏi đáy hộp) | 0,49 × 0,89 |
+| `Ξ` | 0,029 – 0,524 | 0,214 – 0,914 | 0,50 × 0,70 |
+| `Ł` | 0,001 – 0,497 | 0,214 – 0,914 | 0,50 × 0,70 |
+
+`V` là chiều cao dành cho hình; khung nét chiếm 70% `V`:
+
+| | `V` | Dọc | Ngang (tâm hộp chữ) |
+| --- | --- | --- | --- |
+| Rộng | từ đáy dòng loại tiền tới đáy thẻ; từ B42 tới mép trên thanh đáy (cách đáy thẻ 88) | đáy khung nét cách đáy `V` 24, hoặc 15% `V` nếu nhỏ hơn; phần dư nằm phía trên, ít nhất 15% `V` | giữa thẻ |
+| Vừa, Nhỏ | chiều cao thẻ | khung nét canh giữa thẻ | giữa thẻ, lệch trái 46: vào giữa khoảng trống giữa tên và giá |
+| Xếp dọc | chiều cao thẻ | như Vừa | giữa thẻ |
+
+Đo trên ảnh chụp bản thử, vùng nội dung ở cỡ chữ 100%:
+
+| Cửa sổ | Mục | Cỡ chữ | Khung nét cao | Cách dòng loại tiền | Cách đáy thẻ / thanh đáy |
+| --- | --- | --- | --- | --- | --- |
+| 1160 × 470 | B41 | 35 | 32 | 7 | 7 |
+| 1264 × 681 (mở app) | B41 | 201 | 179 | 53 | 24 |
+| 1920 × 1010 | B41 | 320 | 285 | 276 | 24 |
+| 1160 × 470 | B42 | 131 | 117 | 26 | 24 |
+| 1264 × 681 | B42 | 297 | 264 | 90 | 24 |
+| 1920 × 1010 | B42 | 320 | 285 | 398 | 24 |
+| 350 × 470, thẻ cao 76 | B41 | 60 | 53 | không đè chữ nào | 11 |
+| 350 × 470, thẻ cao 119 | B42 | 94 | 84 | không đè chữ nào | 18 |
+
+- Rộng, `V` dưới 35 thì không vẽ hình: dưới mức đó nó chỉ còn là một chấm. Không gặp ở cỡ chữ 100%; ở B41 bắt đầu gặp từ 125% khi cửa sổ thấp hơn khoảng 490.
+- Vừa và Nhỏ: ở 350 × 470 và 540 × 470, 100%, hình không đè chữ nào kể cả giá dài nhất. Thẻ cao hơn hoặc chữ lớn hơn thì hình có thể nằm sau **tên coin và giá**, xếp dọc cũng vậy; không bao giờ nằm sau mã coin (chỉ còn 3,71:1) và mã loại tiền.
 
 **Trạng thái trung gian [B41]**: `AppBar` 60, dải dropdown 150 và SnackBar giữ chỗ, cỡ và cách hoạt động cũ. Thẻ chia đều phần giữa; lề trên dưới 20 (Rộng) hoặc 8. Ở cửa sổ cao 470 mỗi thẻ cao 76, không cuộn; chữ và đệm cần 64 ở cỡ Nhỏ, 75 ở cỡ Vừa, nên đừng tăng đệm dọc hay cỡ chữ của cỡ Vừa.
 
@@ -72,7 +105,7 @@ Rộng                                  Vừa và Nhỏ
 - Nút loại tiền: viên thuốc cao 48, mã 17 đậm 700 (Nhỏ: 15) và mũi tên 18 chỉ lên, chỉ xuống khi bảng mở. Refresh: tròn 48, hình 22.
 - Nhãn giờ: 15, một dòng ở Vừa và Rộng; 12, hai dòng ở Nhỏ (tách như F12). Trước nhãn là hình 16: đồng hồ (`Icons.schedule`) lúc bình thường, tam giác (`Icons.warning_amber_rounded`) lúc cảnh báo.
 - Tiến trình: vạch cao 3 ở mép dưới, trong bo góc của thanh, không có rãnh, không đổi chiều cao thanh.
-- Rộng: thẻ kéo dài tới cách đáy cửa sổ 20 và chui dưới thanh, để kính có màu phía sau; chữ trên thẻ không bao giờ bị che. Vừa và Nhỏ: thẻ dừng trên thanh 8.
+- Rộng: thẻ kéo dài tới cách đáy cửa sổ 20 và chui dưới thanh; chữ trên thẻ không bao giờ bị che. Hình ký hiệu đứng trọn trên thanh, cách 24, nên bình thường sau thanh chỉ có nền thẻ và khe giữa hai thẻ, kính gần như một màu (giữa thanh `#222430`); thông báo lỗi và bảng chọn vẫn nằm đè lên hình `Ξ` nên vẫn có màu. Người dùng chọn để vậy, xem Người dùng quyết. Vừa và Nhỏ: thẻ dừng trên thanh 8.
 - Không đủ chỗ cho chữ thì cuộn. Khi cuộn, ở mọi cỡ, phần dưới chừa đủ cho thanh đáy và thông báo nếu có: cuộn tới cuối không thẻ nào bị che.
 
 **Thông báo lỗi [B42]**: trên thanh đáy 12 (Rộng) hoặc 8; cao ít nhất 56, bo góc 28; chấm 10, câu lỗi 16 (Nhỏ: 14, được xuống dòng), `Retry` đậm 700 cao 44. Bề rộng theo cùng quy tắc thanh đáy. Ở Vừa và Nhỏ, thẻ **thấp lại** để nhường chỗ, ẩn thì cao trở lại: ở 350 × 470 từ 119 xuống 98, không cuộn.
@@ -109,9 +142,9 @@ Bảng được che thẻ, không che thanh đáy.
 
 ### Màu
 
-**[B41]** Nền màn hình `#191A21`. Bảng đầy đủ của thẻ, `AppBar`, dropdown, SnackBar nằm ở [UI_GUIDELINES.md](../UI_GUIDELINES.md) mục Màu; thấp nhất là mã `BTC` trên hình ký hiệu, 4,75:1 (mờ 16% như mockup chỉ được 4,41:1). `AppBar` giữ `#21222C` cả khi nội dung cuộn bên dưới.
+**[B41]** Nền màn hình `#191A21`. Bảng đầy đủ của thẻ, `AppBar`, dropdown, SnackBar nằm ở [UI_GUIDELINES.md](../UI_GUIDELINES.md) mục Màu; trên thẻ, thấp nhất là mã `BTC` trên nền thẻ, 5,90:1. Trên hình ký hiệu mờ 25%, tên coin và giá còn ít nhất 6,85:1 (trên hình của LTC). `AppBar` giữ `#21222C` cả khi nội dung cuộn bên dưới.
 
-**[B42, B43]** Một công thức kính cho cả ba phần: làm mờ phía sau sigma 22, tăng độ đậm màu 1,7 lần, phủ `#21222C` 78%, viền 1 px `#F8F8F2` 20%, bóng `#0F0F14` 45% lệch xuống 18, nhoè 40. Trường hợp xấu nhất là `#F8F8F2` nguyên chất ở phía sau (chữ giá, sáng hơn mọi màu coin): nền thành `#505158`. Cột cuối là khi đứng trên hình ký hiệu của thẻ.
+**[B42, B43]** Một công thức kính cho cả ba phần: làm mờ phía sau sigma 22, tăng độ đậm màu 1,7 lần, phủ `#21222C` 78%, viền 1 px `#F8F8F2` 20%, bóng `#0F0F14` 45% lệch xuống 18, nhoè 40. Trường hợp xấu nhất là `#F8F8F2` nguyên chất ở phía sau (chữ giá, sáng hơn mọi màu coin): nền thành `#505158`. Cột cuối là khi đứng trên hình ký hiệu mờ 50% của thẻ Rộng, nay chỉ gặp ở thông báo lỗi và bảng chọn; tính lại ngày 2026-12-26, không đổi vì màu và độ mờ giữ nguyên. Ba hàng mờ 25% nên cao hơn (từ 12,7:1).
 
 | Chữ trên kính | Màu | Xấu nhất | Trên hình ký hiệu |
 | --- | --- | --- | --- |
@@ -146,9 +179,13 @@ Bản thử chạy ở 100–225%, rộng 350–2560, cao 470–1000, có và kh
 
 ### Người dùng quyết
 
-Người dùng chọn hướng A trong ba mockup, 2026-12-25. Không còn điểm chờ. Chỗ khác mockup, đều do REQUIREMENTS hoặc số đo:
+**2026-12-26, hình ký hiệu**: xem app thật ở cửa sổ phóng to, người dùng thấy hình bị cụt ở đáy thẻ, trông như lỗi, và chọn "hiện trọn cả ba hình, nhỏ lại, nằm gọn trong thẻ". Đã loại: cắt có chủ ý ở góc phải dưới; giữ như cũ (cỡ 460, thò 96 dưới đáy). Cỡ và vị trí do `ui-designer` quyết; ba hàng làm theo cho nhất quán.
 
-- lớp phủ của thanh đáy 78% thay vì 62% (62%: nhãn cảnh báo chỉ 2,77:1); hình ký hiệu ở ba hàng mờ 12% thay vì 16%;
+Hình đã trọn thì thanh đáy ở cỡ Rộng không còn mảng màu nào phía sau: người dùng chọn để vậy, không thêm trang trí, 2026-12-26. Đã loại: mỗi thẻ có vệt màu coin mờ dần ở chân thẻ, cao 144, từ 0% tới 30%.
+
+**2026-12-25**: người dùng chọn hướng A trong ba mockup. Chỗ khác mockup, đều do REQUIREMENTS hoặc số đo:
+
+- lớp phủ của thanh đáy 78% thay vì 62% (62%: nhãn cảnh báo chỉ 2,77:1);
 - thẻ thấp lại khi có lỗi ở ba hàng; mockup không vẽ, giữ nguyên thì thông báo che giá Litecoin;
 - giá 36 ở cỡ Vừa; mockup không vẽ, dùng 26 cho cả dải 540–1159 thì chữ quá nhỏ so với thẻ;
 - hình tam giác khi cảnh báo; mockup chỉ đổi màu.
@@ -176,7 +213,7 @@ enum CryptoCardLayout { wide, medium, small, stacked } // Rộng, Vừa, Nhỏ, 
 const CryptoCard({super.key, required String cryptoCurrency, required String price, required String currency,
     required CryptoCardLayout layout}); // 'BTC', '46,942.50' or '?', 'USD'
 const Map<String, ({String name, String symbol, Color color})> _coins; // crypto_card.dart
-class _SymbolLayout extends SingleChildLayoutDelegate { const _SymbolLayout({required bool isWide}); }
+class _SymbolLayout extends SingleChildLayoutDelegate { const _SymbolLayout(CryptoCardLayout layout); }
 CryptoCardLayout _cardLayout(BuildContext context); // price_screen.dart
 String formatPrice(double rate, String currency); // '46,942.50', '7,139,729': no code any more
 ThemeData _draculaTheme(); // main.dart
@@ -185,7 +222,7 @@ ThemeData _draculaTheme(); // main.dart
 - **Ngưỡng**: `_cardLayout` so `MediaQuery.sizeOf(context).width` với `212 + S(948)`, `230 + S(310)`, `72 + S(238)`, như `twoLines` đang làm. Comment ghi cách ra số, ví dụ 72 = lề 24 + đệm 36 + khe 12 giữa hai khối; 238 = tên `Ethereum` + giá dài nhất ở cỡ 26.
 - **Thân màn hình**: vẫn `CustomScrollView` + `SliverFillRemaining(hasScrollBody: false)`. Bên trong là `Column` gồm `Expanded` (lề + một `Flex` ngang hoặc dọc, `spacing`, `stretch`, ba `Expanded(CryptoCard)`) và dải dropdown 150. Không dùng `LayoutBuilder` trong thân: sliver này hỏi chiều cao tự nhiên của con, `LayoutBuilder` ném lỗi.
 - **Chữ trên thẻ**: bọc bằng `DefaultTextStyle.merge` với `height: kTextHeightNone`, `letterSpacing: 0`, một dòng, `softWrap: false`. Kiểu chữ mặc định của theme có khoảng dòng 1,43; để nguyên thì thẻ cỡ Vừa cần 77 thay vì 75 và cửa sổ cao 470 bị cuộn 3 px. Giá có `height: 1.1` riêng và nằm trong `FittedBox(fit: BoxFit.scaleDown)`.
-- **Hình ký hiệu**: `CustomSingleChildLayout` với `_SymbolLayout`, `height: 1`, `TextScaler.noScaling`, độ mờ nằm trong màu chữ (test đọc được), thẻ cắt theo bo góc. Rộng: ở phần còn lại dưới dòng loại tiền 16, đỉnh hộp chữ là `max(0, cao + 96 − 460)`. Còn lại: `x = −14`, giữa theo chiều dọc.
+- **Hình ký hiệu**: `CustomSingleChildLayout` với `_SymbolLayout`, bên trong là `FittedBox` bọc chữ cỡ 320 (`height: 1`, `TextScaler.noScaling`, độ mờ nằm trong màu chữ để test đọc được). Delegate ép chiều cao hộp bằng cỡ chữ tính từ `V` (chiều cao chỗ được cho), `FittedBox` thu chữ theo; không dùng `LayoutBuilder` vì lý do ở "Thân màn hình". Vị trí đặt theo đỉnh, đáy nét của `₿` (0,125; 1,016 lần cỡ chữ), không theo hộp chữ. Cỡ 0 (Rộng, `V` dưới 35) thì `FittedBox` rỗng và không vẽ gì. Số đo ở "Giao diện".
 - **Trình đọc màn hình**: `Semantics(container: true, label: 'Bitcoin, BTC, 46,942.50, USD')` bọc `ExcludeSemantics`.
 - **Theme**: `ColorScheme.dark` với `surface` `#191A21`, `onSurface` `#F8F8F2`, `primary` / `secondary` / `error` tím / hồng / đỏ, chữ trên chúng `#21222C`; `inverseSurface`, `onInverseSurface`, `inversePrimary` là ba màu của SnackBar nên không cần `SnackBarThemeData`. Thêm `AppBarTheme`, `ProgressIndicatorThemeData`, `TooltipThemeData` (chữ 12, bo góc 4), `disabledColor` 38%, `hoverColor` 4%, `focusColor`, `highlightColor`, `splashColor` 12% của `#F8F8F2`. Dựng trong `build`, không đặt vào biến `final` cấp file: theme chọn font theo nền lúc dựng, giữ lại thì test chạy với nền Windows mất Segoe UI.
 - **Dropdown**: đặt cả `dropdownColor`, `underline`, `iconEnabledColor`, `iconDisabledColor`; mũi tên mặc định là trắng 70% và 10%, ngoài bảng Dracula.
@@ -206,13 +243,13 @@ ThemeData _draculaTheme(); // main.dart
 | Page, theme thật: `keeps every text at 4.5:1 or more`; `keeps the app bar colour while content scrolls under it` | Màu |
 | Page, font thật, cao 470: `lays the cards out in <n> <columns / rows> with the price at <cỡ> px, <rộng> wide, text at <cỡ chữ>`: 1160 / 1159 và 540 / 539 ở 100%; 1397 / 1396 và 370 / 369 ở 125% | Bố cục, hai phía của ngưỡng |
 | Page, font thật: `keeps the longest price whole at full size` với `99,999,999.99 RUB` và `1,406,250,000 IDR`, ở 1160, 540, 350 × 470; không cuộn | Bố cục; F11 |
-| Page, font thật: `never draws the symbol behind text in three columns` (1160 × 470, 1280 × 720, 1920 × 1000: đỉnh hộp ký hiệu dưới đáy loại tiền ít nhất 16); `centres the symbol on the left of a row` | Màu (chỗ duy nhất chữ kém tương phản) |
+| Page, font thật, nét tính theo bảng ở "Giao diện": `keeps the whole symbol inside each card…` (1160, 1264, 1920, 350, 540; cỡ chữ, khung nét, cách đáy thẻ theo bảng số đo); `never draws the symbol behind text in three columns` (cách dòng loại tiền theo bảng); `draws` / `leaves out the symbol of three columns` (`V` 35 / 34); `centres the symbol left of the middle of a row`; `centres the whole symbol in a stacked card`; `draws the symbol over no text` (350 và 540 × 470, giá dài nhất) | Hình trọn trong thẻ; màu (chỗ chữ kém tương phản) |
 | Page, font thật, 350 × 470, 225%: `stacks the card and shrinks the price instead of cutting it`; cuộn tới cuối thấy dropdown | Bố cục, cỡ chữ lớn |
 | Formatter: ba bài sẵn có, chuỗi không còn mã | F1 |
 
 - **Nạp font**: `test/helpers/segoe_ui.dart`, `Future<void> loadSegoeUi()`: một `FontLoader('Segoe UI')`, `addFont` lần lượt `segoeui.ttf`, `seguisb.ttf`, `segoeuib.ttf` từ `%WINDIR%\Fonts`, thiếu file nào thì `fail` nêu đường dẫn. Engine tự chọn file theo độ đậm ghi trong font (đã thử). Gọi trong `setUpAll`, test chạy với `TargetPlatformVariant.only(TargetPlatform.windows)`. Bài ở 1160 khẳng định thêm chuỗi giá rộng hơn 300 px: thiếu `seguisb.ttf` nó chỉ khoảng 289 px và bài phải đỏ.
 - **Giá "trọn"**: trong `FittedBox`, `RenderParagraph.size` luôn đủ rộng nên không chứng minh gì. So `tester.getRect(chữ).width` (đã tính phần thu nhỏ) với `RenderParagraph.size.width`: bằng nhau là không bị thu; và `getRect` nằm trong thẻ.
-- **Tương phản**: `(max(L1, L2) + 0.05) / (min(L1, L2) + 0.05)` với `Color.computeLuminance()`, màu đọc từ `RenderParagraph` và `Material` đang vẽ, dựng bằng `MyApp` như bài `keeps both label colours readable…` (mở rộng bài này). Trên thẻ: tên, mã, giá, loại tiền với nền thẻ; ở ba hàng và xếp dọc thì cả với `Color.alphaBlend(màu ký hiệu, nền thẻ)`, thấp nhất 4,75. Ngoài thẻ: tên app, nhãn giờ hai màu, loại tiền, danh sách (dòng thường và dòng phủ 12%), SnackBar, `Retry`, chú thích `Refresh`. Bỏ phần tử đang khoá.
+- **Tương phản**: `(max(L1, L2) + 0.05) / (min(L1, L2) + 0.05)` với `Color.computeLuminance()`, màu đọc từ `RenderParagraph` và `Material` đang vẽ, dựng bằng `MyApp` như bài `keeps both label colours readable…` (mở rộng bài này). Trên thẻ: tên, mã, giá, loại tiền với nền thẻ; ở ba hàng và xếp dọc thì tên và giá còn với `Color.alphaBlend(màu ký hiệu, nền thẻ)` (thấp nhất 6,85), còn mã coin và mã loại tiền thì không được giao với nét hình. Ngoài thẻ: tên app, nhãn giờ hai màu, loại tiền, danh sách (dòng thường và dòng phủ 12%), SnackBar, `Retry`, chú thích `Refresh`. Bỏ phần tử đang khoá.
 - **Bài về bảng màu**: đi hết cây widget, gom màu của `RichText` (gồm cả icon), `Material`, `Container`, `DecoratedBox`; thanh tiến trình kiểm bằng `paints`. Đạt khi phần RGB thuộc 11 màu, ở độ mờ bất kỳ, hoặc là `#CECFCC`. Danh sách mong đợi viết thẳng trong test, không lấy từ `DraculaColors`.
 - **Test hiện có sẽ đỏ**: 125 bài, cộng `crypto_card_test.dart` phải viết lại. Thêm `test/helpers/price_card.dart`, `Finder priceCard(String coin, String price, String currency)`, tìm thẻ có đủ ba chữ; thay `find.text('1 BTC = 46,942.50 USD')` bằng `priceCard('BTC', '46,942.50', 'USD')`. Viết bằng **một** `find.byElementPredicate` duyệt chữ trong thẻ, đừng lồng `find.ancestor`: bản lồng nhau chạy cả bộ test hơn 5 phút, bản này 22 giây.
 
