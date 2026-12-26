@@ -36,14 +36,11 @@ Mỗi yêu cầu có tiêu chí chấp nhận kiểm được bằng test tự �
 | F10 | Không còn thông báo lỗi cũ khi tải lại | Ngay khi bắt đầu một lần tải mới (Refresh, Retry, đổi loại tiền hay tự làm mới của F8), thông báo lỗi đang hiện bị ẩn. Khi đang có một request chạy, mọi yêu cầu tải khác bị bỏ qua, không có request thứ hai. Như bản 1.0.0, thông báo lỗi (có nút Retry) không tự ẩn theo thời gian: nó ở lại cho tới khi người dùng bấm Retry hoặc một lần tải mới bắt đầu |
 | F11 | Kích thước cửa sổ tối thiểu | Windows không cho kéo cửa sổ nhỏ hơn một kích thước tối thiểu. `architect` đo con số (rộng × cao) trên app thật và ghi vào ARCHITECTURE.md. Ở đúng kích thước đó: ba thẻ giá và thanh đáy nằm trọn trong cửa sổ, không cần cuộn; chuỗi giá dài nhất trong 21 loại tiền (ví dụ BTC theo `RUB`) không bị cắt và không xuống dòng; bảng chọn loại tiền mở được và chọn được. Kích thước lúc mở app (1280 × 720) không đổi. Bố cục được kiểm bằng widget test ở đúng kích thước tối thiểu; giới hạn kéo cửa sổ được kiểm bằng ca thủ công |
 | F12 | Luôn hiện giờ của giá | Trên thẻ có giá thì luôn có nhãn ghi giá đó được tải lúc nào, ở mọi trạng thái (tải xong, đang tải, tải lỗi, giá lấy từ bản lưu); thẻ hiện `?` thì không có nhãn. Nhãn nằm trên thanh đáy, cạnh nút Refresh, có ngày, giờ, phút, giây theo giờ của máy (24 giờ) và múi giờ của máy viết theo độ lệch GMT, dạng `Prices from 24 Dec, 14:05:32 GMT+7` (múi giờ lẻ thì `GMT+5:30`); ở kích thước cửa sổ tối thiểu (F11) không vừa thì tách nhãn thành hai dòng (`Prices from 24 Dec,` và `14:05:32 GMT+7`), giữ đủ chữ. Mỗi lần tải thành công (mở app, Refresh, Retry, đổi loại tiền, tự làm mới), nhãn đổi sang giờ của lần tải đó cùng lúc với giá, kể cả khi con số không đổi. Đổi loại tiền thì nhãn theo giá của loại tiền mới. Nhãn có màu bình thường khi giá đến từ lần tải gần nhất; có màu cảnh báo khi giá lấy từ bản lưu hoặc lần tải gần nhất bị lỗi. Trong lúc tải lại cùng loại tiền, giờ và màu của nhãn giữ nguyên tới khi có kết quả. Cả hai màu có độ tương phản với nền kính, kể cả khi phía sau là chỗ sáng nhất, từ 4,5:1 trở lên; màu cảnh báo đi kèm hình tam giác. Nhãn và nút Refresh không bị cắt ở kích thước cửa sổ tối thiểu |
-
-### Giai đoạn 2b (chưa làm)
-
-Mockup người dùng đã chọn ngày 2026-12-25: [hướng A](design/mockups/F13-dracula-glass.html), mở bằng trình duyệt để bấm thử, không cần mạng; xem nhanh thì có [ảnh chụp](design/mockups/F13-dracula-glass.png). Mockup minh họa phong cách; chỗ nào lệch thì bảng dưới là chuẩn.
-
-| Mã | Yêu cầu | Tiêu chí chấp nhận |
-| --- | --- | --- |
 | F13 | Giao diện Dracula + kính | Xem các nhóm tiêu chí ngay dưới bảng |
+
+### Chi tiết F13
+
+Mockup người dùng đã chọn ngày 2026-12-25: [hướng A](design/mockups/F13-dracula-glass.html), mở bằng trình duyệt để bấm thử, không cần mạng; xem nhanh thì có [ảnh chụp](design/mockups/F13-dracula-glass.png). Mockup minh họa phong cách; chỗ nào lệch thì các tiêu chí dưới là chuẩn.
 
 Tiêu chí của F13:
 
