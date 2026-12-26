@@ -2418,34 +2418,144 @@ void main() {
       expect(_focusedControl(), 'currency');
     }, variant: windows);
 
+    Future<void> shiftTab(WidgetTester tester) async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await press(tester, LogicalKeyboardKey.tab);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    }
+
+    /// Flutter remembers the controls focused before; here [control] is
+    /// reached backwards, so another one is behind it.
+    Future<void> tabBackTo(WidgetTester tester, String control) async {
+      await tabTo(tester, 'Refresh');
+      for (var i = 0; i < 2 && _focusedControl() != control; i++) {
+        await shiftTab(tester);
+      }
+      expect(_focusedControl(), control);
+    }
+
+    /// As the real Cubit does: Loading again when the saved prices arrive.
+    Future<void> load(WidgetTester tester) async {
+      await emit(tester, const CoinRatesLoading('EUR'));
+      await emit(tester, refreshing);
+    }
+
+    for (final (control, state, after) in [
+      ('currency', loaded, 'currency'),
+      ('currency', failed, 'currency'),
+      ('Retry', failed, 'Refresh'),
+    ]) {
+      testWidgets('gives the focus to $after after a load, from $control '
+          'reached backwards, ${state.runtimeType}', (tester) async {
+        await pumpAt(tester, state);
+        await tabBackTo(tester, control);
+
+        await load(tester);
+        await emit(tester, loaded);
+
+        expect(_focusedControl(), after);
+      }, variant: windows);
+    }
+
+    for (final returnsDuringLoad in [true, false]) {
+      testWidgets('gives the focus back to the currency reached backwards when '
+          'the user returns ${returnsDuringLoad ? 'during' : 'after'} a load '
+          'started in the background', (tester) async {
+        await pumpAt(tester, loaded);
+        await tabBackTo(tester, 'currency');
+
+        await setWindowFocus(tester, focused: false);
+        await load(tester);
+        if (returnsDuringLoad) await setWindowFocus(tester, focused: true);
+        await emit(tester, loaded);
+        if (!returnsDuringLoad) await setWindowFocus(tester, focused: true);
+
+        expect(_focusedControl(), 'currency');
+      }, variant: windows);
+    }
+
+    testWidgets('gives the focus to the currency button after a panel opened '
+        'by keyboard is closed during a load', (tester) async {
+      await pumpAt(tester, loaded);
+      await tabBackTo(tester, 'currency');
+      await press(tester, LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      await load(tester);
+
+      await press(tester, LogicalKeyboardKey.escape);
+      await emit(tester, loaded);
+
+      expect(_focusedControl(), 'currency');
+    }, variant: windows);
+
+    testWidgets('loads nothing on a pick made before the locked tiles are '
+        'drawn', (tester) async {
+      await pumpAt(tester, loaded);
+      await open(tester);
+
+      when(() => cubit.state).thenReturn(refreshing);
+      await tester.tap(currencyTile('GBP'));
+      await tester.pump();
+
+      expect(find.byType(CurrencyPanel), findsOneWidget);
+      verifyNever(() => cubit.fetchRates(any()));
+    }, variant: windows);
+
+    /// The colours of the bar, without the arrow of its button, which turns
+    /// when the panel opens. Its corners are not part of it.
+    Future<List<int>> barPixels(WidgetTester tester) async {
+      final bar = barRect(tester);
+      final shape = RRect.fromRectAndRadius(
+        bar,
+        const Radius.circular(32),
+      ).deflate(1);
+      final arrow = tester.getRect(
+        find.descendant(of: currencyButton, matching: find.byType(Icon)),
+      );
+      final pixels = await _screenPixels(tester);
+      bool isCompared(Offset at) =>
+          shape.contains(at) && !arrow.inflate(1).contains(at);
+      return [
+        for (var y = bar.top.floor(); y < bar.bottom.ceil(); y++)
+          for (var x = bar.left.floor(); x < bar.right.ceil(); x++)
+            if (isCompared(Offset(x + 0.5, y + 0.5)))
+              pixels.getUint32((y * 1264 + x) * 4),
+      ];
+    }
+
     testWidgets('keeps the shadow of the panel off the bar', (tester) async {
       debugDisableShadows = false;
       try {
         await pumpAt(tester, loaded);
-        final bar = barRect(tester);
-        // Inside the edge of the bar: its corners are not part of it.
-        final shape = RRect.fromRectAndRadius(
-          bar,
-          const Radius.circular(32),
-        ).deflate(1);
-        // The arrow of the button turns when the panel opens.
-        final arrow = tester.getRect(find.byIcon(Icons.keyboard_arrow_up));
-        Future<List<int>> barPixels() async {
-          final pixels = await _screenPixels(tester);
-          bool isCompared(Offset at) =>
-              shape.contains(at) && !arrow.inflate(1).contains(at);
-          return [
-            for (var y = bar.top.floor(); y < bar.bottom.ceil(); y++)
-              for (var x = bar.left.floor(); x < bar.right.ceil(); x++)
-                if (isCompared(Offset(x + 0.5, y + 0.5)))
-                  pixels.getUint32((y * 1264 + x) * 4),
-          ];
-        }
+        final closed = await barPixels(tester);
 
-        final closed = await barPixels();
         await open(tester);
 
-        expect(await barPixels(), closed);
+        expect(await barPixels(tester), closed);
+      } finally {
+        debugDisableShadows = true;
+      }
+    }, variant: windows);
+
+    testWidgets('keeps the shadow of the panel off a bar that grows under the '
+        'open panel', (tester) async {
+      debugDisableShadows = false;
+      try {
+        // No prices yet: the bar gets wider when the time label shows up.
+        await pumpAt(tester, const CoinRatesError('EUR', message));
+        await open(tester);
+        final narrow = barRect(tester);
+        await emit(tester, const CoinRatesLoading('EUR'));
+        await emit(tester, loaded);
+        // The progress bar is gone, so the screen settles again.
+        await tester.pumpAndSettle();
+        expect(barRect(tester).width, greaterThan(narrow.width));
+        final whileOpen = await barPixels(tester);
+
+        await tester.tapAt(const Offset(5, 5));
+        await tester.pumpAndSettle();
+
+        expect(await barPixels(tester), whileOpen);
       } finally {
         debugDisableShadows = true;
       }

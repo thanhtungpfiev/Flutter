@@ -295,6 +295,14 @@ class _PriceScreenState extends State<PriceScreen> {
           : focused == _refreshFocus || focused == _retryFocus
           ? _refreshFocus
           : null;
+      // Flutter hands the focus of a button being locked to the one focused
+      // before it, which would look like the user went there.
+      if (!_panel.isShowing &&
+          (focused == _currencyFocus ||
+              focused == _refreshFocus ||
+              focused == _retryFocus)) {
+        focused!.unfocus();
+      }
       return;
     }
     final node = _focusAfterLoad;
