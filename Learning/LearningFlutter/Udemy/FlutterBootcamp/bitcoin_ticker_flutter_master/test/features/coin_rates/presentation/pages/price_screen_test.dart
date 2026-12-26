@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math';
+import 'dart:ui' as ui;
 
 import 'package:bitcoin_ticker/features/coin_rates/domain/entities/coin_rate.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/entities/coin_rates_snapshot.dart';
@@ -46,6 +47,20 @@ Rect _inkOf(WidgetTester tester, Finder text, String symbol) {
     box.left + ink.right * size,
     box.top + ink.bottom * size,
   );
+}
+
+/// The picture of the screen as raw RGBA, one pixel for each logical one: the
+/// view must have a device pixel ratio of 1. It shows what is painted, with
+/// what Material mixes into a colour while painting.
+Future<ByteData> _screenPixels(WidgetTester tester) async {
+  final layer = tester.binding.renderViews.single.debugLayer! as OffsetLayer;
+  late ByteData pixels;
+  await tester.runAsync(() async {
+    final image = await layer.toImage(Offset.zero & tester.view.physicalSize);
+    pixels = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+    image.dispose();
+  });
+  return pixels;
 }
 
 void main() {
@@ -1007,17 +1022,14 @@ void main() {
       tester,
     ) async {
       await pumpApp(tester, states['with prices']!, width: 350, height: 200);
-      Color barColour() => tester
-          .widget<Material>(
-            find
-                .descendant(
-                  of: find.byType(AppBar),
-                  matching: find.byType(Material),
-                )
-                .first,
-          )
-          .color!;
-      expect(barColour(), const Color(0xFF21222C));
+      // A corner of the bar with no text or icon on it, read from the screen:
+      // the colour of its Material is not yet the one that is painted.
+      Future<Color> barColour() async {
+        final pixels = await _screenPixels(tester);
+        return Color(0xFF000000 | (pixels.getUint32((4 * 350 + 4) * 4) >> 8));
+      }
+
+      expect(await barColour(), const Color(0xFF21222C));
 
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));
       await tester.pumpAndSettle();
@@ -1026,7 +1038,7 @@ void main() {
         tester.state<ScrollableState>(find.byType(Scrollable)).position.pixels,
         greaterThan(0),
       );
-      expect(barColour(), const Color(0xFF21222C));
+      expect(await barColour(), const Color(0xFF21222C));
     }, variant: windows);
   });
 
@@ -1103,6 +1115,8 @@ void main() {
       (539.0, 1.0, 'three rows', 26.0),
       (1397.0, 1.25, 'three columns', 50.0),
       (1396.0, 1.25, 'three rows', 36.0),
+      (618.0, 1.25, 'three rows', 36.0),
+      (617.0, 1.25, 'three rows', 26.0),
       (370.0, 1.25, 'three rows', 26.0),
       (369.0, 1.25, 'three stacked rows', 26.0),
     ]) {
@@ -1229,6 +1243,57 @@ void main() {
           cardRects(tester)[0].bottom - ink.bottom,
           moreOrLessEquals(below, epsilon: 1),
         );
+      }, variant: windows);
+    }
+
+    /// The box of the pixels that change when the text [symbol] finds is not
+    /// painted: what is seen of its strokes, after the card has clipped them.
+    Future<Rect> paintedInk(WidgetTester tester, Finder symbol) async {
+      final paragraph = tester.renderObject<RenderParagraph>(symbol);
+      final original = paragraph.text as TextSpan;
+      final shown = await _screenPixels(tester);
+      paragraph.text = TextSpan(
+        text: original.text,
+        style: original.style!.copyWith(color: Colors.transparent),
+      );
+      await tester.pump();
+      final hidden = await _screenPixels(tester);
+      paragraph.text = original;
+      await tester.pump();
+
+      final width = tester.view.physicalSize.width.toInt();
+      Rect? ink;
+      for (var i = 0; i < shown.lengthInBytes ~/ 4; i++) {
+        if (shown.getUint32(i * 4) == hidden.getUint32(i * 4)) continue;
+        final pixel = Offset((i % width).toDouble(), (i ~/ width).toDouble());
+        final box = pixel & const Size(1, 1);
+        ink = ink?.expandToInclude(box) ?? box;
+      }
+      expect(ink, isNotNull, reason: '$symbol paints nothing');
+      return ink!;
+    }
+
+    // The table of the strokes above is written by hand; this looks at what is
+    // painted.
+    for (final (width, height, shape) in [
+      (1264.0, 681.0, 'three columns'),
+      (350.0, 470.0, 'three rows'),
+    ]) {
+      testWidgets('paints no stroke of a symbol on the edge of its card in '
+          '$shape, ${width.toInt()}x${height.toInt()}', (tester) async {
+        await pumpApp(tester, longestRub, width: width, height: height);
+
+        final cards = cardRects(tester);
+        for (var i = 0; i < 3; i++) {
+          final ink = await paintedInk(tester, inCard(i, symbols[i]));
+          // One pixel in from the edge: a stroke that the card cuts ends on it.
+          final inside = cards[i].deflate(1);
+          expect(
+            inside.expandToInclude(ink),
+            inside,
+            reason: '${symbols[i]} reaches the edge: $ink in ${cards[i]}',
+          );
+        }
       }, variant: windows);
     }
 

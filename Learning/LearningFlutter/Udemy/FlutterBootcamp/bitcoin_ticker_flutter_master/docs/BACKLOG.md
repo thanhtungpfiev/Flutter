@@ -162,6 +162,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - UI_GUIDELINES, ARCHITECTURE, USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
 - [ ] **B42 — F13: Thanh đáy và thông báo lỗi bằng kính** · thiết kế + cài đặt
   - Cài đặt: thanh đáy (nút loại tiền, nhãn giờ, Refresh, tiến trình), bỏ `AppBar`, thông báo lỗi kính thay SnackBar. Nút loại tiền tạm mở danh sách dropdown cũ tới B43.
+  - Từ review B41: thẻ ba cột không có đệm dưới, nên ở cỡ chữ 150%, cửa sổ cao 470 dòng loại tiền chạm mép thẻ. Phần chừa 88 px cho thanh đáy phải xử lý luôn chỗ này, có test.
   - Xong khi:
     - Tiêu chí "Thanh đáy", "Thông báo lỗi", "Kính" của F13 và phần cuộn của "Bố cục" có test xanh; mọi tiêu chí của F3, F4, F5, F8, F10, F11, F12 vẫn có test xanh.
     - Các dòng F3, F4, F11, F12 trong REQUIREMENTS đã sửa theo bảng của F13; F11 bỏ câu "cách hiển thị khi phóng to (F1) không đổi", đã lệch với tiêu chí "Bố cục".

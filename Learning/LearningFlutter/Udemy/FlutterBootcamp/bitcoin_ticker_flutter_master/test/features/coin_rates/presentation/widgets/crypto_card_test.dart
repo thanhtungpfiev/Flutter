@@ -66,6 +66,29 @@ void main() {
     );
   }
 
+  for (final (layout, opacity, radius) in const [
+    (CryptoCardLayout.wide, 0.5, 28.0),
+    (CryptoCardLayout.medium, 0.25, 22.0),
+    (CryptoCardLayout.small, 0.25, 22.0),
+    (CryptoCardLayout.stacked, 0.25, 22.0),
+  ]) {
+    testWidgets('draws a bold faded symbol and rounded corners, '
+        '${layout.name}', (tester) async {
+      await pumpCard(tester, layout: layout);
+
+      final symbol = styleOf(tester, '₿');
+      expect(symbol.color!.a, moreOrLessEquals(opacity, epsilon: 0.005));
+      expect(symbol.fontWeight, FontWeight.w700);
+      final card = tester.widget<Material>(
+        find.descendant(
+          of: find.byType(CryptoCard),
+          matching: find.byType(Material),
+        ),
+      );
+      expect(card.borderRadius, BorderRadius.circular(radius));
+    });
+  }
+
   testWidgets('reads as one line to a screen reader and skips the symbol', (
     tester,
   ) async {
