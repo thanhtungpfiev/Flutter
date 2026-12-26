@@ -89,6 +89,35 @@ void main() {
     });
   }
 
+  testWidgets('keeps the space under the bar empty', (tester) async {
+    Future<Rect> symbolBox({double barOverlap = 0}) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: SizedBox(
+              width: 362,
+              height: 500,
+              child: CryptoCard(
+                cryptoCurrency: 'BTC',
+                price: '46,942.50',
+                currency: 'USD',
+                layout: CryptoCardLayout.wide,
+                barOverlap: barOverlap,
+              ),
+            ),
+          ),
+        ),
+      );
+      return tester.getRect(find.byType(CustomSingleChildLayout));
+    }
+
+    final card = await symbolBox().then(
+      (_) => tester.getRect(find.byType(CryptoCard)),
+    );
+    expect((await symbolBox()).bottom, card.bottom);
+    expect((await symbolBox(barOverlap: 88)).bottom, card.bottom - 88);
+  });
+
   testWidgets('reads as one line to a screen reader and skips the symbol', (
     tester,
   ) async {

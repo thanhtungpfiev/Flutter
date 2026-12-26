@@ -88,11 +88,11 @@ Bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, k
 | ST-F8-02 | Tự làm mới bị lỗi thì im lặng | F8 | Cao | có | Áp dụng |
 | ST-F8-03 | Lỗi do người dùng bấm vẫn được báo | F8 | Trung bình | tắt | Áp dụng |
 | ST-F12-02 | Nhãn đổi màu khi giá cũ | F12 | Cao | có | Áp dụng |
-| ST-F13-04 | Thông báo lỗi không che giá | F13 | Cao | có | Chờ B42 |
+| ST-F13-04 | Thông báo lỗi không che giá | F13 | Cao | có | Áp dụng |
 | ST-F1-03 | Đổi kích thước cửa sổ | F1 | Trung bình | có | Áp dụng |
 | ST-F11-01 | Kích thước cửa sổ tối thiểu | F11 | Trung bình | có | Áp dụng |
-| ST-F13-01 | Giao diện mới khi có giá | F13 | Trung bình | có | Chờ B42 |
-| ST-F13-02 | Bố cục theo cỡ cửa sổ | F13 | Trung bình | có | Chờ B42 |
+| ST-F13-01 | Giao diện mới khi có giá | F13 | Trung bình | có | Áp dụng |
+| ST-F13-02 | Bố cục theo cỡ cửa sổ | F13 | Trung bình | có | Áp dụng |
 | ST-F13-03 | Bảng chọn loại tiền | F13 | Cao | có | Chờ B43 |
 | ST-F6-01 | Nhớ loại tiền đã chọn | F6 | Cao | có | Áp dụng |
 | ST-NF-02 | Đóng app | Phạm vi | Trung bình | có | Áp dụng |
@@ -118,7 +118,7 @@ Quy tắc giữ danh sách:
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
 | 1 | Mở thư mục vừa giải nén | Có `bitcoin_ticker.exe`, thư mục `data`, `USER_MANUAL.md`, `RELEASE_NOTES.md` |
-| 2 | Chạy `bitcoin_ticker.exe` | Cửa sổ app mở ra trong vòng 5 giây, thanh trên cùng bên trong app có chữ `Coin Ticker`. Không có hộp thoại báo thiếu file `.dll` |
+| 2 | Chạy `bitcoin_ticker.exe` | Cửa sổ app mở ra trong vòng 5 giây, đáy cửa sổ app có một thanh nổi gồm nút loại tiền và nút Refresh; tên `Coin Ticker` chỉ ở thanh tiêu đề Windows. Không có hộp thoại báo thiếu file `.dll` |
 | 3 | Mở `RELEASE_NOTES.md` trong thư mục đó | Có phần tiếng Anh và phần tiếng Việt, cùng nội dung; nói về đúng số phiên bản trong tên file zip; không có mã nội bộ (`F..`, `B..`, `ST-..`) |
 
 ### ST-F1-01 — Xem giá ba coin khi mở app
@@ -132,9 +132,9 @@ Quy tắc giữ danh sách:
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Chạy `bitcoin_ticker.exe` và nhìn ngay vào cửa sổ | Trong lúc tải: thanh tiến trình chạy ngay dưới thanh tiêu đề. Chưa có giá `USD` đã lưu thì ba thẻ hiện `?` ở chỗ giá, dưới là `USD`; đã có thì ba thẻ hiện giá đó kèm nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>` cạnh nút Refresh, màu cảnh báo (cam nhạt) |
+| 1 | Chạy `bitcoin_ticker.exe` và nhìn ngay vào cửa sổ | Trong lúc tải: thanh tiến trình chạy ở mép dưới thanh nổi ở đáy cửa sổ. Chưa có giá `USD` đã lưu thì ba thẻ hiện `?` ở chỗ giá, dưới là `USD`; đã có thì ba thẻ hiện giá đó kèm nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>` cạnh nút Refresh, màu cảnh báo (cam nhạt) |
 | 2 | Đợi tối đa 35 giây | Thanh tiến trình biến mất. Mỗi thẻ hiện tên coin, mã (`Bitcoin` `BTC`, `Ethereum` `ETH`, `Litecoin` `LTC`) và giá dạng `46,942.50`: có dấu phẩy hàng nghìn, đúng hai chữ số thập phân; dưới giá là `USD` |
-| 3 | Nhìn danh sách chọn loại tiền ở đáy cửa sổ | Đang hiện `USD` |
+| 3 | Nhìn nút loại tiền trên thanh đáy | Đang hiện `USD` |
 | 4 | Mở coingecko.com, so giá Bitcoin theo USD | Giá trong app lệch không quá 2% |
 
 ### ST-F7-01 — Hiện giá đã lưu khi mở app
@@ -179,7 +179,7 @@ Nếu tải xong trước khi kịp nhìn ở thao tác 1: ghi lại ngày và g
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Bấm vào danh sách ở đáy cửa sổ | Danh sách mở ra, có 21 mã loại tiền từ `AUD` đến `ZAR` |
+| 1 | Bấm nút loại tiền trên thanh đáy | Danh sách mở ra, cuộn trong danh sách thì thấy đủ 21 mã loại tiền từ `AUD` đến `ZAR` |
 | 2 | Chọn `GBP` | Danh sách đóng lại và hiện `GBP`. Thanh tiến trình chạy. Ba thẻ đổi sang `?`, dưới là `GBP` (đã có giá `GBP` lưu sẵn thì sang giá đó kèm nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>`, màu cảnh báo (cam nhạt)) rồi sang giá mới, dưới giá là `GBP`, nhãn mang giờ của lần tải này, màu bình thường |
 | 3 | So con số của BTC với lúc còn là USD | Con số khác đi (giá theo bảng Anh thấp hơn theo đô la Mỹ) |
 
@@ -194,7 +194,7 @@ Nếu tải xong trước khi kịp nhìn ở thao tác 1: ghi lại ngày và g
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Chọn `EUR` trong dropdown | Thanh tiến trình chạy; dropdown chuyển sang màu xám và hiện `EUR` |
+| 1 | Chọn `EUR` trong dropdown | Thanh tiến trình chạy; nút loại tiền mờ đi và hiện `EUR` |
 | 2 | Trong lúc thanh tiến trình còn chạy, bấm vào dropdown | Danh sách loại tiền không mở ra |
 | 3 | Đợi tối đa 35 giây cho tới khi thanh tiến trình biến mất | Trên ba thẻ, dưới giá là `EUR`; dropdown hết xám |
 | 4 | Bấm vào dropdown, chọn `USD` | Danh sách mở ra và chọn được; sau khi tải xong, trên ba thẻ dưới giá là `USD` |
@@ -212,7 +212,7 @@ Nếu tải xong trước khi kịp bấm ở thao tác 2: làm lại từ thao 
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Di chuột lên nút mũi tên tròn ở góc phải thanh tiêu đề | Hiện chú thích `Refresh` |
+| 1 | Di chuột lên nút mũi tên tròn ở bên phải thanh đáy | Hiện chú thích `Refresh` |
 | 2 | Bấm nút đó | Thanh tiến trình chạy. Nút mờ đi và bấm không có tác dụng trong lúc tải |
 | 3 | Đợi tối đa 35 giây | Thanh tiến trình biến mất, nút sáng lại, ba thẻ hiện giá theo đúng loại tiền đang chọn |
 
@@ -245,7 +245,7 @@ Nếu tải xong trước khi kịp bấm ở thao tác 2: làm lại từ thao 
 | 2 | Đợi khoảng 5 giây, bấm Refresh lần nữa, đợi tải xong | Trong lúc tải, nhãn giữ giờ cũ. Tải xong thì nhãn đổi sang giờ mới |
 | 3 | Không chạm vào app trong 70 giây | Sau lần tự làm mới, nhãn tự đổi sang giờ mới, muộn hơn giờ ở thao tác 2 khoảng 60 giây |
 | 4 | Chọn loại tiền khác, đợi tải xong | Nhãn hiện giờ của lần tải loại tiền mới, màu bình thường |
-| 5 | Kéo cửa sổ về kích thước nhỏ nhất | Nhãn tách thành hai dòng, vẫn đủ chữ `Prices from`, ngày, giờ, phút, giây và múi giờ. Tên app, cả hai dòng của nhãn và nút Refresh đều hiện đủ, không bị cắt |
+| 5 | Kéo cửa sổ về kích thước nhỏ nhất | Nhãn tách thành hai dòng, vẫn đủ chữ `Prices from`, ngày, giờ, phút, giây và múi giờ. Cả hai dòng của nhãn, nút loại tiền và nút Refresh đều hiện đủ trên thanh đáy, không bị cắt |
 
 ### ST-F5-01 — Báo lỗi dễ hiểu khi mất mạng
 
@@ -260,9 +260,9 @@ Nếu tải xong trước khi kịp bấm ở thao tác 2: làm lại từ thao 
 | --- | --- | --- |
 | 1 | Ngắt mạng (tắt Wi-Fi hoặc rút cáp) | Giá trên ba thẻ chưa đổi |
 | 2 | Bấm nút Refresh | Thanh tiến trình chạy |
-| 3 | Đợi tối đa 35 giây | Thanh thông báo ở đáy hiện đúng một trong hai câu `No internet connection` hoặc `Request timed out`, kèm nút `Retry` |
+| 3 | Đợi tối đa 35 giây | Thanh thông báo ngay trên thanh đáy hiện đúng một trong hai câu `No internet connection` hoặc `Request timed out`, kèm nút `Retry` |
 | 4 | Đọc kỹ thanh thông báo | Không có con số mã lỗi; không có các chữ `Exception`, `Error:`, `null`, `type`; không có địa chỉ web |
-| 5 | Nhìn ba thẻ, nút Refresh và danh sách loại tiền | Ba thẻ giữ nguyên giá `USD`; nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>` cạnh nút Refresh giữ nguyên giờ và đổi sang màu cảnh báo (cam nhạt). Danh sách vẫn hiện `USD` |
+| 5 | Nhìn ba thẻ, nút Refresh và nút loại tiền trên thanh đáy | Ba thẻ giữ nguyên giá `USD`; nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>` cạnh nút Refresh giữ nguyên giờ và đổi sang màu cảnh báo (cam nhạt), hình đồng hồ trước nhãn đổi thành hình tam giác. Nút loại tiền vẫn hiện `USD` |
 
 Sau ca này: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F9-02`); khi chạy riêng (sanity) thì bật mạng lại.
 
@@ -391,8 +391,25 @@ Sau ca này: bật mạng lại.
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Ngắt mạng, bấm Refresh, đợi tối đa 35 giây | Có thanh thông báo lỗi mạng. Nhãn vẫn ghi giờ đã ghi lại, và đổi sang màu cảnh báo (cam nhạt) |
-| 2 | Bật mạng lại, đợi Windows báo đã kết nối, bấm Refresh, đợi tải xong | Nhãn đổi sang giờ mới và trở về màu bình thường |
+| 1 | Ngắt mạng, bấm Refresh, đợi tối đa 35 giây | Có thanh thông báo lỗi mạng. Nhãn vẫn ghi giờ đã ghi lại, đổi sang màu cảnh báo (cam nhạt), hình đồng hồ trước nhãn đổi thành hình tam giác |
+| 2 | Bật mạng lại, đợi Windows báo đã kết nối, bấm Refresh, đợi tải xong | Nhãn đổi sang giờ mới, trở về màu bình thường và hình đồng hồ |
+
+### ST-F13-04 — Thông báo lỗi không che giá
+
+| | |
+| --- | --- |
+| Mục tiêu | Khi lỗi vẫn đọc được giá cũ và biết cách thử lại |
+| Yêu cầu | F13 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang mở ở cỡ nhỏ nhất, đang chọn `USD`, đang hiện giá. Máy có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Ngắt mạng, bấm Refresh, đợi tối đa 35 giây | Ngay trên thanh đáy hiện thông báo `No internet connection` hoặc `Request timed out`, có nút `Retry`. Cả ba giá và thanh đáy vẫn thấy đủ, không bị che. Nhãn giờ đổi màu và có thêm dấu hiệu khác lúc bình thường, không chỉ là màu |
+| 2 | Phóng to toàn màn hình | Thông báo vẫn ngay trên thanh đáy, không che giá |
+| 3 | Bật mạng lại, đợi Windows báo đã kết nối, bấm `Retry` | Thông báo biến mất ngay; thanh tiến trình chạy; tải xong thì nhãn đổi sang giờ mới và trở về màu bình thường |
+
+Nếu thông báo biến mất trước thao tác 3 vì app tự làm mới: tắt mạng lại rồi làm lại từ thao tác 1.
 
 ### ST-F1-03 — Đổi kích thước cửa sổ
 
@@ -406,8 +423,8 @@ Sau ca này: bật mạng lại.
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
 | 1 | Kéo góc cửa sổ cho nhỏ hết mức Windows cho phép, theo cả hai chiều | Không có dải sọc vàng đen báo tràn ở bất kỳ cạnh nào |
-| 2 | Không cuộn, bấm vào danh sách chọn loại tiền ở đáy cửa sổ và chọn một loại tiền | Thanh chọn loại tiền nằm trọn trong cửa sổ; màn hình không có thanh cuộn. Danh sách mở ra (có thanh cuộn riêng) và chọn được |
-| 3 | Phóng to cửa sổ toàn màn hình | Ba thẻ xếp ba cột đều nhau, kín phần giữa thanh tiêu đề và thanh chọn loại tiền; thanh chọn loại tiền nằm sát đáy cửa sổ; không có sọc báo tràn |
+| 2 | Không cuộn, bấm nút loại tiền trên thanh đáy và chọn một loại tiền | Thanh đáy nằm trọn trong cửa sổ; màn hình không có thanh cuộn. Danh sách mở ra (có thanh cuộn riêng) và chọn được |
+| 3 | Phóng to cửa sổ toàn màn hình | Ba thẻ xếp ba cột đều nhau, kín cửa sổ và chạy xuống dưới thanh đáy; thanh đáy nổi sát đáy cửa sổ; không có sọc báo tràn |
 
 ### ST-F11-01 — Kích thước cửa sổ tối thiểu
 
@@ -421,10 +438,42 @@ Sau ca này: bật mạng lại.
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
 | 1 | Kéo góc dưới bên phải của cửa sổ vào trong hết mức có thể, theo cả hai chiều | Cửa sổ dừng ở kích thước tối thiểu, không nhỏ hơn |
-| 2 | Nhìn toàn bộ cửa sổ | Thấy trọn ba thẻ giá và dropdown; không có thanh cuộn, không có dải sọc vàng đen; không chuỗi giá nào bị cắt hay xuống dòng |
+| 2 | Nhìn toàn bộ cửa sổ | Thấy trọn ba thẻ giá và thanh đáy; không có thanh cuộn, không có dải sọc vàng đen; không chuỗi giá nào bị cắt hay xuống dòng |
 | 3 | Chọn `RUB` trong dropdown, đợi tối đa 35 giây | Ba thẻ hiện giá theo `RUB`, mỗi chuỗi nằm trọn trên một dòng |
 | 4 | Kéo cạnh trái, rồi cạnh trên của cửa sổ vào trong hết mức | Cửa sổ cũng dừng ở đúng chiều rộng và chiều cao tối thiểu |
-| 5 | Phóng to cửa sổ toàn màn hình | Ba thẻ xếp ba cột đều nhau, kín phần giữa thanh tiêu đề và thanh chọn loại tiền; thanh chọn loại tiền nằm sát đáy cửa sổ |
+| 5 | Phóng to cửa sổ toàn màn hình | Ba thẻ xếp ba cột đều nhau, kín cửa sổ và chạy xuống dưới thanh đáy; thanh đáy nổi sát đáy cửa sổ |
+
+### ST-F13-01 — Giao diện mới khi có giá
+
+| | |
+| --- | --- |
+| Mục tiêu | Nhìn là đọc được giá ngay, và mọi nút điều khiển nằm một chỗ |
+| Yêu cầu | F13 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang mở ở cỡ lúc mới mở (1280 × 720), đang chọn `USD`, đang hiện giá, máy có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Nhìn toàn bộ cửa sổ | Nền tối. Ba thẻ xếp ba cột: Bitcoin tím, Ethereum hồng, Litecoin xanh cyan. Trên mỗi thẻ có tên coin, mã, giá và `USD`; giá là chữ lớn nhất. Không còn dòng `Coin Ticker` bên trong cửa sổ |
+| 2 | Nhìn đáy cửa sổ | Một thanh nổi có nút `USD`, nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>` (trước nhãn là hình đồng hồ) và nút Refresh. Nền thanh mờ, có viền sáng; ba thẻ chạy xuống dưới thanh |
+| 3 | Bấm Refresh | Thanh tiến trình chạy trên thanh đáy, tối đa 35 giây; nút `USD` và Refresh mờ đi trong lúc đó. Giá vẫn hiện trên thẻ. Tải xong thì nhãn đổi sang giờ mới |
+
+### ST-F13-02 — Bố cục theo cỡ cửa sổ
+
+| | |
+| --- | --- |
+| Mục tiêu | Kéo cửa sổ tới cỡ nào cũng đọc được đủ ba giá |
+| Yêu cầu | F13 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang mở, máy có mạng. Chọn `RUB` (giá dài nhất), đợi tải xong |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Kéo hẹp cửa sổ từ từ, từ cỡ lúc mới mở tới nhỏ nhất | Tới một lúc ba cột chuyển thành ba hàng. Ở mọi cỡ, mỗi giá nằm trọn trên một dòng, không bị cắt; không có sọc vàng đen báo tràn |
+| 2 | Ở cỡ nhỏ nhất, nhìn toàn bộ cửa sổ | Thấy trọn ba thẻ và thanh đáy, không cần cuộn, không phần nào che phần nào |
+| 3 | Phóng to toàn màn hình | Ba thẻ trở lại ba cột; thanh đáy vẫn sát đáy cửa sổ |
+
+Sau ca này: chọn lại `USD`.
 
 ### ST-F6-01 — Nhớ loại tiền đã chọn
 
@@ -459,38 +508,6 @@ Sau ca này: chọn lại `USD`, để lần mở app sau (kể cả ST-F1-01 c�
 
 ## 7. Các ca chờ tính năng
 
-### ST-F13-01 — Giao diện mới khi có giá
-
-| | |
-| --- | --- |
-| Mục tiêu | Nhìn là đọc được giá ngay, và mọi nút điều khiển nằm một chỗ |
-| Yêu cầu | F13 |
-| Ưu tiên | Trung bình |
-| Điều kiện trước | App đang mở ở cỡ lúc mới mở (1280 × 720), đang chọn `USD`, đang hiện giá, máy có mạng |
-
-| # | Thao tác | Kết quả mong đợi |
-| --- | --- | --- |
-| 1 | Nhìn toàn bộ cửa sổ | Nền tối. Ba thẻ xếp ba cột: Bitcoin tím, Ethereum hồng, Litecoin xanh cyan. Trên mỗi thẻ có tên coin, mã, giá và `USD`; giá là chữ lớn nhất. Không còn dòng `Coin Ticker` bên trong cửa sổ |
-| 2 | Nhìn đáy cửa sổ | Một thanh nổi có nút `USD`, nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>` và nút Refresh. Nền thanh mờ, thấy được màu phía sau |
-| 3 | Bấm Refresh | Thanh tiến trình chạy trên thanh đáy, tối đa 35 giây; nút `USD` và Refresh mờ đi trong lúc đó. Giá vẫn hiện trên thẻ. Tải xong thì nhãn đổi sang giờ mới |
-
-### ST-F13-02 — Bố cục theo cỡ cửa sổ
-
-| | |
-| --- | --- |
-| Mục tiêu | Kéo cửa sổ tới cỡ nào cũng đọc được đủ ba giá |
-| Yêu cầu | F13 |
-| Ưu tiên | Trung bình |
-| Điều kiện trước | App đang mở, máy có mạng. Chọn `RUB` (giá dài nhất), đợi tải xong |
-
-| # | Thao tác | Kết quả mong đợi |
-| --- | --- | --- |
-| 1 | Kéo hẹp cửa sổ từ từ, từ cỡ lúc mới mở tới nhỏ nhất | Tới một lúc ba cột chuyển thành ba hàng. Ở mọi cỡ, mỗi giá nằm trọn trên một dòng, không bị cắt; không có sọc vàng đen báo tràn |
-| 2 | Ở cỡ nhỏ nhất, nhìn toàn bộ cửa sổ | Thấy trọn ba thẻ và thanh đáy, không cần cuộn, không phần nào che phần nào |
-| 3 | Phóng to toàn màn hình | Ba thẻ trở lại ba cột; thanh đáy vẫn sát đáy cửa sổ |
-
-Sau ca này: chọn lại `USD`.
-
 ### ST-F13-03 — Bảng chọn loại tiền
 
 | | |
@@ -509,20 +526,3 @@ Sau ca này: chọn lại `USD`.
 | 5 | Kéo cửa sổ về nhỏ nhất, mở bảng | Vẫn thấy đủ 21 mã, không phải cuộn; bấm được `ZAR` |
 
 Sau ca này: chọn lại `USD`.
-
-### ST-F13-04 — Thông báo lỗi không che giá
-
-| | |
-| --- | --- |
-| Mục tiêu | Khi lỗi vẫn đọc được giá cũ và biết cách thử lại |
-| Yêu cầu | F13 |
-| Ưu tiên | Cao |
-| Điều kiện trước | App đang mở ở cỡ nhỏ nhất, đang chọn `USD`, đang hiện giá. Máy có mạng |
-
-| # | Thao tác | Kết quả mong đợi |
-| --- | --- | --- |
-| 1 | Ngắt mạng, bấm Refresh, đợi tối đa 35 giây | Ngay trên thanh đáy hiện thông báo `No internet connection` hoặc `Request timed out`, có nút `Retry`. Cả ba giá và thanh đáy vẫn thấy đủ, không bị che. Nhãn giờ đổi màu và có thêm dấu hiệu khác lúc bình thường, không chỉ là màu |
-| 2 | Phóng to toàn màn hình | Thông báo vẫn ngay trên thanh đáy, không che giá |
-| 3 | Bật mạng lại, đợi Windows báo đã kết nối, bấm `Retry` | Thông báo biến mất ngay; thanh tiến trình chạy; tải xong thì nhãn đổi sang giờ mới và trở về màu bình thường |
-
-Nếu thông báo biến mất trước thao tác 3 vì app tự làm mới: tắt mạng lại rồi làm lại từ thao tác 1.

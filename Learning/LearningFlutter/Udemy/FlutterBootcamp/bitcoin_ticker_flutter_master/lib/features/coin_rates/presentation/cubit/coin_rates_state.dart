@@ -3,7 +3,7 @@ part of 'coin_rates_cubit.dart';
 sealed class CoinRatesState extends Equatable {
   const CoinRatesState(this.currency, {this.snapshot});
 
-  /// Currency currently selected in the dropdown.
+  /// Currency currently the user has selected.
   final String currency;
 
   /// The prices to show, always of [currency]; `null` when there are none.

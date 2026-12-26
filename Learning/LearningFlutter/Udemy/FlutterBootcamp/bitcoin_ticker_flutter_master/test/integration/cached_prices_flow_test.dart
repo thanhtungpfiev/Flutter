@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:io' show Platform;
 
 import 'package:bitcoin_ticker/core/utils/typedefs.dart';
+import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/bottom_bar.dart';
+import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/error_notice.dart';
 import 'package:bitcoin_ticker/injection_container.dart';
 import 'package:bitcoin_ticker/main.dart';
 import 'package:file/file.dart' show FileSystem;
@@ -14,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../fixtures/fixture_reader.dart';
 import '../helpers/price_card.dart';
+import '../helpers/reveal_currency.dart';
 
 /// F7 from the user's side: real DI graph from `init()`, only `http.Client`,
 /// `FileSystem` and `Clock` are replaced. One [MemoryFileSystem] lives for
@@ -94,14 +97,14 @@ void main() {
   const offlineMessage = 'No internet connection';
   final picker = find.byType(DropdownButton<String>);
   final refresh = find.byTooltip('Refresh');
-  final retry = find.widgetWithText(SnackBarAction, 'Retry');
+  final retry = find.widgetWithText(TextButton, 'Retry');
   final progressBar = find.byType(LinearProgressIndicator);
   final anyLabel = find.textContaining('Prices from');
 
   // The window of a test is wide, so the label is on one line. [when] is a
   // load on a full minute; the zone is the machine's.
   Finder label(String when) => find.descendant(
-    of: find.byType(AppBar),
+    of: find.byType(BottomBar),
     matching: find.textContaining(
       RegExp('^Prices from $when:00 GMT[+-]\\d{1,2}(:\\d{2})?\$'),
     ),
@@ -150,7 +153,7 @@ void main() {
     await tester.tap(picker);
     await settle(tester);
     // The list may open with the item just outside its visible part.
-    await tester.ensureVisible(find.text(currency).last);
+    await revealCurrency(tester, currency);
     await settle(tester);
     await tester.tap(find.text(currency).last);
     await settle(tester);
@@ -620,7 +623,7 @@ void main() {
         expect(tester.takeException(), isNull);
         expectNoPrices('USD');
         expect(anyLabel, findsNothing);
-        expect(find.byType(SnackBar), findsNothing);
+        expect(find.byType(ErrorNotice), findsNothing);
 
         now = DateTime(2026, 12, 30, 11, 11);
         await release(tester, 'usd');
@@ -699,7 +702,7 @@ void main() {
 
       expectUsd();
       expect(label('24 Dec, 14:10'), findsOneWidget);
-      expect(find.byType(SnackBar), findsNothing);
+      expect(find.byType(ErrorNotice), findsNothing);
     });
   });
 }

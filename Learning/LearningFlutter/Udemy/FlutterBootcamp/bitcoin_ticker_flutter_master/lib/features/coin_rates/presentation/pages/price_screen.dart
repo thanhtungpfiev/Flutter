@@ -1,42 +1,47 @@
+import 'dart:async';
+import 'dart:math';
+
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/cubit/coin_rates_cubit.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/formatters/load_time_formatter.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/formatters/price_formatter.dart';
+import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/bottom_bar.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
-import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/dracula_colors.dart';
+import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/error_notice.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-class PriceScreen extends StatelessWidget {
+class PriceScreen extends StatefulWidget {
   const PriceScreen({super.key, this.gmtOffsetAt = machineGmtOffsetAt});
 
   /// The machine's time zone, injected so tests can fix it.
   final Duration Function(DateTime time) gmtOffsetAt;
 
   @override
+  State<PriceScreen> createState() => _PriceScreenState();
+}
+
+class _PriceScreenState extends State<PriceScreen> {
+  final _currencyFocus = FocusNode();
+  final _refreshFocus = FocusNode();
+  final _retryFocus = FocusNode();
+
+  /// The control that lost the focus to the load running now.
+  FocusNode? _focusAfterLoad;
+
+  @override
+  void dispose() {
+    _currencyFocus.dispose();
+    _refreshFocus.dispose();
+    _retryFocus.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return BlocConsumer<CoinRatesCubit, CoinRatesState>(
-      listener: (context, state) {
-        switch (state) {
-          // F10: an error from an earlier load must not sit next to a new one.
-          case CoinRatesLoading():
-            ScaffoldMessenger.of(context).clearSnackBars();
-          // F8: a failed auto refresh is silent.
-          case CoinRatesError(isSilent: false, :final currency, :final message):
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(
-                SnackBar(
-                  content: Text(message),
-                  action: SnackBarAction(
-                    label: 'Retry',
-                    onPressed: () => _fetch(context, currency),
-                  ),
-                ),
-              );
-          default:
-        }
-      },
+      listener: _onState,
       builder: (context, state) {
         final isLoading = state is CoinRatesLoading;
         final snapshot = state.snapshot;
@@ -46,133 +51,156 @@ class PriceScreen extends StatelessWidget {
           CoinRatesLoading(:final hasFreshPrices) => hasFreshPrices,
           _ => false,
         };
-        // On one line the longest label fits beside the app name from 415 px.
-        // Larger Windows text needs that much more room, or the label pushes
-        // Refresh out of the window.
-        final twoLines =
-            MediaQuery.sizeOf(context).width <
-            MediaQuery.textScalerOf(context).scale(420);
         final layout = _cardLayout(context);
         final isWide = layout == CryptoCardLayout.wide;
+        final isSmall =
+            layout == CryptoCardLayout.small ||
+            layout == CryptoCardLayout.stacked;
         return Scaffold(
-          appBar: AppBar(
-            title: const Text('🤑 Coin Ticker'),
-            actions: [
-              if (snapshot != null)
-                Text(
-                  formatPricesFrom(
-                    snapshot.loadedAt,
-                    gmtOffset: gmtOffsetAt(snapshot.loadedAt),
-                    twoLines: twoLines,
+          // The body reaches under the bar, and the Scaffold tells it, as
+          // bottom padding, how much of it the bar and the error cover.
+          extendBody: true,
+          bottomNavigationBar: Padding(
+            padding: EdgeInsets.fromLTRB(12, 0, 12, isWide ? 44 : 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: isWide ? 12 : 8,
+              children: [
+                // F8: a failed auto refresh is silent. F10: a new load
+                // leaves this state, and the old error goes with it.
+                if (state case CoinRatesError(
+                  isSilent: false,
+                  :final currency,
+                  :final message,
+                ))
+                  ErrorNotice(
+                    message: message,
+                    layout: layout,
+                    retryFocus: _retryFocus,
+                    onRetry: () => _fetch(currency),
                   ),
-                  textAlign: TextAlign.end,
-                  style: TextStyle(
-                    // `null` keeps the colour of the app bar's text.
-                    color: isFresh ? null : DraculaColors.orange,
-                    fontSize: 11,
-                    letterSpacing: 0,
-                    // With the default line height, two lines are taller than
-                    // the toolbar from 200% Windows text size and get cut.
-                    height: 1.1,
-                  ),
+                BottomBar(
+                  currency: state.currency,
+                  priceTime: snapshot == null
+                      ? null
+                      : formatPricesFrom(
+                          snapshot.loadedAt,
+                          gmtOffset: widget.gmtOffsetAt(snapshot.loadedAt),
+                          twoLines: isSmall,
+                        ),
+                  isFresh: isFresh,
+                  isLoading: isLoading,
+                  layout: layout,
+                  currencyFocus: _currencyFocus,
+                  refreshFocus: _refreshFocus,
+                  onCurrencyPicked: _fetch,
+                  // F8: no auto refresh while the user is choosing; a pick
+                  // made during a load is dropped.
+                  onCurrencyListOpened: () =>
+                      context.read<CoinRatesCubit>().restartAutoRefresh(),
+                  onRefresh: () => _fetch(state.currency),
                 ),
-              IconButton(
-                tooltip: 'Refresh',
-                icon: const Icon(Icons.refresh),
-                onPressed: isLoading
-                    ? null
-                    : () => _fetch(context, state.currency),
-              ),
-            ],
-            bottom: PreferredSize(
-              preferredSize: const Size.fromHeight(4),
-              // Keeps the AppBar height fixed whether or not the bar shows.
-              child: isLoading
-                  ? const LinearProgressIndicator()
-                  : const SizedBox(height: 4),
+              ],
             ),
           ),
-          // Fills the window and pins the picker to the bottom when there is
-          // room; scrolls instead of overflowing when the window is shorter.
-          body: CustomScrollView(
-            slivers: [
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    // The cards share what the picker leaves. No
-                    // LayoutBuilder below here: the sliver asks for the
+          body: Builder(
+            builder: (context) {
+              // What the bar and the error cover, plus a gap of 8.
+              final glass = MediaQuery.paddingOf(context).bottom + 8;
+              // In three columns the cards end 20 above the window and run
+              // under the bar: 44 below it + 64 of bar - 20.
+              const barOverlap = 88.0;
+              // Fills the window; scrolls instead of overflowing when the
+              // window is shorter.
+              return CustomScrollView(
+                slivers: [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    // No LayoutBuilder below here: the sliver asks for the
                     // natural height of its child, which it cannot give.
-                    Expanded(
-                      child: Padding(
-                        padding: isWide
-                            ? const EdgeInsets.all(20)
-                            : const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
+                    child: Padding(
+                      padding: isWide
+                          ? const EdgeInsets.all(20)
+                          : EdgeInsets.fromLTRB(12, 12, 12, glass),
+                      child: Flex(
+                        direction: isWide ? Axis.horizontal : Axis.vertical,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: isWide ? 16 : 8,
+                        children: [
+                          for (final crypto in cryptoList)
+                            Expanded(
+                              child: CryptoCard(
+                                cryptoCurrency: crypto,
+                                price: _priceOf(state, crypto),
+                                currency: state.currency,
+                                layout: layout,
+                                barOverlap: isWide ? barOverlap : 0,
+                                // Only the error reaches higher than this: the
+                                // screen then scrolls before it meets a text.
+                                minSymbolHeight: isWide
+                                    ? max(0, glass - 20 - barOverlap)
+                                    : 0,
                               ),
-                        child: Flex(
-                          direction: isWide ? Axis.horizontal : Axis.vertical,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: isWide ? 16 : 8,
-                          children: [
-                            for (final crypto in cryptoList)
-                              Expanded(
-                                child: CryptoCard(
-                                  cryptoCurrency: crypto,
-                                  price: _priceOf(state, crypto),
-                                  currency: state.currency,
-                                  layout: layout,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    Container(
-                      height: 150.0,
-                      alignment: Alignment.center,
-                      padding: const EdgeInsets.only(bottom: 30.0),
-                      color: DraculaColors.backgroundDark,
-                      child: DropdownButton<String>(
-                        value: state.currency,
-                        dropdownColor: DraculaColors.currentLine,
-                        underline: Container(
-                          height: 1,
-                          color: DraculaColors.currentLine,
-                        ),
-                        // The default arrows are white, outside the palette.
-                        iconEnabledColor: DraculaColors.foreground,
-                        iconDisabledColor: DraculaColors.foreground.withValues(
-                          alpha: 0.38,
-                        ),
-                        items: [
-                          for (final currency in currenciesList)
-                            DropdownMenuItem(
-                              value: currency,
-                              child: Text(currency),
                             ),
                         ],
-                        // F8: no auto refresh while the user is choosing; a
-                        // pick made during a load is dropped.
-                        onTap: () =>
-                            context.read<CoinRatesCubit>().restartAutoRefresh(),
-                        onChanged: isLoading
-                            ? null
-                            : (currency) {
-                                if (currency != null) _fetch(context, currency);
-                              },
                       ),
                     ),
-                  ],
-                ),
-              ),
-            ],
+                  ),
+                  // Three columns that scroll: room to bring the whole of the
+                  // cards above the glass.
+                  if (isWide)
+                    SliverLayoutBuilder(
+                      builder: (context, constraints) => SliverToBoxAdapter(
+                        child: SizedBox(
+                          height:
+                              constraints.precedingScrollExtent >
+                                  constraints.viewportMainAxisExtent
+                              ? glass - 20
+                              : 0,
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
         );
       },
     );
+  }
+
+  /// A load locks the controls, which drops the focus; give it back when the
+  /// load ends, unless the user went elsewhere meanwhile.
+  void _onState(BuildContext context, CoinRatesState state) {
+    if (state is CoinRatesLoading) {
+      // `??=`: a load emits Loading again when the saved prices arrive.
+      _focusAfterLoad ??= _currencyFocus.hasFocus
+          ? _currencyFocus
+          // Retry goes away with the error, so Refresh stands in for it.
+          : _refreshFocus.hasFocus || _retryFocus.hasFocus
+          ? _refreshFocus
+          : null;
+      return;
+    }
+    final node = _focusAfterLoad;
+    _focusAfterLoad = null;
+    if (node != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && FocusScope.of(this.context).focusedChild == null) {
+          node.requestFocus();
+        }
+      });
+    }
+    // Flutter ignores `liveRegion` on Windows, so the error is announced.
+    if (state case CoinRatesError(isSilent: false, :final message)) {
+      unawaited(
+        SemanticsService.sendAnnouncement(
+          View.of(context),
+          message,
+          TextDirection.ltr,
+        ),
+      );
+    }
   }
 
   /// The widths are sums of measured parts, `S(x)` being `x` at the Windows
@@ -193,7 +221,7 @@ class PriceScreen extends StatelessWidget {
     return CryptoCardLayout.medium;
   }
 
-  void _fetch(BuildContext context, String currency) =>
+  void _fetch(String currency) =>
       context.read<CoinRatesCubit>().fetchRates(currency);
 
   String _priceOf(CoinRatesState state, String crypto) {

@@ -33,6 +33,8 @@ class CryptoCard extends StatelessWidget {
     required this.price,
     required this.currency,
     required this.layout,
+    this.barOverlap = 0,
+    this.minSymbolHeight = 0,
   });
 
   final String cryptoCurrency;
@@ -43,6 +45,13 @@ class CryptoCard extends StatelessWidget {
   final String currency;
 
   final CryptoCardLayout layout;
+
+  /// Three columns only: how much of the foot of the card lies under the
+  /// bottom bar. Nothing is drawn there.
+  final double barOverlap;
+
+  /// Three columns only: the screen scrolls before the symbol gets less.
+  final double minSymbolHeight;
 
   bool get _isWide => layout == CryptoCardLayout.wide;
 
@@ -110,7 +119,15 @@ class CryptoCard extends StatelessWidget {
           _price(Alignment.centerLeft),
           const SizedBox(height: 4),
           _currency(),
-          Expanded(child: symbol),
+          // The minimum changes only the natural height the screen asks for,
+          // not the layout of a card that has room.
+          Expanded(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: minSymbolHeight),
+              child: symbol,
+            ),
+          ),
+          SizedBox(height: barOverlap),
         ],
       ),
     );

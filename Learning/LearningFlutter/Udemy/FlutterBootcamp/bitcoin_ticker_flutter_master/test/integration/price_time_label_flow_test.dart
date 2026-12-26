@@ -3,19 +3,21 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:bitcoin_ticker/core/utils/typedefs.dart';
+import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/bottom_bar.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
 import 'package:bitcoin_ticker/injection_container.dart';
 import 'package:bitcoin_ticker/main.dart';
 import 'package:file/file.dart' show FileSystem;
 import 'package:file/memory.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/price_card.dart';
+import '../helpers/reveal_currency.dart';
+import '../helpers/segoe_ui.dart';
 
 /// F12 from the user's side: real DI graph from `init()`, only `http.Client`,
 /// `FileSystem` and `Clock` are replaced. The expected label is written here
@@ -85,9 +87,10 @@ void main() {
   tearDown(() => sl.reset());
 
   const orange = Color(0xFFFFB86C);
+  const foreground = Color(0xFFF8F8F2);
   final refresh = find.byTooltip('Refresh');
   final picker = find.byType(DropdownButton<String>);
-  final retry = find.widgetWithText(SnackBarAction, 'Retry');
+  final retry = find.widgetWithText(TextButton, 'Retry');
   final anyLabel = find.textContaining('Prices from');
 
   /// The form F12 gives: `Prices from 24 Dec, 14:05:32 GMT+7`.
@@ -123,12 +126,6 @@ void main() {
     return colors;
   }
 
-  Color titleColor(WidgetTester tester) => tester
-      .renderObject<RenderParagraph>(find.textContaining('Coin Ticker'))
-      .text
-      .style!
-      .color!;
-
   /// Fails unless the three cards have prices in [currency] and the one
   /// label reads the time [at] in the normal or the warning colour.
   void expectPrices(
@@ -142,10 +139,7 @@ void main() {
     expect(priceCard('LTC', '39.36', currency), findsOneWidget);
     expect(anyLabel, findsOneWidget);
     expect(find.text(expected(at)), findsOneWidget);
-    expect(labelColors(tester), {
-      warning ? orange : Color(titleColor(tester).toARGB32()),
-    });
-    expect(titleColor(tester), isNot(orange));
+    expect(labelColors(tester), {warning ? orange : foreground});
   }
 
   void expectNoPrices() {
@@ -192,7 +186,7 @@ void main() {
     await tester.tap(picker);
     await settle(tester);
     // A currency below the selected one can be outside the open list.
-    await tester.ensureVisible(find.text(currency).last);
+    await revealCurrency(tester, currency);
     await settle(tester);
     await tester.tap(find.text(currency).last);
     await settle(tester);
@@ -412,9 +406,8 @@ void main() {
   });
 
   group('F12 label colours', () {
-    testWidgets('both have a contrast of at least 4.5:1 on the app bar', (
-      tester,
-    ) async {
+    testWidgets('both have a contrast of at least 4.5:1 on the glass, over '
+        'the lightest colour behind', (tester) async {
       double contrast(Color a, Color b) {
         final la = a.computeLuminance();
         final lb = b.computeLuminance();
@@ -422,17 +415,20 @@ void main() {
       }
 
       await openApp(tester);
-      final background = tester
-          .widget<Material>(
+      final panel = tester
+          .widget<DecoratedBox>(
             find
                 .descendant(
-                  of: find.byType(AppBar),
-                  matching: find.byType(Material),
+                  of: find.byType(BackdropFilter),
+                  matching: find.byType(DecoratedBox),
                 )
                 .first,
           )
-          .color!;
-      expect(background.a, 1);
+          .decoration;
+      final background = Color.alphaBlend(
+        (panel as BoxDecoration).color!,
+        foreground,
+      );
       final normal = labelColors(tester).single;
       offline = true;
       await tapRefresh(tester);
@@ -472,49 +468,15 @@ void main() {
 
       minSize = Size(constant('kMinClientWidth'), constant('kMinClientHeight'));
 
-      // Without the real fonts the widths mean nothing (TESTING.md 3).
-      final windir = Platform.environment['WINDIR'];
-      if (windir == null || windir.isEmpty) {
-        fail('WINDIR is not set; F12 tests measure with its fonts.');
-      }
-      for (final (family, file) in [
-        ('Segoe UI', 'segoeui.ttf'),
-        ('Segoe UI Emoji', 'seguiemj.ttf'),
-      ]) {
-        final fontFile = File('$windir\\Fonts\\$file');
-        if (!fontFile.existsSync()) {
-          fail('$family not found at ${fontFile.path}');
-        }
-        final bytes = fontFile.readAsBytesSync();
-        await (FontLoader(
-          family,
-        )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
-      }
+      // Without the real font the widths mean nothing (TESTING.md 3).
+      await loadSegoeUi();
     });
 
-    /// Opens the app as `MyApp` builds it, adding only the emoji fallback
-    /// that Windows has and the test engine lacks.
-    Future<void> openWithWindowsFonts(WidgetTester tester, Size size) async {
+    Future<void> openAt(WidgetTester tester, Size size) async {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await openApp(tester);
-      final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
-      await tester.pumpWidget(const SizedBox());
-      const fallback = ['Segoe UI Emoji'];
-      final theme = app.theme!;
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: theme.copyWith(
-            textTheme: theme.textTheme.apply(fontFamilyFallback: fallback),
-            primaryTextTheme: theme.primaryTextTheme.apply(
-              fontFamilyFallback: fallback,
-            ),
-          ),
-          home: app.home,
-        ),
-      );
-      await settle(tester);
     }
 
     void expectWhole(WidgetTester tester, Finder text, {required int lines}) {
@@ -538,7 +500,7 @@ void main() {
         reason: '"$shown" gets less height than it needs',
       );
       expect(paragraph.didExceedMaxLines, isFalse, reason: shown);
-      final bar = tester.getRect(find.byType(AppBar));
+      final bar = tester.getRect(find.byType(BottomBar));
       final rect = tester.getRect(text);
       expect(bar.expandToInclude(rect), bar, reason: '"$shown" leaves the bar');
     }
@@ -546,21 +508,16 @@ void main() {
     void expectBarWhole(WidgetTester tester, DateTime at) {
       expect(tester.takeException(), isNull);
       expect(find.text(expected(at, separator: '\n')), findsOneWidget);
-      final title = find.textContaining('Coin Ticker');
-      // The emoji font is in use, so the title has its real width.
-      expect(tester.getSize(title).width, greaterThan(120));
       expectWhole(tester, anyLabel, lines: 2);
-      expectWhole(tester, title, lines: 1);
 
-      final titleRect = tester.getRect(title);
       final label = tester.getRect(anyLabel);
       final button = tester.getRect(
         find.widgetWithIcon(IconButton, Icons.refresh),
       );
-      expect(titleRect.right, lessThanOrEqualTo(label.left));
+      expect(tester.getRect(picker).right, lessThanOrEqualTo(label.left));
       expect(label.right, lessThanOrEqualTo(button.left));
       expect(button.right, lessThanOrEqualTo(minSize.width));
-      final bar = tester.getRect(find.byType(AppBar));
+      final bar = tester.getRect(find.byType(BottomBar));
       expect(bar.expandToInclude(button), bar);
     }
 
@@ -570,11 +527,11 @@ void main() {
       DateTime(2027, 5, 28, 20, 8, 48),
     ]) {
       testWidgets(
-        'splits after the date and cuts neither label, app name nor Refresh, '
+        'splits after the date and cuts neither label, currency nor Refresh, '
         'for $at, in both colours',
         (tester) async {
           wall = at;
-          await openWithWindowsFonts(tester, minSize);
+          await openAt(tester, minSize);
           expectBarWhole(tester, at);
 
           offline = true;
@@ -590,7 +547,7 @@ void main() {
     testWidgets('goes back to one line when the window is widened', (
       tester,
     ) async {
-      await openWithWindowsFonts(tester, minSize);
+      await openAt(tester, minSize);
 
       tester.view.physicalSize = const Size(1280, 720);
       await tester.pumpAndSettle();

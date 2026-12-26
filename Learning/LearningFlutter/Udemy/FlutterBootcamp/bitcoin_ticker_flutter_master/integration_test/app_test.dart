@@ -1,6 +1,7 @@
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/formatters/load_time_formatter.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
+import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/error_notice.dart';
 import 'package:bitcoin_ticker/injection_container.dart';
 import 'package:bitcoin_ticker/main.dart' as app;
 import 'package:flutter_test/flutter_test.dart';
@@ -54,7 +55,7 @@ void main() {
       return texts.any(number.hasMatch) && texts.any(currenciesList.contains);
     }
 
-    final snackBar = find.byType(SnackBar);
+    final errorNotice = find.byType(ErrorNotice);
     bool loadedSinceStart() {
       final shown = {
         for (final element in find.textContaining('Prices from').evaluate())
@@ -85,9 +86,8 @@ void main() {
         expect(btcCard, findsOneWidget);
         return;
       }
-      if (snackBar.evaluate().isNotEmpty) {
-        final content = tester.widget<SnackBar>(snackBar.first).content;
-        final message = content is Text ? content.data : '$content';
+      if (errorNotice.evaluate().isNotEmpty) {
+        final message = tester.widget<ErrorNotice>(errorNotice.first).message;
         fail(
           'CoinGecko call failed after ${clock.elapsed.inSeconds} s; '
           'the app shows: "$message"',

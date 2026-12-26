@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:bitcoin_ticker/core/utils/typedefs.dart';
+import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/error_notice.dart';
 import 'package:bitcoin_ticker/injection_container.dart';
 import 'package:bitcoin_ticker/main.dart';
 import 'package:file/file.dart' show FileSystem;
@@ -71,8 +72,8 @@ void main() {
   const offlineMessage = 'No internet connection';
   final picker = find.byType(DropdownButton<String>);
   final refresh = find.byTooltip('Refresh');
-  final snackBar = find.byType(SnackBar);
-  final retry = find.widgetWithText(SnackBarAction, 'Retry');
+  final errorNotice = find.byType(ErrorNotice);
+  final retry = find.widgetWithText(TextButton, 'Retry');
   final progressBar = find.byType(LinearProgressIndicator);
   final anyLabel = find.textContaining('Prices from');
 
@@ -193,7 +194,7 @@ void main() {
 
       expectNewerUsd();
       expect(label('24 Dec, 14:06'), findsOneWidget);
-      expect(snackBar, findsNothing);
+      expect(errorNotice, findsNothing);
       expect(progressBar, findsNothing);
     });
 
@@ -307,7 +308,7 @@ void main() {
 
         for (var i = 0; i < 600; i++) {
           await wait(tester, second);
-          expect(snackBar, findsNothing);
+          expect(errorNotice, findsNothing);
         }
 
         expect(api.maxPending, 1);
@@ -494,7 +495,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(api.calls, hasLength(2));
-        expect(snackBar, findsNothing);
+        expect(errorNotice, findsNothing);
         expect(retry, findsNothing);
         expectUsd();
         expect(label('24 Dec, 14:05'), findsOneWidget);
@@ -512,7 +513,7 @@ void main() {
       wall = DateTime(2026, 12, 24, 14, 6);
       for (var i = 0; i < 4; i++) {
         await autoRefresh(tester);
-        expect(snackBar, findsNothing);
+        expect(errorNotice, findsNothing);
         expectUsd();
         expect(label('24 Dec, 14:05'), findsOneWidget);
       }
@@ -523,7 +524,7 @@ void main() {
 
       expectNewerUsd();
       expect(label('24 Dec, 14:10'), findsOneWidget);
-      expect(snackBar, findsNothing);
+      expect(errorNotice, findsNothing);
     });
 
     testWidgets('hides the error bar of the failed start, adds none, and keeps '
@@ -537,7 +538,7 @@ void main() {
 
       await autoRefresh(tester);
 
-      expect(snackBar, findsNothing);
+      expect(errorNotice, findsNothing);
       expectCards('?', '?', '?', 'USD');
       expect(anyLabel, findsNothing);
     });
@@ -552,7 +553,7 @@ void main() {
       await autoRefresh(tester);
 
       expectUsd();
-      expect(snackBar, findsNothing);
+      expect(errorNotice, findsNothing);
       expect(label('24 Dec, 14:06'), findsOneWidget);
     });
 
@@ -566,7 +567,7 @@ void main() {
 
       await autoRefresh(tester);
 
-      expect(snackBar, findsNothing);
+      expect(errorNotice, findsNothing);
       expectUsd();
     });
   });
@@ -576,7 +577,7 @@ void main() {
       await openApp(tester);
       api.respond = offline;
       await autoRefresh(tester);
-      expect(snackBar, findsNothing);
+      expect(errorNotice, findsNothing);
     }
 
     testWidgets('on Refresh right after a silent failure, and Retry on it', (

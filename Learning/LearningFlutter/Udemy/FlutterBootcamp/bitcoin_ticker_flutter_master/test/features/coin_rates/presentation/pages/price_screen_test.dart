@@ -8,7 +8,10 @@ import 'package:bitcoin_ticker/features/coin_rates/domain/entities/coin_rates_sn
 import 'package:bitcoin_ticker/features/coin_rates/presentation/cubit/coin_rates_cubit.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/formatters/price_formatter.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/pages/price_screen.dart';
+import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/bottom_bar.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
+import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/error_notice.dart';
+import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/glass_panel.dart';
 import 'package:bitcoin_ticker/injection_container.dart';
 import 'package:bitcoin_ticker/main.dart';
 import 'package:bloc_test/bloc_test.dart';
@@ -186,14 +189,12 @@ void main() {
 
         expect(priceCard('BTC', '40,000.00', 'EUR'), findsOneWidget);
         expect(find.text(label), findsOneWidget);
-        final appName = colourOf(tester, find.text('🤑 Coin Ticker'));
-        final shown = colourOf(tester, find.text(label));
-        if (colour == 'normal') {
-          expect(shown, appName);
-        } else {
-          expect(shown, isNot(appName));
-          expect(shown, const Color(0xFFFFB86C));
-        }
+        expect(
+          colourOf(tester, find.text(label)),
+          colour == 'normal'
+              ? const Color(0xFFF8F8F2)
+              : const Color(0xFFFFB86C),
+        );
       });
     }
 
@@ -305,10 +306,29 @@ void main() {
           matching: find.text('EUR'),
         );
         expect(shownCurrency, findsOneWidget);
-        final context = tester.element(shownCurrency);
         expect(
-          DefaultTextStyle.of(context).style.color,
-          Theme.of(context).disabledColor,
+          tester
+              .widget<Opacity>(
+                find.ancestor(
+                  of: currencyPicker,
+                  matching: find.byType(Opacity),
+                ),
+              )
+              .opacity,
+          0.45,
+        );
+        expect(
+          tester
+              .widget<Opacity>(
+                find
+                    .ancestor(
+                      of: find.byTooltip('Refresh'),
+                      matching: find.byType(Opacity),
+                    )
+                    .first,
+              )
+              .opacity,
+          0.45,
         );
       },
     );
@@ -367,33 +387,35 @@ void main() {
       (300.0, 300.0),
       (300.0, 200.0),
     ]) {
-      testWidgets(
-        '${width.toInt()}x${height.toInt()}: no overflow, picker reachable',
-        (tester) async {
-          resizeWindow(tester, width, height);
+      testWidgets('${width.toInt()}x${height.toInt()}: no overflow, no card '
+          'behind the bar at the end of the scroll', (tester) async {
+        resizeWindow(tester, width, height);
 
-          // A RenderFlex overflow is reported as a test failure by itself.
-          await pumpScreen(tester, CoinRatesLoaded('EUR', eurRates));
-          await tester.scrollUntilVisible(currencyPicker, 50);
-          await tester.pumpAndSettle();
+        // A RenderFlex overflow is reported as a test failure by itself.
+        await pumpScreen(tester, CoinRatesLoaded('EUR', eurRates));
+        final position = tester
+            .state<ScrollableState>(find.byType(Scrollable))
+            .position;
+        position.jumpTo(position.maxScrollExtent);
+        await tester.pump();
 
-          expect(currencyPicker.hitTestable(), findsOneWidget);
-        },
-      );
+        expect(currencyPicker.hitTestable(), findsOneWidget);
+        final bar = tester.getRect(find.byType(BottomBar));
+        for (var i = 0; i < 3; i++) {
+          expect(
+            tester.getRect(find.byType(CryptoCard).at(i)).bottom,
+            lessThanOrEqualTo(bar.top),
+          );
+        }
+      });
     }
 
-    testWidgets('1280x720: keeps the picker pinned to the bottom', (
-      tester,
-    ) async {
+    testWidgets('1280x720: keeps the bar pinned to the bottom', (tester) async {
       resizeWindow(tester, 1280, 720);
 
       await pumpScreen(tester, CoinRatesLoaded('EUR', eurRates));
 
-      final pickerBar = find.ancestor(
-        of: currencyPicker,
-        matching: find.byType(Container),
-      );
-      expect(tester.getBottomLeft(pickerBar.first).dy, 720);
+      expect(tester.getRect(find.byType(BottomBar)).bottom, 720 - 44);
     });
 
     group('F11 minimum window size', () {
@@ -409,17 +431,6 @@ void main() {
         minWidth = _readRunnerConstant('kMinClientWidth').toDouble();
         minHeight = _readRunnerConstant('kMinClientHeight').toDouble();
         await loadSegoeUi();
-        // The emoji of the app name comes from its own font, and is less than
-        // half as wide without it.
-        final path = '${Platform.environment['WINDIR']}\\Fonts\\seguiemj.ttf';
-        final file = File(path);
-        if (!file.existsSync()) {
-          fail('Segoe UI Emoji not found at $path; F11 tests measure with it.');
-        }
-        await (FontLoader('Segoe UI Emoji')..addFont(
-              Future.value(ByteData.sublistView(file.readAsBytesSync())),
-            ))
-            .load();
       });
 
       // One more digit than any of today's prices; RUB has decimals, so it
@@ -445,31 +456,27 @@ void main() {
         return pumpScreen(tester, CoinRatesLoaded('RUB', longestRates));
       }
 
-      testWidgets(
-        'fits every price card and the currency picker without scrolling '
-        'at the minimum window size',
-        (tester) async {
-          await pumpAtMinimumSize(tester);
+      testWidgets('fits every price card and the bottom bar without scrolling '
+          'at the minimum window size', (tester) async {
+        await pumpAtMinimumSize(tester);
 
-          for (final scrollable in tester.stateList<ScrollableState>(
-            find.byType(Scrollable),
-          )) {
-            expect(scrollable.position.maxScrollExtent, 0);
-          }
-          final cards = find.byType(CryptoCard);
-          expect(cards, findsNWidgets(3));
-          final window = Offset.zero & Size(minWidth, minHeight);
-          for (final widget in [
-            for (var i = 0; i < 3; i++) cards.at(i),
-            currencyPicker,
-          ]) {
-            final rect = tester.getRect(widget);
-            expect(window.intersect(rect), rect);
-          }
-          expect(currencyPicker.hitTestable(), findsOneWidget);
-        },
-        variant: windows,
-      );
+        for (final scrollable in tester.stateList<ScrollableState>(
+          find.byType(Scrollable),
+        )) {
+          expect(scrollable.position.maxScrollExtent, 0);
+        }
+        final cards = find.byType(CryptoCard);
+        expect(cards, findsNWidgets(3));
+        final window = Offset.zero & Size(minWidth, minHeight);
+        for (final widget in [
+          for (var i = 0; i < 3; i++) cards.at(i),
+          find.byType(BottomBar),
+        ]) {
+          final rect = tester.getRect(widget);
+          expect(window.intersect(rect), rect);
+        }
+        expect(currencyPicker.hitTestable(), findsOneWidget);
+      }, variant: windows);
 
       Future<void> pumpBar(WidgetTester tester, double width) {
         resizeWindow(tester, width, minHeight);
@@ -482,24 +489,27 @@ void main() {
             snapshot: longestRates,
           ),
           // Inside the test, so the theme follows the Windows platform.
-          theme: ThemeData(fontFamilyFallback: ['Segoe UI Emoji']),
+          theme: ThemeData(),
           screen: PriceScreen(gmtOffsetAt: longestZone),
         );
       }
 
       void expectUncut(WidgetTester tester, Finder text) {
         final paragraph = tester.renderObject<RenderParagraph>(text);
-        expect(
-          paragraph.getMaxIntrinsicWidth(double.infinity),
-          lessThanOrEqualTo(paragraph.size.width),
-        );
+        final painter = TextPainter(
+          text: paragraph.text,
+          textDirection: TextDirection.ltr,
+          textScaler: paragraph.textScaler,
+        )..layout(maxWidth: paragraph.size.width);
+        addTearDown(painter.dispose);
         expect(
           paragraph.size.height,
-          paragraph.getMinIntrinsicHeight(double.infinity),
+          greaterThanOrEqualTo(painter.height - 0.5),
         );
+        expect(paragraph.didExceedMaxLines, isFalse);
       }
 
-      /// The whole label, on the toolbar, left of a Refresh button that is
+      /// The whole label, on the bar, between the two buttons, and Refresh
       /// inside the window.
       void expectWholeLabelAndRefresh(WidgetTester tester, double width) {
         expect(
@@ -507,77 +517,39 @@ void main() {
           longestLabel,
         );
         expectUncut(tester, anyLabel);
-        expect(tester.widget<Text>(anyLabel).textAlign, TextAlign.end);
+        final bar = tester.getRect(find.byType(BottomBar));
         final labelRect = tester.getRect(anyLabel);
-        expect(labelRect.top, greaterThanOrEqualTo(0));
-        expect(labelRect.bottom, lessThanOrEqualTo(kToolbarHeight));
+        expect(bar.expandToInclude(labelRect), bar);
         final button = tester.getRect(find.byType(IconButton));
-        expect(labelRect.right, lessThanOrEqualTo(button.left));
+        expect(labelRect.overlaps(button), isFalse);
         expect(button.right, lessThanOrEqualTo(width));
       }
 
-      // `null` is the minimum window width, known only once the tests run.
-      for (final (name, fixedWidth, lines) in [
-        ('the minimum window size', null, 2),
-        ('419 px wide', 419.0, 2),
-        ('420 px wide', 420.0, 1),
-      ]) {
-        testWidgets(
-          'fits the app name, the label and Refresh on the app bar at $name',
-          (tester) async {
-            final width = fixedWidth ?? minWidth;
+      testWidgets(
+        'fits the label on two lines and Refresh on the bottom bar at the '
+        'minimum window size',
+        (tester) async {
+          await pumpBar(tester, minWidth);
 
-            await pumpBar(tester, width);
+          expectWholeLabelAndRefresh(tester, minWidth);
+          expect(tester.widget<Text>(anyLabel).data!.split('\n'), hasLength(2));
+        },
+        variant: windows,
+      );
 
-            expectWholeLabelAndRefresh(tester, width);
-            final paragraph = tester.renderObject<RenderParagraph>(anyLabel);
-            final painter = TextPainter(
-              text: paragraph.text,
-              textDirection: TextDirection.ltr,
-              textScaler: paragraph.textScaler,
-            )..layout(maxWidth: paragraph.size.width);
-            expect(painter.computeLineMetrics(), hasLength(lines));
-            painter.dispose();
-            final title = find.text('🤑 Coin Ticker');
-            expectUncut(tester, title);
-            expect(
-              tester.getRect(title).right,
-              lessThan(tester.getRect(anyLabel).left),
-            );
-            for (final scrollable in tester.stateList<ScrollableState>(
-              find.byType(Scrollable),
-            )) {
-              expect(scrollable.position.maxScrollExtent, 0);
-            }
-            final window = Offset.zero & Size(width, minHeight);
-            final picker = tester.getRect(currencyPicker);
-            expect(window.intersect(picker), picker);
-          },
-          variant: windows,
-        );
-      }
+      testWidgets(
+        'keeps the whole label and Refresh in the window at the largest '
+        'Windows text size, at the minimum window size',
+        (tester) async {
+          tester.platformDispatcher.textScaleFactorTestValue = 2.25;
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-      for (final (name, fixedWidth) in [
-        ('the minimum window size', null),
-        ('420 px wide', 420.0),
-      ]) {
-        testWidgets(
-          'keeps the whole label and Refresh in the window at the largest '
-          'Windows text size, at $name',
-          (tester) async {
-            final width = fixedWidth ?? minWidth;
-            tester.platformDispatcher.textScaleFactorTestValue = 2.25;
-            addTearDown(
-              tester.platformDispatcher.clearTextScaleFactorTestValue,
-            );
+          await pumpBar(tester, minWidth);
 
-            await pumpBar(tester, width);
-
-            expectWholeLabelAndRefresh(tester, width);
-          },
-          variant: windows,
-        );
-      }
+          expectWholeLabelAndRefresh(tester, minWidth);
+        },
+        variant: windows,
+      );
 
       testWidgets(
         'keeps the longest price on one line at the minimum window size',
@@ -625,7 +597,7 @@ void main() {
     });
   });
 
-  testWidgets('offers Retry on the error SnackBar', (tester) async {
+  testWidgets('retries the same currency from Retry', (tester) async {
     whenListen(
       cubit,
       Stream.value(const CoinRatesError('EUR', 'No internet connection')),
@@ -633,7 +605,6 @@ void main() {
     );
     await pumpScreen(tester, const CoinRatesLoading('EUR'));
     await tester.pump(); // deliver the error state
-    await tester.pump(const Duration(seconds: 1)); // SnackBar slides in
 
     expect(find.text('No internet connection'), findsOneWidget);
     await tester.tap(find.text('Retry'));
@@ -642,7 +613,7 @@ void main() {
   });
 
   group('F8 auto refresh', () {
-    testWidgets('shows no SnackBar for a failed auto refresh, only the prices '
+    testWidgets('shows nothing for a failed auto refresh, only the prices '
         'and their time', (tester) async {
       whenListen(
         cubit,
@@ -658,9 +629,8 @@ void main() {
       );
       await pumpScreen(tester, CoinRatesLoading('EUR', snapshot: eurRates));
       await tester.pump(); // deliver the error state
-      await tester.pump(const Duration(seconds: 1)); // time to slide in
 
-      expect(find.byType(SnackBar), findsNothing);
+      expect(find.byType(ErrorNotice), findsNothing);
       expect(priceCard('BTC', '40,000.00', 'EUR'), findsOneWidget);
       expect(find.text(label), findsOneWidget);
     });
@@ -696,6 +666,8 @@ void main() {
       Color(0xFFCECFCC),
     ];
     const currentLine = Color(0xFF44475A);
+    const overlay = Color(0xFF21222C);
+    const lightest = Color(0xFFF8F8F2);
     const green = Color(0xFF50FA7B);
     final windows = TargetPlatformVariant.only(TargetPlatform.windows);
     final picker = find.byType(DropdownButton<String>);
@@ -726,7 +698,7 @@ void main() {
       addTearDown(tester.view.reset);
       sl.registerFactory<CoinRatesCubit>(() => cubit);
       addTearDown(sl.reset);
-      // An error arrives after a load, which is when the SnackBar shows.
+      // An error arrives after a load, as it does in the app.
       final initial = state is CoinRatesError
           ? const CoinRatesLoading('EUR')
           : state;
@@ -842,10 +814,8 @@ void main() {
             if (state is CoinRatesLoading) {
               expect(
                 find.byType(LinearProgressIndicator),
-                // The moving part first, then the track around it.
-                paints
-                  ..rect(color: green)
-                  ..rect(color: currentLine),
+                // Only the moving part: the bar has no track.
+                paints..rect(color: green),
               );
             }
           },
@@ -898,6 +868,11 @@ void main() {
     Color backgroundOf(WidgetTester tester, Finder target) {
       final layers = <Color>[];
       tester.element(target).visitAncestorElements((ancestor) {
+        // Behind glass lies, at worst, the colour of the price text.
+        if (ancestor.widget is GlassPanel) {
+          layers.add(lightest);
+          return false;
+        }
         final colour = switch (ancestor.widget) {
           Material(:final color) => color,
           DecoratedBox(decoration: BoxDecoration(:final color)) => color,
@@ -969,14 +944,17 @@ void main() {
         tester,
       ) async {
         await pumpApp(tester, states['with prices']!, width: width);
+        expect(
+          backgroundOf(tester, anyLabel),
+          Color.alphaBlend(overlay.withValues(alpha: 0.78), lightest),
+        );
+        // The text itself, not the Semantics its screen reader label adds.
         final dropdown = find.descendant(
-          of: picker,
-          matching: find.text('EUR'),
+          of: find.descendant(of: picker, matching: find.text('EUR')),
+          matching: find.byType(RichText),
         );
 
         expectReadableCards(tester, inRows: inRows);
-        final title = find.text('🤑 Coin Ticker');
-        expectReadable(tester, title);
         expectReadable(tester, anyLabel);
         expectReadable(tester, dropdown);
         await hover(tester, find.byTooltip('Refresh'));
@@ -989,10 +967,7 @@ void main() {
 
         expectReadableCards(tester, inRows: inRows);
         expectReadable(tester, anyLabel);
-        expect(
-          colourOf(tester, anyLabel),
-          isNot(colourOf(tester, find.text('🤑 Coin Ticker'))),
-        );
+        expect(colourOf(tester, anyLabel), const Color(0xFFFFB86C));
         expectReadable(tester, find.text('No internet connection'));
         expectReadable(tester, find.text('Retry'));
       }, variant: windows);
@@ -1017,34 +992,10 @@ void main() {
         background: Color.alphaBlend(highlight, currentLine),
       );
     }, variant: windows);
-
-    testWidgets('keeps the app bar colour while content scrolls under it', (
-      tester,
-    ) async {
-      await pumpApp(tester, states['with prices']!, width: 350, height: 200);
-      // A corner of the bar with no text or icon on it, read from the screen:
-      // the colour of its Material is not yet the one that is painted.
-      Future<Color> barColour() async {
-        final pixels = await _screenPixels(tester);
-        return Color(0xFF000000 | (pixels.getUint32((4 * 350 + 4) * 4) >> 8));
-      }
-
-      expect(await barColour(), const Color(0xFF21222C));
-
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));
-      await tester.pumpAndSettle();
-
-      expect(
-        tester.state<ScrollableState>(find.byType(Scrollable)).position.pixels,
-        greaterThan(0),
-      );
-      expect(await barColour(), const Color(0xFF21222C));
-    }, variant: windows);
   });
 
   group('F13 layout', () {
     final windows = TargetPlatformVariant.only(TargetPlatform.windows);
-    final picker = find.byType(DropdownButton<String>);
 
     // Price lengths depend on real glyph widths in all three weights.
     setUpAll(loadSegoeUi);
@@ -1222,11 +1173,11 @@ void main() {
     // The sizes of the design: the font size, the height of the bitcoin
     // strokes, and what is left under them.
     for (final (width, height, fontSize, inkHeight, below) in [
-      (1160.0, 470.0, 35.0, 32.0, 7.0),
-      (1264.0, 681.0, 201.0, 179.0, 24.0),
-      (1920.0, 1010.0, 320.0, 285.0, 24.0),
-      (350.0, 470.0, 60.0, 53.0, 11.0),
-      (540.0, 470.0, 60.0, 53.0, 11.0),
+      (1160.0, 470.0, 131.0, 117.0, 112.0),
+      (1264.0, 681.0, 297.0, 264.0, 112.0),
+      (1920.0, 1010.0, 320.0, 285.0, 112.0),
+      (350.0, 470.0, 94.0, 84.0, 18.0),
+      (540.0, 470.0, 94.0, 84.0, 18.0),
     ]) {
       testWidgets('keeps the whole symbol inside each card, as large as its '
           'height allows, ${width.toInt()}x${height.toInt()}', (tester) async {
@@ -1249,6 +1200,9 @@ void main() {
     /// The box of the pixels that change when the text [symbol] finds is not
     /// painted: what is seen of its strokes, after the card has clipped them.
     Future<Rect> paintedInk(WidgetTester tester, Finder symbol) async {
+      // The glass of the bar blurs what is under it, so a change of the
+      // symbol also shows up inside the bar; the strokes end above it.
+      final barTop = tester.getRect(find.byType(BottomBar)).top;
       final paragraph = tester.renderObject<RenderParagraph>(symbol);
       final original = paragraph.text as TextSpan;
       final shown = await _screenPixels(tester);
@@ -1266,6 +1220,7 @@ void main() {
       for (var i = 0; i < shown.lengthInBytes ~/ 4; i++) {
         if (shown.getUint32(i * 4) == hidden.getUint32(i * 4)) continue;
         final pixel = Offset((i % width).toDouble(), (i ~/ width).toDouble());
+        if (pixel.dy >= barTop) continue;
         final box = pixel & const Size(1, 1);
         ink = ink?.expandToInclude(box) ?? box;
       }
@@ -1311,9 +1266,9 @@ void main() {
     }
 
     for (final (width, height, gap) in [
-      (1160.0, 470.0, 7.0),
-      (1264.0, 681.0, 53.0),
-      (1920.0, 1010.0, 276.0),
+      (1160.0, 470.0, 26.0),
+      (1264.0, 681.0, 90.0),
+      (1920.0, 1010.0, 398.0),
     ]) {
       testWidgets('never draws the symbol behind text in three columns, '
           '${width.toInt()}x${height.toInt()}', (tester) async {
@@ -1336,19 +1291,21 @@ void main() {
 
     // Under 35 of height the symbol would be only a dot. Only larger text in
     // a low window leaves that little.
-    for (final (height, drawn) in [(488.0, true), (487.0, false)]) {
+    for (final (height, drawn) in [(477.0, true), (476.0, false)]) {
       testWidgets('${drawn ? 'draws' : 'leaves out'} the symbol of three '
-          'columns, ${height.toInt()} high, text at 1.25', (tester) async {
+          'columns, ${height.toInt()} high, text at 2.25', (tester) async {
         await pumpApp(
           tester,
           longestRub,
-          width: 1397,
+          width: 2345,
           height: height,
-          textScale: 1.25,
+          textScale: 2.25,
         );
 
+        // The 88 at the foot of a card lies under the bar.
         final room =
             cardRects(tester)[0].bottom -
+            88 -
             tester.getRect(inCard(0, 'RUB')).bottom;
         expect(room, moreOrLessEquals(drawn ? 35 : 34, epsilon: 0.5));
         for (var i = 0; i < 3; i++) {
@@ -1484,14 +1441,10 @@ void main() {
         tester.getRect(inCard(0, 'RUB')).top,
         greaterThanOrEqualTo(price.bottom),
       );
-
-      await tester.scrollUntilVisible(picker, 50);
-      await tester.pumpAndSettle();
-      expect(picker.hitTestable(), findsOneWidget);
     }, variant: windows);
   });
 
-  group('F10 stale error SnackBar', () {
+  group('F10 stale error', () {
     const message = 'No internet connection';
     late StreamController<CoinRatesState> states;
 
@@ -1510,12 +1463,11 @@ void main() {
       });
     });
 
-    /// Opens the screen and shows the error SnackBar of a failed EUR load.
+    /// Opens the screen and shows the error of a failed EUR load.
     Future<void> showError(WidgetTester tester) async {
       await pumpScreen(tester, const CoinRatesLoading('EUR'));
       states.add(const CoinRatesError('EUR', message));
       await tester.pump(); // deliver the error state
-      await tester.pump(const Duration(seconds: 1)); // SnackBar slides in
       expect(find.text(message), findsOneWidget);
     }
 
@@ -1535,20 +1487,575 @@ void main() {
             },
           ),
         ]) {
-      testWidgets(
-        'hides the error SnackBar as soon as a load starts from $source',
-        (tester) async {
-          await showError(tester);
+      testWidgets('hides the error as soon as a load starts from $source', (
+        tester,
+      ) async {
+        await showError(tester);
 
-          await startLoad(tester);
-          await tester.pump(); // deliver the Loading state
-          await tester.pump(const Duration(seconds: 1)); // SnackBar slides out
+        await startLoad(tester);
+        await tester.pump(); // deliver the Loading state
 
-          expect(find.text(message), findsNothing);
-          verify(() => cubit.fetchRates(currency)).called(1);
-        },
+        expect(find.text(message), findsNothing);
+        verify(() => cubit.fetchRates(currency)).called(1);
+      });
+    }
+
+    testWidgets('keeps the error while no load starts', (tester) async {
+      await showError(tester);
+
+      await tester.pump(const Duration(minutes: 5));
+
+      expect(find.text(message), findsOneWidget);
+    });
+  });
+
+  group('F13 bottom bar', () {
+    final windows = TargetPlatformVariant.only(TargetPlatform.windows);
+    final picker = find.byType(DropdownButton<String>);
+    const message = 'Too many requests, try again in a minute';
+
+    setUpAll(loadSegoeUi);
+
+    // One more digit than any price of today, and the widest label.
+    final longest = CoinRatesSnapshot(
+      rates: const [
+        CoinRate(crypto: 'BTC', currency: 'RUB', rate: 99999999.99),
+        CoinRate(crypto: 'ETH', currency: 'RUB', rate: 1234567.89),
+        CoinRate(crypto: 'LTC', currency: 'RUB', rate: 45678.9),
+      ],
+      loadedAt: DateTime.utc(2026, 5, 28, 11, 14, 59),
+    );
+    Duration longestZone(DateTime _) => const Duration(hours: 12, minutes: 45);
+    final loaded = CoinRatesLoaded('RUB', longest);
+    final failed = CoinRatesError('RUB', message, snapshot: longest);
+    const prices = ['99,999,999.99', '1,234,567.89', '45,678.90'];
+
+    Future<void> pumpAt(
+      WidgetTester tester,
+      CoinRatesState state,
+      double width,
+      double height, {
+      double textScale = 1,
+    }) async {
+      tester.view
+        ..physicalSize = Size(width, height)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = textScale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      // A screen built afresh, so it reads [state] again.
+      await tester.pumpWidget(const SizedBox());
+      return pumpScreen(
+        tester,
+        state,
+        theme: ThemeData(),
+        screen: PriceScreen(gmtOffsetAt: longestZone),
       );
     }
+
+    Rect barRect(WidgetTester tester) => tester.getRect(find.byType(BottomBar));
+    Rect noticeRect(WidgetTester tester) =>
+        tester.getRect(find.byType(ErrorNotice));
+    Rect cardRect(WidgetTester tester, int i) =>
+        tester.getRect(find.byType(CryptoCard).at(i));
+    Finder inCard(int i, String text) => find.descendant(
+      of: find.byType(CryptoCard).at(i),
+      matching: find.text(text),
+    );
+    Finder onBar(Finder finder) =>
+        find.descendant(of: find.byType(BottomBar), matching: finder);
+
+    void expectNoScrolling(WidgetTester tester) {
+      for (final state in tester.stateList<ScrollableState>(
+        find.byType(Scrollable),
+      )) {
+        expect(state.position.maxScrollExtent, 0);
+      }
+    }
+
+    testWidgets('makes only the bottom bar and the error notice of glass', (
+      tester,
+    ) async {
+      await pumpAt(tester, loaded, 800, 600);
+      expect(find.byType(BackdropFilter), findsOneWidget);
+      expect(onBar(find.byType(BackdropFilter)), findsOneWidget);
+
+      await pumpAt(tester, failed, 800, 600);
+      expect(find.byType(BackdropFilter), findsNWidgets(2));
+      expect(
+        find.descendant(
+          of: find.byType(ErrorNotice),
+          matching: find.byType(BackdropFilter),
+        ),
+        findsOneWidget,
+      );
+    }, variant: windows);
+
+    testWidgets('has no app bar and no app name in the window', (tester) async {
+      await pumpAt(tester, loaded, 800, 600);
+
+      expect(find.byType(AppBar), findsNothing);
+      expect(find.textContaining('Coin Ticker'), findsNothing);
+    }, variant: windows);
+
+    testWidgets('shows the currency, the price time, Refresh and the progress '
+        'bar on the bottom bar', (tester) async {
+      await pumpAt(
+        tester,
+        CoinRatesLoading('RUB', snapshot: longest),
+        800,
+        600,
+      );
+
+      expect(onBar(picker), findsOneWidget);
+      expect(onBar(find.textContaining('Prices from')), findsOneWidget);
+      expect(onBar(find.byTooltip('Refresh')), findsOneWidget);
+      expect(onBar(find.byType(LinearProgressIndicator)), findsOneWidget);
+      // The bar does not grow for it.
+      expect(barRect(tester).height, 64);
+      final progress = tester.getRect(find.byType(LinearProgressIndicator));
+      expect(progress.bottom, barRect(tester).bottom);
+      expect(progress.height, 3);
+    }, variant: windows);
+
+    for (final (width, gap) in [(1280.0, 44.0), (700.0, 12.0), (350.0, 12.0)]) {
+      testWidgets(
+        'floats the bar above the bottom edge, ${width.toInt()} wide',
+        (tester) async {
+          await pumpAt(tester, loaded, width, 600);
+
+          final bar = barRect(tester);
+          expect(bar.bottom, 600 - gap);
+          expect(bar.center.dx, moreOrLessEquals(width / 2, epsilon: 0.5));
+          if (width < 540) {
+            expect(bar.left, 12);
+            expect(bar.right, width - 12);
+          } else {
+            expect(bar.width, lessThan(width - 100));
+          }
+        },
+        variant: windows,
+      );
+    }
+
+    testWidgets('stays as wide as the window without prices when it is small', (
+      tester,
+    ) async {
+      await pumpAt(tester, const CoinRatesLoading('RUB'), 350, 600);
+
+      expect(barRect(tester).width, 350 - 24);
+      expect(tester.getRect(picker).left, lessThan(60));
+      expect(tester.getRect(find.byType(IconButton)).right, greaterThan(290));
+    }, variant: windows);
+
+    for (final (width, height, gap) in [
+      (1280.0, 720.0, 12.0),
+      (700.0, 600.0, 8.0),
+      (350.0, 470.0, 8.0),
+    ]) {
+      testWidgets('shows the error above the bar with Retry, '
+          '${width.toInt()} wide', (tester) async {
+        await pumpAt(tester, failed, width, height);
+
+        final notice = noticeRect(tester);
+        expect(barRect(tester).top - notice.bottom, moreOrLessEquals(gap));
+        expect(notice.height, greaterThanOrEqualTo(56));
+        final retry = find.descendant(
+          of: find.byType(ErrorNotice),
+          matching: find.widgetWithText(TextButton, 'Retry'),
+        );
+        expect(retry, findsOneWidget);
+        expect(tester.getSize(retry).height, 44);
+        expect(find.text(message), findsOneWidget);
+      }, variant: windows);
+    }
+
+    testWidgets('lightens Retry and turns its text light under the mouse', (
+      tester,
+    ) async {
+      await pumpAt(tester, failed, 800, 600);
+      final retry = find.byType(TextButton);
+      Color textColour() => tester
+          .renderObject<RenderParagraph>(find.text('Retry'))
+          .text
+          .style!
+          .color!;
+      Color fill() => tester
+          .widget<Material>(
+            find.descendant(of: retry, matching: find.byType(Material)),
+          )
+          .color!;
+      expect(textColour(), const Color(0xFF8BE9FD));
+      expect(fill().a, moreOrLessEquals(0.08, epsilon: 0.005));
+
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(tester.getCenter(retry));
+      await tester.pumpAndSettle();
+
+      expect(textColour(), const Color(0xFFF8F8F2));
+      expect(fill().a, moreOrLessEquals(0.12, epsilon: 0.005));
+    }, variant: windows);
+
+    testWidgets('announces an error to a screen reader, and not a failed auto '
+        'refresh', (tester) async {
+      final announced = <String>[];
+      tester.binding.defaultBinaryMessenger
+          .setMockDecodedMessageHandler<Object?>(SystemChannels.accessibility, (
+            message,
+          ) async {
+            final event = message! as Map<Object?, Object?>;
+            if (event['type'] == 'announce') {
+              final data = event['data']! as Map<Object?, Object?>;
+              announced.add(data['message']! as String);
+            }
+            return null;
+          });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger
+            .setMockDecodedMessageHandler<Object?>(
+              SystemChannels.accessibility,
+              null,
+            ),
+      );
+      final states = StreamController<CoinRatesState>();
+      addTearDown(states.close);
+      whenListen(
+        cubit,
+        states.stream,
+        initialState: const CoinRatesLoading('RUB'),
+      );
+      await pumpScreen(tester, const CoinRatesLoading('RUB'));
+
+      states.add(
+        CoinRatesError('RUB', message, snapshot: longest, isSilent: true),
+      );
+      await tester.pump();
+      expect(announced, isEmpty);
+
+      states.add(CoinRatesLoading('RUB', snapshot: longest));
+      await tester.pump();
+      states.add(failed);
+      await tester.pump();
+      expect(announced, [message]);
+    });
+
+    for (final (width, height) in [
+      (350.0, 470.0),
+      (540.0, 470.0),
+      (1160.0, 470.0),
+      (1264.0, 681.0),
+    ]) {
+      testWidgets('covers no price, currency or bar with the error, '
+          '${width.toInt()}x${height.toInt()}', (tester) async {
+        await pumpAt(tester, loaded, width, height);
+        final before = cardRect(tester, 0).height;
+
+        await pumpAt(tester, failed, width, height);
+
+        final notice = noticeRect(tester);
+        for (var i = 0; i < 3; i++) {
+          for (final text in [prices[i], 'RUB']) {
+            expect(
+              notice.overlaps(tester.getRect(inCard(i, text))),
+              isFalse,
+              reason: 'the error covers $text',
+            );
+          }
+        }
+        expect(notice.overlaps(barRect(tester)), isFalse);
+        expectNoScrolling(tester);
+        if (width == 350) {
+          expect(before, moreOrLessEquals(119, epsilon: 1));
+          expect(cardRect(tester, 0).height, moreOrLessEquals(98, epsilon: 1));
+        }
+      }, variant: windows);
+    }
+
+    for (final (name, state) in [('without', loaded), ('with', failed)]) {
+      testWidgets('keeps the currency clear of the bar in three columns, $name '
+          'an error', (tester) async {
+        await pumpAt(tester, state, 1634, 470, textScale: 1.5);
+
+        final glassTop = state == failed
+            ? noticeRect(tester).top
+            : barRect(tester).top;
+        for (var i = 0; i < 3; i++) {
+          expect(
+            glassTop - tester.getRect(inCard(i, 'RUB')).bottom,
+            greaterThanOrEqualTo(8),
+          );
+        }
+        expectNoScrolling(tester);
+      }, variant: windows);
+    }
+
+    for (final (width, height, textScale, state) in [
+      (2345.0, 470.0, 2.25, failed),
+      (350.0, 470.0, 1.5, loaded),
+      (350.0, 470.0, 1.5, failed),
+      (350.0, 470.0, 2.25, loaded),
+      (350.0, 470.0, 2.25, failed),
+      (1280.0, 250.0, 1.0, loaded),
+    ]) {
+      testWidgets('scrolls until no card is behind the glass, '
+          '${width.toInt()}x${height.toInt()} at $textScale '
+          '${state == failed ? 'with' : 'without'} an error', (tester) async {
+        await pumpAt(tester, state, width, height, textScale: textScale);
+
+        final position = tester
+            .state<ScrollableState>(find.byType(Scrollable).first)
+            .position;
+        expect(position.maxScrollExtent, greaterThan(0));
+        position.jumpTo(position.maxScrollExtent);
+        await tester.pump();
+
+        final glassTop = state == failed
+            ? noticeRect(tester).top
+            : barRect(tester).top;
+        for (var i = 0; i < 3; i++) {
+          expect(
+            cardRect(tester, i).bottom,
+            lessThanOrEqualTo(glassTop + 0.01),
+          );
+        }
+      }, variant: windows);
+    }
+
+    // Both sides of the width where the bar gets two floors, and of the one
+    // where the label goes on one line.
+    for (final (width, textScale, lines, floors) in [
+      (350.0, 1.0, 2, 1),
+      (539.0, 1.0, 2, 1),
+      (540.0, 1.0, 1, 1),
+      (1160.0, 1.0, 1, 1),
+      (369.0, 1.25, 2, 2),
+      (370.0, 1.25, 2, 1),
+      (617.0, 1.25, 2, 1),
+      (618.0, 1.25, 1, 1),
+      (350.0, 2.25, 2, 2),
+      (607.0, 2.25, 2, 2),
+      (608.0, 2.25, 2, 1),
+      (927.0, 2.25, 2, 1),
+      (928.0, 2.25, 1, 1),
+    ]) {
+      testWidgets('fits the longest label and both buttons on the bar, '
+          '${width.toInt()} wide, text at $textScale', (tester) async {
+        await pumpAt(tester, loaded, width, 681, textScale: textScale);
+
+        final label = onBar(find.textContaining('Prices from'));
+        final paragraph = tester.renderObject<RenderParagraph>(label);
+        final painter = TextPainter(
+          text: paragraph.text,
+          textDirection: TextDirection.ltr,
+          textScaler: paragraph.textScaler,
+        )..layout(maxWidth: paragraph.size.width);
+        addTearDown(painter.dispose);
+        expect(painter.computeLineMetrics(), hasLength(lines));
+        expect(paragraph.size.height, greaterThanOrEqualTo(painter.height));
+        expect(paragraph.didExceedMaxLines, isFalse);
+
+        final bar = barRect(tester);
+        final labelRect = tester.getRect(label);
+        final currency = tester.getRect(picker);
+        final refresh = tester.getRect(find.byType(IconButton));
+        for (final rect in [labelRect, currency, refresh]) {
+          expect(bar.expandToInclude(rect), bar);
+        }
+        expect(refresh.size, const Size(48, 48));
+        expect(currency.height, 48);
+        expect(currency.center.dy, moreOrLessEquals(refresh.center.dy));
+        if (floors == 2) {
+          expect(labelRect.bottom, lessThanOrEqualTo(currency.top - 8));
+        } else {
+          expect(currency.right, lessThanOrEqualTo(labelRect.left));
+          expect(labelRect.right, lessThanOrEqualTo(refresh.left));
+        }
+        if (width == 350 && textScale == 2.25) {
+          expect(bar.height, moreOrLessEquals(144, epsilon: 1));
+        }
+      }, variant: windows);
+    }
+  });
+
+  group('F13 keyboard', () {
+    late StreamController<CoinRatesState> states;
+    final error = CoinRatesError(
+      'EUR',
+      'No internet connection',
+      snapshot: eurRates,
+    );
+
+    setUp(() {
+      states = StreamController<CoinRatesState>();
+      addTearDown(states.close);
+    });
+
+    Future<void> pumpWith(WidgetTester tester, CoinRatesState initial) {
+      whenListen(cubit, states.stream, initialState: initial);
+      return pumpScreen(tester, initial);
+    }
+
+    Future<void> emit(WidgetTester tester, CoinRatesState state) async {
+      states.add(state);
+      await tester.pump();
+      await tester.pump();
+    }
+
+    Future<void> press(WidgetTester tester, LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await tester.pump();
+    }
+
+    /// Which control of the screen has the focus, `null` for none.
+    String? focused() {
+      final context = FocusManager.instance.primaryFocus?.context;
+      if (context == null) return null;
+      if (context.findAncestorWidgetOfExactType<DropdownButton<String>>() !=
+          null) {
+        return 'currency';
+      }
+      if (context.findAncestorWidgetOfExactType<IconButton>() != null) {
+        return 'Refresh';
+      }
+      if (context.findAncestorWidgetOfExactType<TextButton>() != null) {
+        return 'Retry';
+      }
+      return null;
+    }
+
+    /// Tab presses that reach each control when an error is shown.
+    const tabs = {'Retry': 1, 'currency': 2, 'Refresh': 3};
+
+    Future<void> tabTo(WidgetTester tester, String control) async {
+      for (var i = 0; i < 4 && focused() != control; i++) {
+        await press(tester, LogicalKeyboardKey.tab);
+      }
+      expect(focused(), control);
+    }
+
+    testWidgets('tabs from Retry to the currency to Refresh', (tester) async {
+      await pumpWith(tester, error);
+      expect(focused(), isNull);
+
+      for (final control in tabs.keys) {
+        await press(tester, LogicalKeyboardKey.tab);
+        expect(focused(), control);
+      }
+    });
+
+    for (final (control, after) in const [
+      ('currency', 'currency'),
+      ('Refresh', 'Refresh'),
+      ('Retry', 'Refresh'),
+    ]) {
+      testWidgets('gives the focus back to $after when the load ends, from '
+          '$control', (tester) async {
+        await pumpWith(tester, error);
+        await tabTo(tester, control);
+
+        await emit(tester, const CoinRatesLoading('EUR'));
+        expect(focused(), isNull);
+        await emit(tester, CoinRatesLoading('EUR', snapshot: eurRates));
+        await emit(tester, CoinRatesLoaded('EUR', eurRates));
+
+        expect(focused(), after);
+      });
+    }
+
+    testWidgets('leaves the focus alone when the user had none', (
+      tester,
+    ) async {
+      await pumpWith(tester, CoinRatesLoaded('EUR', eurRates));
+
+      await emit(
+        tester,
+        CoinRatesLoading('EUR', snapshot: eurRates, hasFreshPrices: true),
+      );
+      await emit(tester, CoinRatesLoaded('EUR', eurRates));
+
+      expect(focused(), isNull);
+    });
+
+    for (final key in [LogicalKeyboardKey.enter, LogicalKeyboardKey.space]) {
+      for (final control in ['Retry', 'Refresh']) {
+        testWidgets('presses $control with ${key.debugName}', (tester) async {
+          await pumpWith(tester, error);
+          await tabTo(tester, control);
+
+          await press(tester, key);
+
+          verify(() => cubit.fetchRates('EUR')).called(1);
+        });
+      }
+
+      testWidgets('opens the currency list with ${key.debugName}', (
+        tester,
+      ) async {
+        await pumpWith(tester, error);
+        await tabTo(tester, 'currency');
+
+        await press(tester, key);
+        await tester.pumpAndSettle();
+
+        expect(find.text('GBP'), findsOneWidget);
+      });
+    }
+
+    const ring = BorderSide(color: Color(0xFF8BE9FD), width: 2, strokeAlign: 3);
+
+    for (final (control, button) in [
+      ('Retry', find.byType(TextButton)),
+      ('Refresh', find.byType(IconButton)),
+    ]) {
+      testWidgets('draws the focus ring on $control', (tester) async {
+        BorderSide side() =>
+            (tester
+                        .widget<Material>(
+                          find.descendant(
+                            of: button,
+                            matching: find.byType(Material),
+                          ),
+                        )
+                        .shape!
+                    as OutlinedBorder)
+                .side;
+        await pumpWith(tester, error);
+        expect(side(), isNot(ring));
+
+        await tabTo(tester, control);
+        await tester.pumpAndSettle();
+
+        expect(side(), ring);
+      });
+    }
+
+    testWidgets('draws the focus ring on the currency button', (tester) async {
+      BorderSide side() {
+        final box = tester.widget<DecoratedBox>(
+          find
+              .ancestor(
+                of: find.byType(DropdownButton<String>),
+                matching: find.byWidgetPredicate(
+                  (widget) =>
+                      widget is DecoratedBox &&
+                      widget.decoration is ShapeDecoration,
+                ),
+              )
+              .first,
+        );
+        return ((box.decoration as ShapeDecoration).shape as OutlinedBorder)
+            .side;
+      }
+
+      await pumpWith(tester, error);
+      expect(side(), isNot(ring));
+
+      await tabTo(tester, 'currency');
+
+      expect(side(), ring);
+    });
   });
 }
 

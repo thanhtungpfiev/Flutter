@@ -3,6 +3,7 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/bottom_bar.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
 import 'package:bitcoin_ticker/injection_container.dart';
 import 'package:bitcoin_ticker/main.dart';
@@ -16,6 +17,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/price_card.dart';
+import '../helpers/reveal_currency.dart';
 import '../helpers/segoe_ui.dart';
 
 /// F13 (colours, price cards, layout) and the parts of F1 it changed, from the
@@ -114,7 +116,7 @@ void main() {
   Future<void> pick(WidgetTester tester, String currency) async {
     await tester.tap(picker);
     await settle(tester);
-    await tester.ensureVisible(find.text(currency).last);
+    await revealCurrency(tester, currency);
     await settle(tester);
     await tester.tap(find.text(currency).last);
     await settle(tester);
@@ -343,8 +345,7 @@ void main() {
         gate = null;
         await settle(tester);
         expect(find.text('No internet connection'), findsOneWidget);
-        // The SnackBar may lie on a card here (B42), so only what is on top.
-        expectOnlyDraculaColors(tester);
+        await expectDraculaAndReadable(tester);
         final checked = await expectReadableTexts(tester, visibleTexts());
         expect(checked, containsAll(['No internet connection', 'Retry']));
       }, variant: windows);
@@ -657,7 +658,7 @@ void main() {
     }, variant: windows);
 
     for (final size in const [Size(1280, 250), Size(700, 250)]) {
-      testWidgets('scrolls to the picker when the window is only '
+      testWidgets('scrolls until no card is covered when the window is only '
           '${size.height.toInt()} px tall and ${size.width.toInt()} wide', (
         tester,
       ) async {
@@ -665,13 +666,17 @@ void main() {
         expect(tester.takeException(), isNull);
 
         // As a user would: ensureVisible scrolls even a locked scroll view.
+        // The bar does not scroll, so the drag starts above it.
         await tester.dragFrom(
-          Offset(size.width / 2, size.height - 20),
+          Offset(size.width / 2, size.height / 3),
           const Offset(0, -600),
         );
         await settle(tester);
 
-        expect(tester.getRect(picker).bottom, lessThanOrEqualTo(size.height));
+        final barTop = tester.getRect(find.byType(BottomBar)).top;
+        for (var i = 0; i < 3; i++) {
+          expect(tester.getRect(cards.at(i)).bottom, lessThanOrEqualTo(barTop));
+        }
         expect(picker.hitTestable(), findsOneWidget);
       }, variant: windows);
     }

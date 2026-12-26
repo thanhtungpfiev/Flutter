@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/bottom_bar.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
 import 'package:bitcoin_ticker/injection_container.dart';
 import 'package:bitcoin_ticker/main.dart';
@@ -193,9 +194,9 @@ void main() {
       );
     }
     expect(
-      inside(window(tester), tester.getRect(picker)),
+      inside(window(tester), tester.getRect(find.byType(BottomBar))),
       isTrue,
-      reason: 'the currency picker is not fully inside the window',
+      reason: 'the bottom bar is not fully inside the window',
     );
     expectNoScrolling(tester);
   }
@@ -209,7 +210,7 @@ void main() {
     }, variant: windows);
 
     testWidgets(
-      'shows the three price cards and the picker without scrolling at the '
+      'shows the three price cards and the bar without scrolling at the '
       'minimum size when the app opens',
       (tester) async {
         setWindow(tester, minSize);
@@ -290,7 +291,7 @@ void main() {
     for (final size in const [Size(1280, 720), Size(1920, 1080)]) {
       testWidgets(
         'at ${size.width.toInt()}x${size.height.toInt()} puts the cards in '
-        'three equal columns and the picker at the bottom, without scrolling',
+        'three equal columns over the bar at the bottom, without scrolling',
         (tester) async {
           setWindow(tester, size);
 
@@ -299,18 +300,19 @@ void main() {
           expect(tester.takeException(), isNull);
           expect(priceCard('BTC', '46,942.50', 'USD'), findsOneWidget);
           expectNoScrolling(tester);
-          // The picker bar is 150 px tall and sits on the window's bottom
-          // edge; the cards fill what is left under the app bar.
-          final pickerRect = tester.getRect(picker);
-          expect(pickerRect.center.dy, greaterThan(size.height - 150));
-          expect(pickerRect.bottom, lessThanOrEqualTo(size.height));
+          // The bar floats 44 above the window's bottom edge; the cards end
+          // 20 above it and run under the bar.
+          expect(
+            tester.getRect(find.byType(BottomBar)).bottom,
+            moreOrLessEquals(size.height - 44),
+          );
           final rects = [
             for (var i = 0; i < 3; i++) tester.getRect(cards.at(i)),
           ];
           for (final rect in rects) {
             expect(rect.top, rects.first.top);
             expect(rect.width, moreOrLessEquals(rects.first.width));
-            expect(rect.bottom, moreOrLessEquals(size.height - 150 - 20));
+            expect(rect.bottom, moreOrLessEquals(size.height - 20));
           }
           expect(rects[0].left, 20);
           expect(rects[2].right, moreOrLessEquals(size.width - 20));

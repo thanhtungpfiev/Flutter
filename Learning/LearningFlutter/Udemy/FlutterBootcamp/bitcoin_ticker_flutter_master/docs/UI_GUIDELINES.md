@@ -2,7 +2,7 @@
 
 File này ghi giao diện **đang có** của app; agent `ui-designer` làm chủ. Đổi một giá trị trong code thì sửa ở đây trong cùng commit.
 
-Cột Nguồn: `main.dart` là `lib/main.dart`; `price_screen.dart`, `crypto_card.dart`, `coin_rate_remote_data_source.dart` nằm trong `lib/features/coin_rates/`. "theme" là giá trị mặc định của `ThemeData` dựng trong `main.dart`, không viết trong code app; đo ngày 2026-12-25 với `material_ui` 1.14.0, nâng package thì đo lại.
+Cột Nguồn: `main.dart` là `lib/main.dart`; `price_screen.dart`, `crypto_card.dart`, `bottom_bar.dart`, `error_notice.dart`, `glass_panel.dart`, `coin_rate_remote_data_source.dart` nằm trong `lib/features/coin_rates/`. "theme" là giá trị mặc định của `ThemeData` dựng trong `main.dart`, không viết trong code app; đo ngày 2026-12-25 với `material_ui` 1.14.0, nâng package thì đo lại.
 
 ## Màu
 
@@ -14,12 +14,16 @@ Mọi màu lấy từ bảng Dracula hoặc pha từ bảng đó (F13). Mã màu
 | Thẻ: nền; tên coin, giá và `?`; mã loại tiền | `#282A36`; `#F8F8F2`; `#CECFCC` (`#F8F8F2` 80% trên nền thẻ) | 13,36:1; 9,10:1 | `crypto_card.dart` |
 | Màu nhận diện, dùng cho mã coin: BTC; ETH; LTC | `#BD93F9`; `#FF79C6`; `#8BE9FD` | 5,90:1; 5,97:1; 10,29:1 | `crypto_card.dart` |
 | Hình ký hiệu coin: ba cột; ba hàng và xếp dọc | màu nhận diện mờ 50%, không có chữ đè lên; mờ 25%, chỉ tên coin và giá được đè lên | tên và giá trên hình 25%, BTC; ETH; LTC: 8,40:1; 8,55:1; 6,85:1 | `crypto_card.dart` |
-| `AppBar`: nền, kể cả khi nội dung cuộn bên dưới; tên app và nhãn giờ; nhãn giờ cảnh báo | `#21222C`; `#F8F8F2`; `#FFB86C` | 14,81:1; 9,27:1 | `main.dart`; `price_screen.dart` |
-| Nút Refresh; khi tắt | `#F8F8F2`; `#F8F8F2` 38% | 14,81:1; tắt 3,34:1 | `main.dart` |
-| Thanh tiến trình: phần chạy; rãnh | `#50FA7B`; `#44475A` | — | `main.dart` |
-| Dải chọn loại tiền: nền; chữ và mũi tên; khi tắt; gạch dưới | `#21222C`; `#F8F8F2`; `#F8F8F2` 38%; `#44475A` | 14,81:1; tắt 3,34:1 | `price_screen.dart` |
-| Danh sách loại tiền: nền; chữ; dòng đang chọn hoặc có focus | `#44475A`; `#F8F8F2`; phủ `#F8F8F2` 12% | 8,59:1; 6,19:1 | `price_screen.dart`; `main.dart` |
-| SnackBar: nền; chữ; `Retry` | `#44475A`; `#F8F8F2`; `#8BE9FD` | 8,59:1; 6,61:1 | `main.dart` |
+| Kính (chỉ thanh đáy và thông báo lỗi): làm mờ phía sau; lớp phủ; viền; bóng | sigma 22, độ đậm màu 1,7 lần; `#21222C` 78%; 1 px `#F8F8F2` 20%; `#0F0F14` 45%, lệch xuống 18, nhoè 40 | — | `glass_panel.dart` |
+| Trên kính: nhãn giờ và câu lỗi; nhãn giờ cảnh báo | `#F8F8F2`; `#FFB86C` | 7,41:1; 4,64:1 khi phía sau là `#F8F8F2` | `bottom_bar.dart`; `error_notice.dart` |
+| Trên kính: `Retry` trên nền `#F8F8F2` 8%; khi rê chuột, nền 12% | `#8BE9FD`; `#F8F8F2` | 4,67:1; 5,45:1 | `error_notice.dart` |
+| Nút loại tiền: nền đặc; chữ và mũi tên | `#BD93F9`; `#21222C` | 6,55:1 | `bottom_bar.dart` |
+| Nút Refresh: hình; nền nút | `#F8F8F2`; `#F8F8F2` 8% | — | `bottom_bar.dart` |
+| Nút bị khoá lúc đang tải | cả nút mờ 45% | không tính | `bottom_bar.dart` |
+| Thanh tiến trình: phần chạy; không có rãnh | `#50FA7B` | — | `main.dart` |
+| Chấm của thông báo lỗi (trang trí) | `#FF5555` | — | `error_notice.dart` |
+| Vòng focus của nút: 2 px, cách nút 2 px | `#8BE9FD` | — | `glass_panel.dart` |
+| Danh sách loại tiền: nền; chữ; dòng đang chọn hoặc có focus | `#44475A`; `#F8F8F2`; phủ `#F8F8F2` 12% | 8,59:1; 6,19:1 | `bottom_bar.dart`; `main.dart` |
 | Chú thích `Refresh` khi rê chuột: nền; chữ | `#44475A`; `#F8F8F2` | 8,59:1 | `main.dart` |
 
 ## Cỡ chữ
@@ -35,8 +39,10 @@ Font Segoe UI, lấy từ theme. Ba cỡ cửa sổ (Rộng, Vừa, Nhỏ) ở m
 
 | Chữ, mọi cỡ cửa sổ | Giá trị | Nguồn |
 | --- | --- | --- |
-| Nhãn giờ | 11, giãn chữ 0, khoảng dòng 1,1 | `price_screen.dart` |
-| Tên app; loại tiền trong dropdown; SnackBar và `Retry` | 22; 16; 14 | theme |
+| Nhãn giờ, khoảng dòng của font, giãn chữ 0; Rộng và Vừa một dòng; Nhỏ hai dòng | 15; 15; 12 | `bottom_bar.dart` |
+| Mã trên nút loại tiền, đậm 700, khoảng dòng 1,2: Rộng và Vừa; Nhỏ | 17; 15 | `bottom_bar.dart` |
+| Câu lỗi và `Retry` (đậm 700): Rộng và Vừa; Nhỏ. Câu lỗi được xuống dòng | 16; 14 | `error_notice.dart` |
+| Loại tiền trong danh sách | 16 | theme |
 
 Giá luôn một dòng: dài hơn chỗ có sẵn thì thu nhỏ cho vừa, không cắt.
 
@@ -46,13 +52,17 @@ Giá luôn một dòng: dài hơn chỗ có sẵn thì thu nhỏ cho vừa, khô
 
 | Chỗ | Giá trị | Nguồn |
 | --- | --- | --- |
-| Quanh các thẻ, ngang; dọc; khe giữa hai thẻ | Rộng 20; 20; 16. Vừa và Nhỏ 12; 8; 8 | `price_screen.dart` |
+| Quanh các thẻ; khe giữa hai thẻ | Rộng 20 cả bốn phía; 16. Vừa và Nhỏ: ngang 12, trên 12, dưới chừa đủ thanh đáy (và thông báo nếu có) cộng 8; 8 | `price_screen.dart` |
 | Trong thẻ, Rộng | bo góc 28; ngang 30, trên 32; tên tới giá 28, giá tới loại tiền 4 | `crypto_card.dart` |
 | Trong thẻ, Vừa và Nhỏ | bo góc 22; ngang 18, dọc ít nhất 8; giữa hai dòng 2 | `crypto_card.dart` |
-| Hình ký hiệu, Rộng | `V` = từ đáy dòng loại tiền tới đáy thẻ; canh giữa ngang; đáy nét của `₿` cách đáy thẻ 24, hoặc 15% `V` nếu nhỏ hơn; `V` dưới 35 thì không vẽ | `crypto_card.dart` |
+| Hình ký hiệu, Rộng | `V` = từ đáy dòng loại tiền tới mép trên thanh đáy (cách đáy thẻ 88); canh giữa ngang; đáy nét của `₿` cách mép đó 24, hoặc 15% `V` nếu nhỏ hơn; `V` dưới 35 thì không vẽ | `crypto_card.dart` |
 | Hình ký hiệu, Vừa và Nhỏ; xếp dọc | `V` = chiều cao thẻ; nét của `₿` canh giữa dọc; tâm lệch trái 46 so với giữa thẻ; xếp dọc thì đúng giữa | `crypto_card.dart` |
-| `AppBar` | 60 = thanh 56 + tiến trình 4 | theme; `price_screen.dart` |
-| Dải chọn loại tiền | cao 150, đệm dưới 30, sát đáy | `price_screen.dart` |
+| Thanh đáy | cách đáy cửa sổ 44 (Rộng) hoặc 12; cao 64, bo góc 32, đệm 8; khe 12 (Nhỏ 8), nhãn đệm ngang 8 (Nhỏ 0); Rộng và Vừa canh giữa, rộng theo nội dung; Nhỏ rộng hết trừ lề 12, hai nút ở hai đầu kể cả khi chưa có nhãn | `price_screen.dart`; `bottom_bar.dart` |
+| Thanh đáy hai tầng (thẻ xếp dọc và có nhãn) | nhãn trên, hai nút dưới, cách 8 | `bottom_bar.dart` |
+| Nút loại tiền; Refresh | viên thuốc cao 48, đệm ngang 20 (Nhỏ 14), mũi tên chỉ lên 18; tròn 48, hình 22 | `bottom_bar.dart` |
+| Nhãn giờ | hình 16 trước chữ, cách 8: đồng hồ, hoặc tam giác khi cảnh báo | `bottom_bar.dart` |
+| Tiến trình | cao 3, sát mép dưới trong thanh, không đổi chiều cao thanh | `bottom_bar.dart` |
+| Thông báo lỗi | trên thanh đáy 12 (Rộng) hoặc 8; cao ít nhất 56, bo góc 28; đệm trái 20, phải 6, dọc 6; chấm 10, khe 16; `Retry` cao 44; rộng theo quy tắc thanh đáy | `price_screen.dart`; `error_notice.dart` |
 
 Nét của hình ký hiệu luôn nằm trọn trong thẻ. Hộp chữ không phải nét: với khoảng dòng 1, nét của `₿` chạy từ 0,125 tới 1,016 lần cỡ chữ tính từ đỉnh hộp, tức lòi khỏi đáy hộp; `Ξ` và `Ł` từ 0,214 tới 0,914.
 
@@ -68,16 +78,17 @@ Nét của hình ký hiệu luôn nằm trọn trong thẻ. Hộp chữ không p
 | Vừa: ba hàng, giá 36 | giữa hai ngưỡng (540–1159 ở 100%) | `price_screen.dart` |
 | Nhỏ: ba hàng, giá 26 | hẹp hơn 230 + 310 × cỡ chữ Windows (540 ở 100%) | `price_screen.dart` |
 | Thẻ xếp dọc: tên và mã, giá, loại tiền | hẹp hơn 72 + 238 × cỡ chữ Windows; không gặp ở 100% | `price_screen.dart` |
-| Nhãn giờ tách hai dòng | cửa sổ hẹp hơn 420 × cỡ chữ Windows | `price_screen.dart` |
+| Nhãn giờ tách hai dòng | ở cỡ Nhỏ và xếp dọc | `price_screen.dart` |
 | Nội dung cao hơn cửa sổ | cả màn hình cuộn, không tràn | `price_screen.dart` |
 
 ## Thông báo lỗi
 
-Mẫu đang dùng (`price_screen.dart`):
+Mẫu đang dùng (`error_notice.dart`):
 
-- SnackBar ở đáy, chữ là `Failure.message`, nút `Retry`.
+- Thanh kính ngay trên thanh đáy, có chấm đỏ, `Failure.message` và nút `Retry`. Không che giá trên thẻ: ở ba hàng thẻ thấp lại, ở ba cột màn hình cuộn khi chữ sắp chạm.
 - Mỗi lúc một thanh; không tự ẩn, mất khi một lần tải bắt đầu.
-- Lần tự làm mới lỗi thì không hiện, chỉ nhãn giờ đổi màu.
+- Lần tự làm mới lỗi thì không hiện, chỉ nhãn giờ đổi màu và hình.
+- Hiện ra thì được đọc cho trình đọc màn hình; không cướp focus.
 - Câu ngắn, nói điều đã xảy ra hoặc việc nên làm, không dấu chấm cuối, không chi tiết kỹ thuật ([CONVENTIONS.md](CONVENTIONS.md) mục 3).
 
 Khi nào ra câu nào: [ARCHITECTURE.md](ARCHITECTURE.md) mục 5.

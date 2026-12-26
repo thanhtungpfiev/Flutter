@@ -100,7 +100,7 @@ void main() {
         find.text('Too many requests, try again in a minute'),
         findsOneWidget,
       );
-      expect(find.widgetWithText(SnackBarAction, 'Retry'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Retry'), findsOneWidget);
       expect(priceCard('BTC', '?', 'USD'), findsOneWidget);
       expect(find.textContaining('429'), findsNothing);
     });

@@ -69,7 +69,7 @@ void main() {
   const rateLimitMessage = 'Too many requests, try again in a minute';
   final picker = find.byType(DropdownButton<String>);
   final progressBar = find.byType(LinearProgressIndicator);
-  final retry = find.widgetWithText(SnackBarAction, 'Retry');
+  final retry = find.widgetWithText(TextButton, 'Retry');
   final refresh = find.byTooltip('Refresh');
 
   /// Opens the app with the network down, so the first load fails and the

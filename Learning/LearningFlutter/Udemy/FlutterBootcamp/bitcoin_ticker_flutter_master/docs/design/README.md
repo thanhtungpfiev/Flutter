@@ -71,3 +71,4 @@ Mockup người dùng đã chọn nằm ở `docs/design/mockups/`, tên `<mã y
 | B38 | [B38-price-time.md](B38-price-time.md) | đã cài đặt |
 | B40 | [B40-ui-designer-agent.md](B40-ui-designer-agent.md) | đã cài đặt |
 | B41 | [B41-dracula-glass-ui.md](B41-dracula-glass-ui.md) | đã cài đặt |
+| B42 | [B42-glass-bottom-bar.md](B42-glass-bottom-bar.md) | đã cài đặt |

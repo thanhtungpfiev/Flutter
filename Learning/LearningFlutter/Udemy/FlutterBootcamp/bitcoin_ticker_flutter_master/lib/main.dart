@@ -54,20 +54,11 @@ ThemeData _draculaTheme() {
       onSecondary: onAccent,
       error: DraculaColors.red,
       onError: onAccent,
-      // The background, text and action of a SnackBar.
-      inverseSurface: DraculaColors.currentLine,
-      onInverseSurface: foreground,
-      inversePrimary: DraculaColors.cyan,
-    ),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: DraculaColors.backgroundDark,
-      foregroundColor: foreground,
-      // The same colour while content scrolls under it.
-      scrolledUnderElevation: 0,
     ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(
       color: DraculaColors.green,
-      linearTrackColor: DraculaColors.currentLine,
+      // No track: the line lies on the glass of the bottom bar.
+      linearTrackColor: Colors.transparent,
     ),
     tooltipTheme: const TooltipThemeData(
       decoration: BoxDecoration(

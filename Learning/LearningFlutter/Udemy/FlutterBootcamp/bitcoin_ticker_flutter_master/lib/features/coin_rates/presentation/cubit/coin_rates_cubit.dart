@@ -77,7 +77,7 @@ class CoinRatesCubit extends Cubit<CoinRatesState> {
     // keeps another currency from being picked meanwhile.
     if (isClosed || state.currency != currency) return;
     await result.fold((failure) async {
-      // The saved prices belong to the error: one state, one SnackBar.
+      // The saved prices belong to the error: one state, one error notice.
       final snapshot = onScreen ?? await saved;
       if (isClosed || state.currency != currency) return;
       emit(

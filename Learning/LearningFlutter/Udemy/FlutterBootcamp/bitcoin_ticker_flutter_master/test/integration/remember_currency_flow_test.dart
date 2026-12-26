@@ -1,5 +1,6 @@
 import 'dart:io' show Platform;
 
+import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/error_notice.dart';
 import 'package:bitcoin_ticker/injection_container.dart';
 import 'package:bitcoin_ticker/main.dart';
 import 'package:file/file.dart' show FileSystem;
@@ -210,7 +211,7 @@ void main() {
         await openApp(tester);
 
         expectUsdPrices();
-        expect(find.byType(SnackBar), findsNothing);
+        expect(find.byType(ErrorNotice), findsNothing);
         expect(sent, ['usd']);
       });
     }
@@ -224,7 +225,7 @@ void main() {
       await openApp(tester);
 
       expectUsdPrices();
-      expect(find.byType(SnackBar), findsNothing);
+      expect(find.byType(ErrorNotice), findsNothing);
     });
 
     testWidgets('a new pick repairs a damaged file, so the next start uses '
@@ -253,7 +254,7 @@ void main() {
       expect(priceCard('BTC', '43,210.75', 'SGD'), findsOneWidget);
       expect(priceCard('ETH', '1,350.50', 'SGD'), findsOneWidget);
       expect(priceCard('LTC', '36.25', 'SGD'), findsOneWidget);
-      expect(find.byType(SnackBar), findsNothing);
+      expect(find.byType(ErrorNotice), findsNothing);
       expect(find.byType(LinearProgressIndicator), findsNothing);
     });
 
@@ -270,7 +271,7 @@ void main() {
 
       await pick(tester, 'SEK');
       expect(priceCard('BTC', '37,123.40', 'SEK'), findsOneWidget);
-      expect(find.byType(SnackBar), findsNothing);
+      expect(find.byType(ErrorNotice), findsNothing);
       expect(sent, ['usd', 'sgd', 'sgd', 'sek']);
     });
 
@@ -284,7 +285,7 @@ void main() {
       await reopenApp(tester);
 
       expectUsdPrices();
-      expect(find.byType(SnackBar), findsNothing);
+      expect(find.byType(ErrorNotice), findsNothing);
     });
   });
 }

@@ -125,7 +125,7 @@ Bảng được che thẻ, không che thanh đáy.
 | --- | --- | --- |
 | Có giá mới | Giá; nhãn màu bình thường, hình đồng hồ | Tất cả |
 | Đang tải, có giá | Giá giữ nguyên; tiến trình chạy; nút loại tiền và Refresh mờ, vẫn hiện mã đang tải; màu và hình của nhãn giữ như trước khi tải | Không nút nào |
-| Đang tải hoặc lỗi, chưa có giá | `?` đúng chỗ và cỡ của giá, dưới là mã loại tiền; không có nhãn, thanh đáy ngắn lại | Đang tải: không; lỗi: tất cả |
+| Đang tải hoặc lỗi, chưa có giá | `?` đúng chỗ và cỡ của giá, dưới là mã loại tiền; không có nhãn; thanh đáy ngắn lại ở Vừa và Rộng, vẫn rộng hết ở Nhỏ | Đang tải: không; lỗi: tất cả |
 | Giá từ bản lưu | Giá; nhãn cảnh báo, tam giác | Theo việc có đang tải không |
 | Lỗi do người dùng chủ động | Như trên, thêm thông báo lỗi | `Retry`, Refresh, loại tiền |
 | Tự làm mới lỗi | Chỉ nhãn đổi màu và hình | Tất cả |
@@ -178,6 +178,8 @@ Bản thử chạy ở 100–225%, rộng 350–2560, cao 470–1000, có và kh
 - Test đo chữ phải nạp thêm `seguisb.ttf` (đậm 600) và `segoeuib.ttf` (đậm 700) vào cùng họ `Segoe UI`; chỉ có `segoeui.ttf` thì chuỗi giá hẹp hơn thật 13 px và test ngưỡng xanh giả.
 
 ### Người dùng quyết
+
+**2026-12-26, thanh đáy ở cỡ Nhỏ khi chưa có giá**: luôn rộng hết, hai nút ở hai đầu, để nút không nhảy chỗ khi giá hiện ra. Đã loại: co lại và canh giữa.
 
 **2026-12-26, hình ký hiệu**: xem app thật ở cửa sổ phóng to, người dùng thấy hình bị cụt ở đáy thẻ, trông như lỗi, và chọn "hiện trọn cả ba hình, nhỏ lại, nằm gọn trong thẻ". Đã loại: cắt có chủ ý ở góc phải dưới; giữ như cũ (cỡ 460, thò 96 dưới đáy). Cỡ và vị trí do `ui-designer` quyết; ba hàng làm theo cho nhất quán.
 
