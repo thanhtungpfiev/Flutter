@@ -191,6 +191,14 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
   - Lưu bản được chọn vào `docs/design/mockups/` và dẫn link từ dòng `F..`, theo cách đặt tên ở [design/README.md](design/README.md). Mockup hướng A của F13 đã nằm ở đó.
   - Cập nhật skill `/requirement` (kể cả mục "Không làm", để không mâu thuẫn với việc vẽ mockup), WORKFLOW (giai đoạn 1 và 3.3a), `ui-designer` (đọc mockup đã chọn), bảng tài liệu trong CLAUDE.md.
   - Xong khi: các file trên thống nhất về điều kiện, thứ tự và nơi lưu; yêu cầu không đụng giao diện vẫn đi theo luồng cũ; mockup F13 mở được từ repo không cần mạng; cổng xanh.
+- [ ] **B46 — `tester` viết integration test song song với `implementer`** · thiết kế
+  - Vì sao: hiện `tester` chỉ bắt đầu khi code đã xong. Viết từ REQUIREMENTS ngay sau khi chốt thiết kế thì yêu cầu mơ hồ lộ ra trước khi có code, và `tester` không thể bị code có sẵn dẫn dắt.
+  - Chỉ cho mục `thiết kế + cài đặt`, bắt đầu khi không còn điểm nào chờ người dùng quyết. Unit test và widget test vẫn do `implementer` viết trước code.
+  - `designer` ghi thêm mục "Điểm chạm cho test" trong bản thiết kế: tên widget, chữ ký công khai và helper mà test cần để tìm phần tử. `tester` chỉ được đọc mục đó, không đọc phần còn lại.
+  - `tester` làm trong git worktree riêng, để test còn đỏ không làm đỏ `tool/check.sh` của `implementer`. Khi `implementer` đã commit, `tester` ghép test vào cây chính, chạy, sửa lỗi của chính test, rồi kết luận `ĐẠT`, `CODE SAI` hoặc `YÊU CẦU MƠ HỒ` như hiện nay.
+  - Phải quyết trong thiết kế: ai tạo và dọn worktree; `YÊU CẦU MƠ HỒ` báo giữa chừng thì `implementer` dừng hay làm tiếp; "Điểm chạm" đổi lúc cài đặt thì báo `tester` thế nào.
+  - Cập nhật WORKFLOW (giai đoạn 4, 5 và mục 3.5), skill `/next-item` (kể cả quy tắc "Agent chạy lần lượt, không song song"), agent `designer`, `tester`, `implementer`, mẫu ở [design/README.md](design/README.md), TESTING nếu quy tắc viết test đổi.
+  - Xong khi: các file trên thống nhất về thứ tự, nơi làm việc và thứ `tester` được đọc; mục `cài đặt` và `cơ học` vẫn đi theo luồng cũ; đã thử tạo worktree, ghép test và dọn worktree một lần trên máy này; cổng xanh.
 - [ ] **B12 — Rút template cho các app khác vào `docs/` ở gốc repo (song ngữ)** · thiết kế
   - Gồm bộ tài liệu trong `docs/`, `CLAUDE.md`, `tool/check*`, và `.claude/` (agent, skill, hook) đã được dùng thật qua ít nhất một bản phát hành.
   - Ngoại lệ: `ui-designer` (B40) được đưa vào với nhãn "thử nghiệm", tới khi có app dùng nó thật qua một bản phát hành.
