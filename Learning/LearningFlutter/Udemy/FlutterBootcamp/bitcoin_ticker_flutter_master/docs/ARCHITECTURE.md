@@ -15,7 +15,7 @@ App một màn hình hiển thị giá của **BTC, ETH, LTC** theo một loại
 | State management | Một `Cubit`, state sealed; Cubit giữ timer tự làm mới (F8) |
 | Kết quả có lỗi | `Either<Failure, T>` |
 | DI | Service locator `sl`, composition root ở `injection_container.dart` |
-| Test | 597 test trong cổng `tool/check.sh` (349 unit + widget cho data, domain, cubit, page, widget, formatter; 248 integration); 1 test end-to-end ngoài cổng (`integration_test/`) |
+| Test | 598 test trong cổng `tool/check.sh` (350 unit + widget cho data, domain, cubit, page, widget, formatter, tiêu đề cửa sổ; 248 integration); 1 test end-to-end ngoài cổng (`integration_test/`) |
 
 ### Tech stack
 
@@ -375,6 +375,7 @@ Test dựng app bằng `init()` phải thay **cả hai** biên ngoài, `http.Cli
 | Widget | `currency_panel_test.dart` | đủ 21 mã không cuộn (7 × 3 và 5 × 5, font thật), mã đang dùng nền tím trong vòng focus, chữ lớn theo Windows tới khi đầy ô; mũi tên, Tab không ra khỏi bảng, Enter, Space, bấm chuột, Enter còn giữ không chọn; đang tải thì mờ 45%, không chọn được nhưng mũi tên và Esc vẫn chạy; nhãn cho trình đọc màn hình |
 | Widget | `bottom_bar_test.dart` | mũi tên chỉ xuống khi bảng mở; giá cũ có hình tam giác, không chỉ khác màu; trình đọc màn hình bỏ qua đồng hồ, đọc tam giác và `Currency USD` |
 | Widget | `crypto_card_test.dart` | tên, mã, giá, loại tiền là bốn chữ riêng; `?` ở chỗ giá; giá là chữ lớn nhất ở cả bốn kiểu (không tính hình ký hiệu); độ mờ, độ đậm của hình ký hiệu và bo góc thẻ ở từng kiểu; phần dưới thanh đáy để trống ở ba cột; trình đọc màn hình đọc một lượt, bỏ hình ký hiệu; tên, ký hiệu, màu của mọi coin trong `cryptoList` |
+| Unit | `test/windows_runner_test.dart` | tên cửa sổ trong `windows/runner/main.cpp` là `Coin Ticker` |
 | Integration | `test/integration/price_flow_test.dart` | app dựng bằng `init()` thật và `createApp()`, chỉ `http.Client` bị thay bằng `MockClient` và `FileSystem` bằng `MemoryFileSystem` (như mọi bài integration): mở app thấy giá USD, đổi loại tiền thấy giá mới, bấm Refresh thì thấy giá mới, 429 thì thấy `Too many requests, try again in a minute` và Retry mà không có `429` nào trên màn hình, Retry khi API đã ổn thì thấy giá |
 | Integration | `test/integration/currency_picker_flow_test.dart` | F9, viết từ REQUIREMENTS (`tester`); `init()` thật, `MockClient` giữ response bằng `Completer` để app ở trạng thái đang tải: nút loại tiền tắt và hiện loại tiền đang tải khi đổi loại tiền, khi mở app, khi Refresh, khi Retry; bấm vào không mở bảng; bật lại sau khi tải xong và sau lỗi mạng (vẫn hiện loại tiền vừa lỗi, chọn tiếp được) |
 | Integration | `test/integration/stale_error_flow_test.dart` | F10, viết từ REQUIREMENTS (`tester`); `init()` thật, `MockClient` giữ response bằng `Completer` và đếm request: thông báo lỗi ẩn ngay khi bắt đầu tải bằng Refresh, Retry, đổi loại tiền (đổi loại tiền: một request, màn hình và nút loại tiền kết thúc ở loại tiền mới); tải lại lỗi tiếp thì chỉ còn lỗi mới; bấm Refresh hai lần, Retry rồi Refresh trước khi màn hình kịp vẽ lại, hay bấm Refresh / nút loại tiền khi đang tải đều chỉ có một request; không tải lại thì thông báo lỗi và Retry vẫn còn sau 55 giây (giây 60 là lần tự làm mới của F8) |

@@ -19,6 +19,7 @@ Quy tắc:
 - Thông báo lỗi là một thanh kính ngay trên thanh đáy, không che giá trên thẻ (F13).
 - Danh sách loại tiền phải cuộn được thay bằng một bảng kính mở ngay trên thanh đáy, hiện đủ 21 mã cùng lúc; đóng bằng cách bấm ra ngoài, bấm lại nút hoặc Esc, và dùng được chỉ bằng bàn phím (F13).
 - Ứng dụng tự tải lại giá lúc bảng chọn đang mở thì bảng ở lại, các mã mờ đi cho tới khi tải xong; lựa chọn không còn bị bỏ mà không báo (F8, F9).
+- Tên ở thanh tiêu đề Windows đổi từ `bitcoin_ticker` thành `Coin Ticker` (F13).
 
 ## 1.2.0 — 2026-12-25
 
