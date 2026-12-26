@@ -160,7 +160,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - Tiêu chí "Màu", "Thẻ giá", "Bố cục" của F13 có test xanh, kể cả tương phản và hai phía của ngưỡng đổi bố cục với font thật; phần "thanh đáy không che thẻ" thuộc B42.
     - Dòng F1 trong REQUIREMENTS và mọi ca thủ công ghi dạng `1 BTC = …` đã sửa cho khớp.
     - UI_GUIDELINES, ARCHITECTURE, USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
-  - [ ] **người dùng** — Sanity: ST-F1-01, ST-F1-02, ST-F12-02, ST-F1-03, ST-F11-01
+  - [x] **người dùng** — Sanity: ST-F1-01, ST-F1-02, ST-F12-02, ST-F1-03, ST-F11-01 — đạt cả 5 (2026-12-26)
 - [ ] **B42 — F13: Thanh đáy và thông báo lỗi bằng kính** · thiết kế + cài đặt
   - Cài đặt: thanh đáy (nút loại tiền, nhãn giờ, Refresh, tiến trình), bỏ `AppBar`, thông báo lỗi kính thay SnackBar. Nút loại tiền tạm mở danh sách dropdown cũ tới B43.
   - Từ review B41: thẻ ba cột không có đệm dưới, nên ở cỡ chữ 150%, cửa sổ cao 470 dòng loại tiền chạm mép thẻ. Phần chừa 88 px cho thanh đáy phải xử lý luôn chỗ này, có test.
