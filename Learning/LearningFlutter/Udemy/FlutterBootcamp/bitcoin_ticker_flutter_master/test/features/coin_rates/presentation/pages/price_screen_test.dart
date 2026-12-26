@@ -1293,6 +1293,19 @@ void main() {
             inside,
             reason: '${symbols[i]} reaches the edge: $ink in ${cards[i]}',
           );
+          // A clip inside the card keeps the edge free and still cuts.
+          final drawn = inkIn(tester, i);
+          final reason = '${symbols[i]} is painted $ink, drawn $drawn';
+          expect(
+            ink.top,
+            moreOrLessEquals(drawn.top, epsilon: 1.5),
+            reason: reason,
+          );
+          expect(
+            ink.bottom,
+            moreOrLessEquals(drawn.bottom, epsilon: 1.5),
+            reason: reason,
+          );
         }
       }, variant: windows);
     }
