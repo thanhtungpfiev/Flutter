@@ -11,6 +11,11 @@ Quy tắc:
 
 ## Chưa phát hành
 
+### Đổi
+
+- Giao diện chuyển sang nền tối theo bảng màu Dracula; mỗi thẻ giá hiện tên coin, mã, giá (chữ lớn nhất) và loại tiền tách riêng, mỗi coin một màu và một ký hiệu; nhãn giờ của giá cũ đổi từ vàng hổ phách sang cam nhạt (F13).
+- Cửa sổ rộng thì ba thẻ xếp ba cột, hẹp thì ba hàng; giá luôn một dòng, dài quá thì thu nhỏ chứ không xuống dòng (F13).
+
 ## 1.2.0 — 2026-12-25
 
 Smoke test: đạt 22/22 ca đang áp dụng của MANUAL_TEST.md (15 Cao, 7 Trung bình).

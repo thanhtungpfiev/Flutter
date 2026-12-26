@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:bitcoin_ticker/core/utils/typedefs.dart';
+import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
 import 'package:bitcoin_ticker/injection_container.dart';
 import 'package:bitcoin_ticker/main.dart';
 import 'package:file/file.dart' show FileSystem;
@@ -13,6 +14,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../helpers/price_card.dart';
 
 /// F12 from the user's side: real DI graph from `init()`, only `http.Client`,
 /// `FileSystem` and `Clock` are replaced. The expected label is written here
@@ -81,7 +84,7 @@ void main() {
 
   tearDown(() => sl.reset());
 
-  const amber = Color(0xFFFFC107);
+  const orange = Color(0xFFFFB86C);
   final refresh = find.byTooltip('Refresh');
   final picker = find.byType(DropdownButton<String>);
   final retry = find.widgetWithText(SnackBarAction, 'Retry');
@@ -134,19 +137,22 @@ void main() {
     required bool warning,
     String currency = 'USD',
   }) {
-    expect(find.text('1 BTC = 46,942.50 $currency'), findsOneWidget);
-    expect(find.text('1 ETH = 1,466.00 $currency'), findsOneWidget);
-    expect(find.text('1 LTC = 39.36 $currency'), findsOneWidget);
+    expect(priceCard('BTC', '46,942.50', currency), findsOneWidget);
+    expect(priceCard('ETH', '1,466.00', currency), findsOneWidget);
+    expect(priceCard('LTC', '39.36', currency), findsOneWidget);
     expect(anyLabel, findsOneWidget);
     expect(find.text(expected(at)), findsOneWidget);
     expect(labelColors(tester), {
-      warning ? amber : Color(titleColor(tester).toARGB32()),
+      warning ? orange : Color(titleColor(tester).toARGB32()),
     });
-    expect(titleColor(tester), isNot(amber));
+    expect(titleColor(tester), isNot(orange));
   }
 
   void expectNoPrices() {
-    expect(find.textContaining('= ?'), findsNWidgets(3));
+    expect(
+      find.descendant(of: find.byType(CryptoCard), matching: find.text('?')),
+      findsNWidgets(3),
+    );
     expect(anyLabel, findsNothing);
   }
 
@@ -255,7 +261,7 @@ void main() {
         expectPrices(tester, second, warning: false);
       });
 
-      testWidgets('turns amber with the old time when $name fails, stays so '
+      testWidgets('turns orange with the old time when $name fails, stays so '
           'during the next reload, and recovers', (tester) async {
         await openApp(tester);
         hold = true;
@@ -275,7 +281,7 @@ void main() {
       });
     }
 
-    testWidgets('keeps the amber label during Retry and turns normal with the '
+    testWidgets('keeps the orange label during Retry and turns normal with the '
         'new time when Retry succeeds', (tester) async {
       await openApp(tester);
       offline = true;
@@ -290,7 +296,7 @@ void main() {
       expectPrices(tester, second, warning: false);
     });
 
-    testWidgets('turns amber with the old time when Refresh times out', (
+    testWidgets('turns orange with the old time when Refresh times out', (
       tester,
     ) async {
       await openApp(tester);
@@ -317,7 +323,7 @@ void main() {
     });
   });
 
-  group('F12 saved prices are labelled with their own time in amber', () {
+  group('F12 saved prices are labelled with their own time in orange', () {
     testWidgets('while the app is opening, then normal with the new time', (
       tester,
     ) async {
@@ -390,7 +396,7 @@ void main() {
     });
 
     testWidgets('for a currency never loaded, and the label of the other '
-        'currency comes back in amber offline', (tester) async {
+        'currency comes back in orange offline', (tester) async {
       await openApp(tester);
       offline = true;
       wall = second;
@@ -574,7 +580,7 @@ void main() {
           offline = true;
           await tapRefresh(tester);
 
-          expect(labelColors(tester), {amber});
+          expect(labelColors(tester), {orange});
           expectBarWhole(tester, at);
         },
         variant: windows,

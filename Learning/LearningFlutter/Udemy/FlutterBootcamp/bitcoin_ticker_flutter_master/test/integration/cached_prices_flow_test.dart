@@ -13,6 +13,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../fixtures/fixture_reader.dart';
+import '../helpers/price_card.dart';
 
 /// F7 from the user's side: real DI graph from `init()`, only `http.Client`,
 /// `FileSystem` and `Clock` are replaced. One [MemoryFileSystem] lives for
@@ -107,9 +108,9 @@ void main() {
   );
 
   void expectCards(String btc, String eth, String ltc, String currency) {
-    expect(find.text('1 BTC = $btc $currency'), findsOneWidget);
-    expect(find.text('1 ETH = $eth $currency'), findsOneWidget);
-    expect(find.text('1 LTC = $ltc $currency'), findsOneWidget);
+    expect(priceCard('BTC', btc, currency), findsOneWidget);
+    expect(priceCard('ETH', eth, currency), findsOneWidget);
+    expect(priceCard('LTC', ltc, currency), findsOneWidget);
   }
 
   void expectUsd() => expectCards('46,942.50', '1,466.00', '39.36', 'USD');

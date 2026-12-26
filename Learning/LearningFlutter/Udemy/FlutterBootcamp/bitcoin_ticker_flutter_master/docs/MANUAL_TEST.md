@@ -132,8 +132,8 @@ Quy tắc giữ danh sách:
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Chạy `bitcoin_ticker.exe` và nhìn ngay vào cửa sổ | Trong lúc tải: thanh tiến trình chạy ngay dưới thanh tiêu đề. Chưa có giá `USD` đã lưu thì ba thẻ hiện `1 BTC = ? USD`, `1 ETH = ? USD`, `1 LTC = ? USD`; đã có thì ba thẻ hiện giá đó kèm nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>` cạnh nút Refresh, màu cảnh báo (vàng hổ phách) |
-| 2 | Đợi tối đa 35 giây | Thanh tiến trình biến mất. Ba thẻ hiện giá dạng `1 BTC = 46,942.50 USD`: có dấu phẩy hàng nghìn, đúng hai chữ số thập phân, kết thúc bằng `USD` |
+| 1 | Chạy `bitcoin_ticker.exe` và nhìn ngay vào cửa sổ | Trong lúc tải: thanh tiến trình chạy ngay dưới thanh tiêu đề. Chưa có giá `USD` đã lưu thì ba thẻ hiện `?` ở chỗ giá, dưới là `USD`; đã có thì ba thẻ hiện giá đó kèm nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>` cạnh nút Refresh, màu cảnh báo (cam nhạt) |
+| 2 | Đợi tối đa 35 giây | Thanh tiến trình biến mất. Mỗi thẻ hiện tên coin, mã (`Bitcoin` `BTC`, `Ethereum` `ETH`, `Litecoin` `LTC`) và giá dạng `46,942.50`: có dấu phẩy hàng nghìn, đúng hai chữ số thập phân; dưới giá là `USD` |
 | 3 | Nhìn danh sách chọn loại tiền ở đáy cửa sổ | Đang hiện `USD` |
 | 4 | Mở coingecko.com, so giá Bitcoin theo USD | Giá trong app lệch không quá 2% |
 
@@ -148,7 +148,7 @@ Quy tắc giữ danh sách:
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Chạy app và nhìn ngay vào ba thẻ | Ba thẻ hiện giá (không phải `?`) kèm nhãn cạnh nút Refresh, dạng `Prices from 24 Dec, 14:05:32 GMT+7`, màu cảnh báo (vàng hổ phách), đúng ngày và giờ đã ghi, tới giây. Thanh tiến trình đang chạy |
+| 1 | Chạy app và nhìn ngay vào ba thẻ | Ba thẻ hiện giá (không phải `?`) kèm nhãn cạnh nút Refresh, dạng `Prices from 24 Dec, 14:05:32 GMT+7`, màu cảnh báo (cam nhạt), đúng ngày và giờ đã ghi, tới giây. Thanh tiến trình đang chạy |
 | 2 | Đợi tải xong | Nhãn đổi sang giờ của lần tải vừa xong, màu bình thường. Giá có thể đã đổi |
 
 Nếu tải xong trước khi kịp nhìn ở thao tác 1: ghi lại ngày và giờ mới (lúc tải vừa xong), đóng app rồi làm lại. Thử ba lần vẫn không kịp thì ghi `Không chạy được` kèm lý do.
@@ -164,8 +164,8 @@ Nếu tải xong trước khi kịp nhìn ở thao tác 1: ghi lại ngày và g
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Chọn `JPY` | Ba thẻ kết thúc bằng `JPY`. Giá **không** có phần thập phân, có dấu phẩy hàng nghìn, ví dụ `7,139,729 JPY` |
-| 2 | Chọn `EUR` | Ba thẻ kết thúc bằng `EUR`. Giá có đúng hai chữ số thập phân |
+| 1 | Chọn `JPY` | Trên ba thẻ, dưới giá là `JPY`. Giá **không** có phần thập phân, có dấu phẩy hàng nghìn, ví dụ `7,139,729` |
+| 2 | Chọn `EUR` | Trên ba thẻ, dưới giá là `EUR`. Giá có đúng hai chữ số thập phân |
 | 3 | Nhìn thẻ LTC | Giá LTC có phần thập phân khác `.00` ở phần lớn thời điểm, tức là không bị làm tròn thành số nguyên |
 
 ### ST-F2-01 — Đổi loại tiền
@@ -180,7 +180,7 @@ Nếu tải xong trước khi kịp nhìn ở thao tác 1: ghi lại ngày và g
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
 | 1 | Bấm vào danh sách ở đáy cửa sổ | Danh sách mở ra, có 21 mã loại tiền từ `AUD` đến `ZAR` |
-| 2 | Chọn `GBP` | Danh sách đóng lại và hiện `GBP`. Thanh tiến trình chạy. Ba thẻ đổi sang `? GBP` (đã có giá `GBP` lưu sẵn thì sang giá đó kèm nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>`, màu cảnh báo (vàng hổ phách)) rồi sang giá mới kết thúc bằng `GBP`, nhãn mang giờ của lần tải này, màu bình thường |
+| 2 | Chọn `GBP` | Danh sách đóng lại và hiện `GBP`. Thanh tiến trình chạy. Ba thẻ đổi sang `?`, dưới là `GBP` (đã có giá `GBP` lưu sẵn thì sang giá đó kèm nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>`, màu cảnh báo (cam nhạt)) rồi sang giá mới, dưới giá là `GBP`, nhãn mang giờ của lần tải này, màu bình thường |
 | 3 | So con số của BTC với lúc còn là USD | Con số khác đi (giá theo bảng Anh thấp hơn theo đô la Mỹ) |
 
 ### ST-F9-01 — Dropdown bị khóa khi đang tải
@@ -196,8 +196,8 @@ Nếu tải xong trước khi kịp nhìn ở thao tác 1: ghi lại ngày và g
 | --- | --- | --- |
 | 1 | Chọn `EUR` trong dropdown | Thanh tiến trình chạy; dropdown chuyển sang màu xám và hiện `EUR` |
 | 2 | Trong lúc thanh tiến trình còn chạy, bấm vào dropdown | Danh sách loại tiền không mở ra |
-| 3 | Đợi tối đa 35 giây cho tới khi thanh tiến trình biến mất | Ba thẻ kết thúc bằng `EUR`; dropdown hết xám |
-| 4 | Bấm vào dropdown, chọn `USD` | Danh sách mở ra và chọn được; sau khi tải xong, ba thẻ kết thúc bằng `USD` |
+| 3 | Đợi tối đa 35 giây cho tới khi thanh tiến trình biến mất | Trên ba thẻ, dưới giá là `EUR`; dropdown hết xám |
+| 4 | Bấm vào dropdown, chọn `USD` | Danh sách mở ra và chọn được; sau khi tải xong, trên ba thẻ dưới giá là `USD` |
 
 Nếu tải xong trước khi kịp bấm ở thao tác 2: làm lại từ thao tác 1 với một loại tiền khác. Thử ba lần vẫn không kịp thì ghi `Không chạy được` kèm lý do.
 
@@ -262,7 +262,7 @@ Nếu tải xong trước khi kịp bấm ở thao tác 2: làm lại từ thao 
 | 2 | Bấm nút Refresh | Thanh tiến trình chạy |
 | 3 | Đợi tối đa 35 giây | Thanh thông báo ở đáy hiện đúng một trong hai câu `No internet connection` hoặc `Request timed out`, kèm nút `Retry` |
 | 4 | Đọc kỹ thanh thông báo | Không có con số mã lỗi; không có các chữ `Exception`, `Error:`, `null`, `type`; không có địa chỉ web |
-| 5 | Nhìn ba thẻ, nút Refresh và danh sách loại tiền | Ba thẻ giữ nguyên giá `USD`; nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>` cạnh nút Refresh giữ nguyên giờ và đổi sang màu cảnh báo (vàng hổ phách). Danh sách vẫn hiện `USD` |
+| 5 | Nhìn ba thẻ, nút Refresh và danh sách loại tiền | Ba thẻ giữ nguyên giá `USD`; nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>` cạnh nút Refresh giữ nguyên giờ và đổi sang màu cảnh báo (cam nhạt). Danh sách vẫn hiện `USD` |
 
 Sau ca này: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F9-02`); khi chạy riêng (sanity) thì bật mạng lại.
 
@@ -295,7 +295,7 @@ Phần "không có request thứ hai" của F10 không nhìn thấy được tr�
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Chạy app | Ba thẻ hiện giá lần trước kèm nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>`, màu cảnh báo (vàng hổ phách), đúng ngày và giờ của lần tải `USD` thành công gần nhất, tới giây |
+| 1 | Chạy app | Ba thẻ hiện giá lần trước kèm nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>`, màu cảnh báo (cam nhạt), đúng ngày và giờ của lần tải `USD` thành công gần nhất, tới giây |
 | 2 | Đợi tối đa 35 giây | Có thanh thông báo lỗi mạng. Ba thẻ **vẫn** hiện giá và nhãn; không thẻ nào đổi thành `?` |
 
 Sau ca này: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F10-01`); khi chạy riêng (sanity) thì bật mạng lại.
@@ -361,7 +361,7 @@ Sau ca này: chọn lại `USD` và đợi thanh thông báo lỗi hiện; khi c
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
 | 1 | Ngắt mạng. Không chạm vào app trong 3 phút | **Không** có thanh thông báo lỗi nào bật lên |
-| 2 | Nhìn ba thẻ | Vẫn hiện giá cũ, kèm nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>`, màu cảnh báo (vàng hổ phách) |
+| 2 | Nhìn ba thẻ | Vẫn hiện giá cũ, kèm nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>`, màu cảnh báo (cam nhạt) |
 
 Sau ca này: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F8-03`); khi chạy riêng (sanity) thì bật mạng lại.
 
@@ -391,7 +391,7 @@ Sau ca này: bật mạng lại.
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Ngắt mạng, bấm Refresh, đợi tối đa 35 giây | Có thanh thông báo lỗi mạng. Nhãn vẫn ghi giờ đã ghi lại, và đổi sang màu cảnh báo (vàng hổ phách) |
+| 1 | Ngắt mạng, bấm Refresh, đợi tối đa 35 giây | Có thanh thông báo lỗi mạng. Nhãn vẫn ghi giờ đã ghi lại, và đổi sang màu cảnh báo (cam nhạt) |
 | 2 | Bật mạng lại, đợi Windows báo đã kết nối, bấm Refresh, đợi tải xong | Nhãn đổi sang giờ mới và trở về màu bình thường |
 
 ### ST-F1-03 — Đổi kích thước cửa sổ
@@ -407,7 +407,7 @@ Sau ca này: bật mạng lại.
 | --- | --- | --- |
 | 1 | Kéo góc cửa sổ cho nhỏ hết mức Windows cho phép, theo cả hai chiều | Không có dải sọc vàng đen báo tràn ở bất kỳ cạnh nào |
 | 2 | Không cuộn, bấm vào danh sách chọn loại tiền ở đáy cửa sổ và chọn một loại tiền | Thanh chọn loại tiền nằm trọn trong cửa sổ; màn hình không có thanh cuộn. Danh sách mở ra (có thanh cuộn riêng) và chọn được |
-| 3 | Phóng to cửa sổ toàn màn hình | Ba thẻ nằm phía trên; thanh chọn loại tiền nằm sát đáy cửa sổ; không có sọc báo tràn |
+| 3 | Phóng to cửa sổ toàn màn hình | Ba thẻ xếp ba cột đều nhau, kín phần giữa thanh tiêu đề và thanh chọn loại tiền; thanh chọn loại tiền nằm sát đáy cửa sổ; không có sọc báo tràn |
 
 ### ST-F11-01 — Kích thước cửa sổ tối thiểu
 
@@ -424,7 +424,7 @@ Sau ca này: bật mạng lại.
 | 2 | Nhìn toàn bộ cửa sổ | Thấy trọn ba thẻ giá và dropdown; không có thanh cuộn, không có dải sọc vàng đen; không chuỗi giá nào bị cắt hay xuống dòng |
 | 3 | Chọn `RUB` trong dropdown, đợi tối đa 35 giây | Ba thẻ hiện giá theo `RUB`, mỗi chuỗi nằm trọn trên một dòng |
 | 4 | Kéo cạnh trái, rồi cạnh trên của cửa sổ vào trong hết mức | Cửa sổ cũng dừng ở đúng chiều rộng và chiều cao tối thiểu |
-| 5 | Phóng to cửa sổ toàn màn hình | Ba thẻ nằm phía trên; thanh chọn loại tiền nằm sát đáy cửa sổ |
+| 5 | Phóng to cửa sổ toàn màn hình | Ba thẻ xếp ba cột đều nhau, kín phần giữa thanh tiêu đề và thanh chọn loại tiền; thanh chọn loại tiền nằm sát đáy cửa sổ |
 
 ### ST-F6-01 — Nhớ loại tiền đã chọn
 
@@ -437,9 +437,9 @@ Sau ca này: bật mạng lại.
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Chọn `GBP`, đợi giá hiện | Ba thẻ kết thúc bằng `GBP` |
+| 1 | Chọn `GBP`, đợi giá hiện | Trên ba thẻ, dưới giá là `GBP` |
 | 2 | Đóng app, rồi chạy lại `bitcoin_ticker.exe` | Danh sách hiện `GBP` ngay từ đầu, không hiện `USD` lúc nào |
-| 3 | Đợi tải xong | Ba thẻ hiện giá kết thúc bằng `GBP` |
+| 3 | Đợi tải xong | Ba thẻ hiện giá, dưới giá là `GBP` |
 
 Sau ca này: chọn lại `USD`, để lần mở app sau (kể cả ST-F1-01 của lần chạy kế tiếp) bắt đầu bằng `USD`.
 

@@ -3,6 +3,7 @@ import 'package:bitcoin_ticker/features/coin_rates/presentation/cubit/coin_rates
 import 'package:bitcoin_ticker/features/coin_rates/presentation/formatters/load_time_formatter.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/formatters/price_formatter.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
+import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/dracula_colors.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -51,6 +52,8 @@ class PriceScreen extends StatelessWidget {
         final twoLines =
             MediaQuery.sizeOf(context).width <
             MediaQuery.textScalerOf(context).scale(420);
+        final layout = _cardLayout(context);
+        final isWide = layout == CryptoCardLayout.wide;
         return Scaffold(
           appBar: AppBar(
             title: const Text('🤑 Coin Ticker'),
@@ -65,7 +68,7 @@ class PriceScreen extends StatelessWidget {
                   textAlign: TextAlign.end,
                   style: TextStyle(
                     // `null` keeps the colour of the app bar's text.
-                    color: isFresh ? null : Colors.amber,
+                    color: isFresh ? null : DraculaColors.orange,
                     fontSize: 11,
                     letterSpacing: 0,
                     // With the default line height, two lines are taller than
@@ -96,26 +99,54 @@ class PriceScreen extends StatelessWidget {
               SliverFillRemaining(
                 hasScrollBody: false,
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final crypto in cryptoList)
-                          CryptoCard(
-                            cryptoCurrency: crypto,
-                            price: _priceOf(state, crypto),
-                          ),
-                      ],
+                    // The cards share what the picker leaves. No
+                    // LayoutBuilder below here: the sliver asks for the
+                    // natural height of its child, which it cannot give.
+                    Expanded(
+                      child: Padding(
+                        padding: isWide
+                            ? const EdgeInsets.all(20)
+                            : const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                        child: Flex(
+                          direction: isWide ? Axis.horizontal : Axis.vertical,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: isWide ? 16 : 8,
+                          children: [
+                            for (final crypto in cryptoList)
+                              Expanded(
+                                child: CryptoCard(
+                                  cryptoCurrency: crypto,
+                                  price: _priceOf(state, crypto),
+                                  currency: state.currency,
+                                  layout: layout,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                     ),
                     Container(
                       height: 150.0,
                       alignment: Alignment.center,
                       padding: const EdgeInsets.only(bottom: 30.0),
-                      color: Colors.lightBlue,
+                      color: DraculaColors.backgroundDark,
                       child: DropdownButton<String>(
                         value: state.currency,
+                        dropdownColor: DraculaColors.currentLine,
+                        underline: Container(
+                          height: 1,
+                          color: DraculaColors.currentLine,
+                        ),
+                        // The default arrows are white, outside the palette.
+                        iconEnabledColor: DraculaColors.foreground,
+                        iconDisabledColor: DraculaColors.foreground.withValues(
+                          alpha: 0.38,
+                        ),
                         items: [
                           for (final currency in currenciesList)
                             DropdownMenuItem(
@@ -144,12 +175,30 @@ class PriceScreen extends StatelessWidget {
     );
   }
 
+  /// The widths are sums of measured parts, `S(x)` being `x` at the Windows
+  /// text size:
+  ///
+  /// * three columns, from `212 + S(948)`: margins, gaps and card padding,
+  ///   plus three of the longest price at 50 px;
+  /// * small price, below `230 + S(310)`: margins, padding and the gap between
+  ///   the two blocks of a row, plus `Ethereum` and the longest price at 36 px;
+  /// * stacked card, below `72 + S(238)`: 24 of margins, 36 of padding and 12
+  ///   between the blocks, plus `Ethereum` and the longest price at 26 px.
+  CryptoCardLayout _cardLayout(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final textScaler = MediaQuery.textScalerOf(context);
+    if (width >= 212 + textScaler.scale(948)) return CryptoCardLayout.wide;
+    if (width < 72 + textScaler.scale(238)) return CryptoCardLayout.stacked;
+    if (width < 230 + textScaler.scale(310)) return CryptoCardLayout.small;
+    return CryptoCardLayout.medium;
+  }
+
   void _fetch(BuildContext context, String currency) =>
       context.read<CoinRatesCubit>().fetchRates(currency);
 
   String _priceOf(CoinRatesState state, String crypto) {
     final snapshot = state.snapshot;
-    if (snapshot == null) return '? ${state.currency}';
+    if (snapshot == null) return '?';
     final rate = snapshot.rates.firstWhere((rate) => rate.crypto == crypto);
     return formatPrice(rate.rate, state.currency);
   }

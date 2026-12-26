@@ -24,7 +24,7 @@ Mỗi yêu cầu có tiêu chí chấp nhận kiểm được bằng test tự �
 
 | Mã | Yêu cầu | Tiêu chí chấp nhận |
 | --- | --- | --- |
-| F1 | Xem giá 3 coin theo loại tiền đang chọn | Mỗi coin một thẻ dạng `1 BTC = 46,942.50 USD`; số thập phân theo từng loại tiền; có phân cách hàng nghìn |
+| F1 | Xem giá 3 coin theo loại tiền đang chọn | Mỗi coin một thẻ gồm tên coin, mã, giá dạng `46,942.50` và mã loại tiền, tách riêng nhau; số thập phân theo từng loại tiền; có phân cách hàng nghìn |
 | F2 | Đổi loại tiền | Chọn trong dropdown thì tải lại giá; kết quả của loại tiền cũ về muộn không ghi đè loại tiền mới |
 | F3 | Biết app đang tải | Thanh tiến trình dưới `AppBar`; nút Refresh bị tắt trong lúc tải |
 | F4 | Tải lại thủ công | Nút Refresh trên `AppBar`; nút Retry trên SnackBar lỗi |
@@ -39,7 +39,7 @@ Mỗi yêu cầu có tiêu chí chấp nhận kiểm được bằng test tự �
 
 ### Giai đoạn 2b (chưa làm)
 
-Mockup người dùng đã chọn ngày 2026-12-25: [hướng A](https://claude.ai/artifact/BjxUtvqLUFKz1XoiQdHsA5), chỉ người dùng mở được. Mockup minh họa phong cách; chỗ nào lệch thì bảng dưới là chuẩn.
+Mockup người dùng đã chọn ngày 2026-12-25: [hướng A](design/mockups/F13-dracula-glass.html), mở bằng trình duyệt để bấm thử, không cần mạng; xem nhanh thì có [ảnh chụp](design/mockups/F13-dracula-glass.png). Mockup minh họa phong cách; chỗ nào lệch thì bảng dưới là chuẩn.
 
 | Mã | Yêu cầu | Tiêu chí chấp nhận |
 | --- | --- | --- |

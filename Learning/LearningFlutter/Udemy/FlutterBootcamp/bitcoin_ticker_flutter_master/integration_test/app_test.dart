@@ -1,5 +1,6 @@
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/formatters/load_time_formatter.dart';
+import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
 import 'package:bitcoin_ticker/injection_container.dart';
 import 'package:bitcoin_ticker/main.dart' as app;
 import 'package:flutter_test/flutter_test.dart';
@@ -23,10 +24,7 @@ void main() {
   const step = Duration(milliseconds: 250);
 
   // A number with thousands separators and optional decimals, never `?`.
-  // Any currency of the picker: this machine may have saved another one (F6).
-  final btcPrice = RegExp(
-    '^1 BTC = \\d{1,3}(,\\d{3})*(\\.\\d+)? (${currenciesList.join('|')})\$',
-  );
+  final number = RegExp(r'^\d{1,3}(,\d{3})*(\.\d+)?$');
 
   testWidgets('shows a numeric BTC price from CoinGecko after start', (
     tester,
@@ -40,9 +38,22 @@ void main() {
 
     await app.main();
 
-    final price = find.byWidgetPredicate(
-      (widget) => widget is Text && btcPrice.hasMatch(widget.data ?? ''),
+    final btcCard = find.byWidgetPredicate(
+      (widget) => widget is CryptoCard && widget.cryptoCurrency == 'BTC',
     );
+    List<String> btcTexts() => [
+      for (final element
+          in find
+              .descendant(of: btcCard, matching: find.byType(Text))
+              .evaluate())
+        if (element.widget case Text(:final data?)) data,
+    ];
+    // Any currency of the picker: this machine may have saved another one (F6).
+    bool hasPrice() {
+      final texts = btcTexts();
+      return texts.any(number.hasMatch) && texts.any(currenciesList.contains);
+    }
+
     final snackBar = find.byType(SnackBar);
     bool loadedSinceStart() {
       final shown = {
@@ -70,8 +81,8 @@ void main() {
 
       // F7: prices saved on this machine show even when the API is broken,
       // so a price only counts once its label shows a load of this run.
-      if (price.evaluate().isNotEmpty && loadedSinceStart()) {
-        expect(price, findsOneWidget);
+      if (hasPrice() && loadedSinceStart()) {
+        expect(btcCard, findsOneWidget);
         return;
       }
       if (snackBar.evaluate().isNotEmpty) {
@@ -84,13 +95,7 @@ void main() {
       }
     }
 
-    final shown = find
-        .textContaining('1 BTC')
-        .evaluate()
-        .map((element) => element.widget)
-        .whereType<Text>()
-        .map((text) => text.data)
-        .join(', ');
+    final shown = btcTexts().join(', ');
     fail(
       'No new numeric BTC price within ${deadline.inSeconds} s; '
       'the BTC card shows: "$shown"',

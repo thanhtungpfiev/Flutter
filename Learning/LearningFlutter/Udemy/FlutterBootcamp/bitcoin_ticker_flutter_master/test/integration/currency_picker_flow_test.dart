@@ -10,6 +10,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../fixtures/fixture_reader.dart';
+import '../helpers/price_card.dart';
 
 /// F9 from the user's side: real DI graph from `init()`, only `http.Client`
 /// and `FileSystem` are replaced. A request can be held open with a
@@ -194,7 +195,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(progressBar, findsNothing);
-      expect(find.text('1 BTC = 43,210.75 SGD'), findsOneWidget);
+      expect(priceCard('BTC', '43,210.75', 'SGD'), findsOneWidget);
       expect(pickerEnabled(tester), isTrue);
       expect(pickerShows('SGD'), findsOneWidget);
 
@@ -208,7 +209,7 @@ void main() {
       await tester.tap(find.text('SEK').last);
       await tester.pumpAndSettle();
 
-      expect(find.text('1 BTC = 37,123.40 SEK'), findsOneWidget);
+      expect(priceCard('BTC', '37,123.40', 'SEK'), findsOneWidget);
       expect(find.textContaining('SGD'), findsNothing);
     });
 

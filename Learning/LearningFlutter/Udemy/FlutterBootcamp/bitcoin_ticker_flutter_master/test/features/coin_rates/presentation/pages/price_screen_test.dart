@@ -11,12 +11,16 @@ import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_c
 import 'package:bitcoin_ticker/injection_container.dart';
 import 'package:bitcoin_ticker/main.dart';
 import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../../../../helpers/price_card.dart';
+import '../../../../helpers/segoe_ui.dart';
 
 class MockCoinRatesCubit extends MockCubit<CoinRatesState>
     implements CoinRatesCubit {}
@@ -65,14 +69,14 @@ void main() {
   testWidgets('shows each rate as a formatted price', (tester) async {
     await pumpScreen(tester, CoinRatesLoaded('EUR', eurRates));
 
-    expect(find.text('1 BTC = 40,000.00 EUR'), findsOneWidget);
-    expect(find.text('1 LTC = 35.00 EUR'), findsOneWidget);
+    expect(priceCard('BTC', '40,000.00', 'EUR'), findsOneWidget);
+    expect(priceCard('LTC', '35.00', 'EUR'), findsOneWidget);
   });
 
   testWidgets('shows a placeholder until rates are loaded', (tester) async {
     await pumpScreen(tester, const CoinRatesLoading('EUR'));
 
-    expect(find.text('1 BTC = ? EUR'), findsOneWidget);
+    expect(priceCard('BTC', '?', 'EUR'), findsOneWidget);
   });
 
   testWidgets('shows a progress bar while loading', (tester) async {
@@ -142,7 +146,7 @@ void main() {
       ) async {
         await pumpScreen(tester, state);
 
-        expect(find.text('1 BTC = 40,000.00 EUR'), findsOneWidget);
+        expect(priceCard('BTC', '40,000.00', 'EUR'), findsOneWidget);
         expect(find.text(label), findsOneWidget);
         final appName = colourOf(tester, find.text('🤑 Coin Ticker'));
         final shown = colourOf(tester, find.text(label));
@@ -150,7 +154,7 @@ void main() {
           expect(shown, appName);
         } else {
           expect(shown, isNot(appName));
-          expect(shown, Colors.amber);
+          expect(shown, const Color(0xFFFFB86C));
         }
       });
     }
@@ -163,7 +167,7 @@ void main() {
           '$name', (tester) async {
         await pumpScreen(tester, state);
 
-        expect(find.text('1 BTC = ? EUR'), findsOneWidget);
+        expect(priceCard('BTC', '?', 'EUR'), findsOneWidget);
         expect(anyLabel, findsNothing);
       });
     }
@@ -197,7 +201,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('1 BTC = 40,000.00 EUR'), findsOneWidget);
+      expect(priceCard('BTC', '40,000.00', 'EUR'), findsOneWidget);
       expect(find.text('Prices from 24 Dec, 14:06:32 GMT+7'), findsOneWidget);
       expect(find.text(label), findsNothing);
     });
@@ -248,50 +252,6 @@ void main() {
         expect(find.text('Prices from $day, 14:05:32 $zone'), findsOneWidget);
       });
     }
-
-    testWidgets('keeps both label colours readable on the app bar', (
-      tester,
-    ) async {
-      // The real app, so the colours come from its own theme.
-      sl.registerFactory<CoinRatesCubit>(() => cubit);
-      addTearDown(sl.reset);
-      final states = StreamController<CoinRatesState>();
-      addTearDown(states.close);
-      final loaded = CoinRatesLoaded('EUR', eurRates);
-      when(() => cubit.state).thenReturn(loaded);
-      whenListen(cubit, states.stream, initialState: loaded);
-      await tester.pumpWidget(const MyApp(startCurrency: 'EUR'));
-
-      double contrastWithBar() {
-        final text = colourOf(tester, anyLabel);
-        final bar = tester
-            .widget<Material>(
-              find
-                  .descendant(
-                    of: find.byType(AppBar),
-                    matching: find.byType(Material),
-                  )
-                  .first,
-            )
-            .color!;
-        expect(text.a, 1);
-        expect(bar.a, 1);
-        final a = text.computeLuminance();
-        final b = bar.computeLuminance();
-        return (max(a, b) + 0.05) / (min(a, b) + 0.05);
-      }
-
-      final normal = colourOf(tester, anyLabel);
-      expect(contrastWithBar(), greaterThanOrEqualTo(4.5));
-
-      states.add(
-        CoinRatesError('EUR', 'No internet connection', snapshot: eurRates),
-      );
-      await tester.pump();
-
-      expect(colourOf(tester, anyLabel), isNot(normal));
-      expect(contrastWithBar(), greaterThanOrEqualTo(4.5));
-    });
   });
 
   group('F9 currency picker', () {
@@ -410,22 +370,18 @@ void main() {
       setUpAll(() async {
         minWidth = _readRunnerConstant('kMinClientWidth').toDouble();
         minHeight = _readRunnerConstant('kMinClientHeight').toDouble();
+        await loadSegoeUi();
         // The emoji of the app name comes from its own font, and is less than
         // half as wide without it.
-        for (final (family, name) in [
-          ('Segoe UI', 'segoeui.ttf'),
-          ('Segoe UI Emoji', 'seguiemj.ttf'),
-        ]) {
-          final path = '${Platform.environment['WINDIR']}\\Fonts\\$name';
-          final file = File(path);
-          if (!file.existsSync()) {
-            fail('$family not found at $path; F11 tests measure with it.');
-          }
-          final bytes = file.readAsBytesSync();
-          await (FontLoader(
-            family,
-          )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+        final path = '${Platform.environment['WINDIR']}\\Fonts\\seguiemj.ttf';
+        final file = File(path);
+        if (!file.existsSync()) {
+          fail('Segoe UI Emoji not found at $path; F11 tests measure with it.');
         }
+        await (FontLoader('Segoe UI Emoji')..addFont(
+              Future.value(ByteData.sublistView(file.readAsBytesSync())),
+            ))
+            .load();
       });
 
       // One more digit than any of today's prices; RUB has decimals, so it
@@ -443,7 +399,7 @@ void main() {
       const longestLabel = 'Prices from 28 May, 23:59:59 GMT+12:45';
       Duration longestZone(DateTime _) =>
           const Duration(hours: 12, minutes: 45);
-      final longestPrice = '1 BTC = ${formatPrice(99999999.99, 'RUB')}';
+      final longestPrice = formatPrice(99999999.99, 'RUB');
 
       Future<void> pumpAtMinimumSize(WidgetTester tester) {
         resizeWindow(tester, minWidth, minHeight);
@@ -590,8 +546,12 @@ void main() {
         (tester) async {
           await pumpAtMinimumSize(tester);
 
-          final paragraph = tester.renderObject<RenderParagraph>(
-            find.text(longestPrice),
+          final price = find.text(longestPrice);
+          final paragraph = tester.renderObject<RenderParagraph>(price);
+          // Not scaled down to fit either.
+          expect(
+            tester.getRect(price).width,
+            moreOrLessEquals(paragraph.size.width, epsilon: 0.01),
           );
           // Laid out without a width limit, the text is one line by
           // definition; it must fit the card and be that tall.
@@ -663,7 +623,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1)); // time to slide in
 
       expect(find.byType(SnackBar), findsNothing);
-      expect(find.text('1 BTC = 40,000.00 EUR'), findsOneWidget);
+      expect(priceCard('BTC', '40,000.00', 'EUR'), findsOneWidget);
       expect(find.text(label), findsOneWidget);
     });
 
@@ -678,6 +638,569 @@ void main() {
       verify(() => cubit.restartAutoRefresh()).called(1);
       verifyNever(() => cubit.fetchRates(any()));
     });
+  });
+
+  group('F13 colours', () {
+    // Written here, not read from the app: the palette of the requirement and
+    // the one mix of it, the foreground at 80% on the card.
+    const allowed = [
+      Color(0xFF282A36),
+      Color(0xFF21222C),
+      Color(0xFF191A21),
+      Color(0xFF44475A),
+      Color(0xFFF8F8F2),
+      Color(0xFFBD93F9),
+      Color(0xFFFF79C6),
+      Color(0xFF8BE9FD),
+      Color(0xFF50FA7B),
+      Color(0xFFFFB86C),
+      Color(0xFFFF5555),
+      Color(0xFFCECFCC),
+    ];
+    const currentLine = Color(0xFF44475A);
+    const green = Color(0xFF50FA7B);
+    final windows = TargetPlatformVariant.only(TargetPlatform.windows);
+    final picker = find.byType(DropdownButton<String>);
+
+    final states = <String, CoinRatesState>{
+      'while loading': const CoinRatesLoading('EUR'),
+      'with prices': CoinRatesLoaded('EUR', eurRates),
+      'after a failed load': CoinRatesError(
+        'EUR',
+        'No internet connection',
+        snapshot: eurRates,
+      ),
+    };
+
+    /// The real app, so the colours come from its own theme.
+    Future<void> pumpApp(
+      WidgetTester tester,
+      CoinRatesState state, {
+      double width = 800,
+      double height = 600,
+    }) async {
+      tester.view
+        ..physicalSize = Size(width, height)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      sl.registerFactory<CoinRatesCubit>(() => cubit);
+      addTearDown(sl.reset);
+      // An error arrives after a load, which is when the SnackBar shows.
+      final initial = state is CoinRatesError
+          ? const CoinRatesLoading('EUR')
+          : state;
+      when(() => cubit.state).thenReturn(initial);
+      whenListen(cubit, Stream.value(state), initialState: initial);
+      await tester.pumpWidget(const MyApp(startCurrency: 'EUR'));
+      await tester.pump(); // deliver the state
+      // The progress bar never settles.
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    Future<TestGesture> hover(WidgetTester tester, Finder target) async {
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(tester.getCenter(target));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      return mouse;
+    }
+
+    Future<void> openList(WidgetTester tester) async {
+      await tester.tap(picker);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    /// The open currency list, which paints its own background.
+    Finder menuSurface() => find.byWidgetPredicate(
+      (widget) =>
+          widget is CustomPaint &&
+          '${widget.painter.runtimeType}' == '_DropdownMenuPainter',
+    );
+
+    /// The surface of the list, painted after its shadows.
+    final paintsMenuSurface = paints
+      ..something(
+        (method, arguments) =>
+            method == #drawRRect &&
+            (arguments[1] as Paint).color.toARGB32() == currentLine.toARGB32(),
+      );
+
+    /// Every colour a widget on screen paints with, fully transparent ones
+    /// left out.
+    Set<Color> drawnColours(WidgetTester tester) {
+      final colours = <Color>{};
+      void add(Color? colour) {
+        if (colour != null && colour.a > 0) colours.add(colour);
+      }
+
+      void addDecoration(Decoration? decoration) {
+        if (decoration is BoxDecoration) {
+          add(decoration.color);
+          if (decoration.border case final Border border) {
+            for (final side in [
+              border.top,
+              border.right,
+              border.bottom,
+              border.left,
+            ]) {
+              if (side.style != BorderStyle.none) add(side.color);
+            }
+          }
+        } else if (decoration is ShapeDecoration) {
+          add(decoration.color);
+        }
+      }
+
+      void addSpan(InlineSpan span) {
+        add(span.style?.color);
+        if (span is TextSpan) {
+          span.children?.forEach(addSpan);
+        }
+      }
+
+      for (final widget in tester.allWidgets) {
+        switch (widget) {
+          case RichText(:final text):
+            addSpan(text);
+          case Material(:final color):
+            add(color);
+          case Container(:final color, :final decoration):
+            add(color);
+            addDecoration(decoration);
+          case DecoratedBox(:final decoration):
+            addDecoration(decoration);
+          case ColoredBox(:final color):
+            add(color);
+          default:
+        }
+      }
+      return colours;
+    }
+
+    void expectPalette(WidgetTester tester) {
+      final opaque = [for (final c in allowed) c.toARGB32() & 0xFFFFFF];
+      final outside = [
+        for (final colour in drawnColours(tester))
+          if (!opaque.contains(colour.toARGB32() & 0xFFFFFF)) colour,
+      ];
+      expect(outside, isEmpty);
+    }
+
+    for (final width in [1280.0, 700.0, 350.0]) {
+      for (final MapEntry(key: name, value: state) in states.entries) {
+        testWidgets(
+          'draws every colour from the Dracula palette, ${width.toInt()} wide '
+          '$name',
+          (tester) async {
+            await pumpApp(tester, state, width: width);
+
+            expectPalette(tester);
+            if (state is CoinRatesLoading) {
+              expect(
+                find.byType(LinearProgressIndicator),
+                // The moving part first, then the track around it.
+                paints
+                  ..rect(color: green)
+                  ..rect(color: currentLine),
+              );
+            }
+          },
+          variant: windows,
+        );
+      }
+
+      testWidgets(
+        'draws every colour from the Dracula palette, ${width.toInt()} wide '
+        'with the currency list open',
+        (tester) async {
+          await pumpApp(tester, states['with prices']!, width: width);
+
+          await openList(tester);
+
+          expect(find.text('GBP'), findsOneWidget);
+          expectPalette(tester);
+          expect(menuSurface(), paintsMenuSurface);
+        },
+        variant: windows,
+      );
+
+      testWidgets(
+        'draws every colour from the Dracula palette, ${width.toInt()} wide '
+        'with the mouse over Refresh',
+        (tester) async {
+          await pumpApp(tester, states['with prices']!, width: width);
+
+          await hover(tester, find.byTooltip('Refresh'));
+
+          expect(find.text('Refresh'), findsOneWidget);
+          expectPalette(tester);
+        },
+        variant: windows,
+      );
+    }
+
+    double contrast(Color text, Color background) {
+      expect(background.a, 1);
+      final a = Color.alphaBlend(text, background).computeLuminance();
+      final b = background.computeLuminance();
+      return (max(a, b) + 0.05) / (min(a, b) + 0.05);
+    }
+
+    Color colourOf(WidgetTester tester, Finder text) =>
+        tester.renderObject<RenderParagraph>(text).text.style!.color!;
+
+    /// What is painted behind [target]: the nearest ancestors that fill a
+    /// colour, down to the first opaque one.
+    Color backgroundOf(WidgetTester tester, Finder target) {
+      final layers = <Color>[];
+      tester.element(target).visitAncestorElements((ancestor) {
+        final colour = switch (ancestor.widget) {
+          Material(:final color) => color,
+          DecoratedBox(decoration: BoxDecoration(:final color)) => color,
+          ColoredBox(:final color) => color,
+          _ => null,
+        };
+        if (colour == null || colour.a == 0) return true;
+        layers.add(colour);
+        return colour.a < 1;
+      });
+      return layers.reversed.reduce(
+        (below, above) => Color.alphaBlend(above, below),
+      );
+    }
+
+    void expectReadable(WidgetTester tester, Finder text, {Color? background}) {
+      expect(
+        contrast(
+          colourOf(tester, text),
+          background ?? backgroundOf(tester, text),
+        ),
+        greaterThanOrEqualTo(4.5),
+        reason: '$text',
+      );
+    }
+
+    void expectReadableCards(WidgetTester tester, {required bool inRows}) {
+      for (final (name, code, symbol, price) in const [
+        ('Bitcoin', 'BTC', '₿', '40,000.00'),
+        ('Ethereum', 'ETH', 'Ξ', '1,200.00'),
+        ('Litecoin', 'LTC', 'Ł', '35.00'),
+      ]) {
+        final card = priceCard(code, price, 'EUR');
+        Finder onCard(String text) =>
+            find.descendant(of: card, matching: find.text(text));
+        for (final text in [name, code, price, 'EUR']) {
+          expectReadable(tester, onCard(text));
+          // In rows the symbol lies behind the name and code.
+          if (inRows) {
+            expectReadable(
+              tester,
+              onCard(text),
+              background: Color.alphaBlend(
+                colourOf(tester, onCard(symbol)),
+                backgroundOf(tester, onCard(text)),
+              ),
+            );
+          }
+        }
+      }
+    }
+
+    for (final (width, inRows) in [
+      (1280.0, false),
+      (700.0, true),
+      (350.0, true),
+    ]) {
+      testWidgets('keeps every text at 4.5:1 or more, ${width.toInt()} wide', (
+        tester,
+      ) async {
+        await pumpApp(tester, states['with prices']!, width: width);
+        final dropdown = find.descendant(
+          of: picker,
+          matching: find.text('EUR'),
+        );
+
+        expectReadableCards(tester, inRows: inRows);
+        final title = find.text('🤑 Coin Ticker');
+        expectReadable(tester, title);
+        expectReadable(tester, anyLabel);
+        expectReadable(tester, dropdown);
+        await hover(tester, find.byTooltip('Refresh'));
+        expectReadable(tester, find.text('Refresh'));
+      }, variant: windows);
+
+      testWidgets('keeps every text at 4.5:1 or more after a failed load, '
+          '${width.toInt()} wide', (tester) async {
+        await pumpApp(tester, states['after a failed load']!, width: width);
+
+        expectReadableCards(tester, inRows: inRows);
+        expectReadable(tester, anyLabel);
+        expect(
+          colourOf(tester, anyLabel),
+          isNot(colourOf(tester, find.text('🤑 Coin Ticker'))),
+        );
+        expectReadable(tester, find.text('No internet connection'));
+        expectReadable(tester, find.text('Retry'));
+      }, variant: windows);
+    }
+
+    testWidgets('keeps every text at 4.5:1 or more in the currency list', (
+      tester,
+    ) async {
+      await pumpApp(tester, states['with prices']!);
+
+      await openList(tester);
+
+      // The menu paints itself; its rows mark the selected or focused one
+      // with the theme's focus colour.
+      expect(menuSurface(), paintsMenuSurface);
+      final row = find.text('GBP');
+      final highlight = Theme.of(tester.element(row)).focusColor;
+      expectReadable(tester, row, background: currentLine);
+      expectReadable(
+        tester,
+        row,
+        background: Color.alphaBlend(highlight, currentLine),
+      );
+    }, variant: windows);
+
+    testWidgets('keeps the app bar colour while content scrolls under it', (
+      tester,
+    ) async {
+      await pumpApp(tester, states['with prices']!, width: 350, height: 200);
+      Color barColour() => tester
+          .widget<Material>(
+            find
+                .descendant(
+                  of: find.byType(AppBar),
+                  matching: find.byType(Material),
+                )
+                .first,
+          )
+          .color!;
+      expect(barColour(), const Color(0xFF21222C));
+
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.state<ScrollableState>(find.byType(Scrollable)).position.pixels,
+        greaterThan(0),
+      );
+      expect(barColour(), const Color(0xFF21222C));
+    }, variant: windows);
+  });
+
+  group('F13 layout', () {
+    final windows = TargetPlatformVariant.only(TargetPlatform.windows);
+    final picker = find.byType(DropdownButton<String>);
+
+    // Price lengths depend on real glyph widths in all three weights.
+    setUpAll(loadSegoeUi);
+
+    CoinRatesSnapshot rates(String currency, double btc) => CoinRatesSnapshot(
+      rates: [
+        CoinRate(crypto: 'BTC', currency: currency, rate: btc),
+        CoinRate(crypto: 'ETH', currency: currency, rate: 1234567.89),
+        CoinRate(crypto: 'LTC', currency: currency, rate: 45678.9),
+      ],
+      loadedAt: loadedAt,
+    );
+    final longestRub = CoinRatesLoaded('RUB', rates('RUB', 99999999.99));
+    final longestIdr = CoinRatesLoaded('IDR', rates('IDR', 1406250000));
+
+    /// The real app, so text styles come from its own theme.
+    Future<void> pumpApp(
+      WidgetTester tester,
+      CoinRatesState state, {
+      required double width,
+      required double height,
+      double textScale = 1,
+    }) {
+      tester.view
+        ..physicalSize = Size(width, height)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = textScale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      sl.registerFactory<CoinRatesCubit>(() => cubit);
+      addTearDown(sl.reset);
+      when(() => cubit.state).thenReturn(state);
+      return tester.pumpWidget(MyApp(startCurrency: state.currency));
+    }
+
+    Finder inCard(int i, String text) => find.descendant(
+      of: find.byType(CryptoCard).at(i),
+      matching: find.text(text),
+    );
+
+    List<Rect> cardRects(WidgetTester tester) => [
+      for (var i = 0; i < 3; i++) tester.getRect(find.byType(CryptoCard).at(i)),
+    ];
+
+    /// The price is inside its card; `true` when it is drawn at full size,
+    /// `false` when it was scaled down to fit.
+    bool fullSize(WidgetTester tester, int i, String price) {
+      final text = inCard(i, price);
+      final rect = tester.getRect(text);
+      final card = cardRects(tester)[i];
+      expect(card.expandToInclude(rect), card, reason: '$price leaves');
+      final width = tester.renderObject<RenderParagraph>(text).size.width;
+      return (rect.width - width).abs() < 0.01;
+    }
+
+    void expectNoScrolling(WidgetTester tester) {
+      for (final state in tester.stateList<ScrollableState>(
+        find.byType(Scrollable),
+      )) {
+        expect(state.position.maxScrollExtent, 0);
+      }
+    }
+
+    for (final (width, textScale, shape, size) in [
+      (1160.0, 1.0, 'three columns', 50.0),
+      (1159.0, 1.0, 'three rows', 36.0),
+      (540.0, 1.0, 'three rows', 36.0),
+      (539.0, 1.0, 'three rows', 26.0),
+      (1397.0, 1.25, 'three columns', 50.0),
+      (1396.0, 1.25, 'three rows', 36.0),
+      (370.0, 1.25, 'three rows', 26.0),
+      (369.0, 1.25, 'three stacked rows', 26.0),
+    ]) {
+      testWidgets(
+        'lays the cards out in $shape with the price at ${size.toInt()} px, '
+        '${width.toInt()} wide, text at $textScale',
+        (tester) async {
+          await pumpApp(
+            tester,
+            longestRub,
+            width: width,
+            height: 470,
+            textScale: textScale,
+          );
+
+          final cards = cardRects(tester);
+          if (shape == 'three columns') {
+            expect({for (final card in cards) card.top}, hasLength(1));
+            expect({for (final card in cards) card.left}, hasLength(3));
+            expect(cards[1].width, moreOrLessEquals(cards[0].width));
+            expect(cards[1].left - cards[0].right, moreOrLessEquals(16));
+          } else {
+            expect({for (final card in cards) card.left}, hasLength(1));
+            expect({for (final card in cards) card.top}, hasLength(3));
+            expect(cards[1].height, moreOrLessEquals(cards[0].height));
+            expect(cards[1].top - cards[0].bottom, moreOrLessEquals(8));
+          }
+          final price = inCard(0, '99,999,999.99');
+          expect(
+            tester.renderObject<RenderParagraph>(price).text.style!.fontSize,
+            size,
+          );
+          final name = tester.getRect(inCard(0, 'Bitcoin'));
+          final shown = tester.getRect(price);
+          switch (shape) {
+            case 'three columns':
+              expect(shown.left, moreOrLessEquals(name.left));
+              expect(shown.top, greaterThan(name.bottom));
+            case 'three rows':
+              expect(shown.left, greaterThan(name.right));
+              expect(shown.right, moreOrLessEquals(cards[0].right - 18));
+            default:
+              expect(shown.left, moreOrLessEquals(name.left));
+              expect(shown.top, greaterThanOrEqualTo(name.bottom));
+          }
+        },
+        variant: windows,
+      );
+    }
+
+    for (final (width, height) in [
+      (1160.0, 470.0),
+      (540.0, 470.0),
+      (350.0, 470.0),
+    ]) {
+      for (final (state, price) in [
+        (longestRub, '99,999,999.99'),
+        (longestIdr, '1,406,250,000'),
+      ]) {
+        testWidgets('keeps the longest price whole at full size, $price '
+            '${state.currency} at ${width.toInt()}x${height.toInt()}', (
+          tester,
+        ) async {
+          await pumpApp(tester, state, width: width, height: height);
+
+          expect(fullSize(tester, 0, price), isTrue);
+          expectNoScrolling(tester);
+          // Narrower means the semibold font is not the real one.
+          if (width == 1160 && state.currency == 'RUB') {
+            expect(tester.getRect(inCard(0, price)).width, greaterThan(300));
+          }
+        }, variant: windows);
+      }
+    }
+
+    for (final (width, height) in [
+      (1160.0, 470.0),
+      (1280.0, 720.0),
+      (1920.0, 1000.0),
+    ]) {
+      testWidgets('never draws the symbol behind text in three columns, '
+          '${width.toInt()}x${height.toInt()}', (tester) async {
+        await pumpApp(tester, longestRub, width: width, height: height);
+
+        for (final (i, symbol) in ['₿', 'Ξ', 'Ł'].indexed) {
+          final rect = tester.getRect(inCard(i, symbol));
+          final currency = tester.getRect(inCard(i, 'RUB'));
+          expect(rect.top, greaterThanOrEqualTo(currency.bottom + 15.99));
+          expect(
+            rect.center.dx,
+            moreOrLessEquals(cardRects(tester)[i].center.dx),
+          );
+        }
+      }, variant: windows);
+    }
+
+    testWidgets('centres the symbol on the left of a row', (tester) async {
+      await pumpApp(tester, longestRub, width: 700, height: 470);
+
+      for (final (i, symbol) in ['₿', 'Ξ', 'Ł'].indexed) {
+        final rect = tester.getRect(inCard(i, symbol));
+        final card = cardRects(tester)[i];
+        expect(rect.left, moreOrLessEquals(card.left - 14));
+        expect(rect.center.dy, moreOrLessEquals(card.center.dy));
+      }
+    }, variant: windows);
+
+    testWidgets('stacks the card and shrinks the price instead of cutting it', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        longestRub,
+        width: 350,
+        height: 470,
+        textScale: 2.25,
+      );
+
+      expect(fullSize(tester, 0, '99,999,999.99'), isFalse);
+      final name = tester.getRect(inCard(0, 'Bitcoin'));
+      final code = tester.getRect(inCard(0, 'BTC'));
+      final price = tester.getRect(inCard(0, '99,999,999.99'));
+      expect(code.left, greaterThan(name.right));
+      expect(price.left, moreOrLessEquals(name.left));
+      expect(price.top, greaterThanOrEqualTo(name.bottom));
+      expect(
+        tester.getRect(inCard(0, 'RUB')).top,
+        greaterThanOrEqualTo(price.bottom),
+      );
+
+      await tester.scrollUntilVisible(picker, 50);
+      await tester.pumpAndSettle();
+      expect(picker.hitTestable(), findsOneWidget);
+    }, variant: windows);
   });
 
   group('F10 stale error SnackBar', () {

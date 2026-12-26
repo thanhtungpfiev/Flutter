@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>F13: mockup Dracula + kính (hướng A)</title>
+<style>
+body{margin:0;padding:32px;background:#0F0F14;color:#F8F8F2;font-family:'Segoe UI',system-ui,sans-serif}
+h1{font-size:24px;margin:0 0 8px}
+h2{font-size:16px;margin:0 0 12px}
+p{max-width:900px;margin:0 0 32px;line-height:1.5}
+a{color:#8BE9FD}a:hover{color:#F8F8F2}
+section{margin:0 0 40px}
+.pair{display:flex;flex-wrap:wrap;gap:40px}
+button:focus-visible{outline:2px solid #8BE9FD;outline-offset:2px}
+@keyframes slide{from{left:-30%}to{left:100%}}
+@media (prefers-reduced-motion: reduce){.run{animation:none!important;left:0!important;width:100%!important}}
+</style>
+</head>
+<body>
+<h1>F13: mockup Dracula + kính (hướng A)</h1>
+<p>Người dùng chọn ngày 2026-12-25. Bấm thử được: nút loại tiền, Refresh, Retry; giá là số giả. Mockup chỉ minh họa phong cách. Chỗ nào lệch thì theo <a href="../../REQUIREMENTS.md">REQUIREMENTS</a> (F13) và <a href="../B41-dracula-glass-ui.md">bản thiết kế B41</a>; mục "Người dùng quyết" ở đó liệt kê các chỗ khác mockup.</p>
+<section><h2>Bình thường, 1280 × 720</h2><div data-scene="wide" data-state='{"cur":"USD"}'></div></section>
+<section><h2>Chọn loại tiền, 1280 × 720</h2><div data-scene="wide" data-state='{"cur":"USD","open":true}'></div></section>
+<section><h2>Mất mạng, giá cũ, 1280 × 720</h2><div data-scene="wide" data-state='{"cur":"USD","stale":true,"error":true}'></div></section>
+<div class="pair">
+<section><h2>Cửa sổ nhỏ nhất, 350 × 470</h2><div data-scene="small" data-state='{"cur":"RUB"}'></div></section>
+<section><h2>Cửa sổ nhỏ nhất, chọn loại tiền</h2><div data-scene="small" data-state='{"cur":"RUB","open":true}'></div></section>
+</div>
+
+<template id="wide">
+<div style="position:relative;width:1280px;height:720px;box-sizing:border-box;overflow:hidden;background:#191A21;color:#F8F8F2;font-family:'Segoe UI Variable Display','Segoe UI',system-ui,sans-serif;padding:20px;display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:16px">
+<sc-for list="{{ coins }}" as="coin" hint-placeholder-count="3">
+<div style="position:relative;overflow:hidden;border-radius:28px;background:#282A36;padding:32px 30px;display:flex;flex-direction:column;gap:28px">
+<div aria-hidden="true" style="position:absolute;left:0;right:0;bottom:-96px;text-align:center;font-size:460px;line-height:1;font-weight:700;color:{{ coin.color }};opacity:0.5">{{ coin.glyph }}</div>
+<div style="position:relative;display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:24px;font-weight:600">{{ coin.name }}</span><span style="font-size:16px;font-weight:600;color:{{ coin.color }}">{{ coin.code }}</span></div>
+<div style="position:relative;display:flex;flex-direction:column;gap:4px"><span style="font-size:50px;line-height:1.1;font-weight:600;letter-spacing:-1px;white-space:nowrap;font-variant-numeric:tabular-nums">{{ coin.price }}</span><span style="font-size:18px;color:#C9CBDA">{{ cur }}</span></div>
+</div>
+</sc-for>
+<sc-if value="{{ open }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:50%;transform:translateX(-50%);bottom:120px;padding:12px;border-radius:28px;display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));gap:4px;background:rgba(33,34,44,0.78);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border:1px solid rgba(248,248,242,0.2);box-shadow:inset 0 1px 0 rgba(248,248,242,0.32),inset 0 -1px 0 rgba(248,248,242,0.08),0 18px 40px rgba(15,15,20,0.45)">
+<sc-for list="{{ currencies }}" as="c" hint-placeholder-count="21"><button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="border:0;font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;width:68px;height:48px;border-radius:16px;font-size:15px;font-weight:600;background:{{ c.bg }};color:{{ c.fg }}">{{ c.code }}</button></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ error }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position:absolute;left:50%;transform:translateX(-50%);bottom:124px;height:56px;box-sizing:border-box;padding:0 8px 0 20px;border-radius:28px;display:flex;align-items:center;gap:16px;white-space:nowrap;font-size:16px;color:#F8F8F2;background:rgba(33,34,44,0.78);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border:1px solid rgba(248,248,242,0.2);box-shadow:inset 0 1px 0 rgba(248,248,242,0.32),inset 0 -1px 0 rgba(248,248,242,0.08),0 18px 40px rgba(15,15,20,0.45)">
+<span aria-hidden="true" style="width:10px;height:10px;border-radius:5px;background:#FF5555"></span><span>No internet connection</span>
+<button type="button" onClick="{{ refresh }}" style="border:0;font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;height:44px;padding:0 18px;border-radius:22px;background:rgba(248,248,242,0.12);color:#8BE9FD;font-weight:700">Retry</button>
+</div></sc-if>
+<div style="position:absolute;left:50%;bottom:44px;transform:translateX(-50%);gap:12px;box-sizing:border-box;height:64px;padding:0 8px;border-radius:32px;display:flex;align-items:center;overflow:hidden;color:#F8F8F2;background:rgba(33,34,44,0.62);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border:1px solid rgba(248,248,242,0.2);box-shadow:inset 0 1px 0 rgba(248,248,242,0.32),inset 0 -1px 0 rgba(248,248,242,0.08),0 18px 40px rgba(15,15,20,0.45)">
+<button type="button" onClick="{{ toggle }}" aria-label="Currency {{ cur }}" style="border:0;font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 20px;border-radius:24px;background:#BD93F9;color:#21222C;font-size:17px;font-weight:700;opacity:{{ dim }}"><span>{{ cur }}</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"></path></svg></button>
+<div style="display:flex;align-items:center;gap:8px;padding:0 12px;color:{{ labelColor }};font-size:15px;line-height:1.35;white-space:nowrap;font-variant-numeric:tabular-nums"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg><span style="display:flex;flex-direction:column"><span>Prices from 24 Dec, {{ time }} GMT+7</span></span></div>
+<button type="button" onClick="{{ refresh }}" aria-label="Refresh" style="border:0;font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:24px;background:rgba(248,248,242,0.12);color:#F8F8F2;opacity:{{ dim }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"></path><path d="M20 5v6h-6"></path></svg></button>
+<sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><span class="run" style="position:absolute;bottom:0;left:0;width:30%;height:3px;background:#50FA7B;animation:slide 0.9s linear infinite"></span></sc-if>
+</div>
+</div>
+</template>
+<template id="small">
+<div style="position:relative;width:350px;height:470px;box-sizing:border-box;overflow:hidden;background:#191A21;color:#F8F8F2;font-family:'Segoe UI Variable Display','Segoe UI',system-ui,sans-serif;padding:12px;display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{ coins }}" as="coin" hint-placeholder-count="3">
+<div style="position:relative;overflow:hidden;box-sizing:border-box;height:114px;flex:none;border-radius:22px;background:#282A36;padding:0 18px;display:flex;align-items:center;justify-content:space-between">
+<div aria-hidden="true" style="position:absolute;left:-14px;top:-26px;font-size:150px;line-height:1;font-weight:700;color:{{ coin.color }};opacity:0.16">{{ coin.glyph }}</div>
+<div style="position:relative;display:flex;flex-direction:column;gap:2px"><span style="font-size:17px;font-weight:600">{{ coin.name }}</span><span style="font-size:13px;font-weight:600;color:{{ coin.color }}">{{ coin.code }}</span></div>
+<div style="position:relative;display:flex;flex-direction:column;align-items:flex-end;gap:2px"><span style="font-size:26px;line-height:1.15;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums">{{ coin.price }}</span><span style="font-size:13px;color:#C9CBDA">{{ cur }}</span></div>
+</div>
+</sc-for>
+<sc-if value="{{ open }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:12px;right:12px;bottom:88px;padding:12px;border-radius:28px;display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));gap:4px;background:rgba(33,34,44,0.78);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border:1px solid rgba(248,248,242,0.2);box-shadow:inset 0 1px 0 rgba(248,248,242,0.32),inset 0 -1px 0 rgba(248,248,242,0.08),0 18px 40px rgba(15,15,20,0.45)">
+<sc-for list="{{ currencies }}" as="c" hint-placeholder-count="21"><button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="border:0;font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;height:44px;border-radius:16px;font-size:15px;font-weight:600;background:{{ c.bg }};color:{{ c.fg }}">{{ c.code }}</button></sc-for>
+</div>
+</sc-if>
+<div style="position:absolute;left:12px;right:12px;bottom:12px;justify-content:space-between;box-sizing:border-box;height:64px;padding:0 8px;border-radius:32px;display:flex;align-items:center;overflow:hidden;color:#F8F8F2;background:rgba(33,34,44,0.62);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border:1px solid rgba(248,248,242,0.2);box-shadow:inset 0 1px 0 rgba(248,248,242,0.32),inset 0 -1px 0 rgba(248,248,242,0.08),0 18px 40px rgba(15,15,20,0.45)">
+<button type="button" onClick="{{ toggle }}" aria-label="Currency {{ cur }}" style="border:0;font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 14px;border-radius:24px;background:#BD93F9;color:#21222C;font-size:15px;font-weight:700;opacity:{{ dim }}"><span>{{ cur }}</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"></path></svg></button>
+<div style="display:flex;align-items:center;gap:8px;padding:0 4px;color:{{ labelColor }};font-size:12px;line-height:1.35;white-space:nowrap;font-variant-numeric:tabular-nums"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg><span style="display:flex;flex-direction:column"><span>Prices from 24 Dec,</span><span>{{ time }} GMT+7</span></span></div>
+<button type="button" onClick="{{ refresh }}" aria-label="Refresh" style="border:0;font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:24px;background:rgba(248,248,242,0.12);color:#F8F8F2;opacity:{{ dim }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"></path><path d="M20 5v6h-6"></path></svg></button>
+<sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><span class="run" style="position:absolute;bottom:0;left:0;width:30%;height:3px;background:#50FA7B;animation:slide 0.9s linear infinite"></span></sc-if>
+</div>
+</div>
+</template>
+
+<script>
+// Minimal renderer for the mockup templates: {{ path }}, <sc-for>, <sc-if>, onClick.
+const lookup = (path, scope) => path.trim().split('.').reduce((v, k) => v[k], scope);
+const single = /^\s*\{\{([^}]+)\}\}\s*$/;
+const fill = (text, scope) => text.replace(/\{\{([^}]+)\}\}/g, (_, p) => lookup(p, scope));
+
+function render(node, scope, parent) {
+  if (node.nodeType === Node.TEXT_NODE) {
+    parent.append(fill(node.data, scope));
+    return;
+  }
+  if (node.nodeType !== Node.ELEMENT_NODE) return;
+  const children = (s, p) => node.childNodes.forEach((n) => render(n, s, p));
+  if (node.localName === 'sc-for') {
+    const list = lookup(node.getAttribute('list').match(single)[1], scope);
+    list.forEach((item) => children({ ...scope, [node.getAttribute('as')]: item }, parent));
+    return;
+  }
+  if (node.localName === 'sc-if') {
+    if (lookup(node.getAttribute('value').match(single)[1], scope)) children(scope, parent);
+    return;
+  }
+  const el = document.importNode(node, false);
+  for (const { name, value } of [...node.attributes]) {
+    if (name === 'onclick') {
+      el.removeAttribute(name);
+      el.addEventListener('click', lookup(value.match(single)[1], scope));
+    } else {
+      el.setAttribute(name, fill(value, scope));
+    }
+  }
+  children(scope, el);
+  parent.append(el);
+}
+
+class DCLogic {
+  mount(host) {
+    this.host = host;
+    this.state = { ...this.state, ...JSON.parse(host.dataset.state) };
+    this.update();
+  }
+  setState(patch) {
+    this.state = { ...this.state, ...patch };
+    this.update();
+  }
+  update() {
+    const focused = document.activeElement;
+    const label = this.host.contains(focused) && (focused.getAttribute('aria-label') || '').split(' ')[0];
+    const next = document.createDocumentFragment();
+    document.getElementById(this.host.dataset.scene).content.childNodes
+      .forEach((n) => render(n, this.renderVals(), next));
+    this.host.replaceChildren(next);
+    if (label) this.host.querySelector(`[aria-label^="${label}"]`)?.focus();
+  }
+}
+
+class Component extends DCLogic {
+  state = { cur: 'USD', open: false, loading: false, stale: false, error: false, time: '14:05:32' };
+  componentWillUnmount() { clearTimeout(this.t); }
+  load(cur) {
+    if (this.state.loading) return;
+    this.setState({ cur: cur, open: false, loading: true, error: false });
+    this.t = setTimeout(() => {
+      const d = new Date(), p = (n) => String(n).padStart(2, '0');
+      this.setState({ loading: false, stale: false, time: p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()) });
+    }, 900);
+  }
+  renderVals() {
+    const s = this.state;
+    const fx = { AUD:1.52, BRL:5.4, CAD:1.37, CNY:7.1, EUR:0.92, GBP:0.79, HKD:7.8, IDR:15800, ILS:3.7, INR:84, JPY:150, MXN:18.5, NOK:10.8, NZD:1.66, PLN:3.95, RON:4.6, RUB:92, SEK:10.5, SGD:1.34, USD:1, ZAR:18.2 };
+    const dec = (s.cur === 'JPY' || s.cur === 'IDR') ? 0 : 2;
+    const f = (v) => (v * fx[s.cur]).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    return {
+      cur: s.cur, time: s.time, open: s.open, error: s.error, loading: s.loading, dim: s.loading ? 0.45 : 1,
+      labelColor: s.stale ? '#FFB86C' : '#F8F8F2',
+      toggle: () => { if (!s.loading) this.setState({ open: !s.open }); },
+      refresh: () => this.load(s.cur),
+      coins: [
+        { name: 'Bitcoin', code: 'BTC', glyph: '\u20BF', color: '#BD93F9', price: f(46942.5) },
+        { name: 'Ethereum', code: 'ETH', glyph: '\u039E', color: '#FF79C6', price: f(2481.36) },
+        { name: 'Litecoin', code: 'LTC', glyph: '\u0141', color: '#8BE9FD', price: f(72.18) }
+      ],
+      currencies: Object.keys(fx).map((c) => ({ code: c, on: c === s.cur, bg: c === s.cur ? '#BD93F9' : 'transparent', fg: c === s.cur ? '#21222C' : '#F8F8F2', pick: () => this.load(c) }))
+    };
+  }
+}
+
+document.querySelectorAll('[data-scene]').forEach((host) => new Component().mount(host));
+</script>
+</body>
+</html>

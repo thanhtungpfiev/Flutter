@@ -10,6 +10,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../fixtures/fixture_reader.dart';
+import '../helpers/price_card.dart';
 
 /// F6 from the user's side: real DI graph from `init()`, only `http.Client`
 /// and `FileSystem` are replaced. One [MemoryFileSystem] lives for the whole
@@ -104,9 +105,9 @@ void main() {
 
   void expectUsdPrices() {
     expect(pickerShows('USD'), findsOneWidget);
-    expect(find.text('1 BTC = 46,942.50 USD'), findsOneWidget);
-    expect(find.text('1 ETH = 1,466.00 USD'), findsOneWidget);
-    expect(find.text('1 LTC = 39.36 USD'), findsOneWidget);
+    expect(priceCard('BTC', '46,942.50', 'USD'), findsOneWidget);
+    expect(priceCard('ETH', '1,466.00', 'USD'), findsOneWidget);
+    expect(priceCard('LTC', '39.36', 'USD'), findsOneWidget);
   }
 
   group('F6 remember the selected currency', () {
@@ -121,14 +122,14 @@ void main() {
         'prices', (tester) async {
       await openApp(tester);
       await pick(tester, 'SGD');
-      expect(find.text('1 BTC = 43,210.75 SGD'), findsOneWidget);
+      expect(priceCard('BTC', '43,210.75', 'SGD'), findsOneWidget);
 
       await reopenApp(tester);
 
       expect(pickerShows('SGD'), findsOneWidget);
-      expect(find.text('1 BTC = 43,210.75 SGD'), findsOneWidget);
-      expect(find.text('1 ETH = 1,350.50 SGD'), findsOneWidget);
-      expect(find.text('1 LTC = 36.25 SGD'), findsOneWidget);
+      expect(priceCard('BTC', '43,210.75', 'SGD'), findsOneWidget);
+      expect(priceCard('ETH', '1,350.50', 'SGD'), findsOneWidget);
+      expect(priceCard('LTC', '36.25', 'SGD'), findsOneWidget);
       expect(find.textContaining('USD'), findsNothing);
       expect(sent, ['sgd']);
     });
@@ -143,7 +144,7 @@ void main() {
       expect(find.textContaining('USD'), findsNothing);
 
       await tester.pumpAndSettle();
-      expect(find.text('1 BTC = 31,234.50 GBP'), findsOneWidget);
+      expect(priceCard('BTC', '31,234.50', 'GBP'), findsOneWidget);
       expect(find.textContaining('USD'), findsNothing);
       expect(sent, ['gbp']);
     });
@@ -157,7 +158,7 @@ void main() {
       await reopenApp(tester);
 
       expect(pickerShows('SGD'), findsOneWidget);
-      expect(find.text('1 BTC = 43,210.75 SGD'), findsOneWidget);
+      expect(priceCard('BTC', '43,210.75', 'SGD'), findsOneWidget);
     });
 
     testWidgets('remembers the latest of several picks', (tester) async {
@@ -168,7 +169,7 @@ void main() {
       await reopenApp(tester);
 
       expect(pickerShows('SEK'), findsOneWidget);
-      expect(find.text('1 BTC = 37,123.40 SEK'), findsOneWidget);
+      expect(priceCard('BTC', '37,123.40', 'SEK'), findsOneWidget);
       expect(sent, ['sek']);
     });
 
@@ -183,7 +184,7 @@ void main() {
       await reopenApp(tester);
 
       expect(pickerShows('SGD'), findsOneWidget);
-      expect(find.text('1 BTC = 43,210.75 SGD'), findsOneWidget);
+      expect(priceCard('BTC', '43,210.75', 'SGD'), findsOneWidget);
     });
   });
 
@@ -235,7 +236,7 @@ void main() {
       await reopenApp(tester);
 
       expect(pickerShows('SGD'), findsOneWidget);
-      expect(find.text('1 BTC = 43,210.75 SGD'), findsOneWidget);
+      expect(priceCard('BTC', '43,210.75', 'SGD'), findsOneWidget);
     });
   });
 
@@ -249,9 +250,9 @@ void main() {
       await pick(tester, 'SGD');
 
       expect(pickerShows('SGD'), findsOneWidget);
-      expect(find.text('1 BTC = 43,210.75 SGD'), findsOneWidget);
-      expect(find.text('1 ETH = 1,350.50 SGD'), findsOneWidget);
-      expect(find.text('1 LTC = 36.25 SGD'), findsOneWidget);
+      expect(priceCard('BTC', '43,210.75', 'SGD'), findsOneWidget);
+      expect(priceCard('ETH', '1,350.50', 'SGD'), findsOneWidget);
+      expect(priceCard('LTC', '36.25', 'SGD'), findsOneWidget);
       expect(find.byType(SnackBar), findsNothing);
       expect(find.byType(LinearProgressIndicator), findsNothing);
     });
@@ -265,10 +266,10 @@ void main() {
 
       await tester.tap(find.byTooltip('Refresh'));
       await tester.pumpAndSettle();
-      expect(find.text('1 BTC = 43,210.75 SGD'), findsOneWidget);
+      expect(priceCard('BTC', '43,210.75', 'SGD'), findsOneWidget);
 
       await pick(tester, 'SEK');
-      expect(find.text('1 BTC = 37,123.40 SEK'), findsOneWidget);
+      expect(priceCard('BTC', '37,123.40', 'SEK'), findsOneWidget);
       expect(find.byType(SnackBar), findsNothing);
       expect(sent, ['usd', 'sgd', 'sgd', 'sek']);
     });

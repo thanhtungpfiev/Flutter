@@ -50,6 +50,14 @@ Những thứ cố ý không làm, để người cài đặt không làm thừa
 Khi "Ảnh hưởng kiến trúc: có", agent `architect` ghi kết luận soát ở đây.
 ```
 
+## Mockup
+
+Mockup người dùng đã chọn nằm ở `docs/design/mockups/`, tên `<mã yêu cầu>-<tên-ngắn>.html` kèm ảnh chụp `.png` cùng tên. Mỗi file HTML tự chạy, không cần mạng. Mockup chỉ minh họa; REQUIREMENTS và bản thiết kế là chuẩn khi lệch.
+
+| Yêu cầu | Mockup | Bản thiết kế |
+| --- | --- | --- |
+| F13 | [HTML](mockups/F13-dracula-glass.html) · [ảnh](mockups/F13-dracula-glass.png) | [B41](B41-dracula-glass-ui.md) |
+
 ## Danh sách
 
 | Mục | File | Trạng thái |
@@ -62,3 +70,4 @@ Khi "Ảnh hưởng kiến trúc: có", agent `architect` ghi kết luận soát
 | B10 | [B10-auto-refresh.md](B10-auto-refresh.md) | đã cài đặt |
 | B38 | [B38-price-time.md](B38-price-time.md) | đã cài đặt |
 | B40 | [B40-ui-designer-agent.md](B40-ui-designer-agent.md) | đã cài đặt |
+| B41 | [B41-dracula-glass-ui.md](B41-dracula-glass-ui.md) | đã cài đặt |

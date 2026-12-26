@@ -1,17 +1,19 @@
 import 'dart:io';
 
+import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
 import 'package:bitcoin_ticker/injection_container.dart';
 import 'package:bitcoin_ticker/main.dart';
 import 'package:file/file.dart' show FileSystem;
 import 'package:file/memory.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../fixtures/fixture_reader.dart';
+import '../helpers/price_card.dart';
+import '../helpers/segoe_ui.dart';
 
 /// F11 from the user's side: real DI graph from `init()`, only `http.Client`
 /// and `FileSystem` are replaced. The window is set to the minimum size the
@@ -69,18 +71,7 @@ void main() {
       constant('kMinClientHeight').toDouble(),
     );
 
-    final windir = Platform.environment['WINDIR'];
-    if (windir == null || windir.isEmpty) {
-      fail('WINDIR is not set; F11 tests measure with Segoe UI from it.');
-    }
-    final fontFile = File('$windir\\Fonts\\segoeui.ttf');
-    if (!fontFile.existsSync()) {
-      fail('Segoe UI not found at ${fontFile.path}');
-    }
-    final bytes = fontFile.readAsBytesSync();
-    final loader = FontLoader('Segoe UI')
-      ..addFont(Future.value(ByteData.sublistView(bytes)));
-    await loader.load();
+    await loadSegoeUi();
   });
 
   setUp(() async {
@@ -104,7 +95,12 @@ void main() {
 
   final windows = TargetPlatformVariant.only(TargetPlatform.windows);
   final picker = find.byType(DropdownButton<String>);
-  final priceLines = find.textContaining(RegExp(r'^1 (BTC|ETH|LTC) = '));
+  final cards = find.byType(CryptoCard);
+  // The one text on a card that is a price or its placeholder.
+  final priceTexts = find.descendant(
+    of: cards,
+    matching: find.textContaining(RegExp(r'^(\?|\d{1,3}(,\d{3})*(\.\d+)?)$')),
+  );
 
   void setWindow(WidgetTester tester, Size size) {
     tester.view.physicalSize = size;
@@ -178,9 +174,23 @@ void main() {
 
   void expectWholeScreenVisible(WidgetTester tester) {
     expect(tester.takeException(), isNull);
-    expect(priceLines, findsNWidgets(3));
-    for (final element in priceLines.evaluate()) {
-      expectOneWholeLine(tester, find.byWidget(element.widget));
+    expect(cards, findsNWidgets(3));
+    expect(priceTexts, findsNWidgets(3));
+    for (var i = 0; i < 3; i++) {
+      final card = tester.getRect(cards.at(i));
+      expect(inside(window(tester), card), isTrue);
+      final price = priceTexts.at(i);
+      expectOneWholeLine(tester, price);
+      expect(inside(card, tester.getRect(price)), isTrue);
+      // A price that had to be scaled down to fit is drawn narrower than it
+      // is laid out.
+      expect(
+        tester.getRect(price).width,
+        moreOrLessEquals(
+          tester.renderObject<RenderParagraph>(price).size.width,
+          epsilon: 0.01,
+        ),
+      );
     }
     expect(
       inside(window(tester), tester.getRect(picker)),
@@ -206,7 +216,7 @@ void main() {
 
         await openApp(tester);
 
-        expect(find.text('1 BTC = 46,942.50 USD'), findsOneWidget);
+        expect(priceCard('BTC', '46,942.50', 'USD'), findsOneWidget);
         expectWholeScreenVisible(tester);
       },
       variant: windows,
@@ -219,9 +229,9 @@ void main() {
 
       await pick(tester, 'RUB');
 
-      expect(find.text('1 BTC = 99,999,999.99 RUB'), findsOneWidget);
-      expect(find.text('1 ETH = 345,678.12 RUB'), findsOneWidget);
-      expect(find.text('1 LTC = 8,765.43 RUB'), findsOneWidget);
+      expect(priceCard('BTC', '99,999,999.99', 'RUB'), findsOneWidget);
+      expect(priceCard('ETH', '345,678.12', 'RUB'), findsOneWidget);
+      expect(priceCard('LTC', '8,765.43', 'RUB'), findsOneWidget);
       expectWholeScreenVisible(tester);
     }, variant: windows);
 
@@ -238,7 +248,7 @@ void main() {
         await pick(tester, 'IDR');
 
         expect(requested.last, 'idr');
-        expect(find.textContaining(RegExp(r'^1 BTC = .*IDR$')), findsOne);
+        expect(priceCard('BTC', '999,999,999', 'IDR'), findsOneWidget);
         expectWholeScreenVisible(tester);
       },
       variant: windows,
@@ -268,7 +278,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(requested, ['ron']);
-        expect(find.text('1 BTC = 432,109.87 RON'), findsOneWidget);
+        expect(priceCard('BTC', '432,109.87', 'RON'), findsOneWidget);
         expect(find.textContaining('RUB'), findsNothing);
         expectWholeScreenVisible(tester);
       },
@@ -276,27 +286,34 @@ void main() {
     );
   });
 
-  group('F11 start and maximised layout unchanged', () {
+  group('F11 start and maximised layout', () {
     for (final size in const [Size(1280, 720), Size(1920, 1080)]) {
       testWidgets(
-        'at ${size.width.toInt()}x${size.height.toInt()} puts the cards at '
-        'the top and the picker at the bottom, without scrolling',
+        'at ${size.width.toInt()}x${size.height.toInt()} puts the cards in '
+        'three equal columns and the picker at the bottom, without scrolling',
         (tester) async {
           setWindow(tester, size);
 
           await openApp(tester);
 
           expect(tester.takeException(), isNull);
-          expect(find.text('1 BTC = 46,942.50 USD'), findsOneWidget);
+          expect(priceCard('BTC', '46,942.50', 'USD'), findsOneWidget);
           expectNoScrolling(tester);
           // The picker bar is 150 px tall and sits on the window's bottom
-          // edge; the cards sit right under the app bar.
+          // edge; the cards fill what is left under the app bar.
           final pickerRect = tester.getRect(picker);
           expect(pickerRect.center.dy, greaterThan(size.height - 150));
           expect(pickerRect.bottom, lessThanOrEqualTo(size.height));
-          final btc = tester.getRect(find.text('1 BTC = 46,942.50 USD'));
-          expect(btc.top, lessThan(150));
-          expect(btc.center.dx, moreOrLessEquals(size.width / 2, epsilon: 1));
+          final rects = [
+            for (var i = 0; i < 3; i++) tester.getRect(cards.at(i)),
+          ];
+          for (final rect in rects) {
+            expect(rect.top, rects.first.top);
+            expect(rect.width, moreOrLessEquals(rects.first.width));
+            expect(rect.bottom, moreOrLessEquals(size.height - 150 - 20));
+          }
+          expect(rects[0].left, 20);
+          expect(rects[2].right, moreOrLessEquals(size.width - 20));
         },
         variant: windows,
       );

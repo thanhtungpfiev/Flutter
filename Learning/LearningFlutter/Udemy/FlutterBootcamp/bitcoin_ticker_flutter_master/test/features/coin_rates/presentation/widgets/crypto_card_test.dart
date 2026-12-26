@@ -1,27 +1,102 @@
+import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  Future<void> pumpCard(WidgetTester tester, {required String price}) {
+  Future<void> pumpCard(
+    WidgetTester tester, {
+    String coin = 'BTC',
+    String price = '46,942.50',
+    CryptoCardLayout layout = CryptoCardLayout.wide,
+  }) {
     return tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: CryptoCard(cryptoCurrency: 'BTC', price: price),
+          body: Center(
+            child: SizedBox(
+              width: 362,
+              height: 500,
+              child: CryptoCard(
+                cryptoCurrency: coin,
+                price: price,
+                currency: 'USD',
+                layout: layout,
+              ),
+            ),
+          ),
         ),
       ),
     );
   }
 
-  testWidgets('shows "1 <coin> = <price>"', (tester) async {
-    await pumpCard(tester, price: '41,080.00 EUR');
+  TextStyle styleOf(WidgetTester tester, String text) =>
+      tester.renderObject<RenderParagraph>(find.text(text)).text.style!;
 
-    expect(find.text('1 BTC = 41,080.00 EUR'), findsOneWidget);
+  testWidgets('shows the name, code, price and currency as separate texts', (
+    tester,
+  ) async {
+    await pumpCard(tester);
+
+    for (final text in ['Bitcoin', 'BTC', '46,942.50', 'USD']) {
+      expect(find.text(text), findsOneWidget);
+    }
+    expect(find.textContaining('='), findsNothing);
   });
 
-  testWidgets('shows the placeholder price unchanged', (tester) async {
-    await pumpCard(tester, price: '? EUR');
+  testWidgets('shows ? where the price goes', (tester) async {
+    await pumpCard(tester, price: '?');
 
-    expect(find.text('1 BTC = ? EUR'), findsOneWidget);
+    expect(find.text('?'), findsOneWidget);
+    expect(find.text('USD'), findsOneWidget);
+  });
+
+  for (final layout in CryptoCardLayout.values) {
+    testWidgets(
+      'makes the price the largest text on the card, ${layout.name}',
+      (tester) async {
+        await pumpCard(tester, layout: layout);
+
+        final price = styleOf(tester, '46,942.50').fontSize!;
+        for (final text in ['Bitcoin', 'BTC', 'USD']) {
+          expect(price, greaterThan(styleOf(tester, text).fontSize!));
+        }
+      },
+    );
+  }
+
+  testWidgets('reads as one line to a screen reader and skips the symbol', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpCard(tester);
+
+    expect(
+      tester.getSemantics(find.byType(CryptoCard)),
+      matchesSemantics(label: 'Bitcoin, BTC, 46,942.50, USD'),
+    );
+    expect(find.bySemanticsLabel('₿'), findsNothing);
+    semantics.dispose();
+  });
+
+  testWidgets('knows the name, symbol and colour of every coin the app shows', (
+    tester,
+  ) async {
+    const expected = {
+      'BTC': ('Bitcoin', '₿', Color(0xFFBD93F9)),
+      'ETH': ('Ethereum', 'Ξ', Color(0xFFFF79C6)),
+      'LTC': ('Litecoin', 'Ł', Color(0xFF8BE9FD)),
+    };
+
+    for (final coin in cryptoList) {
+      await pumpCard(tester, coin: coin);
+
+      final (name, symbol, colour) = expected[coin]!;
+      expect(find.text(name), findsOneWidget);
+      expect(find.text(symbol), findsOneWidget);
+      expect(styleOf(tester, coin).color, colour);
+      expect(styleOf(tester, symbol).color!.withValues(alpha: 1), colour);
+    }
   });
 }

@@ -8,6 +8,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../fixtures/fixture_reader.dart';
+import '../helpers/price_card.dart';
 
 /// Real DI graph from `init()`; only `http.Client` and `FileSystem` are
 /// replaced, so a wrong registration or a message lost between layers turns
@@ -53,9 +54,9 @@ void main() {
     testWidgets('shows USD prices when the app opens', (tester) async {
       await openApp(tester);
 
-      expect(find.text('1 BTC = 46,942.50 USD'), findsOneWidget);
-      expect(find.text('1 ETH = 1,466.00 USD'), findsOneWidget);
-      expect(find.text('1 LTC = 39.36 USD'), findsOneWidget);
+      expect(priceCard('BTC', '46,942.50', 'USD'), findsOneWidget);
+      expect(priceCard('ETH', '1,466.00', 'USD'), findsOneWidget);
+      expect(priceCard('LTC', '39.36', 'USD'), findsOneWidget);
     });
 
     testWidgets('shows prices in the currency the user picks', (tester) async {
@@ -66,9 +67,9 @@ void main() {
       await tester.tap(find.text('SEK').last);
       await tester.pumpAndSettle();
 
-      expect(find.text('1 BTC = 512,345.60 SEK'), findsOneWidget);
-      expect(find.text('1 ETH = 16,001.25 SEK'), findsOneWidget);
-      expect(find.text('1 LTC = 420.50 SEK'), findsOneWidget);
+      expect(priceCard('BTC', '512,345.60', 'SEK'), findsOneWidget);
+      expect(priceCard('ETH', '16,001.25', 'SEK'), findsOneWidget);
+      expect(priceCard('LTC', '420.50', 'SEK'), findsOneWidget);
       expect(find.textContaining('USD'), findsNothing);
     });
 
@@ -83,10 +84,10 @@ void main() {
       await tester.tap(find.byTooltip('Refresh'));
       await tester.pumpAndSettle();
 
-      expect(find.text('1 BTC = 50,001.50 USD'), findsOneWidget);
-      expect(find.text('1 ETH = 2,002.25 USD'), findsOneWidget);
-      expect(find.text('1 LTC = 80.75 USD'), findsOneWidget);
-      expect(find.text('1 BTC = 46,942.50 USD'), findsNothing);
+      expect(priceCard('BTC', '50,001.50', 'USD'), findsOneWidget);
+      expect(priceCard('ETH', '2,002.25', 'USD'), findsOneWidget);
+      expect(priceCard('LTC', '80.75', 'USD'), findsOneWidget);
+      expect(priceCard('BTC', '46,942.50', 'USD'), findsNothing);
     });
 
     testWidgets('shows the rate limit message with Retry when the API '
@@ -100,7 +101,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.widgetWithText(SnackBarAction, 'Retry'), findsOneWidget);
-      expect(find.text('1 BTC = ? USD'), findsOneWidget);
+      expect(priceCard('BTC', '?', 'USD'), findsOneWidget);
       expect(find.textContaining('429'), findsNothing);
     });
 
@@ -114,7 +115,7 @@ void main() {
       await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
 
-      expect(find.text('1 BTC = 46,942.50 USD'), findsOneWidget);
+      expect(priceCard('BTC', '46,942.50', 'USD'), findsOneWidget);
       expect(
         find.text('Too many requests, try again in a minute'),
         findsNothing,

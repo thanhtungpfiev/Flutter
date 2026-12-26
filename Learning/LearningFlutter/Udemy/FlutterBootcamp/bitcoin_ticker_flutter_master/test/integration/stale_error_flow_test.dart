@@ -10,6 +10,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../fixtures/fixture_reader.dart';
+import '../helpers/price_card.dart';
 
 /// F10 from the user's side: real DI graph from `init()`, only `http.Client`
 /// and `FileSystem` are replaced. A request can be held open with a
@@ -125,7 +126,7 @@ void main() {
       expect(retry, findsNothing);
 
       await finish(tester);
-      expect(find.text('1 BTC = 46,942.50 USD'), findsOneWidget);
+      expect(priceCard('BTC', '46,942.50', 'USD'), findsOneWidget);
     });
 
     testWidgets('hides the error bar as soon as the user taps Retry', (
@@ -164,7 +165,7 @@ void main() {
       await finish(tester);
 
       expect(sent.sublist(before), ['sgd']);
-      expect(find.text('1 BTC = 43,210.75 SGD'), findsOneWidget);
+      expect(priceCard('BTC', '43,210.75', 'SGD'), findsOneWidget);
       expect(find.textContaining('USD'), findsNothing);
       expect(pickerShows('SGD'), findsOneWidget);
       expect(find.text(offlineMessage), findsNothing);
@@ -219,7 +220,7 @@ void main() {
 
       await finish(tester);
       expect(sent.length - before, 1);
-      expect(find.text('1 BTC = 46,942.50 USD'), findsOneWidget);
+      expect(priceCard('BTC', '46,942.50', 'USD'), findsOneWidget);
     });
 
     testWidgets('sends no new request when the user taps Refresh or the '
@@ -238,7 +239,7 @@ void main() {
 
       await finish(tester);
       expect(sent.length, before);
-      expect(find.text('1 BTC = 43,210.75 SGD'), findsOneWidget);
+      expect(priceCard('BTC', '43,210.75', 'SGD'), findsOneWidget);
     });
   });
 
