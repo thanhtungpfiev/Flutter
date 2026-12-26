@@ -178,7 +178,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - ST-F13-03 chuyển sang `Áp dụng` và được dời lên mục 6; mọi ca ghi "dropdown" hoặc danh sách có thanh cuộn được sửa cho khớp.
     - Test end-to-end chọn loại tiền qua bảng mới và chạy xanh.
     - UI_GUIDELINES, ARCHITECTURE, USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
-  - [ ] **người dùng** — Sanity: ST-F2-01, ST-F9-02, ST-F13-04, ST-F13-03, ST-F6-01
+  - [x] **người dùng** — Sanity: ST-F2-01, ST-F9-02, ST-F13-04, ST-F13-03, ST-F6-01 — đạt cả 5 (2026-12-26)
 - [ ] **B44 — Phát hành 1.3.0** · `/release 1.3.0`
   - [ ] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
   - [ ] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F13-*`) trên bản giải nén từ file zip.
