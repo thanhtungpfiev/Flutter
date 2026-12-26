@@ -19,7 +19,7 @@ Giao diện bằng tiếng Anh. Từ trên xuống:
 | Vùng | Nội dung |
 | --- | --- |
 | Ba thẻ giá | Mỗi thẻ một coin: tên (`Bitcoin`, `Ethereum`, `Litecoin`), mã (`BTC`, `ETH`, `LTC`), giá ở cỡ chữ lớn nhất và mã loại tiền bên dưới. Cửa sổ rộng (từ 1160 px ở cỡ chữ 100%) thì ba thẻ xếp ba cột; hẹp hơn thì ba hàng, tên và mã bên trái, giá và loại tiền bên phải |
-| Thanh đáy | Một thanh mờ như kính nổi sát đáy cửa sổ, luôn thấy. Bên trái là nút loại tiền (mở danh sách 21 loại tiền), bên phải là nút **Refresh** (mũi tên tròn). Hễ thẻ có giá thì ở giữa có nhãn `Prices from <ngày>, <giờ> GMT<độ lệch>`; cửa sổ hẹp thì nhãn tách thành hai dòng. Khi đang tải, thanh tiến trình chạy ở mép dưới và hai nút mờ đi |
+| Thanh đáy | Một thanh mờ như kính nổi sát đáy cửa sổ, luôn thấy. Bên trái là nút loại tiền (mở bảng chọn 21 loại tiền), bên phải là nút **Refresh** (mũi tên tròn). Hễ thẻ có giá thì ở giữa có nhãn `Prices from <ngày>, <giờ> GMT<độ lệch>`; cửa sổ hẹp thì nhãn tách thành hai dòng. Khi đang tải, thanh tiến trình chạy ở mép dưới và hai nút mờ đi |
 
 ## 3. Cách dùng
 
@@ -40,17 +40,21 @@ Cách đọc giá: thẻ Bitcoin ghi `46,942.50` và `USD` nghĩa là một Bitc
 
 ### Đổi loại tiền
 
-Bấm nút loại tiền ở thanh đáy và chọn mã loại tiền trong danh sách (cuộn danh sách nếu mã cần chọn chưa hiện). Giá được tải lại theo loại tiền mới; trong lúc chờ, thẻ hiện giá đã lưu của loại tiền đó (kèm nhãn giờ màu cam nhạt) hoặc `?`. Lần mở sau, ứng dụng dùng lại loại tiền bạn chọn.
+Bấm nút loại tiền ở thanh đáy thì một bảng mở ngay trên thanh, hiện đủ 21 mã; mã đang dùng được tô tím. Bấm vào một mã để chọn. Giá được tải lại theo loại tiền đó, kể cả khi bạn chọn lại đúng mã đang dùng; trong lúc chờ, thẻ hiện giá đã lưu của loại tiền đó (kèm nhãn giờ màu cam nhạt) hoặc `?`. Lần mở sau, ứng dụng dùng lại loại tiền bạn chọn.
 
-Trong lúc đang tải (thanh tiến trình chạy), danh sách mờ đi và không mở được, giống nút **Refresh**. Tải xong, kể cả khi lỗi, thì chọn lại được.
+Đóng bảng mà không đổi loại tiền: bấm ra ngoài bảng, bấm lại nút loại tiền, hoặc nhấn **Esc**. Cú bấm ra ngoài chỉ đóng bảng, kể cả khi bấm lên nút **Refresh**.
+
+Dùng bàn phím: nhấn **Tab** tới nút loại tiền, **Enter** hoặc **Space** để mở bảng, phím mũi tên để đi giữa các mã, **Enter** hoặc **Space** để chọn. Mã đang đứng có viền xanh.
+
+Trong lúc đang tải (thanh tiến trình chạy), nút loại tiền mờ đi và không mở được bảng, giống nút **Refresh**. Tải xong, kể cả khi lỗi, thì chọn lại được. Ứng dụng tự tải lại đúng lúc bảng đang mở thì bảng ở lại, các mã mờ đi; tải xong thì chọn tiếp được.
 
 Các loại tiền: AUD, BRL, CAD, CNY, EUR, GBP, HKD, IDR, ILS, INR, JPY, MXN, NOK, NZD, PLN, RON, RUB, SEK, SGD, USD, ZAR.
 
 ### Cập nhật giá
 
-Khi đang mở, kể cả lúc thu nhỏ, ứng dụng tự tải lại giá mỗi 60 giây. Muốn có giá mới ngay thì bấm nút **Refresh**. Mở ứng dụng, bấm **Refresh** hay **Retry**, đổi loại tiền hoặc mở danh sách loại tiền đều đếm lại 60 giây từ đầu.
+Khi đang mở, kể cả lúc thu nhỏ, ứng dụng tự tải lại giá mỗi 60 giây. Muốn có giá mới ngay thì bấm nút **Refresh**. Mở ứng dụng, bấm **Refresh** hay **Retry**, đổi loại tiền hoặc mở bảng chọn loại tiền đều đếm lại 60 giây từ đầu.
 
-Trong lúc đang tải, dù là tự tải hay do bạn bấm, thanh tiến trình chạy, nút **Refresh** và danh sách loại tiền mờ đi. Giá đang hiện ở nguyên trên thẻ cho tới khi có giá mới. Nếu lần tải đó lỗi, nhãn `Prices from …` giữ giờ của lần tải trước và đổi sang màu cam nhạt. Lần tự tải bị lỗi thì không có thông báo; ứng dụng thử lại sau 60 giây.
+Trong lúc đang tải, dù là tự tải hay do bạn bấm, thanh tiến trình chạy, nút **Refresh** và nút loại tiền mờ đi. Giá đang hiện ở nguyên trên thẻ cho tới khi có giá mới. Nếu lần tải đó lỗi, nhãn `Prices from …` giữ giờ của lần tải trước và đổi sang màu cam nhạt. Lần tự tải bị lỗi thì không có thông báo; ứng dụng thử lại sau 60 giây.
 
 ### Đổi kích thước cửa sổ
 
@@ -86,6 +90,5 @@ Lần tải lúc mở ứng dụng hoặc do bạn yêu cầu (Refresh, Retry, �
 - Loại tiền đã chọn và giá đã lưu gắn với tài khoản Windows trên máy này, không theo thư mục giải nén: mọi bản giải nén trên cùng máy dùng chung. Chúng không đi theo sang máy khác.
 - Giá đã lưu không có hạn dùng: để lâu không tải được thì vẫn hiện giá cũ. Xem ngày, giờ và màu của nhãn.
 - Chu kỳ tự cập nhật là 60 giây, không đổi và không tắt được.
-- Để danh sách loại tiền mở quá 60 giây thì ứng dụng vẫn tự tải lại; loại tiền chọn đúng lúc đang tải bị bỏ qua, không báo. Đợi tải xong rồi chọn lại.
 - Đóng ứng dụng ngay khi giá vừa hiện, hoặc mở hai cửa sổ ứng dụng cùng lúc, thì có thể mất một lần lưu.
 - Kích thước cửa sổ tối thiểu tính cho cỡ chữ 100% của Windows (Settings > Accessibility > Text size). Đặt cỡ chữ lớn hơn thì giá không xuống dòng: giá dài hơn chỗ có sẵn được thu nhỏ cho vừa, cửa sổ hẹp thì thẻ xếp dọc (tên và mã, giá, loại tiền), thanh đáy thành hai tầng (nhãn giờ ở trên, hai nút ở dưới) và có thể phải cuộn. Kéo cửa sổ to ra thì hết.

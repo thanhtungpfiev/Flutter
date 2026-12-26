@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/bottom_bar.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
+import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/currency_panel.dart';
 import 'package:bitcoin_ticker/injection_container.dart';
 import 'package:bitcoin_ticker/main.dart';
 import 'package:file/file.dart' show FileSystem;
@@ -16,8 +17,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../helpers/currency_panel.dart';
 import '../helpers/price_card.dart';
-import '../helpers/reveal_currency.dart';
 import '../helpers/segoe_ui.dart';
 
 /// F13 (colours, price cards, layout) and the parts of F1 it changed, from the
@@ -90,7 +91,7 @@ void main() {
   tearDown(() => sl.reset());
 
   final windows = TargetPlatformVariant.only(TargetPlatform.windows);
-  final picker = find.byType(DropdownButton<String>);
+  final picker = currencyButton;
   final refresh = find.byTooltip('Refresh');
   final cards = find.byType(CryptoCard);
 
@@ -116,9 +117,7 @@ void main() {
   Future<void> pick(WidgetTester tester, String currency) async {
     await tester.tap(picker);
     await settle(tester);
-    await revealCurrency(tester, currency);
-    await settle(tester);
-    await tester.tap(find.text(currency).last);
+    await tester.tap(currencyTile(currency));
     await settle(tester);
   }
 
@@ -296,8 +295,7 @@ void main() {
         .descendant(of: picker, matching: find.byType(RichText))
         .evaluate()
         .toSet();
-    final isLocked =
-        tester.widget<DropdownButton<String>>(picker).onChanged == null;
+    final isLocked = tester.widget<TextButton>(picker).onPressed == null;
     final all = visibleTexts().evaluate().toSet();
     return find.byElementPredicate(
       (element) =>
@@ -362,7 +360,7 @@ void main() {
           tester,
           find
               .descendant(
-                of: find.byType(ListView),
+                of: find.byType(CurrencyPanel),
                 matching: find.byType(RichText),
               )
               .hitTestable(),

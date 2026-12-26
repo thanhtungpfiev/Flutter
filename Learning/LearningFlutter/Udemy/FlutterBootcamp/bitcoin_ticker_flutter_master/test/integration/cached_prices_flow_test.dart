@@ -15,8 +15,8 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../fixtures/fixture_reader.dart';
+import '../helpers/currency_panel.dart';
 import '../helpers/price_card.dart';
-import '../helpers/reveal_currency.dart';
 
 /// F7 from the user's side: real DI graph from `init()`, only `http.Client`,
 /// `FileSystem` and `Clock` are replaced. One [MemoryFileSystem] lives for
@@ -95,7 +95,7 @@ void main() {
   tearDown(() => sl.reset());
 
   const offlineMessage = 'No internet connection';
-  final picker = find.byType(DropdownButton<String>);
+  final picker = currencyButton;
   final refresh = find.byTooltip('Refresh');
   final retry = find.widgetWithText(TextButton, 'Retry');
   final progressBar = find.byType(LinearProgressIndicator);
@@ -152,10 +152,7 @@ void main() {
   Future<void> pick(WidgetTester tester, String currency) async {
     await tester.tap(picker);
     await settle(tester);
-    // The list may open with the item just outside its visible part.
-    await revealCurrency(tester, currency);
-    await settle(tester);
-    await tester.tap(find.text(currency).last);
+    await tester.tap(currencyTile(currency));
     await settle(tester);
   }
 
@@ -255,7 +252,7 @@ void main() {
       expectUsd();
       expect(label('24 Dec, 14:05'), findsOneWidget);
       expect(progressBar, findsOneWidget);
-      expect(tester.widget<DropdownButton<String>>(picker).onChanged, isNull);
+      expect(tester.widget<TextButton>(picker).onPressed, isNull);
       await tester.tap(refresh);
       await settle(tester);
       expect(sent, ['usd']);
@@ -388,10 +385,7 @@ void main() {
         expect(find.text(message), findsOneWidget);
         expect(retry, findsOneWidget);
         expect(progressBar, findsNothing);
-        expect(
-          tester.widget<DropdownButton<String>>(picker).onChanged,
-          isNotNull,
-        );
+        expect(tester.widget<TextButton>(picker).onPressed, isNotNull);
       });
     }
 

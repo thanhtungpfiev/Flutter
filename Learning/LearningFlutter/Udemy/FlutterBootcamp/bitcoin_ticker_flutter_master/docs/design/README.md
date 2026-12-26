@@ -72,3 +72,4 @@ Mockup người dùng đã chọn nằm ở `docs/design/mockups/`, tên `<mã y
 | B40 | [B40-ui-designer-agent.md](B40-ui-designer-agent.md) | đã cài đặt |
 | B41 | [B41-dracula-glass-ui.md](B41-dracula-glass-ui.md) | đã cài đặt |
 | B42 | [B42-glass-bottom-bar.md](B42-glass-bottom-bar.md) | đã cài đặt |
+| B43 | [B43-currency-panel.md](B43-currency-panel.md) | đã cài đặt |

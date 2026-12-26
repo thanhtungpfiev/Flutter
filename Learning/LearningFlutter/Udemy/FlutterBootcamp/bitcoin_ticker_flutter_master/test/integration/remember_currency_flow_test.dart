@@ -11,6 +11,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../fixtures/fixture_reader.dart';
+import '../helpers/currency_panel.dart';
 import '../helpers/price_card.dart';
 
 /// F6 from the user's side: real DI graph from `init()`, only `http.Client`
@@ -67,7 +68,7 @@ void main() {
 
   tearDown(() => sl.reset());
 
-  final picker = find.byType(DropdownButton<String>);
+  final picker = currencyButton;
 
   /// The currency the closed picker shows to the user.
   Finder pickerShows(String currency) =>
@@ -88,12 +89,11 @@ void main() {
     await openApp(tester);
   }
 
-  /// The list opens upwards from the picker, so only currencies listed
-  /// above the current one are in reach without scrolling.
+  /// Opens the panel and picks [currency].
   Future<void> pick(WidgetTester tester, String currency) async {
     await tester.tap(picker);
     await tester.pumpAndSettle();
-    await tester.tap(find.text(currency).last);
+    await tester.tap(currencyTile(currency));
     await tester.pumpAndSettle();
   }
 

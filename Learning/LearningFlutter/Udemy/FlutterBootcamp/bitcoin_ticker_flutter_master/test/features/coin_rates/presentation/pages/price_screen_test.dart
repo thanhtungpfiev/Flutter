@@ -11,6 +11,7 @@ import 'package:bitcoin_ticker/features/coin_rates/presentation/formatters/price
 import 'package:bitcoin_ticker/features/coin_rates/presentation/pages/price_screen.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/bottom_bar.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
+import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/currency_panel.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/error_notice.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/glass_panel.dart';
 import 'package:bitcoin_ticker/injection_container.dart';
@@ -24,8 +25,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/currency_panel.dart';
 import '../../../../helpers/price_card.dart';
-import '../../../../helpers/reveal_currency.dart';
 import '../../../../helpers/segoe_ui.dart';
 
 class MockCoinRatesCubit extends MockCubit<CoinRatesState>
@@ -296,25 +297,25 @@ void main() {
   });
 
   group('F9 currency picker', () {
-    final currencyPicker = find.byType(DropdownButton<String>);
-
     testWidgets(
       'greys out the picker and keeps showing the currency being loaded',
       (tester) async {
         await pumpScreen(tester, const CoinRatesLoading('EUR'));
 
         final shownCurrency = find.descendant(
-          of: currencyPicker,
+          of: currencyButton,
           matching: find.text('EUR'),
         );
         expect(shownCurrency, findsOneWidget);
         expect(
           tester
               .widget<Opacity>(
-                find.ancestor(
-                  of: currencyPicker,
-                  matching: find.byType(Opacity),
-                ),
+                find
+                    .ancestor(
+                      of: currencyButton,
+                      matching: find.byType(Opacity),
+                    )
+                    .first,
               )
               .opacity,
           0.45,
@@ -335,17 +336,16 @@ void main() {
       },
     );
 
-    testWidgets('does not open the currency list while loading', (
+    testWidgets('does not open the currency panel while loading', (
       tester,
     ) async {
       await pumpScreen(tester, const CoinRatesLoading('EUR'));
 
-      await tester.tap(currencyPicker);
-      // The progress bar never settles, so wait out the menu animation.
+      await tester.tap(currencyButton);
       await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
 
-      expect(find.text('GBP'), findsNothing);
+      expect(find.byType(CurrencyPanel), findsNothing);
+      verifyNever(() => cubit.restartAutoRefresh());
       verifyNever(() => cubit.fetchRates(any()));
     });
 
@@ -364,10 +364,7 @@ void main() {
         await pumpScreen(tester, const CoinRatesLoading('EUR'));
         await tester.pump(); // deliver the final state
 
-        await tester.tap(currencyPicker);
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('GBP').last);
-        await tester.pumpAndSettle();
+        await pickCurrency(tester, 'GBP');
 
         verify(() => cubit.fetchRates('GBP')).called(1);
       });
@@ -381,8 +378,6 @@ void main() {
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
     }
-
-    final currencyPicker = find.byType(DropdownButton<String>);
 
     for (final (width, height) in [
       (500.0, 400.0),
@@ -401,7 +396,7 @@ void main() {
         position.jumpTo(position.maxScrollExtent);
         await tester.pump();
 
-        expect(currencyPicker.hitTestable(), findsOneWidget);
+        expect(currencyButton.hitTestable(), findsOneWidget);
         final bar = tester.getRect(find.byType(BottomBar));
         for (var i = 0; i < 3; i++) {
           expect(
@@ -477,7 +472,7 @@ void main() {
           final rect = tester.getRect(widget);
           expect(window.intersect(rect), rect);
         }
-        expect(currencyPicker.hitTestable(), findsOneWidget);
+        expect(currencyButton.hitTestable(), findsOneWidget);
       }, variant: windows);
 
       Future<void> pumpBar(WidgetTester tester, double width) {
@@ -585,12 +580,7 @@ void main() {
         (tester) async {
           await pumpAtMinimumSize(tester);
 
-          await tester.tap(currencyPicker);
-          await tester.pumpAndSettle();
-          // The menu puts RUB over the button, so the currency just below it
-          // is cut off by the window edge; the one just above is not.
-          await tester.tap(find.text('RON').last);
-          await tester.pumpAndSettle();
+          await pickCurrency(tester, 'RON');
 
           verify(() => cubit.fetchRates('RON')).called(1);
         },
@@ -637,12 +627,12 @@ void main() {
       expect(find.text(label), findsOneWidget);
     });
 
-    testWidgets('counts the 60 seconds again when the currency list opens', (
+    testWidgets('counts the 60 seconds again when the panel opens', (
       tester,
     ) async {
       await pumpScreen(tester, CoinRatesLoaded('EUR', eurRates));
 
-      await tester.tap(find.byType(DropdownButton<String>));
+      await tester.tap(currencyButton);
       await tester.pumpAndSettle();
 
       verify(() => cubit.restartAutoRefresh()).called(1);
@@ -667,13 +657,10 @@ void main() {
       Color(0xFFFF5555),
       Color(0xFFCECFCC),
     ];
-    const currentLine = Color(0xFF44475A);
     const overlay = Color(0xFF21222C);
     const lightest = Color(0xFFF8F8F2);
     const green = Color(0xFF50FA7B);
     final windows = TargetPlatformVariant.only(TargetPlatform.windows);
-    final picker = find.byType(DropdownButton<String>);
-
     // Where the symbol lies next to the texts depends on real glyph widths.
     setUpAll(loadSegoeUi);
 
@@ -722,26 +709,11 @@ void main() {
       return mouse;
     }
 
-    Future<void> openList(WidgetTester tester) async {
-      await tester.tap(picker);
+    Future<void> openPanel(WidgetTester tester) async {
+      await tester.tap(currencyButton);
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
     }
-
-    /// The open currency list, which paints its own background.
-    Finder menuSurface() => find.byWidgetPredicate(
-      (widget) =>
-          widget is CustomPaint &&
-          '${widget.painter.runtimeType}' == '_DropdownMenuPainter',
-    );
-
-    /// The surface of the list, painted after its shadows.
-    final paintsMenuSurface = paints
-      ..something(
-        (method, arguments) =>
-            method == #drawRRect &&
-            (arguments[1] as Paint).color.toARGB32() == currentLine.toARGB32(),
-      );
 
     /// Every colour a widget on screen paints with, fully transparent ones
     /// left out.
@@ -827,15 +799,14 @@ void main() {
 
       testWidgets(
         'draws every colour from the Dracula palette, ${width.toInt()} wide '
-        'with the currency list open',
+        'with the currency panel open',
         (tester) async {
           await pumpApp(tester, states['with prices']!, width: width);
 
-          await openList(tester);
+          await openPanel(tester);
 
-          expect(find.text('GBP'), findsOneWidget);
+          expect(currencyTile('GBP'), findsOneWidget);
           expectPalette(tester);
-          expect(menuSurface(), paintsMenuSurface);
         },
         variant: windows,
       );
@@ -951,14 +922,14 @@ void main() {
           Color.alphaBlend(overlay.withValues(alpha: 0.78), lightest),
         );
         // The text itself, not the Semantics its screen reader label adds.
-        final dropdown = find.descendant(
-          of: find.descendant(of: picker, matching: find.text('EUR')),
+        final buttonCode = find.descendant(
+          of: find.descendant(of: currencyButton, matching: find.text('EUR')),
           matching: find.byType(RichText),
         );
 
         expectReadableCards(tester, inRows: inRows);
         expectReadable(tester, anyLabel);
-        expectReadable(tester, dropdown);
+        expectReadable(tester, buttonCode);
         await hover(tester, find.byTooltip('Refresh'));
         expectReadable(tester, find.text('Refresh'));
       }, variant: windows);
@@ -975,23 +946,23 @@ void main() {
       }, variant: windows);
     }
 
-    testWidgets('keeps every text at 4.5:1 or more in the currency list', (
+    testWidgets('keeps every text at 4.5:1 or more in the currency panel', (
       tester,
     ) async {
       await pumpApp(tester, states['with prices']!);
 
-      await openList(tester);
+      await openPanel(tester);
 
-      // The menu paints itself; its rows mark the selected or focused one
-      // with the theme's focus colour.
-      expect(menuSurface(), paintsMenuSurface);
-      final row = find.text('GBP');
-      final highlight = Theme.of(tester.element(row)).focusColor;
-      expectReadable(tester, row, background: currentLine);
-      expectReadable(
-        tester,
-        row,
-        background: Color.alphaBlend(highlight, currentLine),
+      for (final code in currenciesList) {
+        expectReadable(tester, currencyTile(code));
+      }
+      expect(
+        backgroundOf(tester, currencyTile('EUR')),
+        const Color(0xFFBD93F9),
+      );
+      expect(
+        backgroundOf(tester, currencyTile('GBP')),
+        Color.alphaBlend(overlay.withValues(alpha: 0.78), lightest),
       );
     }, variant: windows);
   });
@@ -1477,17 +1448,7 @@ void main() {
         in <(String, String, Future<void> Function(WidgetTester))>[
           ('Refresh', 'EUR', (t) => t.tap(find.byTooltip('Refresh'))),
           ('Retry', 'EUR', (t) => t.tap(find.text('Retry'))),
-          (
-            'the currency picker',
-            'GBP',
-            (t) async {
-              await t.tap(find.byType(DropdownButton<String>));
-              // The progress bar never settles, so wait out the menu animation.
-              await t.pump();
-              await t.pump(const Duration(milliseconds: 500));
-              await t.tap(find.text('GBP').last);
-            },
-          ),
+          ('the currency picker', 'GBP', (t) => pickCurrency(t, 'GBP')),
         ]) {
       testWidgets('hides the error as soon as a load starts from $source', (
         tester,
@@ -1513,7 +1474,6 @@ void main() {
 
   group('F13 bottom bar', () {
     final windows = TargetPlatformVariant.only(TargetPlatform.windows);
-    final picker = find.byType(DropdownButton<String>);
     const message = 'Too many requests, try again in a minute';
 
     setUpAll(loadSegoeUi);
@@ -1575,7 +1535,7 @@ void main() {
       }
     }
 
-    testWidgets('makes only the bottom bar and the error notice of glass', (
+    testWidgets('makes only the bar, the error and the panel of glass', (
       tester,
     ) async {
       await pumpAt(tester, loaded, 800, 600);
@@ -1591,6 +1551,18 @@ void main() {
         ),
         findsOneWidget,
       );
+
+      await tester.tap(currencyButton);
+      await tester.pump();
+      // The hidden error keeps its place but is not painted.
+      expect(
+        find.descendant(
+          of: find.byType(CurrencyPanel),
+          matching: find.byType(BackdropFilter),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(GlassPanel), findsNWidgets(3));
     }, variant: windows);
 
     testWidgets('has no app bar and no app name in the window', (tester) async {
@@ -1609,7 +1581,7 @@ void main() {
         600,
       );
 
-      expect(onBar(picker), findsOneWidget);
+      expect(onBar(currencyButton), findsOneWidget);
       expect(onBar(find.textContaining('Prices from')), findsOneWidget);
       expect(onBar(find.byTooltip('Refresh')), findsOneWidget);
       expect(onBar(find.byType(LinearProgressIndicator)), findsOneWidget);
@@ -1646,7 +1618,7 @@ void main() {
       await pumpAt(tester, const CoinRatesLoading('RUB'), 350, 600);
 
       expect(barRect(tester).width, 350 - 24);
-      expect(tester.getRect(picker).left, lessThan(60));
+      expect(tester.getRect(currencyButton).left, lessThan(60));
       expect(tester.getRect(find.byType(IconButton)).right, greaterThan(290));
     }, variant: windows);
 
@@ -1676,7 +1648,10 @@ void main() {
       tester,
     ) async {
       await pumpAt(tester, failed, 800, 600);
-      final retry = find.byType(TextButton);
+      final retry = find.descendant(
+        of: find.byType(ErrorNotice),
+        matching: find.byType(TextButton),
+      );
       Color textColour() => tester
           .renderObject<RenderParagraph>(find.text('Retry'))
           .text
@@ -1860,7 +1835,7 @@ void main() {
 
         final bar = barRect(tester);
         final labelRect = tester.getRect(label);
-        final currency = tester.getRect(picker);
+        final currency = tester.getRect(currencyButton);
         final refresh = tester.getRect(find.byType(IconButton));
         for (final rect in [labelRect, currency, refresh]) {
           expect(bar.expandToInclude(rect), bar);
@@ -1911,21 +1886,7 @@ void main() {
     }
 
     /// Which control of the screen has the focus, `null` for none.
-    String? focused() {
-      final context = FocusManager.instance.primaryFocus?.context;
-      if (context == null) return null;
-      if (context.findAncestorWidgetOfExactType<DropdownButton<String>>() !=
-          null) {
-        return 'currency';
-      }
-      if (context.findAncestorWidgetOfExactType<IconButton>() != null) {
-        return 'Refresh';
-      }
-      if (context.findAncestorWidgetOfExactType<TextButton>() != null) {
-        return 'Retry';
-      }
-      return null;
-    }
+    String? focused() => _focusedControl();
 
     /// Tab presses that reach each control when an error is shown.
     const tabs = {'Retry': 1, 'currency': 2, 'Refresh': 3};
@@ -1939,21 +1900,8 @@ void main() {
 
     const ring = BorderSide(color: Color(0xFF8BE9FD), width: 2, strokeAlign: 3);
 
-    BorderSide currencyRing(WidgetTester tester) {
-      final box = tester.widget<DecoratedBox>(
-        find
-            .ancestor(
-              of: find.byType(DropdownButton<String>),
-              matching: find.byWidgetPredicate(
-                (widget) =>
-                    widget is DecoratedBox &&
-                    widget.decoration is ShapeDecoration,
-              ),
-            )
-            .first,
-      );
-      return ((box.decoration as ShapeDecoration).shape as OutlinedBorder).side;
-    }
+    BorderSide currencyRing(WidgetTester tester) =>
+        _sideOf(tester, currencyButton);
 
     testWidgets('tabs from Retry to the currency to Refresh', (tester) async {
       await pumpWith(tester, error);
@@ -2010,7 +1958,7 @@ void main() {
         });
       }
 
-      testWidgets('opens the currency list with ${key.debugName}', (
+      testWidgets('opens the currency panel with ${key.debugName}', (
         tester,
       ) async {
         await pumpWith(tester, error);
@@ -2019,33 +1967,28 @@ void main() {
         await press(tester, key);
         await tester.pumpAndSettle();
 
-        expect(find.text('GBP'), findsOneWidget);
+        expect(currencyTile('GBP'), findsOneWidget);
       });
     }
 
     for (final (control, button) in [
-      ('Retry', find.byType(TextButton)),
+      (
+        'Retry',
+        find.descendant(
+          of: find.byType(ErrorNotice),
+          matching: find.byType(TextButton),
+        ),
+      ),
       ('Refresh', find.byType(IconButton)),
     ]) {
       testWidgets('draws the focus ring on $control', (tester) async {
-        BorderSide side() =>
-            (tester
-                        .widget<Material>(
-                          find.descendant(
-                            of: button,
-                            matching: find.byType(Material),
-                          ),
-                        )
-                        .shape!
-                    as OutlinedBorder)
-                .side;
         await pumpWith(tester, error);
-        expect(side(), isNot(ring));
+        expect(_sideOf(tester, button), isNot(ring));
 
         await tabTo(tester, control);
         await tester.pumpAndSettle();
 
-        expect(side(), ring);
+        expect(_sideOf(tester, button), ring);
       });
     }
 
@@ -2058,19 +2001,12 @@ void main() {
       expect(currencyRing(tester), ring);
     });
 
-    final picker = find.byType(DropdownButton<String>);
-
-    /// A mouse click, or with [dragOff] a press that leaves the button first.
-    Future<void> click(
-      WidgetTester tester,
-      Offset at, {
-      bool dragOff = false,
-    }) async {
+    /// A mouse click.
+    Future<void> click(WidgetTester tester, Offset at) async {
       final mouse = await tester.startGesture(
         at,
         kind: PointerDeviceKind.mouse,
       );
-      if (dragOff) await mouse.moveBy(const Offset(0, -300));
       await mouse.up();
       await tester.pumpAndSettle();
     }
@@ -2080,39 +2016,37 @@ void main() {
       await emit(tester, CoinRatesLoaded('EUR', eurRates));
     }
 
-    void expectNoFocusOnCurrency(WidgetTester tester) {
-      expect(focused(), isNull);
+    /// The focus is back on the currency button, which draws no ring.
+    void expectFocusWithoutRing(WidgetTester tester) {
+      expect(focused(), 'currency');
       expect(currencyRing(tester), isNot(ring));
     }
 
-    testWidgets('leaves no focus or ring after a pick with the mouse', (
-      tester,
-    ) async {
+    testWidgets('gives the focus back without a ring after a pick with the '
+        'mouse', (tester) async {
       await pumpWith(tester, error);
 
-      await click(tester, tester.getCenter(picker));
-      await revealCurrency(tester, 'GBP');
-      await tester.pumpAndSettle();
-      await click(tester, tester.getCenter(find.text('GBP').last));
+      await click(tester, tester.getCenter(currencyButton));
+      await click(tester, tester.getCenter(currencyTile('GBP')));
 
       verify(() => cubit.fetchRates('GBP')).called(1);
-      expectNoFocusOnCurrency(tester);
+      expectFocusWithoutRing(tester);
       await load(tester);
-      expectNoFocusOnCurrency(tester);
+      expectFocusWithoutRing(tester);
     });
 
-    testWidgets('leaves no focus or ring after the list is opened with the '
-        'mouse and clicked away', (tester) async {
+    testWidgets('gives the focus back without a ring after the panel is opened '
+        'with the mouse and clicked away', (tester) async {
       await pumpWith(tester, error);
 
-      await click(tester, tester.getCenter(picker));
-      expect(find.byType(ListView), findsOneWidget);
+      await click(tester, tester.getCenter(currencyButton));
+      expect(find.byType(CurrencyPanel), findsOneWidget);
       await click(tester, const Offset(5, 5));
 
-      expect(find.byType(ListView), findsNothing);
-      expectNoFocusOnCurrency(tester);
+      expect(find.byType(CurrencyPanel), findsNothing);
+      expectFocusWithoutRing(tester);
       await load(tester);
-      expectNoFocusOnCurrency(tester);
+      expectFocusWithoutRing(tester);
     });
 
     for (final (what, initial, dragOff) in [
@@ -2121,15 +2055,14 @@ void main() {
     ]) {
       testWidgets('keeps the ring after Esc following $what', (tester) async {
         await pumpWith(tester, initial);
-        final at = tester.getCenter(picker);
         final mouse = await tester.startGesture(
-          at,
+          tester.getCenter(currencyButton),
           kind: PointerDeviceKind.mouse,
         );
         if (dragOff) await mouse.moveBy(const Offset(0, -300));
         await mouse.up();
         await tester.pump();
-        expect(find.byType(ListView), findsNothing);
+        expect(find.byType(CurrencyPanel), findsNothing);
         if (initial != error) await emit(tester, error);
 
         await tabTo(tester, 'currency');
@@ -2159,22 +2092,401 @@ void main() {
       expect(currencyRing(tester), ring);
     });
 
-    testWidgets('takes the arrows and Enter in a list opened with the mouse', (
+    testWidgets('takes the arrows and Enter in a panel opened with the mouse', (
       tester,
     ) async {
       await pumpWith(tester, error);
       final next = currenciesList[currenciesList.indexOf('EUR') + 1];
 
-      await click(tester, tester.getCenter(picker));
-      await press(tester, LogicalKeyboardKey.arrowDown);
+      await click(tester, tester.getCenter(currencyButton));
+      await press(tester, LogicalKeyboardKey.arrowRight);
       await press(tester, LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
 
       verify(() => cubit.fetchRates(next)).called(1);
-      expectNoFocusOnCurrency(tester);
+      expect(focused(), 'currency');
+      expect(currencyRing(tester), ring);
+    });
+
+    testWidgets('draws the ring on the currency button after the keyboard, not '
+        'after the mouse', (tester) async {
+      await pumpWith(tester, error);
+
+      await click(tester, tester.getCenter(currencyButton));
+      await click(tester, const Offset(5, 5));
+      expectFocusWithoutRing(tester);
+      // An auto refresh takes the focus and gives it back.
+      await load(tester);
+      expectFocusWithoutRing(tester);
+
+      // Alt+Tab is not a way of using the screen.
+      await press(tester, LogicalKeyboardKey.altLeft);
+      expect(currencyRing(tester), isNot(ring));
+
+      await click(tester, tester.getCenter(currencyButton));
+      await press(tester, LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(focused(), 'currency');
+      expect(currencyRing(tester), ring);
+      await load(tester);
+      expect(focused(), 'currency');
+      expect(currencyRing(tester), ring);
     });
   });
+
+  group('F13 currency panel', () {
+    final windows = TargetPlatformVariant.only(TargetPlatform.windows);
+    const message = 'Too many requests, try again in a minute';
+    final loaded = CoinRatesLoaded('EUR', eurRates);
+    final failed = CoinRatesError('EUR', message, snapshot: eurRates);
+    final refreshing = CoinRatesLoading(
+      'EUR',
+      snapshot: eurRates,
+      hasFreshPrices: true,
+    );
+    late StreamController<CoinRatesState> states;
+
+    setUpAll(loadSegoeUi);
+
+    setUp(() {
+      states = StreamController<CoinRatesState>();
+      addTearDown(states.close);
+    });
+
+    Future<void> pumpAt(
+      WidgetTester tester,
+      CoinRatesState state, {
+      double width = 1264,
+      double height = 681,
+      double textScale = 1,
+    }) async {
+      tester.view
+        ..physicalSize = Size(width, height)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = textScale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      whenListen(cubit, states.stream, initialState: state);
+      await pumpScreen(tester, state, theme: ThemeData());
+    }
+
+    Future<void> emit(WidgetTester tester, CoinRatesState state) async {
+      states.add(state);
+      await tester.pump();
+      await tester.pump();
+    }
+
+    Future<void> press(WidgetTester tester, LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await tester.pump();
+    }
+
+    Future<void> open(WidgetTester tester) async {
+      await tester.tap(currencyButton);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> tabTo(WidgetTester tester, String control) async {
+      for (var i = 0; i < 4 && _focusedControl() != control; i++) {
+        await press(tester, LogicalKeyboardKey.tab);
+      }
+      expect(_focusedControl(), control);
+    }
+
+    Rect barRect(WidgetTester tester) => tester.getRect(find.byType(BottomBar));
+    Rect panelRect(WidgetTester tester) =>
+        tester.getRect(find.byType(CurrencyPanel));
+    List<Rect> cardRects(WidgetTester tester) => [
+      for (var i = 0; i < 3; i++) tester.getRect(find.byType(CryptoCard).at(i)),
+    ];
+    bool errorIsPainted(WidgetTester tester) => tester
+        .widget<Visibility>(
+          find
+              .ancestor(
+                of: find.byType(ErrorNotice),
+                matching: find.byType(Visibility),
+              )
+              .first,
+        )
+        .visible;
+
+    for (final (width, height, textScale, gap, panelWidth) in [
+      (350.0, 470.0, 1.0, 8.0, 326.0),
+      (540.0, 681.0, 1.0, 8.0, 524.0),
+      (1264.0, 681.0, 1.0, 12.0, 524.0),
+      (350.0, 470.0, 2.25, 8.0, 326.0),
+    ]) {
+      for (final (name, state) in [('without', loaded), ('with', failed)]) {
+        testWidgets('opens the panel above the bar without moving a card, '
+            '${width.toInt()} wide at $textScale $name an error', (
+          tester,
+        ) async {
+          await pumpAt(
+            tester,
+            state,
+            width: width,
+            height: height,
+            textScale: textScale,
+          );
+          final cards = cardRects(tester);
+          final bar = barRect(tester);
+
+          await open(tester);
+
+          final panel = panelRect(tester);
+          expect(cardRects(tester), cards);
+          expect(barRect(tester), bar);
+          expect(bar.top - panel.bottom, moreOrLessEquals(gap));
+          expect(panel.width, panelWidth);
+          expect(panel.center.dx, moreOrLessEquals(width / 2, epsilon: 0.5));
+          final window = Offset.zero & Size(width, height);
+          expect(window.intersect(panel), panel);
+          for (final code in currenciesList) {
+            expect(currencyTile(code).hitTestable(), findsOneWidget);
+          }
+        }, variant: windows);
+      }
+    }
+
+    testWidgets('takes the place of the error and gives it back', (
+      tester,
+    ) async {
+      await pumpAt(tester, failed);
+      expect(errorIsPainted(tester), isTrue);
+
+      await open(tester);
+      expect(errorIsPainted(tester), isFalse);
+      expect(find.text('Retry').hitTestable(), findsNothing);
+
+      await press(tester, LogicalKeyboardKey.escape);
+      expect(errorIsPainted(tester), isTrue);
+      expect(find.text('Retry').hitTestable(), findsOneWidget);
+    }, variant: windows);
+
+    testWidgets('follows the bar when the window is resized', (tester) async {
+      await pumpAt(tester, loaded);
+      await open(tester);
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      expect(_focusedText(), 'GBP');
+
+      tester.view.physicalSize = const Size(350, 470);
+      await tester.pumpAndSettle();
+
+      expect(barRect(tester).top - panelRect(tester).bottom, 8);
+      expect(panelRect(tester).width, 326);
+      expect(_focusedText(), 'GBP');
+    }, variant: windows);
+
+    for (final (how, close) in <(String, Future<void> Function(WidgetTester))>[
+      ('a click on the background', (t) => t.tapAt(const Offset(5, 5))),
+      (
+        'a click on Refresh',
+        (t) => t.tapAt(t.getCenter(find.byType(IconButton))),
+      ),
+      (
+        'a click on the time label',
+        (t) => t.tapAt(t.getCenter(find.textContaining('Prices from'))),
+      ),
+      (
+        'a second click on the button',
+        (t) => t.tapAt(t.getCenter(currencyButton)),
+      ),
+      ('Esc', (t) => t.sendKeyEvent(LogicalKeyboardKey.escape)),
+    ]) {
+      testWidgets('closes on $how, loads nothing and focuses the currency '
+          'button', (tester) async {
+        await pumpAt(tester, loaded);
+        await open(tester);
+
+        await close(tester);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(CurrencyPanel), findsNothing);
+        expect(_focusedControl(), 'currency');
+        verifyNever(() => cubit.fetchRates(any()));
+      }, variant: windows);
+    }
+
+    testWidgets('stays open on a click between two currencies', (tester) async {
+      await pumpAt(tester, loaded);
+      await open(tester);
+      final first = tester.getRect(currencyTile('AUD'));
+      final second = tester.getRect(currencyTile('BRL'));
+
+      await tester.tapAt(
+        Offset((first.center.dx + second.center.dx) / 2, first.center.dy),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CurrencyPanel), findsOneWidget);
+      verifyNever(() => cubit.fetchRates(any()));
+    }, variant: windows);
+
+    for (final code in ['GBP', 'EUR']) {
+      testWidgets('closes and loads the picked currency $code, EUR being the '
+          'current one', (tester) async {
+        await pumpAt(tester, loaded);
+
+        await pickCurrency(tester, code);
+
+        expect(find.byType(CurrencyPanel), findsNothing);
+        verify(() => cubit.fetchRates(code)).called(1);
+      }, variant: windows);
+    }
+
+    testWidgets('keeps the panel and its focus when an auto refresh starts and '
+        'ends', (tester) async {
+      await pumpAt(tester, loaded);
+      await open(tester);
+      await press(tester, LogicalKeyboardKey.arrowRight);
+
+      await emit(tester, refreshing);
+      expect(find.byType(CurrencyPanel), findsOneWidget);
+      expect(_focusedText(), 'GBP');
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(find.byType(CurrencyPanel), findsOneWidget);
+      verifyNever(() => cubit.fetchRates(any()));
+
+      await emit(tester, loaded);
+      expect(find.byType(CurrencyPanel), findsOneWidget);
+      expect(_focusedText(), 'GBP');
+      await press(tester, LogicalKeyboardKey.enter);
+      verify(() => cubit.fetchRates('GBP')).called(1);
+    }, variant: windows);
+
+    testWidgets('gives the focus to the currency button after the panel is '
+        'closed during a load', (tester) async {
+      await pumpAt(tester, loaded);
+      await open(tester);
+      await emit(tester, refreshing);
+
+      // The progress bar never settles.
+      await press(tester, LogicalKeyboardKey.escape);
+      expect(find.byType(CurrencyPanel), findsNothing);
+      await emit(tester, loaded);
+
+      expect(_focusedControl(), 'currency');
+    }, variant: windows);
+
+    /// The Windows engine reports both when the window loses or gets back the
+    /// focus.
+    Future<void> setWindowFocus(
+      WidgetTester tester, {
+      required bool focused,
+    }) async {
+      tester.binding.handleViewFocusChanged(
+        ui.ViewFocusEvent(
+          viewId: tester.view.viewId,
+          state: focused
+              ? ui.ViewFocusState.focused
+              : ui.ViewFocusState.unfocused,
+          direction: ui.ViewFocusDirection.undefined,
+        ),
+      );
+      tester.binding.handleAppLifecycleStateChanged(
+        focused ? AppLifecycleState.resumed : AppLifecycleState.inactive,
+      );
+      await tester.pump();
+    }
+
+    for (final control in ['currency', 'Refresh']) {
+      testWidgets('gives the focus back when the user returns to the window '
+          'during a load, $control', (tester) async {
+        await pumpAt(tester, loaded);
+        await tabTo(tester, control);
+
+        await setWindowFocus(tester, focused: false);
+        await emit(tester, refreshing);
+        await setWindowFocus(tester, focused: true);
+        await emit(tester, loaded);
+
+        expect(_focusedControl(), control);
+      }, variant: windows);
+    }
+
+    testWidgets('does not take the focus while the window is in the '
+        'background', (tester) async {
+      await pumpAt(tester, loaded);
+      await tabTo(tester, 'currency');
+
+      await setWindowFocus(tester, focused: false);
+      await emit(tester, refreshing);
+      await emit(tester, loaded);
+
+      expect(_focusedControl(), isNull);
+      await setWindowFocus(tester, focused: true);
+      expect(_focusedControl(), 'currency');
+    }, variant: windows);
+
+    testWidgets('keeps the shadow of the panel off the bar', (tester) async {
+      debugDisableShadows = false;
+      try {
+        await pumpAt(tester, loaded);
+        final bar = barRect(tester);
+        // Inside the edge of the bar: its corners are not part of it.
+        final shape = RRect.fromRectAndRadius(
+          bar,
+          const Radius.circular(32),
+        ).deflate(1);
+        // The arrow of the button turns when the panel opens.
+        final arrow = tester.getRect(find.byIcon(Icons.keyboard_arrow_up));
+        Future<List<int>> barPixels() async {
+          final pixels = await _screenPixels(tester);
+          bool isCompared(Offset at) =>
+              shape.contains(at) && !arrow.inflate(1).contains(at);
+          return [
+            for (var y = bar.top.floor(); y < bar.bottom.ceil(); y++)
+              for (var x = bar.left.floor(); x < bar.right.ceil(); x++)
+                if (isCompared(Offset(x + 0.5, y + 0.5)))
+                  pixels.getUint32((y * 1264 + x) * 4),
+          ];
+        }
+
+        final closed = await barPixels();
+        await open(tester);
+
+        expect(await barPixels(), closed);
+      } finally {
+        debugDisableShadows = true;
+      }
+    }, variant: windows);
+  });
 }
+
+/// Which control of the screen has the focus, `null` for none.
+String? _focusedControl() {
+  final context = FocusManager.instance.primaryFocus?.context;
+  if (context == null) return null;
+  if (context.findAncestorWidgetOfExactType<IconButton>() != null) {
+    return 'Refresh';
+  }
+  if (context.findAncestorWidgetOfExactType<TextButton>() == null) return null;
+  return context.findAncestorWidgetOfExactType<ErrorNotice>() != null
+      ? 'Retry'
+      : 'currency';
+}
+
+/// The text under the node that has the focus, such as the code of a tile.
+String? _focusedText() {
+  String? found;
+  void visit(Element element) {
+    if (element.widget case Text(:final data?)) found = data;
+    element.visitChildren(visit);
+  }
+
+  FocusManager.instance.primaryFocus?.context?.visitChildElements(visit);
+  return found;
+}
+
+/// The border that [button] draws around its shape.
+BorderSide _sideOf(WidgetTester tester, Finder button) =>
+    (tester
+                .widget<Material>(
+                  find.descendant(of: button, matching: find.byType(Material)),
+                )
+                .shape!
+            as OutlinedBorder)
+        .side;
 
 /// Reads `constexpr int <name> = <value>;` from the Windows runner, where
 /// the F11 minimum window size is set. Paths are relative to the package

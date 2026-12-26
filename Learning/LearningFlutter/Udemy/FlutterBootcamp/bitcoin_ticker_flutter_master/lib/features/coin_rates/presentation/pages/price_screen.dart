@@ -7,8 +7,11 @@ import 'package:bitcoin_ticker/features/coin_rates/presentation/formatters/load_
 import 'package:bitcoin_ticker/features/coin_rates/presentation/formatters/price_formatter.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/bottom_bar.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
+import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/currency_panel.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/error_notice.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,12 +33,74 @@ class _PriceScreenState extends State<PriceScreen> {
   /// The control that lost the focus to the load running now.
   FocusNode? _focusAfterLoad;
 
+  /// Whether the currency panel is open is what this says, nothing else.
+  final _panel = OverlayPortalController();
+
+  /// Only then the currency button shows that it has the focus.
+  bool _lastInputWasKey = false;
+
+  /// The keys that use the screen; Alt+Tab is none of them.
+  static final _screenKeys = {
+    LogicalKeyboardKey.tab,
+    LogicalKeyboardKey.enter,
+    LogicalKeyboardKey.numpadEnter,
+    LogicalKeyboardKey.space,
+    LogicalKeyboardKey.escape,
+    LogicalKeyboardKey.arrowUp,
+    LogicalKeyboardKey.arrowDown,
+    LogicalKeyboardKey.arrowLeft,
+    LogicalKeyboardKey.arrowRight,
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    // Not `FocusManager.highlightMode`, which a mouse click leaves alone on
+    // Windows.
+    HardwareKeyboard.instance.addHandler(_onKey);
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
+  }
+
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_onKey);
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
     _currencyFocus.dispose();
     _refreshFocus.dispose();
     _retryFocus.dispose();
     super.dispose();
+  }
+
+  /// Never claims the key: it only watches.
+  bool _onKey(KeyEvent event) {
+    if (_screenKeys.contains(event.logicalKey)) _setLastInputWasKey(true);
+    return false;
+  }
+
+  void _onPointer(PointerEvent event) {
+    if (event is PointerDownEvent) _setLastInputWasKey(false);
+  }
+
+  void _setLastInputWasKey(bool value) {
+    if (value != _lastInputWasKey) setState(() => _lastInputWasKey = value);
+  }
+
+  void _openPanel() {
+    // F8: no auto refresh while the user is choosing.
+    context.read<CoinRatesCubit>().restartAutoRefresh();
+    setState(_panel.show);
+  }
+
+  void _closePanel() {
+    setState(_panel.hide);
+    _currencyFocus.requestFocus();
+  }
+
+  void _pick(String code) {
+    // An auto refresh can start under the open panel: the panel stays.
+    if (context.read<CoinRatesCubit>().state is CoinRatesLoading) return;
+    _closePanel();
+    _fetch(code);
   }
 
   @override
@@ -73,32 +138,79 @@ class _PriceScreenState extends State<PriceScreen> {
                   :final currency,
                   :final message,
                 ))
-                  ErrorNotice(
-                    message: message,
-                    layout: layout,
-                    retryFocus: _retryFocus,
-                    onRetry: () => _fetch(currency),
+                  // Under the open panel it keeps its place, so the cards keep
+                  // their height.
+                  Visibility.maintain(
+                    visible: !_panel.isShowing,
+                    child: ErrorNotice(
+                      message: message,
+                      layout: layout,
+                      retryFocus: _retryFocus,
+                      onRetry: () => _fetch(currency),
+                    ),
                   ),
-                BottomBar(
-                  currency: state.currency,
-                  priceTime: snapshot == null
-                      ? null
-                      : formatPricesFrom(
-                          snapshot.loadedAt,
-                          gmtOffset: widget.gmtOffsetAt(snapshot.loadedAt),
-                          twoLines: isSmall,
+                OverlayPortal.overlayChildLayoutBuilder(
+                  controller: _panel,
+                  overlayChildBuilder: (context, info) {
+                    final bar = MatrixUtils.transformRect(
+                      info.childPaintTransform,
+                      Offset.zero & info.childSize,
+                    );
+                    return Stack(
+                      children: [
+                        // Takes every click outside the panel, the button
+                        // under it too: that one can only close.
+                        ModalBarrier(onDismiss: _closePanel),
+                        Positioned.fill(
+                          // The shadow of the panel would darken the bar.
+                          child: ClipPath(
+                            clipper: _AroundBar(bar),
+                            child: Stack(
+                              children: [
+                                Positioned(
+                                  left: 0,
+                                  right: 0,
+                                  bottom:
+                                      info.overlaySize.height -
+                                      bar.top +
+                                      (isWide ? 12 : 8),
+                                  child: Center(
+                                    heightFactor: 1,
+                                    child: CurrencyPanel(
+                                      currency: state.currency,
+                                      isLocked: isLoading,
+                                      layout: layout,
+                                      onPicked: _pick,
+                                      onDismissed: _closePanel,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                  isFresh: isFresh,
-                  isLoading: isLoading,
-                  layout: layout,
-                  currencyFocus: _currencyFocus,
-                  refreshFocus: _refreshFocus,
-                  onCurrencyPicked: _fetch,
-                  // F8: no auto refresh while the user is choosing; a pick
-                  // made during a load is dropped.
-                  onCurrencyListOpened: () =>
-                      context.read<CoinRatesCubit>().restartAutoRefresh(),
-                  onRefresh: () => _fetch(state.currency),
+                      ],
+                    );
+                  },
+                  child: BottomBar(
+                    currency: state.currency,
+                    priceTime: snapshot == null
+                        ? null
+                        : formatPricesFrom(
+                            snapshot.loadedAt,
+                            gmtOffset: widget.gmtOffsetAt(snapshot.loadedAt),
+                            twoLines: isSmall,
+                          ),
+                    isFresh: isFresh,
+                    isLoading: isLoading,
+                    layout: layout,
+                    currencyFocus: _currencyFocus,
+                    refreshFocus: _refreshFocus,
+                    isPanelOpen: _panel.isShowing,
+                    showsCurrencyRing: _lastInputWasKey,
+                    onCurrencyPressed: _openPanel,
+                    onRefresh: () => _fetch(state.currency),
+                  ),
                 ),
               ],
             ),
@@ -173,11 +285,14 @@ class _PriceScreenState extends State<PriceScreen> {
   /// load ends, unless the user went elsewhere meanwhile.
   void _onState(BuildContext context, CoinRatesState state) {
     if (state is CoinRatesLoading) {
+      // Not `hasFocus`, which is false for every control while the window is
+      // in the background.
+      final focused = FocusScope.of(this.context).focusedChild;
       // `??=`: a load emits Loading again when the saved prices arrive.
-      _focusAfterLoad ??= _currencyFocus.hasFocus
+      _focusAfterLoad ??= _panel.isShowing || focused == _currencyFocus
           ? _currencyFocus
           // Retry goes away with the error, so Refresh stands in for it.
-          : _refreshFocus.hasFocus || _retryFocus.hasFocus
+          : focused == _refreshFocus || focused == _retryFocus
           ? _refreshFocus
           : null;
       return;
@@ -230,4 +345,20 @@ class _PriceScreenState extends State<PriceScreen> {
     final rate = snapshot.rates.firstWhere((rate) => rate.crypto == crypto);
     return formatPrice(rate.rate, state.currency);
   }
+}
+
+/// Everything but the shape of the bottom bar.
+class _AroundBar extends CustomClipper<Path> {
+  const _AroundBar(this.bar);
+
+  final Rect bar;
+
+  @override
+  Path getClip(Size size) => Path()
+    ..fillType = PathFillType.evenOdd
+    ..addRect(Offset.zero & size)
+    ..addRRect(RRect.fromRectAndRadius(bar, const Radius.circular(32)));
+
+  @override
+  bool shouldReclip(_AroundBar oldClipper) => bar != oldClipper.bar;
 }

@@ -75,12 +75,12 @@ Bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, k
 | ST-F1-02 | Định dạng giá theo loại tiền | F1 | Cao | có | Áp dụng |
 | ST-F2-01 | Đổi loại tiền | F2 | Cao | có | Áp dụng |
 | ST-F2-02 | Đổi loại tiền liên tiếp | F2 | Trung bình | có | Đã bỏ: F9 không còn cho đổi liên tiếp; tiêu chí F2 về kết quả cũ vẫn được test cubit giữ |
-| ST-F9-01 | Dropdown bị khóa khi đang tải | F9 | Trung bình | có | Áp dụng |
+| ST-F9-01 | Nút loại tiền bị khóa khi đang tải | F9 | Trung bình | có | Áp dụng |
 | ST-F4-01 | Tải lại bằng nút Refresh | F3, F4 | Cao | có | Áp dụng |
 | ST-F8-01 | Tự làm mới giá | F8 | Cao | có | Áp dụng |
 | ST-F12-01 | Nhãn giờ luôn hiện và đổi sau mỗi lần tải | F12 | Cao | có | Áp dụng |
 | ST-F5-01 | Báo lỗi dễ hiểu khi mất mạng | F5 | Cao | có | Áp dụng |
-| ST-F9-02 | Dropdown mở lại sau khi tải lỗi | F9 | Cao | tắt | Áp dụng |
+| ST-F9-02 | Nút loại tiền mở lại sau khi tải lỗi | F9 | Cao | tắt | Áp dụng |
 | ST-F7-02 | Giữ giá đã lưu khi mất mạng | F7 | Cao | tắt | Áp dụng |
 | ST-F10-01 | Tải lại thì ẩn thông báo lỗi cũ | F10 | Trung bình | tắt | Áp dụng |
 | ST-F7-03 | Loại tiền chưa từng tải khi mất mạng | F7 | Trung bình | tắt | Áp dụng |
@@ -93,7 +93,7 @@ Bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, k
 | ST-F11-01 | Kích thước cửa sổ tối thiểu | F11 | Trung bình | có | Áp dụng |
 | ST-F13-01 | Giao diện mới khi có giá | F13 | Trung bình | có | Áp dụng |
 | ST-F13-02 | Bố cục theo cỡ cửa sổ | F13 | Trung bình | có | Áp dụng |
-| ST-F13-03 | Bảng chọn loại tiền | F13 | Cao | có | Chờ B43 |
+| ST-F13-03 | Bảng chọn loại tiền | F13 | Cao | có | Áp dụng |
 | ST-F6-01 | Nhớ loại tiền đã chọn | F6 | Cao | có | Áp dụng |
 | ST-NF-02 | Đóng app | Phạm vi | Trung bình | có | Áp dụng |
 
@@ -179,11 +179,11 @@ Nếu tải xong trước khi kịp nhìn ở thao tác 1: ghi lại ngày và g
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Bấm nút loại tiền trên thanh đáy | Danh sách mở ra, cuộn trong danh sách thì thấy đủ 21 mã loại tiền từ `AUD` đến `ZAR` |
-| 2 | Chọn `GBP` | Danh sách đóng lại và hiện `GBP`. Thanh tiến trình chạy. Ba thẻ đổi sang `?`, dưới là `GBP` (đã có giá `GBP` lưu sẵn thì sang giá đó kèm nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>`, màu cảnh báo (cam nhạt)) rồi sang giá mới, dưới giá là `GBP`, nhãn mang giờ của lần tải này, màu bình thường |
+| 1 | Bấm nút loại tiền trên thanh đáy | Bảng chọn mở ngay trên thanh đáy, hiện đủ 21 mã loại tiền từ `AUD` đến `ZAR` cùng lúc, không phải cuộn |
+| 2 | Chọn `GBP` | Bảng đóng lại, nút hiện `GBP`. Thanh tiến trình chạy. Ba thẻ đổi sang `?`, dưới là `GBP` (đã có giá `GBP` lưu sẵn thì sang giá đó kèm nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>`, màu cảnh báo (cam nhạt)) rồi sang giá mới, dưới giá là `GBP`, nhãn mang giờ của lần tải này, màu bình thường |
 | 3 | So con số của BTC với lúc còn là USD | Con số khác đi (giá theo bảng Anh thấp hơn theo đô la Mỹ) |
 
-### ST-F9-01 — Dropdown bị khóa khi đang tải
+### ST-F9-01 — Nút loại tiền bị khóa khi đang tải
 
 | | |
 | --- | --- |
@@ -194,10 +194,10 @@ Nếu tải xong trước khi kịp nhìn ở thao tác 1: ghi lại ngày và g
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Chọn `EUR` trong dropdown | Thanh tiến trình chạy; nút loại tiền mờ đi và hiện `EUR` |
-| 2 | Trong lúc thanh tiến trình còn chạy, bấm vào dropdown | Danh sách loại tiền không mở ra |
-| 3 | Đợi tối đa 35 giây cho tới khi thanh tiến trình biến mất | Trên ba thẻ, dưới giá là `EUR`; dropdown hết mờ |
-| 4 | Bấm vào dropdown, chọn `USD` | Danh sách mở ra và chọn được; sau khi tải xong, trên ba thẻ dưới giá là `USD` |
+| 1 | Bấm nút loại tiền, chọn `EUR` | Thanh tiến trình chạy; nút loại tiền mờ đi và hiện `EUR` |
+| 2 | Trong lúc thanh tiến trình còn chạy, bấm nút loại tiền | Bảng chọn không mở ra |
+| 3 | Đợi tối đa 35 giây cho tới khi thanh tiến trình biến mất | Trên ba thẻ, dưới giá là `EUR`; nút loại tiền hết mờ |
+| 4 | Bấm nút loại tiền, chọn `USD` | Bảng mở ra và chọn được; sau khi tải xong, trên ba thẻ dưới giá là `USD` |
 
 Nếu tải xong trước khi kịp bấm ở thao tác 2: làm lại từ thao tác 1 với một loại tiền khác. Thử ba lần vẫn không kịp thì ghi `Không chạy được` kèm lý do.
 
@@ -266,21 +266,21 @@ Nếu tải xong trước khi kịp bấm ở thao tác 2: làm lại từ thao 
 
 Sau ca này: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F9-02`); khi chạy riêng (sanity) thì bật mạng lại.
 
-### ST-F9-02 — Dropdown mở lại sau khi tải lỗi
+### ST-F9-02 — Nút loại tiền mở lại sau khi tải lỗi
 
 | | |
 | --- | --- |
-| Mục tiêu | Một lần tải lỗi không khóa dropdown vĩnh viễn |
+| Mục tiêu | Một lần tải lỗi không khóa nút loại tiền vĩnh viễn |
 | Yêu cầu | F9 |
 | Ưu tiên | Cao |
 | Điều kiện trước | App đang mở, đang chọn `USD` (thẻ hiện giá hoặc `?` đều được). Máy **không** có mạng |
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Chọn `GBP` trong dropdown, đợi tối đa 35 giây cho tới khi thanh thông báo lỗi hiện | Có thanh thông báo lỗi mạng; dropdown hết mờ và hiện `GBP` |
-| 2 | Bấm vào dropdown, chọn `USD` | Danh sách mở ra và chọn được; thanh tiến trình chạy |
+| 1 | Bấm nút loại tiền, chọn `GBP`, đợi tối đa 35 giây cho tới khi thanh thông báo lỗi hiện | Có thanh thông báo lỗi mạng; nút loại tiền hết mờ và hiện `GBP` |
+| 2 | Bấm nút loại tiền, chọn `USD` | Bảng mở ra và chọn được; thanh tiến trình chạy |
 
-Sau ca này: đợi thanh thông báo lỗi hiện (tối đa 35 giây, lúc đó Refresh và dropdown mở lại); khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F7-02`); khi chạy riêng (sanity) thì bật mạng lại.
+Sau ca này: đợi thanh thông báo lỗi hiện (tối đa 35 giây, lúc đó Refresh và nút loại tiền mở lại); khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F7-02`); khi chạy riêng (sanity) thì bật mạng lại.
 
 Phần "không có request thứ hai" của F10 không nhìn thấy được trên giao diện, nên chỉ được kiểm bằng test tự động, không có ca thủ công.
 
@@ -314,9 +314,9 @@ Sau ca này: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F1
 | 1 | Bấm Refresh, đợi tối đa 35 giây cho tới khi thanh thông báo lỗi hiện | Có thanh thông báo lỗi mạng kèm nút `Retry` |
 | 2 | Trong lúc thanh thông báo còn hiện, bấm Refresh | Thanh thông báo cũ biến mất ngay khi bấm; thanh tiến trình chạy |
 | 3 | Đợi tối đa 35 giây cho tới khi thanh thông báo lỗi hiện lại | Có thanh thông báo lỗi mạng mới |
-| 4 | Trong lúc thanh thông báo còn hiện, chọn `EUR` trong dropdown | Thanh thông báo cũ biến mất ngay khi chọn; thanh tiến trình chạy |
+| 4 | Trong lúc thanh thông báo còn hiện, bấm nút loại tiền và chọn `EUR` | Thanh thông báo cũ biến mất ngay khi chọn; thanh tiến trình chạy |
 
-Sau ca này: đợi thanh thông báo lỗi hiện (tối đa 35 giây, lúc đó Refresh và dropdown mở lại); khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F7-03`); khi chạy riêng (sanity) thì bật mạng lại.
+Sau ca này: đợi thanh thông báo lỗi hiện (tối đa 35 giây, lúc đó Refresh và nút loại tiền mở lại); khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F7-03`); khi chạy riêng (sanity) thì bật mạng lại.
 
 ### ST-F7-03 — Loại tiền chưa từng tải khi mất mạng
 
@@ -423,7 +423,7 @@ Nếu thông báo biến mất trước thao tác 3 vì app tự làm mới: t�
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
 | 1 | Kéo góc cửa sổ cho nhỏ hết mức Windows cho phép, theo cả hai chiều | Không có dải sọc vàng đen báo tràn ở bất kỳ cạnh nào |
-| 2 | Không cuộn, bấm nút loại tiền trên thanh đáy và chọn một loại tiền | Thanh đáy nằm trọn trong cửa sổ; màn hình không có thanh cuộn. Danh sách mở ra (có thanh cuộn riêng) và chọn được |
+| 2 | Không cuộn, bấm nút loại tiền trên thanh đáy và chọn một loại tiền | Thanh đáy nằm trọn trong cửa sổ; màn hình không có thanh cuộn. Bảng chọn mở ra, không có thanh cuộn, và chọn được |
 | 3 | Phóng to cửa sổ toàn màn hình | Ba thẻ xếp ba cột đều nhau, kín cửa sổ và chạy xuống dưới thanh đáy; thanh đáy nổi sát đáy cửa sổ; không có sọc báo tràn |
 
 ### ST-F11-01 — Kích thước cửa sổ tối thiểu
@@ -439,7 +439,7 @@ Nếu thông báo biến mất trước thao tác 3 vì app tự làm mới: t�
 | --- | --- | --- |
 | 1 | Kéo góc dưới bên phải của cửa sổ vào trong hết mức có thể, theo cả hai chiều | Cửa sổ dừng ở kích thước tối thiểu, không nhỏ hơn |
 | 2 | Nhìn toàn bộ cửa sổ | Thấy trọn ba thẻ giá và thanh đáy; không có thanh cuộn, không có dải sọc vàng đen; không chuỗi giá nào bị cắt hay xuống dòng |
-| 3 | Chọn `RUB` trong dropdown, đợi tối đa 35 giây | Ba thẻ hiện giá theo `RUB`, mỗi chuỗi nằm trọn trên một dòng |
+| 3 | Bấm nút loại tiền, chọn `RUB`, đợi tối đa 35 giây | Ba thẻ hiện giá theo `RUB`, mỗi chuỗi nằm trọn trên một dòng |
 | 4 | Kéo cạnh trái, rồi cạnh trên của cửa sổ vào trong hết mức | Cửa sổ cũng dừng ở đúng chiều rộng và chiều cao tối thiểu |
 | 5 | Phóng to cửa sổ toàn màn hình | Ba thẻ xếp ba cột đều nhau, kín cửa sổ và chạy xuống dưới thanh đáy; thanh đáy nổi sát đáy cửa sổ |
 
@@ -475,6 +475,25 @@ Nếu thông báo biến mất trước thao tác 3 vì app tự làm mới: t�
 
 Sau ca này: chọn lại `USD`.
 
+### ST-F13-03 — Bảng chọn loại tiền
+
+| | |
+| --- | --- |
+| Mục tiêu | Đổi loại tiền nhanh bằng chuột hoặc chỉ bằng bàn phím |
+| Yêu cầu | F13 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang mở, đang chọn `USD`, đang hiện giá, máy có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Bấm nút `USD` ở thanh đáy | Bảng mở ngay trên thanh, hiện đủ 21 mã từ `AUD` đến `ZAR`, không có thanh cuộn; `USD` được tô màu |
+| 2 | Bấm ra ngoài bảng. Mở lại rồi bấm nút `USD`. Mở lại rồi bấm Esc | Cả ba lần bảng đều đóng; vẫn là `USD`, thanh tiến trình không chạy vì việc đóng |
+| 3 | Mở bảng, bấm `JPY` | Bảng đóng, nút hiện `JPY`, thanh tiến trình chạy; trong 35 giây ba thẻ hiện giá theo `JPY` |
+| 4 | Không dùng chuột: Tab tới nút loại tiền, Enter, dùng phím mũi tên tới `USD`, Enter | Luôn thấy rõ đang đứng ở nút nào, mã nào. Bảng đóng, ba thẻ hiện giá theo `USD` trong 35 giây |
+| 5 | Kéo cửa sổ về nhỏ nhất, mở bảng | Vẫn thấy đủ 21 mã, không phải cuộn; bấm được `ZAR` |
+
+Sau ca này: chọn lại `USD`.
+
 ### ST-F6-01 — Nhớ loại tiền đã chọn
 
 | | |
@@ -487,7 +506,7 @@ Sau ca này: chọn lại `USD`.
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
 | 1 | Chọn `GBP`, đợi giá hiện | Trên ba thẻ, dưới giá là `GBP` |
-| 2 | Đóng app, rồi chạy lại `bitcoin_ticker.exe` | Danh sách hiện `GBP` ngay từ đầu, không hiện `USD` lúc nào |
+| 2 | Đóng app, rồi chạy lại `bitcoin_ticker.exe` | Nút loại tiền hiện `GBP` ngay từ đầu, không hiện `USD` lúc nào |
 | 3 | Đợi tải xong | Ba thẻ hiện giá, dưới giá là `GBP` |
 
 Sau ca này: chọn lại `USD`, để lần mở app sau (kể cả ST-F1-01 của lần chạy kế tiếp) bắt đầu bằng `USD`.
@@ -508,21 +527,4 @@ Sau ca này: chọn lại `USD`, để lần mở app sau (kể cả ST-F1-01 c�
 
 ## 7. Các ca chờ tính năng
 
-### ST-F13-03 — Bảng chọn loại tiền
-
-| | |
-| --- | --- |
-| Mục tiêu | Đổi loại tiền nhanh bằng chuột hoặc chỉ bằng bàn phím |
-| Yêu cầu | F13 |
-| Ưu tiên | Cao |
-| Điều kiện trước | App đang mở, đang chọn `USD`, đang hiện giá, máy có mạng |
-
-| # | Thao tác | Kết quả mong đợi |
-| --- | --- | --- |
-| 1 | Bấm nút `USD` ở thanh đáy | Bảng mở ngay trên thanh, hiện đủ 21 mã từ `AUD` đến `ZAR`, không có thanh cuộn; `USD` được tô màu |
-| 2 | Bấm ra ngoài bảng. Mở lại rồi bấm nút `USD`. Mở lại rồi bấm Esc | Cả ba lần bảng đều đóng; vẫn là `USD`, thanh tiến trình không chạy vì việc đóng |
-| 3 | Mở bảng, bấm `JPY` | Bảng đóng, nút hiện `JPY`, thanh tiến trình chạy; trong 35 giây ba thẻ hiện giá theo `JPY` |
-| 4 | Không dùng chuột: Tab tới nút loại tiền, Enter, dùng phím mũi tên tới `USD`, Enter | Luôn thấy rõ đang đứng ở nút nào, mã nào. Bảng đóng, ba thẻ hiện giá theo `USD` trong 35 giây |
-| 5 | Kéo cửa sổ về nhỏ nhất, mở bảng | Vẫn thấy đủ 21 mã, không phải cuộn; bấm được `ZAR` |
-
-Sau ca này: chọn lại `USD`.
+Không có ca nào đang chờ.

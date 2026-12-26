@@ -10,6 +10,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../fixtures/fixture_reader.dart';
+import '../helpers/currency_panel.dart';
 import '../helpers/price_card.dart';
 
 /// F10 from the user's side: real DI graph from `init()`, only `http.Client`
@@ -67,7 +68,7 @@ void main() {
 
   const offlineMessage = 'No internet connection';
   const rateLimitMessage = 'Too many requests, try again in a minute';
-  final picker = find.byType(DropdownButton<String>);
+  final picker = currencyButton;
   final progressBar = find.byType(LinearProgressIndicator);
   final retry = find.widgetWithText(TextButton, 'Retry');
   final refresh = find.byTooltip('Refresh');
@@ -93,7 +94,7 @@ void main() {
   Future<void> pick(WidgetTester tester, String currency) async {
     await tester.tap(picker);
     await settleWhileLoading(tester);
-    await tester.tap(find.text(currency).last);
+    await tester.tap(currencyTile(currency));
     await settleWhileLoading(tester);
   }
 

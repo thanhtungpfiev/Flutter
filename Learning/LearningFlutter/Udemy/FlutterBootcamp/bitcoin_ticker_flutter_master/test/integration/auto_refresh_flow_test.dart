@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:bitcoin_ticker/core/utils/typedefs.dart';
+import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/currency_panel.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/error_notice.dart';
 import 'package:bitcoin_ticker/injection_container.dart';
 import 'package:bitcoin_ticker/main.dart';
@@ -13,6 +14,7 @@ import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 
 import '../fixtures/fixture_reader.dart';
+import '../helpers/currency_panel.dart';
 import '../helpers/price_card.dart';
 
 /// F8 from the user's side: real DI graph from `init()`, only `http.Client`,
@@ -70,7 +72,7 @@ void main() {
   const tick = Duration(milliseconds: 100);
   const cycle = Duration(seconds: 60);
   const offlineMessage = 'No internet connection';
-  final picker = find.byType(DropdownButton<String>);
+  final picker = currencyButton;
   final refresh = find.byTooltip('Refresh');
   final errorNotice = find.byType(ErrorNotice);
   final retry = find.widgetWithText(TextButton, 'Retry');
@@ -94,7 +96,7 @@ void main() {
   void expectSgd() => expectCards('43,210.75', '1,350.50', '36.25', 'SGD');
 
   bool pickerEnabled(WidgetTester tester) =>
-      tester.widget<DropdownButton<String>>(picker).onChanged != null;
+      tester.widget<TextButton>(picker).onPressed != null;
 
   bool refreshEnabled(WidgetTester tester) =>
       tester
@@ -142,9 +144,7 @@ void main() {
   Future<void> autoRefresh(WidgetTester tester) =>
       expectNextRequestAt(tester, api.calls.last.at.add(cycle));
 
-  /// The closed picker shows one item; the open list adds many more.
-  bool listOpen() =>
-      find.byType(DropdownMenuItem<String>).evaluate().length > 1;
+  bool listOpen() => find.byType(CurrencyPanel).evaluate().isNotEmpty;
 
   Future<void> openList(WidgetTester tester) async {
     await tester.tap(picker);
@@ -153,10 +153,7 @@ void main() {
   }
 
   Future<void> choose(WidgetTester tester, String currency) async {
-    // The list may open with the item just outside its visible part.
-    await tester.ensureVisible(find.text(currency).last);
-    await settle(tester);
-    await tester.tap(find.text(currency).last);
+    await tester.tap(currencyTile(currency));
     await settle(tester);
   }
 
@@ -393,9 +390,9 @@ void main() {
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.pump();
         final focused = primaryFocus?.context;
+        // The only TextButton on the bar, and no error is shown.
         if (focused != null &&
-            focused.findAncestorWidgetOfExactType<DropdownButton<String>>() !=
-                null) {
+            focused.findAncestorWidgetOfExactType<TextButton>() != null) {
           break;
         }
       }

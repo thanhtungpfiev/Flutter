@@ -16,6 +16,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../helpers/currency_panel.dart';
 import '../helpers/price_card.dart';
 import '../helpers/segoe_ui.dart';
 
@@ -85,7 +86,7 @@ void main() {
   final bar = find.byType(BottomBar);
   final notice = find.byType(ErrorNotice);
   final cards = find.byType(CryptoCard);
-  final picker = find.byType(DropdownButton<String>);
+  final picker = currencyButton;
   final refresh = find.byTooltip('Refresh');
   final retry = find.widgetWithText(TextButton, 'Retry');
   final label = find.textContaining('Prices from');
@@ -359,7 +360,7 @@ void main() {
       final ofButtons = find
           .descendant(
             of: find.byWidgetPredicate(
-              (w) => w is IconButton || w is DropdownButton<String>,
+              (w) => w is IconButton || w is TextButton,
             ),
             matching: find.byType(Icon),
           )

@@ -15,8 +15,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../helpers/currency_panel.dart';
 import '../helpers/price_card.dart';
-import '../helpers/reveal_currency.dart';
 import '../helpers/segoe_ui.dart';
 
 /// F12 from the user's side: real DI graph from `init()`, only `http.Client`,
@@ -89,7 +89,7 @@ void main() {
   const orange = Color(0xFFFFB86C);
   const foreground = Color(0xFFF8F8F2);
   final refresh = find.byTooltip('Refresh');
-  final picker = find.byType(DropdownButton<String>);
+  final picker = currencyButton;
   final retry = find.widgetWithText(TextButton, 'Retry');
   final anyLabel = find.textContaining('Prices from');
 
@@ -185,10 +185,7 @@ void main() {
   Future<void> pick(WidgetTester tester, String currency) async {
     await tester.tap(picker);
     await settle(tester);
-    // A currency below the selected one can be outside the open list.
-    await revealCurrency(tester, currency);
-    await settle(tester);
-    await tester.tap(find.text(currency).last);
+    await tester.tap(currencyTile(currency));
     await settle(tester);
   }
 

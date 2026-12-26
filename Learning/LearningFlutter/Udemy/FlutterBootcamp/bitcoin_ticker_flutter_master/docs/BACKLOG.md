@@ -170,7 +170,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - ST-F13-01, ST-F13-02, ST-F13-04 chuyển sang `Áp dụng` và được dời lên mục 6. Mọi ca ghi `Coin Ticker`, thanh tiêu đề trong app, chỗ của thanh tiến trình hay màu vàng hổ phách được sửa cho khớp.
     - UI_GUIDELINES, ARCHITECTURE, USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
   - [x] **người dùng** — Sanity: ST-F2-01, ST-F8-02, ST-F13-04, ST-F13-01, ST-F13-02 — đạt cả 5 (2026-12-26)
-- [ ] **B43 — F13: Bảng chọn loại tiền** · thiết kế + cài đặt
+- [x] **B43 — F13: Bảng chọn loại tiền** · thiết kế + cài đặt
   - Từ review B42: (1) xử lý trường hợp mất focus khi người dùng quay lại cửa sổ đúng lúc app đang tự tải (mục "Rủi ro và câu hỏi mở" của [bản thiết kế B42](design/B42-glass-bottom-bar.md)); (2) viết test cho điều kiện "không giành lại focus nếu người dùng đã chuyển đi chỗ khác" (`focusedChild == null` trong `_onState`), chứng minh test đỏ khi bỏ điều kiện — hiện chưa test nào phủ; (3) bỏ tham số thừa `dragOff` của helper `click` trong `price_screen_test.dart`.
   - Xong khi:
     - Tiêu chí "Bảng chọn loại tiền" của F13 có test xanh, kể cả bàn phím, bốn cách đóng và cỡ 350 × 470; mọi tiêu chí của F2, F6, F8, F9 vẫn có test xanh.

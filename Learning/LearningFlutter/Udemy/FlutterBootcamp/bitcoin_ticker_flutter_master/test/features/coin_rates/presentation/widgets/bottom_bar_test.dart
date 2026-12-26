@@ -7,7 +7,11 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   const label = 'Prices from 24 Dec, 14:05:32 GMT+7';
 
-  Future<void> pumpBar(WidgetTester tester, {required bool isFresh}) {
+  Future<void> pumpBar(
+    WidgetTester tester, {
+    required bool isFresh,
+    bool isPanelOpen = false,
+  }) {
     final currencyFocus = FocusNode();
     final refreshFocus = FocusNode();
     addTearDown(currencyFocus.dispose);
@@ -24,8 +28,9 @@ void main() {
               layout: CryptoCardLayout.medium,
               currencyFocus: currencyFocus,
               refreshFocus: refreshFocus,
-              onCurrencyPicked: (_) {},
-              onCurrencyListOpened: () {},
+              isPanelOpen: isPanelOpen,
+              showsCurrencyRing: false,
+              onCurrencyPressed: () {},
               onRefresh: () {},
             ),
           ),
@@ -44,6 +49,16 @@ void main() {
     await pumpBar(tester, isFresh: false);
     expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
     expect(find.byIcon(Icons.schedule), findsNothing);
+  });
+
+  testWidgets('points the arrow down while the panel is open', (tester) async {
+    await pumpBar(tester, isFresh: true);
+    expect(find.byIcon(Icons.keyboard_arrow_up), findsOneWidget);
+    expect(find.byIcon(Icons.keyboard_arrow_down), findsNothing);
+
+    await pumpBar(tester, isFresh: true, isPanelOpen: true);
+    expect(find.byIcon(Icons.keyboard_arrow_down), findsOneWidget);
+    expect(find.byIcon(Icons.keyboard_arrow_up), findsNothing);
   });
 
   testWidgets('hides the clock from a screen reader and names the triangle '

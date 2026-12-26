@@ -1,6 +1,6 @@
 # Bitcoin Ticker
 
-App Windows một màn hình, xem giá BTC, ETH và LTC theo loại tiền pháp định bạn chọn trong dropdown. Dữ liệu lấy từ CoinGecko `GET /api/v3/simple/price`, không cần API key. Dự án gốc là bài tập của khoá Complete Flutter Development Bootcamp (The App Brewery); phần hiện tại được viết lại theo Clean Architecture và là app mẫu cho quy trình làm việc của repo.
+App Windows một màn hình, xem giá BTC, ETH và LTC theo loại tiền pháp định bạn chọn trong bảng chọn loại tiền. Dữ liệu lấy từ CoinGecko `GET /api/v3/simple/price`, không cần API key. Dự án gốc là bài tập của khoá Complete Flutter Development Bootcamp (The App Brewery); phần hiện tại được viết lại theo Clean Architecture và là app mẫu cho quy trình làm việc của repo.
 
 ## Chạy
 

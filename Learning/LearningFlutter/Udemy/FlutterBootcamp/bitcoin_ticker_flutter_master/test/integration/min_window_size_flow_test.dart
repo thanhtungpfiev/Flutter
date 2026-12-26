@@ -13,6 +13,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../fixtures/fixture_reader.dart';
+import '../helpers/currency_panel.dart';
 import '../helpers/price_card.dart';
 import '../helpers/segoe_ui.dart';
 
@@ -95,7 +96,7 @@ void main() {
   tearDown(() => sl.reset());
 
   final windows = TargetPlatformVariant.only(TargetPlatform.windows);
-  final picker = find.byType(DropdownButton<String>);
+  final picker = currencyButton;
   final cards = find.byType(CryptoCard);
   // The one text on a card that is a price or its placeholder.
   final priceTexts = find.descendant(
@@ -114,13 +115,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Opens the list and picks [currency]. The list opens over the picker
-  /// and, at the minimum size, cuts off the item below the selected one, so
-  /// tests pick a currency listed above the current one.
+  /// Opens the panel and picks [currency].
   Future<void> pick(WidgetTester tester, String currency) async {
     await tester.tap(picker);
     await tester.pumpAndSettle();
-    await tester.tap(find.text(currency).last);
+    await tester.tap(currencyTile(currency));
     await tester.pumpAndSettle();
   }
 
@@ -267,11 +266,11 @@ void main() {
         await tester.tap(picker);
         await tester.pumpAndSettle();
         expect(
-          find.text('RON'),
-          findsWidgets,
-          reason: 'the currency list did not open',
+          currencyTile('RON'),
+          findsOneWidget,
+          reason: 'the currency panel did not open',
         );
-        await tester.tap(find.text('RON').last);
+        await tester.tap(currencyTile('RON'));
         // Prices may still be loading here; the progress bar never
         // settles, so pump fixed steps.
         await tester.pump();

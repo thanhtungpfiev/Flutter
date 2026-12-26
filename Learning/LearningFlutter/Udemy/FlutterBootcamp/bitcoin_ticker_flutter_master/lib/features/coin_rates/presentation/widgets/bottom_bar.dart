@@ -1,6 +1,3 @@
-import 'dart:async';
-
-import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/dracula_colors.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/glass_panel.dart';
@@ -18,8 +15,9 @@ class BottomBar extends StatelessWidget {
     required this.layout,
     required this.currencyFocus,
     required this.refreshFocus,
-    required this.onCurrencyPicked,
-    required this.onCurrencyListOpened,
+    required this.isPanelOpen,
+    required this.showsCurrencyRing,
+    required this.onCurrencyPressed,
     required this.onRefresh,
   });
 
@@ -38,8 +36,14 @@ class BottomBar extends StatelessWidget {
   final CryptoCardLayout layout;
   final FocusNode currencyFocus;
   final FocusNode refreshFocus;
-  final ValueChanged<String> onCurrencyPicked;
-  final VoidCallback onCurrencyListOpened;
+
+  /// The currency panel is open, so the arrow of the button points down.
+  final bool isPanelOpen;
+
+  /// The last input was a key: only then the currency button shows its focus.
+  final bool showsCurrencyRing;
+
+  final VoidCallback onCurrencyPressed;
   final VoidCallback onRefresh;
 
   bool get _isSmall =>
@@ -134,66 +138,43 @@ class BottomBar extends StatelessWidget {
   Widget _currencyButton() {
     return Opacity(
       opacity: isLoading ? 0.45 : 1,
-      child: ListenableBuilder(
-        listenable: currencyFocus,
-        // Outside the Material, which would clip the ring.
-        builder: (context, child) => DecoratedBox(
-          position: DecorationPosition.foreground,
-          decoration: ShapeDecoration(
-            shape: StadiumBorder(
-              side: currencyFocus.hasFocus ? focusRingSide : BorderSide.none,
-            ),
+      child: TextButton(
+        focusNode: currencyFocus,
+        style: ButtonStyle(
+          foregroundColor: const WidgetStatePropertyAll(
+            DraculaColors.backgroundDark,
           ),
-          child: child,
+          iconColor: const WidgetStatePropertyAll(DraculaColors.backgroundDark),
+          backgroundColor: const WidgetStatePropertyAll(DraculaColors.purple),
+          minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
+          padding: WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: _isSmall ? 14 : 20),
+          ),
+          side: showsCurrencyRing ? focusRing : null,
+          visualDensity: VisualDensity.standard,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
-        child: Material(
-          color: DraculaColors.purple,
-          shape: const StadiumBorder(),
-          clipBehavior: Clip.antiAlias,
-          child: _NoFocusAfterPointer(
-            focusNode: currencyFocus,
-            onTap: onCurrencyListOpened,
-            builder: (onTap) => DropdownButton<String>(
-              value: currency,
-              focusNode: currencyFocus,
-              focusColor: Colors.transparent,
-              dropdownColor: DraculaColors.currentLine,
-              underline: const SizedBox.shrink(),
-              padding: EdgeInsets.symmetric(horizontal: _isSmall ? 14 : 20),
-              icon: const Icon(Icons.keyboard_arrow_up),
-              iconSize: 18,
-              iconEnabledColor: DraculaColors.backgroundDark,
-              iconDisabledColor: DraculaColors.backgroundDark,
-              selectedItemBuilder: (context) => [
-                for (final code in currenciesList)
-                  Align(
-                    widthFactor: 1,
-                    child: Text(
-                      code,
-                      semanticsLabel: 'Currency $code',
-                      style: TextStyle(
-                        color: DraculaColors.backgroundDark,
-                        fontSize: _isSmall ? 15 : 17,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0,
-                        // Taller lines make the button taller than 48 at 225%.
-                        height: 1.2,
-                      ),
-                    ),
-                  ),
-              ],
-              items: [
-                for (final code in currenciesList)
-                  DropdownMenuItem(value: code, child: Text(code)),
-              ],
-              onTap: onTap,
-              onChanged: isLoading
-                  ? null
-                  : (code) {
-                      if (code != null) onCurrencyPicked(code);
-                    },
+        onPressed: isLoading ? null : onCurrencyPressed,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // On the Text: a ButtonStyle text style loses the font family.
+            Text(
+              currency,
+              semanticsLabel: 'Currency $currency',
+              style: TextStyle(
+                fontSize: _isSmall ? 15 : 17,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0,
+                // Taller lines make the button taller than 48 at 225%.
+                height: 1.2,
+              ),
             ),
-          ),
+            Icon(
+              isPanelOpen ? Icons.keyboard_arrow_down : Icons.keyboard_arrow_up,
+              size: 18,
+            ),
+          ],
         ),
       ),
     );
@@ -221,45 +202,6 @@ class BottomBar extends StatelessWidget {
         ),
         onPressed: isLoading ? null : onRefresh,
       ),
-    );
-  }
-}
-
-/// `DropdownButton` focuses itself before `onTap`, also for a click. This takes
-/// the focus off again, so only the keyboard leaves a focus ring. B43 removes
-/// it together with the dropdown.
-class _NoFocusAfterPointer extends StatefulWidget {
-  const _NoFocusAfterPointer({
-    required this.focusNode,
-    required this.onTap,
-    required this.builder,
-  });
-
-  final FocusNode focusNode;
-  final VoidCallback onTap;
-  final Widget Function(VoidCallback onTap) builder;
-
-  @override
-  State<_NoFocusAfterPointer> createState() => _NoFocusAfterPointerState();
-}
-
-class _NoFocusAfterPointerState extends State<_NoFocusAfterPointer> {
-  bool _byPointer = false;
-
-  /// Later than the tap of this pointer, which fires while the event is being
-  /// dispatched; a press that was no tap leaves nothing for the next Enter.
-  void _forget(PointerEvent _) => scheduleMicrotask(() => _byPointer = false);
-
-  @override
-  Widget build(BuildContext context) {
-    return Listener(
-      onPointerDown: (_) => _byPointer = true,
-      onPointerUp: _forget,
-      onPointerCancel: _forget,
-      child: widget.builder(() {
-        if (_byPointer) widget.focusNode.unfocus();
-        widget.onTap();
-      }),
     );
   }
 }

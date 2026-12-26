@@ -10,6 +10,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../fixtures/fixture_reader.dart';
+import '../helpers/currency_panel.dart';
 import '../helpers/price_card.dart';
 
 /// F9 from the user's side: real DI graph from `init()`, only `http.Client`
@@ -60,7 +61,7 @@ void main() {
 
   tearDown(() => sl.reset());
 
-  final picker = find.byType(DropdownButton<String>);
+  final picker = currencyButton;
   final progressBar = find.byType(LinearProgressIndicator);
 
   Future<void> openApp(WidgetTester tester) async {
@@ -69,7 +70,7 @@ void main() {
   }
 
   bool pickerEnabled(WidgetTester tester) =>
-      tester.widget<DropdownButton<String>>(picker).onChanged != null;
+      tester.widget<TextButton>(picker).onPressed != null;
 
   /// The currency the closed picker shows to the user.
   Finder pickerShows(String currency) =>
@@ -85,7 +86,7 @@ void main() {
     await tester.tap(picker);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    await tester.tap(find.text(currency).last);
+    await tester.tap(currencyTile(currency));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
   }
@@ -204,9 +205,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(labelsOf('SGD'), greaterThan(before));
 
-      // The picker sits low on the screen, so the list opens upwards: pick
-      // a currency listed above the current one.
-      await tester.tap(find.text('SEK').last);
+      await tester.tap(currencyTile('SEK'));
       await tester.pumpAndSettle();
 
       expect(priceCard('BTC', '37,123.40', 'SEK'), findsOneWidget);

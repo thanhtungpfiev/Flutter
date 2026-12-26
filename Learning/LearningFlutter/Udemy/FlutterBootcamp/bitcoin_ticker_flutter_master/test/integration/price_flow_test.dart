@@ -8,6 +8,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../fixtures/fixture_reader.dart';
+import '../helpers/currency_panel.dart';
 import '../helpers/price_card.dart';
 
 /// Real DI graph from `init()`; only `http.Client` and `FileSystem` are
@@ -62,9 +63,9 @@ void main() {
     testWidgets('shows prices in the currency the user picks', (tester) async {
       await openApp(tester);
 
-      await tester.tap(find.byType(DropdownButton<String>));
+      await tester.tap(currencyButton);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('SEK').last);
+      await tester.tap(currencyTile('SEK'));
       await tester.pumpAndSettle();
 
       expect(priceCard('BTC', '512,345.60', 'SEK'), findsOneWidget);
