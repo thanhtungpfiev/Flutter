@@ -122,14 +122,14 @@ Người dùng không thấy khác gì (tái cấu trúc, chỉ đổi `data` ha
 
 ### 3.5 Kiểm thử độc lập
 
-- Người cài đặt viết cả code lẫn unit test; hiểu sai một tiêu chí thì cả hai sai cùng hướng và cổng vẫn xanh. `tester` viết integration test từ REQUIREMENTS, **không đọc** unit test, thân hàm của code mới, hay bản thiết kế, trừ mục "Điểm chạm cho test" do người điều phối dán vào đề bài.
+- Người cài đặt viết cả code lẫn unit test; hiểu sai một tiêu chí thì cả hai sai cùng hướng và cổng vẫn xanh. `tester` viết integration test từ REQUIREMENTS, **không đọc** unit test, thân hàm của code mới, hay bản thiết kế, trừ mục "Điểm chạm cho test" (tên, chữ ký, helper, chuỗi hiển thị đã chốt mà REQUIREMENTS không ghi) do người điều phối dán vào đề bài.
 - Chỉ chạy cho tính năng mới (mục `thiết kế + cài đặt` có yêu cầu `F..`). Việc cơ học, sửa nhỏ và sửa bug không qua giai đoạn này.
 - **Lượt viết**, song song với giai đoạn 4, bắt đầu khi thiết kế đã chốt và không còn điểm nào chờ người dùng. `tester` làm trong một git worktree tạo từ `HEAD`, nên test chưa xanh không làm đỏ cổng của `implementer`, và code mới không có ở đó để dẫn dắt nó. Test chưa biên dịch được là bình thường: lượt này chỉ format và analyze.
 - **Lượt ghép**, sau khi `implementer` đã commit: `tester` chép file test sang cây chính, chạy, sửa lỗi của chính test, rồi kết luận. Từ lúc này mọi agent lại chạy lần lượt.
-- Người điều phối tạo và dọn worktree; các bước ở skill `/next-item`. Không commit từ worktree: hook chạy cổng trên cây chính, nên cổng xanh không nói gì về worktree.
-- Yêu cầu mơ hồ lộ ra ở lượt viết: hỏi người dùng ngay; hai agent làm tiếp phần không dính tiêu chí đó, và `implementer` chưa commit tới khi có câu trả lời.
+- Người điều phối tạo và dọn worktree; các bước ở skill `/next-item`. Không commit từ worktree: hook chạy cổng trên cây chính, nên cổng xanh không nói gì về worktree. Worktree của phiên đã chết chỉ dọn sau khi kiểm test đã ghép chưa.
+- Yêu cầu mơ hồ lộ ra ở lượt viết: hỏi người dùng ngay; hai agent làm tiếp phần không dính tiêu chí đó, và `implementer` chưa commit tới khi có câu trả lời. Lượt ghép chỉ bắt đầu khi không còn tiêu chí nào chờ người dùng.
 - Điểm chạm đổi lúc cài đặt: `implementer` sửa mục đó trong bản thiết kế, cùng commit; người điều phối gửi lại mục đó khi báo ghép.
-- `tester` không sửa `lib/`. Test đỏ vì code sai thì quay lại giai đoạn 4; vì yêu cầu mơ hồ thì quay lại giai đoạn 1 để người dùng làm rõ.
+- `tester` không sửa `lib/`. Test đỏ vì code sai thì quay lại giai đoạn 4; vì yêu cầu mơ hồ thì quay lại giai đoạn 1 để người dùng làm rõ. Sau mỗi lần sửa code theo test, người điều phối tự chạy lại test và cổng.
 - Quy tắc viết ở [TESTING.md](TESTING.md) mục 4 đến 6.
 
 ### 3.6 Review

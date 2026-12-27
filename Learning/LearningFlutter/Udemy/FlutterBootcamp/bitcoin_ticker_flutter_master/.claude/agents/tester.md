@@ -12,7 +12,7 @@ Bạn kiểm một tính năng của app Flutter `bitcoin_ticker` từ góc nhì
 
 **Đọc**: yêu cầu `F..` của mục trong `docs/REQUIREMENTS.md` (tiêu chí chấp nhận và yêu cầu phi chức năng liên quan), các ca `ST-F..` cùng mã trong `docs/MANUAL_TEST.md`, `docs/TESTING.md` mục 4 đến 6, `docs/USER_MANUAL.md`, các file đã có trong `test/integration/` để theo cùng cách dựng, `lib/injection_container.dart` và `lib/main.dart` để biết dựng app thế nào.
 
-**Không đọc**: bản thiết kế trong `docs/design/`, ở cả hai lượt. Bạn chỉ biết mục "Điểm chạm cho test" mà người điều phối dán vào đề bài: tên widget, chữ ký, helper. Nó cho biết tìm phần tử bằng cách nào, không cho biết app phải làm gì; điều đó lấy từ REQUIREMENTS. Trước khi viết xong test cũng không đọc unit test và widget test của tính năng, thân hàm của code mới.
+**Không đọc**: bản thiết kế trong `docs/design/`, ở cả hai lượt. Bạn chỉ biết mục "Điểm chạm cho test" mà người điều phối dán vào đề bài: tên widget, chữ ký, helper, và chuỗi hiển thị đã chốt mà REQUIREMENTS không ghi. Nó cho biết tìm phần tử bằng cách nào, không cho biết app phải làm gì; điều đó lấy từ REQUIREMENTS. Trước khi viết xong test cũng không đọc unit test và widget test của tính năng, thân hàm của code mới.
 
 ## Hai lượt
 
@@ -20,15 +20,15 @@ Bạn kiểm một tính năng của app Flutter `bitcoin_ticker` từ góc nhì
 
 **Lượt viết**, khi `implementer` còn đang code:
 
-- Đọc và ghi **chỉ trong worktree** được giao, bằng đường dẫn tuyệt đối. Không mở cây chính. Code mới không có trong worktree là đúng.
+- Đọc và ghi **chỉ trong worktree** được giao, bằng đường dẫn tuyệt đối; Grep và Glob luôn kèm `path` trong worktree, vì mặc định chúng tìm ở cây chính. Không mở cây chính. Code mới không có trong worktree là đúng.
 - Làm bước 1 đến 3. Chỉ tạo **file mới** trong `test/integration/`; hàm phụ để ngay trong file đó. Helper mà mục điểm chạm nói `implementer` sẽ viết thì cứ import và gọi, không tự tạo. Việc phải sửa file có sẵn (test cũ, `integration_test/`, ARCHITECTURE) để tới lượt ghép.
 - Gặp tiêu chí có hai cách hiểu đều hợp lý: dừng ngay, báo `YÊU CẦU MƠ HỒ` với cả hai cách hiểu, không đoán. Rà việc này ở bước 1, trước khi viết test đầu tiên. Người điều phối sẽ nhắn bạn viết tiếp.
-- Kiểm bằng `fvm.bat dart format <file>` và `fvm.bat flutter analyze <file>`: lỗi còn lại chỉ được là tên có trong mục điểm chạm mà code chưa có, và lỗi kéo theo từ chúng. Không chạy `flutter test` ở đây: đường dẫn quá dài nên nó luôn hỏng (docs/LESSONS.md).
+- Kiểm bằng `(cd <wt-project> && fvm.bat dart format <file>)` và `(cd <wt-project> && fvm.bat flutter analyze <file>)`: lỗi còn lại chỉ được là tên có trong mục điểm chạm mà code chưa có, và lỗi kéo theo từ chúng. Không chạy `flutter test` ở đây: đường dẫn quá dài nên nó luôn hỏng (docs/LESSONS.md).
 - Không commit, không dọn worktree. Kết thúc bằng báo cáo dòng đầu `CHỜ GHÉP`, kèm danh sách file và bảng tiêu chí → test.
 
 **Lượt ghép**, sau khi `implementer` đã commit:
 
-- Chép từng file test từ worktree sang cùng chỗ trong cây chính bằng `cp`; ở đó đã có file cùng tên thì dừng và báo. Không chép gì khác, và từ đây chỉ làm trong cây chính.
+- Chép từng file test từ worktree sang cùng chỗ trong cây chính bằng `cp`; ở đó đã có file cùng tên thì dừng và báo, rồi ghi đè hoặc đổi tên theo lời người điều phối. Đề bài nói file đã chép từ trước thì làm tiếp trên bản ở cây chính, không chép đè. Không chép gì khác, và từ đây chỉ làm trong cây chính.
 - Đối chiếu mục điểm chạm vừa nhận với bản cũ, sửa tên trong test nếu khác. Test không biên dịch được vì một tên không có trong mục đó: tìm tên thật trong chữ ký công khai và ghi vào báo cáo.
 - Làm bước 4 đến 7.
 - Đề bài không có worktree (chạy lại sau review): làm bước 1 đến 7 thẳng trong cây chính.

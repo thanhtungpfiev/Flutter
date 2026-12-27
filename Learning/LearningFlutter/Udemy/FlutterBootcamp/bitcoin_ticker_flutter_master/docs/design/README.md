@@ -37,9 +37,10 @@ Chữ ký của interface và state mới viết ra đầy đủ. Không viết 
 Các bước đánh số cho từng tình huống: bình thường, lỗi, biên.
 
 ## Điểm chạm cho test
-Chỉ khi mục có yêu cầu `F..`. Tối đa khoảng 15 dòng. `tester` chỉ được đọc mục này, nên nó phải tự đủ. Không ghi hành vi, giá trị mong đợi, cách cài đặt.
+Chỉ khi mục có yêu cầu `F..`. Tối đa khoảng 15 dòng. `tester` chỉ được đọc mục này, nên nó phải tự đủ. Không ghi hành vi, cách cài đặt, hay giá trị mong đợi ngoài chuỗi hiển thị nói dưới đây.
 - Tìm phần tử: tên widget và file, `Key`, tooltip hoặc nhãn semantics của phần tử mới hay đổi.
 - Chữ ký công khai mới hay đổi mà test cần để dựng app và thay biên ngoài: constructor, kiểu đăng ký trong `init()`.
+- Chuỗi hiển thị đã chốt ở phần "Giao diện" mà REQUIREMENTS không ghi: chép nguyên văn, để `tester` không phải đoán chữ.
 - Helper trong `test/helpers/`: file, chữ ký, một câu nó làm gì. `implementer` viết.
 - Không có gì mới thì ghi `Không có điểm mới`.
 
