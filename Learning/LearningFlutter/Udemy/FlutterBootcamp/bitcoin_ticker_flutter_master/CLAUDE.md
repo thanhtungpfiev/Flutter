@@ -9,6 +9,7 @@ Chỉ đọc file cần cho việc đang làm.
 | Cần | Đọc |
 | --- | --- |
 | Việc tiếp theo và tiêu chí "xong" | [BACKLOG.md](docs/BACKLOG.md) — chỉ mục đang làm |
+| Ý tưởng chưa chốt, ghi nhanh | [todo/](docs/todo/README.md) — chỉ khi người dùng nhắc tới; không cài đặt từ đây |
 | Giai đoạn, vai trò, định nghĩa "xong" | [WORKFLOW.md](docs/WORKFLOW.md) |
 | App phải làm gì, ngưỡng chất lượng | [REQUIREMENTS.md](docs/REQUIREMENTS.md) |
 | Lớp, luồng dữ liệu, bảng lỗi, lý do thiết kế | [ARCHITECTURE.md](docs/ARCHITECTURE.md) |
