@@ -25,7 +25,7 @@ disable-model-invocation: true
 5. **Mockup**, chỉ khi yêu cầu đạt điều kiện ở `docs/WORKFLOW.md` mục 3.1a. Không đạt thì sang bước 6.
    - Đọc `docs/design/README.md` mục Mockup và `docs/UI_GUIDELINES.md`.
    - Vẽ 2–3 hướng khác nhau rõ về bố cục, phong cách hoặc luồng. Mỗi hướng một file `<tên-ngắn>-A.html`, `-B.html`, `-C.html` trong thư mục `mockup/` của scratchpad, không đặt trong repo. Tự mở từng trạng thái, ở từng cỡ cửa sổ, để kiểm trước khi đưa.
-   - Đưa người dùng đường dẫn đầy đủ dạng `file:///C:/...` của từng file để mở bằng trình duyệt, mỗi hướng một câu về điểm mạnh và điểm yếu. Hỏi chọn bằng AskUserQuestion, hướng khuyên dùng đặt đầu.
+   - Đưa người dùng đường dẫn đầy đủ dạng `file:///C:/...` của từng file để mở bằng trình duyệt, mỗi đường dẫn một khối code riêng để dễ chép, kèm một câu về điểm mạnh và điểm yếu; nói rõ hướng khuyên dùng. Viết các câu cần trả lời ở cuối tin nhắn rồi dừng lượt, chờ người dùng xem file và trả lời bằng tin nhắn. Không dùng AskUserQuestion ở bước này: hộp hỏi hiện lên trước khi họ kịp thấy đường dẫn và mở file.
    - Họ muốn chỉnh hoặc trộn các hướng: vẽ thành file mới với chữ cái kế tiếp, giữ các file cũ để so, rồi hỏi lại. Lặp tới khi họ chọn đúng một file.
    - Mockup làm lộ điểm chưa chốt thì hỏi như bước 3 trước khi viết tiêu chí.
 6. Viết ra, chưa commit:
