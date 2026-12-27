@@ -32,7 +32,7 @@ Phiên phải mở tại thư mục project này thì lệnh, agent và hook m�
 | Lệnh | Việc |
 | --- | --- |
 | `/requirement <ý tưởng>` | Chốt yêu cầu với người dùng: (mockup) → REQUIREMENTS + ca kiểm thử thủ công + mục backlog |
-| `/next-item [mã mục]` | Làm một mục backlog: (`ui-designer`) → `designer` → (`architect`) → `implementer` hoặc `chore` → (`tester`) → `reviewer` → gợi ý sanity |
+| `/next-item [mã mục]` | Làm một mục backlog: (`ui-designer`) → `designer` → (`architect`) → `implementer` (song song với `tester` viết test) hoặc `chore` → (`tester` ghép và chạy test) → `reviewer` → gợi ý sanity |
 | `/fix-bug <triệu chứng>` | Debug log → test đỏ → nguyên nhân gốc → sửa → bài học |
 | `/audit` | `auditor` soát cả project theo checklist; phát hiện thành mục backlog |
 | `/release [phiên bản]`, `/release tag` | Cổng → `doc-writer` → `auditor` → end-to-end → build + zip; sau khi smoke test đạt: gắn tag, đăng GitHub Release với release note song ngữ |

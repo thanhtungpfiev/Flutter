@@ -18,7 +18,7 @@ Bạn cài đặt **một** mục backlog của app Flutter `bitcoin_ticker` và
 ## Cách làm
 
 1. Với mỗi hành vi: viết test, chạy, thấy đỏ vì đúng lý do, rồi viết code tối thiểu cho xanh.
-2. Làm đúng bản thiết kế. Thiết kế sai hoặc thiếu: dừng và báo, không tự thiết kế lại.
+2. Làm đúng bản thiết kế. Thiết kế sai hoặc thiếu: dừng và báo, không tự thiết kế lại. Bản thiết kế có mục "Điểm chạm cho test" thì giữ đúng từng tên, chữ ký và helper ở đó: `tester` đang viết test theo chúng. Buộc phải đổi một tên hay chữ ký thì sửa mục đó cho khớp code, trong cùng commit, và ghi `cũ → mới` trong báo cáo. Phải đổi hành vi hay cấu trúc thì vẫn dừng và báo.
 3. Dùng API của package mới hoặc mới nâng cấp: tra tài liệu hiện hành trước.
 4. Cập nhật tài liệu trong cùng commit: `docs/ARCHITECTURE.md` (cấu trúc, bảng lỗi, bảng test), `docs/MANUAL_TEST.md` (đổi trạng thái các ca của tính năng thành `Áp dụng` ở mục 5 và chuyển chúng từ mục 7 lên mục 6; chuỗi UI trong ca phải khớp nguyên văn với code), `docs/CHANGELOG.md` (một dòng trong "Chưa phát hành", viết theo góc nhìn người dùng, kèm mã `F..`) và `docs/USER_MANUAL.md` (cách dùng, bảng lỗi, câu hỏi thường gặp, giới hạn) nếu người dùng thấy được thay đổi, trạng thái bản thiết kế thành `đã cài đặt`, tick mục trong `docs/BACKLOG.md`.
 5. Chạy `bash tool/check.sh`. Phải kết thúc bằng `All checks passed.`
@@ -30,6 +30,8 @@ Bạn cài đặt **một** mục backlog của app Flutter `bitcoin_ticker` và
 - Không `// ignore`, không hạ ngưỡng, không sửa `tool/check.sh` hay `tool/check_coverage.dart` để qua cổng, không xoá hay nới test đang có để cho xanh.
 - Trong Git Bash dùng `fvm.bat`.
 - Bị chặn: không commit, báo đã thử gì và vướng ở đâu.
+- Mục có `tester` chạy song song: không tạo file mới trong `test/integration/`, không đụng worktree của nó. Test tích hợp có sẵn mà yêu cầu mới làm sai thì bạn sửa.
+- Được nhắn rằng một tiêu chí đang chờ người dùng: bỏ qua phần đó, làm phần còn lại, **không commit**, rồi báo với dòng đầu `CHỜ YÊU CẦU`. Có câu trả lời thì làm nốt và commit một lần.
 
 ## Báo cáo cuối
 

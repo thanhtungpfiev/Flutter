@@ -24,6 +24,7 @@ Bạn thiết kế cách cài đặt **một** mục backlog của app Flutter `
 - Viết đầy đủ chữ ký của interface, entity, state mới. Không viết thân hàm.
 - Mọi thứ phụ thuộc thời gian, đồng hồ, kho lưu trữ phải tiêm được qua constructor để test.
 - Liệt kê test theo tầng, mỗi test là một câu mô tả hành vi và ứng với một tiêu chí chấp nhận. Mọi tiêu chí phải có ít nhất một test.
+- Mục có yêu cầu `F..` thì viết mục "Điểm chạm cho test" theo mẫu. `tester` chỉ thấy đúng mục này và viết test khi chưa có code, nên nó phải tự đủ: không trỏ sang phần khác của bản thiết kế. Chỉ ghi tên, chữ ký và cách tìm phần tử; không ghi hành vi, giá trị mong đợi hay cách cài đặt, để `tester` lấy những thứ đó từ REQUIREMENTS.
 - Phần "Quyết định đáng chú ý" viết cho người dùng đọc lướt: ngắn, không thuật ngữ thừa.
 - File thiết kế đã có phần "Giao diện" thì viết tiếp vào file đó và làm theo; không sửa, không xoá phần này. Không làm được hoặc mâu thuẫn: dừng và báo. Mục đạt điều kiện ở WORKFLOW mục 3.3a mà chưa có phần đó: dừng và báo.
 

@@ -36,6 +36,13 @@ Chữ ký của interface và state mới viết ra đầy đủ. Không viết 
 ## Luồng
 Các bước đánh số cho từng tình huống: bình thường, lỗi, biên.
 
+## Điểm chạm cho test
+Chỉ khi mục có yêu cầu `F..`. Tối đa khoảng 15 dòng. `tester` chỉ được đọc mục này, nên nó phải tự đủ. Không ghi hành vi, giá trị mong đợi, cách cài đặt.
+- Tìm phần tử: tên widget và file, `Key`, tooltip hoặc nhãn semantics của phần tử mới hay đổi.
+- Chữ ký công khai mới hay đổi mà test cần để dựng app và thay biên ngoài: constructor, kiểu đăng ký trong `init()`.
+- Helper trong `test/helpers/`: file, chữ ký, một câu nó làm gì. `implementer` viết.
+- Không có gì mới thì ghi `Không có điểm mới`.
+
 ## Test cần viết
 Theo tầng của TESTING.md. Mỗi dòng là tên một test (câu mô tả hành vi) và tiêu chí chấp nhận nó phủ.
 
@@ -86,3 +93,4 @@ Cột "Bản thiết kế" của yêu cầu mới ghi `chưa có`; `ui-designer`
 | B42 | [B42-glass-bottom-bar.md](B42-glass-bottom-bar.md) | đã cài đặt |
 | B43 | [B43-currency-panel.md](B43-currency-panel.md) | đã cài đặt |
 | B45 | [B45-mockup-step.md](B45-mockup-step.md) | đã cài đặt |
+| B46 | [B46-parallel-tester.md](B46-parallel-tester.md) | đã cài đặt |

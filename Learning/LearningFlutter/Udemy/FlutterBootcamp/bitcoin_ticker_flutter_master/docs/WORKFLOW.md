@@ -32,12 +32,12 @@ Bốn vai trò soát lỗi khác nhau về phạm vi và nhịp: kiểm thử th
 | 1 | Yêu cầu | Người dùng + phân tích | Mục `F..` trong [REQUIREMENTS.md](REQUIREMENTS.md), ca kiểm thử thủ công `ST-F..` tương ứng, mục `B..` trong [BACKLOG.md](BACKLOG.md); mockup đã chọn trong [design/mockups/](design/README.md#mockup) nếu đạt điều kiện ở mục 3.1a | **Người dùng duyệt** |
 | 2 | Kiến trúc | `architect` — chỉ khi thay đổi đụng cấu trúc chung | Quyết định ghi trong [ARCHITECTURE.md](ARCHITECTURE.md) mục Quyết định thiết kế | Không mâu thuẫn yêu cầu phi chức năng |
 | 3a | Giao diện | `ui-designer` — chỉ khi mục đụng giao diện (mục 3.3a) | Phần "Giao diện" của bản thiết kế; [UI_GUIDELINES.md](UI_GUIDELINES.md) nếu giá trị dùng chung đổi | Không còn điểm nào `chờ người dùng` |
-| 3b | Cách cài đặt | `designer` | Bản thiết kế trong [design/](design/README.md) | Không vi phạm ARCHITECTURE và [CONVENTIONS.md](CONVENTIONS.md); phần "Giao diện" giữ nguyên |
+| 3b | Cách cài đặt | `designer` | Bản thiết kế trong [design/](design/README.md) | Không vi phạm ARCHITECTURE và [CONVENTIONS.md](CONVENTIONS.md); phần "Giao diện" giữ nguyên; có mục "Điểm chạm cho test" khi mục qua giai đoạn 5 |
 | 4 | Code | `implementer` hoặc `chore` | Code + test + tài liệu, một commit | `bash tool/check.sh` xanh (hook chặn commit nếu đỏ) |
-| 5 | Kiểm thử độc lập | `tester` — chỉ cho mục `thiết kế + cài đặt` | Integration test viết từ tiêu chí chấp nhận, một commit | Mọi tiêu chí có test xanh |
+| 5 | Kiểm thử độc lập | `tester` — chỉ cho mục `thiết kế + cài đặt` có yêu cầu `F..`; lượt viết song song với giai đoạn 4 (mục 3.5) | Integration test viết từ tiêu chí chấp nhận, một commit | Mọi tiêu chí có test xanh |
 | 6 | Review | `reviewer` | Danh sách phát hiện | Không còn High hoặc Medium |
 
-Thứ tự chạy là 3a → 3b → 2 → 4: `architect` soát bản thiết kế nên chạy sau 3b.
+Thứ tự chạy là 3a → 3b → 2 → 4: `architect` soát bản thiết kế nên chạy sau 3b. Mục có giai đoạn 5 thì `tester` viết test cùng lúc với giai đoạn 4, rồi ghép và chạy sau khi giai đoạn 4 đã commit.
 
 Sau giai đoạn 6, nếu mục có thay đổi người dùng thấy được, phiên chính **gợi ý sanity test**: vài ca của [MANUAL_TEST.md](MANUAL_TEST.md) để người dùng thử ngay trên bản chạy từ mã nguồn. Đây không phải cổng: mục đã xong và đã commit, người dùng thử lúc nào cũng được, ca không đạt thì thành bug theo mục 4.
 
@@ -111,6 +111,7 @@ Người dùng không thấy khác gì (tái cấu trúc, chỉ đổi `data` ha
 - Bản thiết kế theo mẫu ở [design/README.md](design/README.md), khoảng 60 dòng. Phần **Quyết định đáng chú ý** viết cho người dùng đọc lướt.
 - Đọc [LESSONS.md](LESSONS.md) trước khi thiết kế.
 - Thiết kế không được nới yêu cầu. Tiêu chí không khả thi thì dừng và quay lại giai đoạn 1.
+- Mục qua giai đoạn 5 thì có thêm mục "Điểm chạm cho test": phần duy nhất của bản thiết kế mà `tester` được biết.
 
 ### 3.4 Code
 
@@ -121,8 +122,13 @@ Người dùng không thấy khác gì (tái cấu trúc, chỉ đổi `data` ha
 
 ### 3.5 Kiểm thử độc lập
 
-- Người cài đặt viết cả code lẫn unit test; hiểu sai một tiêu chí thì cả hai sai cùng hướng và cổng vẫn xanh. `tester` viết integration test từ REQUIREMENTS, **không đọc** bản thiết kế, unit test hay thân hàm của code mới.
-- Chỉ chạy cho tính năng mới (mục `thiết kế + cài đặt`). Việc cơ học, sửa nhỏ và sửa bug không qua giai đoạn này.
+- Người cài đặt viết cả code lẫn unit test; hiểu sai một tiêu chí thì cả hai sai cùng hướng và cổng vẫn xanh. `tester` viết integration test từ REQUIREMENTS, **không đọc** unit test, thân hàm của code mới, hay bản thiết kế, trừ mục "Điểm chạm cho test" do người điều phối dán vào đề bài.
+- Chỉ chạy cho tính năng mới (mục `thiết kế + cài đặt` có yêu cầu `F..`). Việc cơ học, sửa nhỏ và sửa bug không qua giai đoạn này.
+- **Lượt viết**, song song với giai đoạn 4, bắt đầu khi thiết kế đã chốt và không còn điểm nào chờ người dùng. `tester` làm trong một git worktree tạo từ `HEAD`, nên test chưa xanh không làm đỏ cổng của `implementer`, và code mới không có ở đó để dẫn dắt nó. Test chưa biên dịch được là bình thường: lượt này chỉ format và analyze.
+- **Lượt ghép**, sau khi `implementer` đã commit: `tester` chép file test sang cây chính, chạy, sửa lỗi của chính test, rồi kết luận. Từ lúc này mọi agent lại chạy lần lượt.
+- Người điều phối tạo và dọn worktree; các bước ở skill `/next-item`. Không commit từ worktree: hook chạy cổng trên cây chính, nên cổng xanh không nói gì về worktree.
+- Yêu cầu mơ hồ lộ ra ở lượt viết: hỏi người dùng ngay; hai agent làm tiếp phần không dính tiêu chí đó, và `implementer` chưa commit tới khi có câu trả lời.
+- Điểm chạm đổi lúc cài đặt: `implementer` sửa mục đó trong bản thiết kế, cùng commit; người điều phối gửi lại mục đó khi báo ghép.
 - `tester` không sửa `lib/`. Test đỏ vì code sai thì quay lại giai đoạn 4; vì yêu cầu mơ hồ thì quay lại giai đoạn 1 để người dùng làm rõ.
 - Quy tắc viết ở [TESTING.md](TESTING.md) mục 4 đến 6.
 

@@ -64,7 +64,7 @@ Mục đích: bắt lỗi ở chỗ nối giữa các lớp mà unit test không
 - Mỗi luồng chính một bài, viết theo hành động của người dùng: mở app thấy giá → đổi loại tiền → bấm Refresh thì thấy giá mới → API lỗi thì thấy message và Retry → Retry thành công thì thấy giá.
 - Không gọi mạng thật, không đọc ghi đĩa thật, không chờ thời gian thật.
 - Đổi cách viết giờ thì chạy cả bộ test thêm hai lần với múi giờ khác, không đưa vào cổng: `TZ=IST-5:30 fvm.bat flutter test` và `TZ=NST3:30 fvm.bat flutter test`. Dart trên Windows theo biến này. Tên đúng ba chữ cái, dấu ngược với GMT; sai dạng thì thành GMT+0 mà không báo.
-- Với tính năng mới, tầng này do agent `tester` viết, không phải người cài đặt: đi từ tiêu chí chấp nhận trong REQUIREMENTS, không đọc bản thiết kế và unit test. Mỗi tiêu chí chấp nhận có ít nhất một bài; tên nhóm mang mã yêu cầu (`group('F7 cached prices', ...)`).
+- Với tính năng mới, tầng này do agent `tester` viết, không phải người cài đặt: đi từ tiêu chí chấp nhận trong REQUIREMENTS, không đọc unit test, và chỉ biết mục "Điểm chạm cho test" của bản thiết kế. Nó viết khi code chưa có và chạy lần đầu sau khi ghép ([WORKFLOW.md](WORKFLOW.md) mục 3.5). Mỗi tiêu chí chấp nhận có ít nhất một bài; tên nhóm mang mã yêu cầu (`group('F7 cached prices', ...)`).
 
 ## 5. End-to-end (`integration_test/`)
 

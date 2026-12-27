@@ -2,7 +2,7 @@
 
 Làm từ trên xuống, mỗi mục một commit. Quy tắc làm việc ở [CLAUDE.md](../CLAUDE.md), yêu cầu ở [REQUIREMENTS.md](REQUIREMENTS.md). Mã trong ngoặc là mục tương ứng của [AUDIT_REPORT.md](AUDIT_REPORT.md).
 
-Nhãn loại việc quyết định agent: `cơ học` → `chore`, `cài đặt` → `implementer`, `thiết kế + cài đặt` → `designer` (và `architect` khi đụng cấu trúc chung), `implementer`, rồi `tester`. Mục đụng giao diện (điều kiện ở WORKFLOW mục 3.3a) qua `ui-designer` trước, nhãn nào cũng vậy; khi đó `cơ học` làm như `cài đặt`. Mọi mục có code đều qua `reviewer`. Luồng đầy đủ ở [WORKFLOW.md](WORKFLOW.md); lệnh là `/next-item`.
+Nhãn loại việc quyết định agent: `cơ học` → `chore`, `cài đặt` → `implementer`, `thiết kế + cài đặt` → `designer` (và `architect` khi đụng cấu trúc chung), `implementer` song song với `tester` (WORKFLOW mục 3.5). Mục đụng giao diện (điều kiện ở WORKFLOW mục 3.3a) qua `ui-designer` trước, nhãn nào cũng vậy; khi đó `cơ học` làm như `cài đặt`. Mọi mục có code đều qua `reviewer`. Luồng đầy đủ ở [WORKFLOW.md](WORKFLOW.md); lệnh là `/next-item`.
 
 Dòng có nhãn **người dùng** là việc chỉ người dùng làm được; agent không tự tick khi người dùng chưa báo kết quả. Có hai loại (định nghĩa ở [MANUAL_TEST.md](MANUAL_TEST.md)):
 
@@ -192,7 +192,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
   - Lưu bản được chọn vào `docs/design/mockups/` và dẫn link từ dòng `F..`, theo cách đặt tên ở [design/README.md](design/README.md). Mockup hướng A của F13 đã nằm ở đó.
   - Cập nhật skill `/requirement` (kể cả mục "Không làm", để không mâu thuẫn với việc vẽ mockup), WORKFLOW (giai đoạn 1 và 3.3a), `ui-designer` (đọc mockup đã chọn), bảng tài liệu trong CLAUDE.md.
   - Xong khi: các file trên thống nhất về điều kiện, thứ tự và nơi lưu; yêu cầu không đụng giao diện vẫn đi theo luồng cũ; mockup F13 mở được từ repo không cần mạng; cổng xanh.
-- [ ] **B46 — `tester` viết integration test song song với `implementer`** · thiết kế
+- [x] **B46 — `tester` viết integration test song song với `implementer`** · thiết kế
   - Vì sao: hiện `tester` chỉ bắt đầu khi code đã xong. Viết từ REQUIREMENTS ngay sau khi chốt thiết kế thì yêu cầu mơ hồ lộ ra trước khi có code, và `tester` không thể bị code có sẵn dẫn dắt.
   - Chỉ cho mục `thiết kế + cài đặt`, bắt đầu khi không còn điểm nào chờ người dùng quyết. Unit test và widget test vẫn do `implementer` viết trước code.
   - `designer` ghi thêm mục "Điểm chạm cho test" trong bản thiết kế: tên widget, chữ ký công khai và helper mà test cần để tìm phần tử. `tester` chỉ được đọc mục đó, không đọc phần còn lại.
