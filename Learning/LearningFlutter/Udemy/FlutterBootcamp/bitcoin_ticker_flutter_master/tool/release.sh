@@ -5,7 +5,7 @@
 # Does not touch pubspec.yaml, commit or tag: that is the job of /release.
 # Stops before building if <version> is already tagged (published) or does not
 # match pubspec.yaml, so a published zip is never overwritten. Also stops if
-# git cannot tell whether the tag exists.
+# the tag lookup itself fails.
 # Usage: bash tool/release.sh <version>    e.g. bash tool/release.sh 1.1.0
 set -euo pipefail
 
@@ -31,8 +31,9 @@ pubspec_version=$(sed -n 's/^version:[[:space:]]*\([^+[:space:]]*\).*/\1/p' \
   fail "version $version does not match pubspec.yaml ($pubspec_version); bump pubspec.yaml first"
 
 tag=bitcoin_ticker-v$version
-# Exit status 1 is the only one that means "no such tag". Others (128: not a git
-# repository, dubious ownership; 127: no git) must not let the build through.
+# Only exit status 1 continues: no such tag, but also a broken tag ref, which git
+# merely warns about ("ignoring broken ref"). Others (128: not a git
+# repository, dubious ownership; 127: no git) stop here.
 tag_status=0
 git rev-parse -q --verify "refs/tags/$tag" >/dev/null || tag_status=$?
 case $tag_status in
