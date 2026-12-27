@@ -45,8 +45,8 @@ Test mới cho một nhánh lỗi phải kiểm cả **message** người dùng 
 - `StreamController` không có ai nghe thì đừng `addTearDown(close)`: future của `close` không bao giờ xong và bài treo tới timeout.
 - Nhãn giờ có hai dạng: một dòng, và hai dòng (`\n` sau dấu phẩy) khi bố cục là Nhỏ hoặc xếp dọc (cửa sổ hẹp hơn 230 + 310 × cỡ chữ Windows, tức 540 px ở 100%). `find.text` với dạng một dòng không khớp dạng hai dòng: đổi `\n` thành dấu cách rồi mới so, hoặc tìm bằng regex có `,\s` giữa ngày và giờ. Cửa sổ test mặc định rộng 800 nên nhãn một dòng.
 - Bố cục: kiểm ở các kích thước cửa sổ trong ARCHITECTURE.md mục 9 và khẳng định không có lỗi tràn.
-- Bố cục phụ thuộc bề rộng chữ thật (nhóm F11 và `F13 layout` trong `price_screen_test.dart`, `currency_panel_test.dart`, `test/integration/min_window_size_flow_test.dart`, `test/integration/currency_panel_flow_test.dart`, `test/integration/dracula_ui_flow_test.dart`, `test/integration/glass_bottom_bar_flow_test.dart` và nhóm `F12 label at the minimum window size` trong `test/integration/price_time_label_flow_test.dart`) thì đo bằng Segoe UI của máy:
-  - Trong `setUpAll`, gọi `loadSegoeUi()` của `test/helpers/segoe_ui.dart`: nạp `segoeui.ttf`, `seguisb.ttf` (đậm 600) và `segoeuib.ttf` (đậm 700) từ `%WINDIR%\Fonts` vào cùng họ `Segoe UI`. Thiếu file đậm thì chuỗi giá hẹp hơn thật khoảng 13 px và bài ngưỡng xanh giả. Nhóm F12 ở cỡ tối thiểu chỉ đo chữ thường nên vẫn tự nạp `segoeui.ttf`.
+- Bố cục phụ thuộc bề rộng chữ thật (các nhóm `F11 minimum window size`, `F13 colours`, `F13 layout`, `F13 bottom bar` và `F13 currency panel` trong `price_screen_test.dart`, `currency_panel_test.dart`, `test/integration/min_window_size_flow_test.dart`, `test/integration/currency_panel_flow_test.dart`, `test/integration/dracula_ui_flow_test.dart`, `test/integration/glass_bottom_bar_flow_test.dart` và nhóm `F12 label at the minimum window size` trong `test/integration/price_time_label_flow_test.dart`) thì đo bằng Segoe UI của máy:
+  - Trong `setUpAll`, gọi `loadSegoeUi()` của `test/helpers/segoe_ui.dart`: nạp `segoeui.ttf`, `seguisb.ttf` (đậm 600) và `segoeuib.ttf` (đậm 700) từ `%WINDIR%\Fonts` vào cùng họ `Segoe UI`. Thiếu file đậm thì chuỗi giá hẹp hơn thật khoảng 13 px và bài ngưỡng xanh giả.
   - Mỗi test chạy với `variant: TargetPlatformVariant.only(TargetPlatform.windows)` để theme chọn Segoe UI.
   - Thiếu file thì `fail` với message nêu đường dẫn, không `skip`. Vì vậy cổng chỉ chạy được trên Windows (lý do ở ARCHITECTURE.md mục 7).
   - Không chép file font vào repo: giấy phép của Microsoft không cho phân phối lại.
@@ -127,5 +127,5 @@ fvm dart run tool/check_coverage.dart coverage/integration.lcov.info integration
 # đường dẫn lcov: tuyệt đối hoặc tính từ gốc project; ngưỡng: số từ 0 tới 100, sai thì mã thoát 64
 fvm flutter test test/path/file_test.dart            # một file
 fvm flutter test --plain-name "tên test"             # một test
-fvm flutter test integration_test -d windows         # end-to-end
+cd <đường dẫn tuyệt đối của project> && fvm flutter test integration_test -d windows  # end-to-end
 ```
