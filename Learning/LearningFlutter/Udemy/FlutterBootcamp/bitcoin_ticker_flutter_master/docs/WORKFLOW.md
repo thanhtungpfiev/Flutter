@@ -173,8 +173,8 @@ Dùng `/fix-bug`. Chi tiết và mẫu ghi chép ở [bugs/README.md](bugs/READM
 
 1. **Ghi nhận**: mở một debug log trong `docs/bugs/`, ghi triệu chứng và cách tái hiện.
 2. **Tái hiện bằng test**: viết test đỏ vì đúng triệu chứng đó. Chưa có test đỏ thì chưa sửa.
-3. **Tìm nguyên nhân gốc**: ghi lại cả giả thuyết sai.
-4. **Sửa**: thay đổi nhỏ nhất làm test xanh; cổng chất lượng xanh. Bug do thiết kế hoặc cấu trúc thì quay lại giai đoạn 2 hoặc 3.
+3. **Tìm nguyên nhân gốc** theo [Quy tắc điều tra](bugs/README.md#quy-tắc-điều-tra): ghi lại cả giả thuyết sai.
+4. **Sửa**: thay đổi nhỏ nhất làm test xanh, gỡ ra thì test đỏ lại; cổng chất lượng xanh. Bug do thiết kế hoặc cấu trúc thì quay lại giai đoạn 2 hoặc 3.
 5. **Rút bài học**: thêm một dòng vào [LESSONS.md](LESSONS.md) nếu agent sau cần biết. Máy kiểm được thì thêm lint hoặc test thay vì viết lời dặn.
 6. **Bổ sung ca thủ công và CHANGELOG**: bug đã tới tay người dùng thì thêm hoặc siết một ca trong MANUAL_TEST và ghi một dòng **Sửa** trong CHANGELOG.
 7. **Gợi ý sanity test**: ca đã bắt được bug (hoặc ca vừa thêm) cùng các ca khác của yêu cầu đó, để người dùng xác nhận trên bản chạy từ mã nguồn.
