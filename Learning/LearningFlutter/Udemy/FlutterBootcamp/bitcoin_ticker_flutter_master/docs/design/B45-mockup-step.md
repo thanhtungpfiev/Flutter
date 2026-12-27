@@ -5,7 +5,7 @@ Yêu cầu: không có mã `F..`, tiêu chí là "Xong khi" của B45 trong BACK
 ## Quyết định đáng chú ý
 
 - **Mỗi thứ viết một chỗ**: điều kiện và thứ tự ở WORKFLOW mục 3.1a (mới); nội dung bắt buộc, tên file, nơi lưu ở `design/README.md` mục Mockup; các bước làm ở skill `/requirement`. File khác chỉ trỏ tới.
-- **Hai điều kiện, hai lúc**: 3.1a xét **yêu cầu**, trước khi viết tiêu chí; 3.3a xét **từng mục backlog**, khi làm mục. Có mockup rồi, mục vẫn qua `ui-designer`.
+- **Hai điều kiện, hai lúc**: 3.1a xét **yêu cầu**, trước khi viết tiêu chí; 3.3a xét **từng mục backlog**, khi làm mục. Có mockup rồi, mục đạt 3.3a vẫn qua `ui-designer`.
 - **Phiên chính vẽ**, vì đang nói chuyện với người dùng. Bản nháp nằm trong scratchpad; chỉ bản được chọn vào repo, cùng commit với yêu cầu.
 - **Một trang cho mỗi hướng**: mọi cỡ cửa sổ hiện cùng lúc, một hàng nút đổi trạng thái cho tất cả. Đã loại cách xếp mọi cảnh nối nhau như F13: năm trạng thái nhân ba cỡ thì trang quá dài để so các hướng.
 - **Sơ đồ luồng nằm trong chính file mockup**, nên được lưu cùng, không có file thứ hai để lệch.
@@ -18,7 +18,7 @@ Chữ trong khối là chữ cuối cùng, chép nguyên văn.
 ### `docs/WORKFLOW.md`
 
 - Mục 1, dòng Phân tích yêu cầu: trách nhiệm thành "Hỏi, vẽ mockup khi cần, viết yêu cầu kiểm được, chia mục backlog"; tài liệu làm chủ thêm `design/mockups/`.
-- Mục 2, dòng 1, cột Đầu ra: thêm vào cuối "; mockup đã chọn trong [design/mockups/](design/README.md#mockup) nếu đạt điều kiện ở mục 3.1a".
+- Mục 2, dòng 1, cột Đầu ra: thêm vào cuối `; mockup đã chọn trong [design/mockups/](design/README.md#mockup) nếu đạt điều kiện ở mục 3.1a`.
 - Mục 3.1: thêm vào cuối mục:
 
 ```markdown
@@ -34,7 +34,7 @@ Không đạt thì bỏ qua. Thay đổi giao diện nhỏ hơn dùng phác th�
 
 - Chạy trong `/requirement`, sau khi hỏi xong và trước khi viết tiêu chí chấp nhận: phiên chính vẽ 2–3 mockup HTML bấm được, người dùng chọn một. Không dùng Figma.
 - Mockup phải có gì, đặt tên và lưu ở đâu: [design/README.md](design/README.md#mockup).
-- Mockup không thay mục 3.3a: mục backlog của yêu cầu đó vẫn qua `ui-designer`.
+- Mockup không thay mục 3.3a: mục backlog nào của yêu cầu đó đạt điều kiện 3.3a thì vẫn qua `ui-designer`.
 ```
 
 - Mục 3.3a, gạch đầu dòng cuối: "mà REQUIREMENTS, nội dung mục backlog và UI_GUIDELINES đều chưa quyết" thành "mà REQUIREMENTS, nội dung mục backlog, mockup đã chọn (mục 3.1a) và UI_GUIDELINES đều chưa quyết". Ba điều kiện của 3.3a giữ nguyên.
@@ -75,8 +75,8 @@ Khi nào vẽ: [WORKFLOW.md](../WORKFLOW.md) mục 3.1a. Mockup mới phải có
 - Bước 6 (cũ 5), thêm ý cuối:
 
 ```markdown
-   - Có mockup: chép bản được chọn thành `docs/design/mockups/F<số>-<tên-ngắn>.html`, điền ngày chọn, chụp `.png` cùng tên, thêm dòng vào bảng Mockup của `docs/design/README.md`, và dẫn link cả hai file từ dòng `F..` (hoặc mục chi tiết của nó). Điều gì trong mockup là bắt buộc thì viết thành tiêu chí: mockup chỉ minh họa. Lệnh chụp, chiều cao tăng tới khi ảnh đủ cả trang:
-     `"/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless --disable-gpu --hide-scrollbars --user-data-dir="<scratchpad>/mockup/edge" --window-size=1345,<cao> --screenshot="<đường dẫn C:/... của file .png>" "file:///<đường dẫn C:/... của file .html>"`
+   - Có mockup: chép bản được chọn thành `docs/design/mockups/F<số>-<tên-ngắn>.html`, điền ngày chọn, chụp `.png` cùng tên, thêm dòng vào bảng Mockup của `docs/design/README.md`, và dẫn link cả hai file từ dòng `F..` (hoặc mục chi tiết của nó). Điều gì trong mockup là bắt buộc thì viết thành tiêu chí: mockup chỉ minh họa. Lệnh chụp, chiều cao tăng tới khi ảnh đủ cả trang; hai đường dẫn file là đường dẫn tuyệt đối dạng `D:/...`, không dùng `/d/...` (Edge báo `ERR_FILE_NOT_FOUND`):
+     `"/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless --disable-gpu --hide-scrollbars --user-data-dir="<scratchpad>/mockup/edge" --window-size=1345,<cao> --screenshot="<đường dẫn D:/... của file .png>" "file:///<đường dẫn D:/... của file .html>#binh-thuong"`
 ```
 
 - Bước 7 (cũ 6): "danh sách mục backlog" thành "danh sách mục backlog, mockup đã chọn (nếu có)".

@@ -76,7 +76,7 @@ Không đạt thì bỏ qua. Thay đổi giao diện nhỏ hơn dùng phác th�
 
 - Chạy trong `/requirement`, sau khi hỏi xong và trước khi viết tiêu chí chấp nhận: phiên chính vẽ 2–3 mockup HTML bấm được, người dùng chọn một. Không dùng Figma.
 - Mockup phải có gì, đặt tên và lưu ở đâu: [design/README.md](design/README.md#mockup).
-- Mockup không thay mục 3.3a: mục backlog của yêu cầu đó vẫn qua `ui-designer`.
+- Mockup không thay mục 3.3a: mục backlog nào của yêu cầu đó đạt điều kiện 3.3a thì vẫn qua `ui-designer`.
 
 ### 3.2 Kiến trúc
 
