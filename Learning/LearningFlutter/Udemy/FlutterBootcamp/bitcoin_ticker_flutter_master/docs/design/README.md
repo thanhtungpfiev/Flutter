@@ -64,13 +64,14 @@ Mockup người dùng đã chọn nằm ở `docs/design/mockups/`, tên `<mã y
 
 Khi nào vẽ: [WORKFLOW.md](../WORKFLOW.md) mục 3.1a. Mockup mới phải có:
 
-- **Đầu trang**: mã và tên yêu cầu, ngày người dùng chọn, link tới REQUIREMENTS, những gì bấm thử được, chỗ nào là số giả.
-- **Khung**: mỗi cỡ bố cục ở UI_GUIDELINES mục Cửa sổ một khung đúng px, khung nhỏ nhất đúng cỡ cửa sổ tối thiểu; hướng nào có thêm cỡ bố cục thì thêm khung. Nhiều màn hình thì mỗi màn hình đủ các khung. Bố cục chỉ gặp khi tăng cỡ chữ Windows thì để `ui-designer`.
-- **Trạng thái**: một hàng link ở đầu trang đổi trạng thái của mọi khung cùng lúc: `#binh-thuong`, `#dang-tai`, `#loi`, `#chua-co-du-lieu`, `#du-lieu-cu`. Mở file kèm phần `#...` là vào thẳng trạng thái đó. Trạng thái không áp dụng vẫn có tên trong hàng, không bấm được, ghi `không áp dụng: <lý do>`; cỡ không áp dụng cũng ghi như vậy ở chỗ của khung.
-- **Bấm được**: thao tác chính của yêu cầu chạy được trong từng khung, bằng số giả.
-- **Luồng nhiều bước**: một sơ đồ luồng ngay dưới đầu trang, vẽ bằng HTML hoặc SVG trong chính file: ô là bước, mũi tên là thao tác, có cả nhánh huỷ và nhánh lỗi. Các bước cũng bấm qua được trong khung.
+- **Phần "Về mockup này"** (gập lại được): mã và tên yêu cầu, ngày người dùng chọn, link tới REQUIREMENTS, những gì bấm thử được, chỗ nào là số giả.
+- **Một cửa sổ app**, đúng px, tự thu nhỏ cho vừa trình duyệt; không xếp nhiều khung gần giống nhau. Kéo góc cửa sổ thì đổi cỡ, bố cục đổi theo ngưỡng ở UI_GUIDELINES mục Cửa sổ, và không nhỏ hơn cỡ tối thiểu. Yêu cầu có nhiều màn hình thì chuyển màn hình ngay trong cửa sổ đó. Bố cục chỉ gặp khi tăng cỡ chữ Windows thì để `ui-designer`.
+- **Thanh điều khiển** ở đầu trang, luôn thấy cùng cửa sổ: trạng thái; mỗi cỡ bố cục một nút, nút nhỏ nhất đúng cỡ tối thiểu; và thứ bên ngoài app mà yêu cầu phụ thuộc (ví dụ Windows đang sáng hay tối).
+- **Trạng thái**: các link `#binh-thuong`, `#dang-tai`, `#loi`, `#chua-co-du-lieu`, `#du-lieu-cu`. Mở file kèm phần `#...` là vào thẳng trạng thái đó. Trạng thái hoặc cỡ không áp dụng vẫn có tên trên thanh, không bấm được, ghi `không áp dụng: <lý do>`.
+- **Bấm được**: thao tác chính của yêu cầu chạy được trong cửa sổ, bằng số giả.
+- **Luồng nhiều bước**: một sơ đồ luồng ngay dưới thanh điều khiển, vẽ bằng HTML hoặc SVG trong chính file: ô là bước, mũi tên là thao tác, có cả nhánh huỷ và nhánh lỗi. Các bước cũng bấm qua được trong cửa sổ.
 
-Ảnh `.png` chụp cả trang ở trạng thái bình thường. Mockup F13 có trước quy định này nên thiếu vài cảnh; không vẽ bù.
+Ảnh `.png` chụp trang mở bằng `#tong-quan`: chế độ này xếp vài khung cố định ở trạng thái bình thường, ít nhất cỡ mở app và cỡ tối thiểu, để xem nhanh không cần bấm. Mẫu để làm theo: [F14](mockups/F14-theme.html). Mockup F13 có trước quy định này nên thiếu vài cảnh; không vẽ bù.
 
 Cột "Bản thiết kế" của yêu cầu mới ghi `chưa có`; `ui-designer` thay bằng link khi tạo bản thiết kế.
 
