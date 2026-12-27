@@ -4,7 +4,8 @@
 # RELEASE_NOTES.md (copy of docs/release-notes/<version>.md) at the zip root.
 # Does not touch pubspec.yaml, commit or tag: that is the job of /release.
 # Stops before building if <version> is already tagged (published) or does not
-# match pubspec.yaml, so a published zip is never overwritten.
+# match pubspec.yaml, so a published zip is never overwritten. Also stops if
+# git cannot tell whether the tag exists.
 # Usage: bash tool/release.sh <version>    e.g. bash tool/release.sh 1.1.0
 set -euo pipefail
 
@@ -30,9 +31,15 @@ pubspec_version=$(sed -n 's/^version:[[:space:]]*\([^+[:space:]]*\).*/\1/p' \
   fail "version $version does not match pubspec.yaml ($pubspec_version); bump pubspec.yaml first"
 
 tag=bitcoin_ticker-v$version
-if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
-  fail "tag $tag already exists: $version is released, its zip must not change"
-fi
+# Exit status 1 is the only one that means "no such tag". Others (128: not a git
+# repository, dubious ownership; 127: no git) must not let the build through.
+tag_status=0
+git rev-parse -q --verify "refs/tags/$tag" >/dev/null || tag_status=$?
+case $tag_status in
+  0) fail "tag $tag already exists: $version is released, its zip must not change" ;;
+  1) ;;
+  *) fail "cannot check git tags (git rev-parse exit status $tag_status)" ;;
+esac
 
 release_notes=docs/release-notes/$version.md
 user_manual=docs/USER_MANUAL.md
@@ -65,13 +72,13 @@ echo '==> Build: flutter build windows --release'
   fail "$build_dir/bitcoin_ticker.exe not found after build"
 
 # Stage the zip content in a temp dir so build/ and docs/ stay untouched.
-staging=$(mktemp -d)
-mkdir -p dist
 zip=dist/bitcoin_ticker-$version-windows.zip
 # Pack under a temporary name: a failed pack leaves neither a half-written
 # file under the final name nor a deleted older zip.
 partial=$zip.partial
+staging=$(mktemp -d)
 trap 'rm -rf "$staging"; rm -f "$partial"' EXIT
+mkdir -p dist
 cp -R "$build_dir"/. "$staging"/
 cp "$user_manual" "$staging/USER_MANUAL.md"
 cp "$release_notes" "$staging/RELEASE_NOTES.md"
