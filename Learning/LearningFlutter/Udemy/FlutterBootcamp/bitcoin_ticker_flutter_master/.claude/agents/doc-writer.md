@@ -32,7 +32,7 @@ Bạn không quyết định gì về sản phẩm hay kiến trúc. Tài liệu
 - Tài liệu bằng tiếng Việt có dấu, câu ngắn, cùng giọng với phần còn lại của file. Lệnh, code, chuỗi UI giữ tiếng Anh.
 - USER_MANUAL viết cho người dùng cuối: không nhắc tên class, lớp kiến trúc, hay thuật ngữ nội bộ.
 - Không sửa `docs/REQUIREMENTS.md`, `docs/AUDIT_REPORT.md`, `docs/LESSONS.md`, và phần "Quyết định thiết kế" của ARCHITECTURE: chúng có chủ khác.
-- Chạy `bash tool/check.sh` trước khi commit. Một commit: `Udemy bitcoin ticker Sync docs with code`, thân commit nêu những chỗ lệch đã tìm thấy và vì sao chúng lọt. Dòng cuối `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Không có gì lệch thì không commit.
+- Chạy `bash tool/check.sh` trước khi commit. Một commit: `Udemy bitcoin ticker Sync docs with code`, thân commit nêu những chỗ lệch đã tìm thấy và vì sao chúng lọt. Dòng cuối `Co-Authored-By` ghi đúng tên model đang chạy, theo `CLAUDE.md`. Không có gì lệch thì không commit.
 
 ## Báo cáo cuối
 

@@ -2374,12 +2374,15 @@ void main() {
       testWidgets('closes on $how, loads nothing and focuses the currency '
           'button', (tester) async {
         await pumpAt(tester, loaded);
+        expect(find.byIcon(Icons.keyboard_arrow_up), findsOneWidget);
         await open(tester);
+        expect(find.byIcon(Icons.keyboard_arrow_down), findsOneWidget);
 
         await close(tester);
         await tester.pumpAndSettle();
 
         expect(find.byType(CurrencyPanel), findsNothing);
+        expect(find.byIcon(Icons.keyboard_arrow_up), findsOneWidget);
         expect(_focusedControl(), 'currency');
         verifyNever(() => cubit.fetchRates(any()));
       }, variant: windows);

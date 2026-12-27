@@ -336,7 +336,7 @@ void main() {
       );
     });
 
-    testWidgets('sits on the app bar right beside the Refresh button', (
+    testWidgets('sits on the bottom bar right beside the Refresh button', (
       tester,
     ) async {
       await openApp(tester);

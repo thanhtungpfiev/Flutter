@@ -247,15 +247,13 @@ Tiêu chí chấp nhận của F6–F8, F12 và F13 nằm ở REQUIREMENTS.md m�
   - Đặt `trap` ngay sau `mktemp -d` (gán `zip` và `partial` trước), để `mkdir -p dist` lỗi không để lại thư mục tạm.
   - Xong khi: trên bản sao trong scratchpad, chạy ngoài repo git và chạy khi không có `git` trên PATH đều dừng trước khi build, zip cũ còn nguyên; cổng xanh.
 - [ ] **B27 — Làm chặt integration test F9 sau review B17** · cài đặt
-  - `test/integration/currency_picker_flow_test.dart`: bài "greys out the picker..." khẳng định thêm màu chữ của dropdown là `Theme.of(context).disabledColor` trên theme thật của app (hoặc đổi tên test cho khớp điều đang khẳng định).
-  - Bỏ `warnIfMissed: false` ở cú bấm dropdown, hoặc ghi comment vì sao cần.
-  - Xong khi: tạm cho dropdown không đổi màu khi tắt thì bài đó đỏ; cổng xanh.
-- [ ] **B28 — Hoàn thiện tài liệu và integration test sau review B18** · cài đặt
-  - ARCHITECTURE.md mục 1: số test khớp với output của `tool/check.sh` (con số in ra lúc làm mục này).
-  - ARCHITECTURE.md mục 9, dòng Page (`price_screen_test.dart`): bỏ cụm "(không tự ẩn theo thời gian)"; tầng widget không còn kiểm điều này, bài integration `keeps the error bar with Retry when the user does nothing` mới kiểm.
-  - `docs/design/B18-hide-stale-error-single-load.md`, bảng "Thay đổi theo lớp": "test 3–5" thay cho "test 3–6".
-  - `test/integration/stale_error_flow_test.dart`: thêm bài tải một loại tiền khác trong lúc đang tải. Mở app khi offline, giữ request `sgd`, chọn `SGD`, rồi chưa pump thêm đã bấm Retry của lỗi `USD` (thanh lỗi còn đang trượt ra). Khẳng định chỉ có thêm đúng một request `sgd`; trả lời xong thì màn hình và dropdown ở `SGD`, không còn ` USD`.
-  - Xong khi: tạm nới câu chặn trong `fetchRates` thành `state is CoinRatesLoading && state.currency == currency` thì bài mới đỏ; hoàn tác; cổng xanh.
+  - `test/integration/currency_picker_flow_test.dart`: bài `greys out the picker and keeps showing the currency being loaded after the user picks another currency` chỉ khẳng định nút loại tiền bị khoá (`onPressed == null`), không kiểm việc làm mờ. Đổi tên cho khớp ("locks" thay cho "greys out"). Không thêm khẳng định về độ mờ: widget test `greys out the picker and keeps showing the currency being loaded` (`price_screen_test.dart`) đã giữ `Opacity` 0,45 của nút loại tiền và Refresh.
+  - Cùng file, bài `does not open the currency list when the user taps the picker while loading`: cú bấm nút loại tiền đang khoá (`tester.tap(picker, warnIfMissed: false)`) bỏ `warnIfMissed: false`, hoặc ghi comment vì sao cần.
+  - Xong khi: `grep -n "greys out" test/integration/currency_picker_flow_test.dart` không còn kết quả; `warnIfMissed: false` trong file đó đã bỏ hoặc có comment; cổng xanh.
+- [ ] **B28 — Sửa số test trong bản thiết kế B18 (review B18)** · cài đặt
+  - `docs/design/B18-hide-stale-error-single-load.md`, bảng "Thay đổi theo lớp": "test 3–5" thay cho "test 3–6" (test 6 đã bỏ, bảng "Test cần viết" của cùng file ghi 3–5).
+  - Đã bỏ khỏi mục (2026-12-27, B47): số test ở ARCHITECTURE mục 1 (đã khớp cổng); cụm "(không tự ẩn theo thời gian)" ở ARCHITECTURE mục 9 (nay đúng: widget test `keeps the error while no load starts`); bài integration tải loại tiền khác trong lúc đang tải (câu chặn do test cubit `does not call the use case again while a request is running` giữ: nới câu chặn như mục cũ mô tả thì nó đỏ; thao tác bấm Retry trên thanh lỗi đang trượt ra không còn, từ F13 bảng chọn che thanh lỗi).
+  - Xong khi: `grep -n "3–6" docs/design/B18-hide-stale-error-single-load.md` không còn kết quả; cổng xanh.
 - [x] **B29 — Sắp lại thứ tự ca kiểm thử thủ công theo trạng thái mạng** · cơ học
   - MANUAL_TEST.md mục 5: thêm câu giải thích bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, không theo mã ca (mã không đổi, không dùng lại); thêm cột **Mạng** (`có` / `tắt`) cho mọi ca.
   - Cụm tắt mạng chỉ tắt mạng một lần, thứ tự: ST-F5-01 → ST-F9-02 → ST-F10-01 → ST-F4-02 (ca cuối bật mạng lại trong thao tác). Mục 6 đổi theo đúng thứ tự đó.
@@ -271,10 +269,10 @@ Tiêu chí chấp nhận của F6–F8, F12 và F13 nằm ở REQUIREMENTS.md m�
   - ~~Báo vai trò `requirement`: ST-F11-01 bước 3 và ví dụ trong F11 dùng `RUB` thay cho `IDR`.~~ Người dùng duyệt, đã sửa ngày 2026-12-23.
   - Xong khi: thêm tạm dòng comment `// constexpr int kMinClientWidth = 340;` vào runner thì cả widget test lẫn integration test vẫn xanh (đọc ra 350); thêm tạm một dòng thật trùng `constexpr int kMinClientWidth = 340;` thì cả hai đều `fail`; hoàn tác; cổng xanh.
 - [ ] **B31 — Ghi đúng rằng cả hai tầng test F11 đọc runner và font** · cài đặt · từ review B30, không chặn B20
-  - `windows/runner/flutter_window.cpp` dòng ~12: comment nêu cả widget lẫn integration test F11, và nói hai dòng hằng phải viết sát đầu dòng, mỗi hằng một dòng, không trùng. Sửa `windows/` phải hỏi người dùng (CLAUDE.md).
-  - `docs/design/B19-minimum-window-size.md` dòng ~10 và ~26, `docs/ARCHITECTURE.md` dòng ~195: "widget test" thành "test F11 (widget và integration)", khớp ARCHITECTURE dòng ~194 và TESTING mục 3.
-  - `test/features/coin_rates/presentation/pages/price_screen_test.dart` dòng ~205: thiếu `WINDIR` thì `fail` với thông điệp nêu `WINDIR`, như integration test, thay vì báo "Segoe UI not found at null\...".
-  - Xong khi: grep "widget test" trong hai file docs trên không còn câu nào chỉ nêu widget test cho việc đọc hằng hay đo bằng Segoe UI; chạy widget test với `WINDIR` rỗng thì `fail` với thông điệp nêu `WINDIR`; `git diff` của runner chỉ đổi comment; cổng xanh và `fvm.bat flutter build windows --debug` thành công.
+  - `windows/runner/flutter_window.cpp` dòng ~12: comment "The widget tests read these two lines" nêu cả widget lẫn integration test F11, và nói hai dòng hằng phải viết sát đầu dòng, mỗi hằng một dòng, không trùng. Sửa `windows/` phải hỏi người dùng (CLAUDE.md).
+  - `docs/design/B19-minimum-window-size.md`, bảng "Thay đổi theo lớp", dòng runner Windows: "widget test đọc hai dòng này" thành "test F11 (widget và integration) đọc hai dòng này". ARCHITECTURE mục 7 đã ghi đúng.
+  - `test/helpers/segoe_ui.dart` (`loadSegoeUi`): thiếu `WINDIR` thì `fail` với thông điệp nêu `WINDIR`, thay vì báo "Segoe UI not found at null\Fonts\…".
+  - Xong khi: `grep -n "widget test đọc" docs/design/B19-minimum-window-size.md` không còn kết quả; chạy một test dùng `loadSegoeUi` với `WINDIR` rỗng thì `fail` với thông điệp nêu `WINDIR`; `git diff` của runner chỉ đổi comment; cổng xanh và `fvm.bat flutter build windows --debug` thành công.
 - [x] **B32 — Đóng các phát hiện Low của audit 2026-12-23** (3.7, 4.1, 5.3, 6.2, 7.3, 9.1) · cài đặt · không chặn B20
   - MANUAL_TEST.md ST-F1-03 thao tác 2 (6.2): kết quả mong đợi đổi thành "Thanh chọn loại tiền nằm trọn trong cửa sổ; màn hình không có thanh cuộn. Danh sách mở ra (có thanh cuộn riêng) và chọn được". Danh sách mở ra ở mọi cỡ cửa sổ dưới khoảng 1100 px đều cuộn, và `DropdownButton` luôn hiện thanh cuộn (`thumbVisibility: true`). Nên làm trước smoke 1.1.0; không kịp thì khi giao smoke, dặn người dùng đọc ca theo nghĩa này. Báo vai trò `requirement`, người dùng duyệt.
   - `coin_rates_cubit_test.dart` (5.3): thêm `blocTest` giữ response bằng `Completer`, gọi `close()`, rồi trả lời; khẳng định chỉ có `[CoinRatesLoading]` và không có lỗi.
@@ -310,9 +308,9 @@ Tiêu chí chấp nhận của F6–F8, F12 và F13 nằm ở REQUIREMENTS.md m�
   - Comment đầu file của `currency_picker_flow_test.dart`, `min_window_size_flow_test.dart`, `price_flow_test.dart`, `stale_error_flow_test.dart` trong `test/integration/` (3.7): ghi rằng cả `http.Client` lẫn `FileSystem` bị thay.
   - `.claude/skills/release/SKILL.md`, lượt hai (9.1 a): thêm bước chuyển các yêu cầu của bản vừa có tag từ "chưa làm" sang "Đã có" trong REQUIREMENTS.md mục 2. Làm bước đó cho F6, F7, F8, F12 sau khi 1.2.0 có tag (`requirement` hoặc người dùng duyệt).
   - Xong khi: tạm bỏ `_inTurn` khỏi `getSelectedCurrency` thì bài mới đỏ, rồi hoàn tác; đầu cả bốn file test nêu `FileSystem`; `grep -n "Đã có" .claude/skills/release/SKILL.md` thấy bước mới; sau tag 1.2.0, F6, F7, F8, F12 nằm dưới "Đã có"; cổng xanh.
-- [ ] **B47 — Đóng các phát hiện Low của audit 2026-12-26** (3.7, 7.1, 8.2, 9.1) · cài đặt · không chặn B44, trừ ý đầu phải xong trước smoke test 1.3.0
+- [x] **B47 — Đóng các phát hiện Low của audit 2026-12-26** (3.7, 7.1, 8.2, 9.1) · cài đặt · không chặn B44, trừ ý đầu phải xong trước smoke test 1.3.0
   - MANUAL_TEST.md ST-NF-01 thao tác 2 (9.1 a): ca đòi `Coin Ticker` ở thanh tiêu đề Windows, app ghi `bitcoin_ticker`, nên ca Cao này không thể đạt. **Người dùng chọn**: sửa ca theo app, hoặc đổi tiêu đề trong `windows/runner/main.cpp` thành `Coin Ticker` (sửa `windows/` phải hỏi; làm trước khi build). — Xong 2026-12-27: người dùng chọn đổi tiêu đề thành `Coin Ticker`.
-  - CHANGELOG.md, "Chưa phát hành" (9.1 b): thêm dòng về câu lỗi gửi tới trình đọc màn hình và nhóm "Giới hạn đã biết", theo nội dung đề xuất trong AUDIT_REPORT. Không ghi "hỗ trợ Narrator" khi chưa ai nghe thử. Làm cùng B44.
+  - CHANGELOG.md, "Chưa phát hành" (9.1 b): thêm dòng về câu lỗi gửi tới trình đọc màn hình và nhóm "Giới hạn đã biết", theo nội dung đề xuất trong AUDIT_REPORT. Không ghi "hỗ trợ Narrator" khi chưa ai nghe thử. Làm cùng B44. — Đã xong ở 1.3.0.
   - Lỗi build C1083 (8.2): thêm bài học vào LESSONS.md (Flutter 3.50.1 xoá nhầm `windows/flutter/ephemeral` khi hai lần build khác nhau ở `d:` và `D:`; chạy lại là hết). Lệnh end-to-end trong `.claude/skills/release/SKILL.md` và TESTING.md mục 5 bắt đầu bằng `cd` tới thư mục project; bước build của skill cho chạy lại một lần khi lỗi là C1083.
   - `.claude/agents/doc-writer.md`, `implementer.md`, `tester.md`, `chore.md` (9.1 c): bỏ tên model ghi cứng ở dòng `Co-Authored-By`, thay bằng "ghi đúng tên model đang chạy, theo CLAUDE.md".
   - `price_screen_test.dart` (7.1): bài mở bảng chọn khẳng định thêm mũi tên trên nút chỉ xuống, và chỉ lên lại khi bảng đóng.
