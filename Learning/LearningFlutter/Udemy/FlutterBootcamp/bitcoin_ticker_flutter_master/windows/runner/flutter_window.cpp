@@ -11,7 +11,8 @@ namespace {
 // currency picker fit without scrolling; see docs/ARCHITECTURE.md section 7.
 // The widget and integration tests of F11, and the integration test of F12,
 // read these two lines by regex: start each at the first column, keep each
-// on one line, and do not repeat either of them.
+// on one line with nothing after the semicolon, and do not repeat either
+// of them.
 constexpr int kMinClientWidth = 350;
 constexpr int kMinClientHeight = 470;
 
