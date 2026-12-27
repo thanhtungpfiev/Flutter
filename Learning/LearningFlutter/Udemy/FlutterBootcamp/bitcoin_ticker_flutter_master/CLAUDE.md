@@ -17,6 +17,7 @@ Chỉ đọc file cần cho việc đang làm.
 | Điều đã trả giá mới biết | [LESSONS.md](docs/LESSONS.md) — trước khi thiết kế, code, sửa bug |
 | Cách sửa bug và mẫu debug log | [bugs/README.md](docs/bugs/README.md) |
 | Mẫu bản thiết kế | [design/README.md](docs/design/README.md) |
+| Mockup người dùng đã chọn, mockup phải có gì | [design/README.md](docs/design/README.md#mockup) |
 | Màu, cỡ chữ, khoảng cách, mẫu thông báo lỗi đang có | [UI_GUIDELINES.md](docs/UI_GUIDELINES.md) |
 | Ca kiểm thử thủ công (sanity sau từng mục, smoke trước phát hành); kết quả smoke | [MANUAL_TEST.md](docs/MANUAL_TEST.md), [test-runs/](docs/test-runs/README.md) |
 | Hành vi mô tả cho người dùng; thay đổi theo phiên bản | [USER_MANUAL.md](docs/USER_MANUAL.md), [CHANGELOG.md](docs/CHANGELOG.md) — sửa khi người dùng thấy được thay đổi; release note song ngữ ở [release-notes/](docs/release-notes/) do `/release` viết |
@@ -30,7 +31,7 @@ Phiên phải mở tại thư mục project này thì lệnh, agent và hook m�
 
 | Lệnh | Việc |
 | --- | --- |
-| `/requirement <ý tưởng>` | Chốt yêu cầu với người dùng: REQUIREMENTS + ca kiểm thử thủ công + mục backlog |
+| `/requirement <ý tưởng>` | Chốt yêu cầu với người dùng: (mockup) → REQUIREMENTS + ca kiểm thử thủ công + mục backlog |
 | `/next-item [mã mục]` | Làm một mục backlog: (`ui-designer`) → `designer` → (`architect`) → `implementer` hoặc `chore` → (`tester`) → `reviewer` → gợi ý sanity |
 | `/fix-bug <triệu chứng>` | Debug log → test đỏ → nguyên nhân gốc → sửa → bài học |
 | `/audit` | `auditor` soát cả project theo checklist; phát hiện thành mục backlog |

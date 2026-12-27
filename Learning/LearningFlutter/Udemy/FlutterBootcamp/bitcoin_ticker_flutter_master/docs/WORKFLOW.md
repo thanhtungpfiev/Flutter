@@ -9,7 +9,7 @@ Người dùng tham gia ở **hai cổng**: duyệt yêu cầu ở đầu và ch
 | Vai trò | Ai | Trách nhiệm | Tài liệu làm chủ |
 | --- | --- | --- | --- |
 | Chủ sản phẩm | **Người dùng** | Quyết định app làm gì; chấp nhận bản phát hành | `test-runs/` |
-| Phân tích yêu cầu | Phiên chính (`/requirement`) | Hỏi, viết yêu cầu kiểm được, chia mục backlog | REQUIREMENTS, MANUAL_TEST, BACKLOG |
+| Phân tích yêu cầu | Phiên chính (`/requirement`) | Hỏi, vẽ mockup khi cần, viết yêu cầu kiểm được, chia mục backlog | REQUIREMENTS, MANUAL_TEST, BACKLOG, `design/mockups/` |
 | Kiến trúc sư | Agent `architect` | Cấu trúc chung, tech stack, quyết định xuyên suốt nhiều mục | ARCHITECTURE, CONVENTIONS |
 | Giao diện | Agent `ui-designer` | Người dùng thấy gì và thao tác ra sao trong một mục | UI_GUIDELINES, phần "Giao diện" của `design/` |
 | Thiết kế | Agent `designer` | Cách cài đặt một mục backlog | `design/` (trừ phần "Giao diện") |
@@ -29,7 +29,7 @@ Bốn vai trò soát lỗi khác nhau về phạm vi và nhịp: kiểm thử th
 
 | # | Giai đoạn | Vai trò | Đầu ra | Cổng để đi tiếp |
 | --- | --- | --- | --- | --- |
-| 1 | Yêu cầu | Người dùng + phân tích | Mục `F..` trong [REQUIREMENTS.md](REQUIREMENTS.md), ca kiểm thử thủ công `ST-F..` tương ứng, mục `B..` trong [BACKLOG.md](BACKLOG.md) | **Người dùng duyệt** |
+| 1 | Yêu cầu | Người dùng + phân tích | Mục `F..` trong [REQUIREMENTS.md](REQUIREMENTS.md), ca kiểm thử thủ công `ST-F..` tương ứng, mục `B..` trong [BACKLOG.md](BACKLOG.md); mockup đã chọn trong [design/mockups/](design/README.md#mockup) nếu đạt điều kiện ở mục 3.1a | **Người dùng duyệt** |
 | 2 | Kiến trúc | `architect` — chỉ khi thay đổi đụng cấu trúc chung | Quyết định ghi trong [ARCHITECTURE.md](ARCHITECTURE.md) mục Quyết định thiết kế | Không mâu thuẫn yêu cầu phi chức năng |
 | 3a | Giao diện | `ui-designer` — chỉ khi mục đụng giao diện (mục 3.3a) | Phần "Giao diện" của bản thiết kế; [UI_GUIDELINES.md](UI_GUIDELINES.md) nếu giá trị dùng chung đổi | Không còn điểm nào `chờ người dùng` |
 | 3b | Cách cài đặt | `designer` | Bản thiết kế trong [design/](design/README.md) | Không vi phạm ARCHITECTURE và [CONVENTIONS.md](CONVENTIONS.md); phần "Giao diện" giữ nguyên |
@@ -64,6 +64,20 @@ Bản chỉ sửa lỗi (tăng số cuối của phiên bản) được bỏ qua
 - Chia thành mục backlog đủ nhỏ để làm trong một phiên và một commit.
 - Yêu cầu đã duyệt chỉ đổi khi người dùng duyệt lại.
 
+#### 3.1a Mockup
+
+Vẽ mockup khi yêu cầu làm ít nhất một điều sau:
+
+- thêm màn hình;
+- đổi phong cách chung của app (bảng màu, hình khối, chất liệu), không phải một màu hay một chuỗi lẻ;
+- có luồng nhiều bước: từ lúc bắt đầu tới lúc có kết quả, người dùng qua từ hai bước trở lên (mở một bảng rồi chọn là một bước).
+
+Không đạt thì bỏ qua. Thay đổi giao diện nhỏ hơn dùng phác thảo ASCII ở mục 3.3a, lúc làm mục backlog; người dùng không thấy khác thì không cần cả hai.
+
+- Chạy trong `/requirement`, sau khi hỏi xong và trước khi viết tiêu chí chấp nhận: phiên chính vẽ 2–3 mockup HTML bấm được, người dùng chọn một. Không dùng Figma.
+- Mockup phải có gì, đặt tên và lưu ở đâu: [design/README.md](design/README.md#mockup).
+- Mockup không thay mục 3.3a: mục backlog của yêu cầu đó vẫn qua `ui-designer`.
+
 ### 3.2 Kiến trúc
 
 Gọi `architect` khi thay đổi có ít nhất một trong các dấu hiệu:
@@ -89,7 +103,7 @@ Gọi `ui-designer` khi mục làm ít nhất một điều sau, xét theo nội
 Người dùng không thấy khác gì (tái cấu trúc, chỉ đổi `data` hay `domain` mà không đổi chữ hiển thị, test, tài liệu, công cụ) thì không gọi, kể cả khi mục sửa file trong `presentation/`.
 
 - Chạy sau khi yêu cầu được duyệt, trước mọi agent khác của mục. Nó tạo file thiết kế; `designer` viết tiếp vào file đó. Mục `cơ học` đạt điều kiện thì làm như `cài đặt`. Mục `cài đặt` không có 3b: file chỉ gồm dòng đầu và phần "Giao diện". Phần đó cần package, state hay hạ tầng mới thì mục làm như `thiết kế + cài đặt`.
-- Không thêm yêu cầu. Điểm người dùng thấy được mà REQUIREMENTS, nội dung mục backlog và UI_GUIDELINES đều chưa quyết thì đưa 2–3 phương án phác thảo; người điều phối hỏi và chờ trả lời trước khi giao agent kế tiếp.
+- Không thêm yêu cầu. Điểm người dùng thấy được mà REQUIREMENTS, nội dung mục backlog, mockup đã chọn (mục 3.1a) và UI_GUIDELINES đều chưa quyết thì đưa 2–3 phương án phác thảo; người điều phối hỏi và chờ trả lời trước khi giao agent kế tiếp.
 
 #### 3.3b Cách cài đặt
 

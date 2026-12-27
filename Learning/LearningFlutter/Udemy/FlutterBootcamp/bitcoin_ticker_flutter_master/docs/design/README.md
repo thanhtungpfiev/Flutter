@@ -25,7 +25,7 @@ Chỉ khi mục đụng giao diện. `ui-designer` viết, agent khác không s�
 - Màu: mã màu, màu nền, tỉ lệ tương phản.
 - Bàn phím: thứ tự Tab, phím kích hoạt, focus nằm đâu sau thao tác.
 - Cỡ chữ lớn (tới 225%): cái gì phải đọc trọn, cái gì được rút gọn.
-- Người dùng quyết: từng điểm, `chờ người dùng` hoặc `người dùng chọn <phương án>, <ngày>`; phương án đã loại.
+- Người dùng quyết: từng điểm, `chờ người dùng` hoặc `người dùng chọn <phương án>, <ngày>`; phương án đã loại; chỗ khác mockup và lý do, nếu yêu cầu có mockup.
 
 ## Thay đổi theo lớp
 | Lớp | File | Thêm / sửa | Nội dung |
@@ -54,6 +54,18 @@ Khi "Ảnh hưởng kiến trúc: có", agent `architect` ghi kết luận soát
 
 Mockup người dùng đã chọn nằm ở `docs/design/mockups/`, tên `<mã yêu cầu>-<tên-ngắn>.html` kèm ảnh chụp `.png` cùng tên. Mỗi file HTML tự chạy, không cần mạng. Mockup chỉ minh họa; REQUIREMENTS và bản thiết kế là chuẩn khi lệch.
 
+Khi nào vẽ: [WORKFLOW.md](../WORKFLOW.md) mục 3.1a. Mockup mới phải có:
+
+- **Đầu trang**: mã và tên yêu cầu, ngày người dùng chọn, link tới REQUIREMENTS, những gì bấm thử được, chỗ nào là số giả.
+- **Khung**: mỗi cỡ bố cục ở UI_GUIDELINES mục Cửa sổ một khung đúng px, khung nhỏ nhất đúng cỡ cửa sổ tối thiểu; hướng nào có thêm cỡ bố cục thì thêm khung. Nhiều màn hình thì mỗi màn hình đủ các khung. Bố cục chỉ gặp khi tăng cỡ chữ Windows thì để `ui-designer`.
+- **Trạng thái**: một hàng link ở đầu trang đổi trạng thái của mọi khung cùng lúc: `#binh-thuong`, `#dang-tai`, `#loi`, `#chua-co-du-lieu`, `#du-lieu-cu`. Mở file kèm phần `#...` là vào thẳng trạng thái đó. Trạng thái không áp dụng vẫn có tên trong hàng, không bấm được, ghi `không áp dụng: <lý do>`; cỡ không áp dụng cũng ghi như vậy ở chỗ của khung.
+- **Bấm được**: thao tác chính của yêu cầu chạy được trong từng khung, bằng số giả.
+- **Luồng nhiều bước**: một sơ đồ luồng ngay dưới đầu trang, vẽ bằng HTML hoặc SVG trong chính file: ô là bước, mũi tên là thao tác, có cả nhánh huỷ và nhánh lỗi. Các bước cũng bấm qua được trong khung.
+
+Ảnh `.png` chụp cả trang ở trạng thái bình thường. Mockup F13 có trước quy định này nên thiếu vài cảnh; không vẽ bù.
+
+Cột "Bản thiết kế" của yêu cầu mới ghi `chưa có`; `ui-designer` thay bằng link khi tạo bản thiết kế.
+
 | Yêu cầu | Mockup | Bản thiết kế |
 | --- | --- | --- |
 | F13 | [HTML](mockups/F13-dracula-glass.html) · [ảnh](mockups/F13-dracula-glass.png) | [B41](B41-dracula-glass-ui.md) |
@@ -73,3 +85,4 @@ Mockup người dùng đã chọn nằm ở `docs/design/mockups/`, tên `<mã y
 | B41 | [B41-dracula-glass-ui.md](B41-dracula-glass-ui.md) | đã cài đặt |
 | B42 | [B42-glass-bottom-bar.md](B42-glass-bottom-bar.md) | đã cài đặt |
 | B43 | [B43-currency-panel.md](B43-currency-panel.md) | đã cài đặt |
+| B45 | [B45-mockup-step.md](B45-mockup-step.md) | đã cài đặt |

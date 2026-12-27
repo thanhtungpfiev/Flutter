@@ -183,7 +183,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
   - [x] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
   - [x] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F13-*`) trên bản giải nén từ file zip. — đạt 26/26 (2026-12-27)
   - [x] Smoke đạt: `/release tag`.
-- [ ] **B45 — Thêm bước mockup bấm được vào `/requirement`** · thiết kế
+- [x] **B45 — Thêm bước mockup bấm được vào `/requirement`** · thiết kế
   - Vì sao: F13 đã chọn hướng từ ba mockup trước khi viết yêu cầu, nhưng quy trình chưa ghi bước này. Phác thảo ASCII của mục 3.3a đủ để chọn bố cục, không cho thấy màu, độ mờ hay thao tác.
   - Khi nào: yêu cầu thêm màn hình, đổi phong cách, hoặc có luồng nhiều bước. Thay đổi giao diện nhỏ hơn vẫn dùng phác thảo ASCII ở 3.3a; người dùng không thấy khác thì bỏ qua.
   - Chạy trong `/requirement`, trước khi viết tiêu chí chấp nhận: 2–3 mockup HTML bấm được, người dùng chọn một. Luồng nhiều bước thì kèm một sơ đồ luồng. Không dùng Figma.
