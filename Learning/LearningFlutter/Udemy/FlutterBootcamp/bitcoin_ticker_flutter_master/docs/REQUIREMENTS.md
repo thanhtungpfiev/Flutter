@@ -64,6 +64,40 @@ F13 đổi cách hiển thị của các yêu cầu đã có, người dùng duy
 
 Cố ý không làm trong F13: giao diện sáng hay chọn theme, biểu đồ, % thay đổi 24 giờ, gõ chữ để nhảy tới loại tiền, đổi cỡ mở app (1280 × 720).
 
+### Chưa làm
+
+| Mã | Yêu cầu | Tiêu chí chấp nhận |
+| --- | --- | --- |
+| F14 | Chọn giao diện Sáng, Tối hoặc theo hệ thống | Xem các nhóm tiêu chí ngay dưới bảng |
+
+### Chi tiết F14
+
+Mockup người dùng đã chọn ngày 2026-12-27: [hướng B](design/mockups/F14-theme.html), mở bằng trình duyệt để bấm thử, không cần mạng; xem nhanh thì có [ảnh chụp](design/mockups/F14-theme.png). Mockup chỉ minh họa; chỗ nào lệch thì các tiêu chí dưới là chuẩn.
+
+Tiêu chí của F14:
+
+- **Công tắc**: ba ngăn `System`, `Light`, `Dark`, mỗi ngăn có hình và chữ, luôn hiện phía trên ba thẻ; ngăn đang chọn được tô nền. Ở bố cục ba cột, công tắc nằm bên phải; ở ba hàng thì canh giữa. Bấm một ngăn là đổi ngay, không có bảng hay nút xác nhận. Ở 350 × 470 với cỡ chữ Windows 100%, công tắc, ba thẻ, thanh đáy, và cả thông báo lỗi khi có, nằm trọn trong cửa sổ, không cần cuộn, không phần nào che phần nào.
+- **Bàn phím và trình đọc màn hình**: Tab tới công tắc, phím mũi tên di chuyển giữa ba ngăn, Enter hoặc Space chọn; chỉ di chuyển thì chưa đổi giao diện; luôn thấy rõ đang đứng ở ngăn nào. Trình đọc màn hình biết tên từng ngăn và ngăn nào đang chọn.
+- **Theo hệ thống**: chọn `System` thì app theo chế độ ứng dụng của Windows (app mode). Windows đổi chế độ trong lúc app mở thì app đổi theo trong vòng 1 giây, không cần mở lại. Đang chọn `Light` hoặc `Dark` thì Windows đổi gì app cũng giữ nguyên.
+- **Nhớ lựa chọn**: mở lại app thì dùng lựa chọn lần trước, đúng ngay từ khung hình đầu tiên, không nháy qua giao diện khác. Chưa từng chọn (cài mới hoặc nâng từ 1.3.0), hoặc giá trị đã lưu không đọc được hay không phải một trong ba lựa chọn, thì dùng `System`. Lưu thất bại thì giao diện vẫn đổi cho tới khi đóng app, không hiện lỗi. Loại tiền và giá đã lưu từ bản trước còn nguyên.
+- **Bản Tối**: mọi màu giữ nguyên như F13 ở 1.3.0; chỉ thêm công tắc và chỗ cho nó.
+- **Bản Sáng**: mọi màu lấy từ Alucard Classic, bảng màu sáng chính thức của Dracula ([đặc tả](https://draculatheme.com/spec)): `#FFFBEB`, `#EFEDDC`, `#ECE9DF`, `#DEDCCF`, `#CECCC0`, `#BCBAB3`, `#CFCFDE`, `#1F1F1F`, `#6C664B`, `#644AC9`, `#A3144D`, `#036A96`, `#14710A`, `#A34D14`, `#846E15`, `#CB3A2A`, hoặc pha từ các màu đó. Nền cửa sổ sáng hơn nền thẻ. BTC, ETH, LTC giữ ba màu nhận diện tím, hồng, xanh cyan của bảng này. Mọi chữ có tương phản từ 4,5:1 trở lên, kể cả chữ trên kính khi phía sau là chỗ tối nhất có thể; phần tử đang bị khóa không tính. Bố cục, cỡ chữ và chất kính như bản Tối.
+- **Chuyển màu**: đổi giao diện, do bấm công tắc hay do Windows đổi, thì màu trong cửa sổ chuyển dần trong 200 mili giây. Windows tắt hiệu ứng động (Animation effects) thì đổi ngay, không chuyển dần. Lúc mở app không có hiệu ứng này. Thanh tiêu đề không cần chuyển dần.
+- **Thanh tiêu đề Windows**: tối khi app đang hiện bản Tối, sáng khi app đang hiện bản Sáng, kể cả khi trái với chế độ của Windows; đúng ngay lúc cửa sổ hiện ra, và đổi trong vòng 1 giây sau khi app đổi. Màu cụ thể là màu sáng, tối chuẩn của Windows.
+- **Độc lập với việc tải giá**: đổi được ở mọi trạng thái, kể cả đang tải và đang có lỗi. Đổi giao diện không gửi request, không đếm lại 60 giây của F8, không ẩn thông báo lỗi, không đổi giá và nhãn giờ.
+
+F14 đổi các dòng đã duyệt sau, người dùng duyệt ngày 2026-12-27. Mục backlog nào đổi hành vi thì sửa dòng tương ứng ở cùng commit:
+
+| Chỗ | Đang ghi | Thành |
+| --- | --- | --- |
+| F11 | Ba thẻ giá và thanh đáy nằm trọn trong cửa sổ | Thêm công tắc giao diện; con số 350 × 470 không đổi |
+| F12 | Tương phản của nhãn tính khi phía sau kính là chỗ sáng nhất | Bản Sáng tính với chỗ tối nhất |
+| F13, Màu | Mọi màu lấy từ bảng Dracula | Chỉ áp dụng cho bản Tối; bản Sáng theo F14 |
+| F13, Cố ý không làm | Giao diện sáng hay chọn theme | Bỏ khỏi danh sách |
+| Mục 3, Bảo mật | Chỉ lưu loại tiền đã chọn, giá và thời điểm tải | Thêm giao diện đã chọn |
+
+Cố ý không làm trong F14: hẹn giờ đổi sáng, tối; tự chọn màu hoặc thêm bảng màu; phím tắt riêng; hỗ trợ riêng cho chế độ High Contrast của Windows.
+
 ## 3. Yêu cầu phi chức năng
 
 ### Hiệu năng

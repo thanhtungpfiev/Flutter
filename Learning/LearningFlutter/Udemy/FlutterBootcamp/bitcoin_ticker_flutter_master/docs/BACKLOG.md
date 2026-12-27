@@ -200,13 +200,43 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
   - Phải quyết trong thiết kế: ai tạo và dọn worktree; `YÊU CẦU MƠ HỒ` báo giữa chừng thì `implementer` dừng hay làm tiếp; "Điểm chạm" đổi lúc cài đặt thì báo `tester` thế nào.
   - Cập nhật WORKFLOW (giai đoạn 4, 5 và mục 3.5), skill `/next-item` (kể cả quy tắc "Agent chạy lần lượt, không song song"), agent `designer`, `tester`, `implementer`, mẫu ở [design/README.md](design/README.md), TESTING nếu quy tắc viết test đổi.
   - Xong khi: các file trên thống nhất về thứ tự, nơi làm việc và thứ `tester` được đọc; mục `cài đặt` và `cơ học` vẫn đi theo luồng cũ; đã thử tạo worktree, ghép test và dọn worktree một lần trên máy này; cổng xanh.
+- [ ] **B48 — F14: Lưu và đọc giao diện đã chọn** · thiết kế + cài đặt · cần architect
+  - Phần không nhìn thấy: lưu, đọc một trong ba lựa chọn và quy tắc mặc định. ARCHITECTURE mục 8 (dòng "Lưu thêm một thiết lập không thuộc việc xem giá") đã định trước là phải tách thiết lập ra khỏi `CoinRateRepository`; `architect` quyết chỗ đặt.
+  - Xong khi:
+    - Lưu rồi đọc lại ra đúng lựa chọn. Chưa lưu, giá trị lạ, sai kiểu hoặc đọc lỗi đều ra `System`; lưu lỗi không ném ra ngoài. Mỗi nhánh một test.
+    - File `local_store.json` do 1.3.0 ghi ra vẫn đọc được loại tiền và giá; lưu giao diện không làm mất chúng và ngược lại, có test.
+    - Tiêu chí của F6, F7 vẫn có test xanh; app chạy y như trước. Dòng Bảo mật ở REQUIREMENTS mục 3 đã sửa theo bảng của F14.
+    - ARCHITECTURE đã cập nhật; cổng xanh.
+- [ ] **B49 — F14: Bộ màu Sáng** · thiết kế + cài đặt
+  - Mọi widget lấy màu theo giao diện đang dùng thay vì ghi cứng màu Dracula; thêm bộ màu Alucard. App vẫn luôn chạy bản Tối tới B50; bản Sáng chỉ dựng trong test. `ui-designer` chốt và đo từng màu.
+  - Xong khi:
+    - Tiêu chí "Bản Sáng" của F14 có test xanh ở cả ba cỡ bố cục, kể cả tương phản trên kính với chỗ tối nhất phía sau, ở các trạng thái bình thường, đang tải, lỗi, chưa có dữ liệu, dữ liệu cũ và bảng chọn đang mở.
+    - Mọi màu của bản Tối không đổi, có test; app chạy y như 1.3.0.
+    - Các dòng F12 và F13 (Màu) trong REQUIREMENTS đã sửa theo bảng của F14; UI_GUIDELINES có cả hai bộ màu; ARCHITECTURE đã cập nhật; cổng xanh.
+- [ ] **B50 — F14: Công tắc giao diện, nhớ và theo hệ thống** · thiết kế + cài đặt · cần architect
+  - Xong khi:
+    - Tiêu chí "Công tắc", "Bàn phím và trình đọc màn hình", "Theo hệ thống", "Nhớ lựa chọn", "Độc lập với việc tải giá" của F14 có test xanh, kể cả 350 × 470 có thông báo lỗi; mọi tiêu chí của F8, F10, F11, F13 vẫn có test xanh.
+    - Các dòng F11 và F13 (Cố ý không làm) trong REQUIREMENTS đã sửa theo bảng của F14.
+    - ST-F14-04 chuyển sang `Áp dụng` và được dời lên mục 6. Các ca cũ lệch với giao diện mới được sửa, ít nhất ST-F13-01 (ghi "Nền tối"), ST-F11-01 và ST-F13-02 (chưa kể công tắc).
+    - UI_GUIDELINES, ARCHITECTURE, USER_MANUAL (đang ghi "chỉ có nền tối") và CHANGELOG đã cập nhật; cổng xanh.
+- [ ] **B51 — F14: Thanh tiêu đề Windows và hiệu ứng chuyển màu** · thiết kế + cài đặt · cần architect
+  - Thanh tiêu đề hiện chỉ theo chế độ của Windows (`UpdateTheme` trong `windows/runner/win32_window.cpp`). Sửa `windows/` phải hỏi người dùng (CLAUDE.md).
+  - Xong khi:
+    - Tiêu chí "Thanh tiêu đề Windows" và "Chuyển màu" của F14 đạt. Phần Dart có test xanh; phần nằm trong runner kiểm bằng ST-F14-01, ST-F14-02, ST-F14-03.
+    - `cd <đường dẫn tuyệt đối của project> && fvm.bat flutter build windows --debug` thành công.
+    - ST-F14-01, ST-F14-02, ST-F14-03, ST-F14-05 chuyển sang `Áp dụng` và được dời lên mục 6.
+    - UI_GUIDELINES, ARCHITECTURE, USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
+- [ ] **B52 — Phát hành 1.4.0** · `/release 1.4.0`
+  - [ ] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
+  - [ ] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F14-*`) trên bản giải nén từ file zip.
+  - [ ] Smoke đạt: `/release tag`.
 - [ ] **B12 — Rút template cho các app khác vào `docs/` ở gốc repo (song ngữ)** · thiết kế
   - Gồm bộ tài liệu trong `docs/`, `CLAUDE.md`, `tool/check*`, và `.claude/` (agent, skill, hook) đã được dùng thật qua ít nhất một bản phát hành.
   - Ngoại lệ: `ui-designer` (B40) được đưa vào với nhãn "thử nghiệm", tới khi có app dùng nó thật qua một bản phát hành.
   - Phạm vi: chỉ cho các app Flutter trong repo này, không làm bản cho mọi loại app.
   - Template tách hai phần: **quy trình** (backlog, vai trò, lệnh, mẫu debug log và bản thiết kế, LESSONS, quy ước commit; không chứa chi tiết riêng của Flutter hay bitcoin_ticker) và **kỹ thuật Flutter** (`tool/check*`, `tool/release.sh`, ARCHITECTURE, CONVENTIONS, TESTING, mục kỹ thuật của checklist audit; ghi rõ phần nào chỉ cho Windows desktop). Sau này cần cho loại app khác thì chỉ viết lại phần kỹ thuật.
 
-Tiêu chí chấp nhận của F6–F8, F12 và F13 nằm ở REQUIREMENTS.md mục 2.
+Tiêu chí chấp nhận của F6–F8, F12, F13 và F14 nằm ở REQUIREMENTS.md mục 2.
 
 ## Phát hiện review
 

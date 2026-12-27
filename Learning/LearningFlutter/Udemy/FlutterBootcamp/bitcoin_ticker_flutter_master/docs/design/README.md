@@ -77,6 +77,7 @@ Cột "Bản thiết kế" của yêu cầu mới ghi `chưa có`; `ui-designer`
 | Yêu cầu | Mockup | Bản thiết kế |
 | --- | --- | --- |
 | F13 | [HTML](mockups/F13-dracula-glass.html) · [ảnh](mockups/F13-dracula-glass.png) | [B41](B41-dracula-glass-ui.md) |
+| F14 | [HTML](mockups/F14-theme.html) · [ảnh](mockups/F14-theme.png) | chưa có |
 
 ## Danh sách
 

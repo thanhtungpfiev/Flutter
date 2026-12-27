@@ -94,6 +94,11 @@ Bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, k
 | ST-F13-01 | Giao diện mới khi có giá | F13 | Trung bình | có | Áp dụng |
 | ST-F13-02 | Bố cục theo cỡ cửa sổ | F13 | Trung bình | có | Áp dụng |
 | ST-F13-03 | Bảng chọn loại tiền | F13 | Cao | có | Áp dụng |
+| ST-F14-01 | Đổi giao diện bằng công tắc | F14 | Cao | có | Chờ B51 |
+| ST-F14-02 | Nhớ giao diện đã chọn | F14 | Cao | có | Chờ B51 |
+| ST-F14-03 | Theo chế độ của Windows | F14 | Cao | có | Chờ B51 |
+| ST-F14-04 | Bản Sáng đọc được ở mọi trạng thái | F14 | Trung bình | có | Chờ B50 |
+| ST-F14-05 | Hiệu ứng chuyển màu | F14 | Thấp | có | Chờ B51 |
 | ST-F6-01 | Nhớ loại tiền đã chọn | F6 | Cao | có | Áp dụng |
 | ST-NF-02 | Đóng app | Phạm vi | Trung bình | có | Áp dụng |
 
@@ -527,4 +532,88 @@ Sau ca này: chọn lại `USD`, để lần mở app sau (kể cả ST-F1-01 c�
 
 ## 7. Các ca chờ tính năng
 
-Không có ca nào đang chờ.
+Các ca của F14, viết cùng lúc với yêu cầu. Mục làm xong tính năng thì chuyển ca sang `Áp dụng` và dời lên mục 6.
+
+### ST-F14-01 — Đổi giao diện bằng công tắc
+
+| | |
+| --- | --- |
+| Mục tiêu | Đổi được giao diện bằng một lần bấm, không ảnh hưởng giá đang xem |
+| Yêu cầu | F14 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang mở ở cỡ lúc mới mở (1280 × 720), đang hiện giá, máy có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Bấm `Dark` ở công tắc phía trên các thẻ | Ngăn `Dark` được tô nền. Nền cửa sổ gần đen, thẻ xám đen, chữ trắng. Thanh tiêu đề Windows chuyển sang tối trong vòng 1 giây |
+| 2 | Ghi lại nhãn giờ trên thanh đáy, rồi bấm `Light` ngay | Ngăn `Light` được tô nền. Nền cửa sổ màu kem, thẻ đậm hơn nền một chút, chữ gần đen; Bitcoin tím, Ethereum hồng, Litecoin xanh. Thanh tiêu đề chuyển sang sáng trong vòng 1 giây |
+| 3 | Nhìn thanh đáy và ba giá ngay sau khi bấm | Giá và nhãn giờ như vừa ghi; thanh tiến trình không chạy vì việc đổi giao diện (app vẫn tự tải lại mỗi 60 giây) |
+| 4 | Không dùng chuột: nhấn Tab tới công tắc, dùng phím mũi tên tới `Dark`, nhấn Enter | Luôn thấy rõ đang đứng ở ngăn nào. Giao diện chỉ đổi sang tối khi nhấn Enter |
+
+### ST-F14-02 — Nhớ giao diện đã chọn
+
+| | |
+| --- | --- |
+| Mục tiêu | Mở lại app thì dùng giao diện của lần trước |
+| Yêu cầu | F14 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang mở. Windows đang ở chế độ sáng (Settings > Personalization > Colors > Choose your mode: `Light`) |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Chọn `Dark`, đóng app, rồi chạy lại app | Cửa sổ và thanh tiêu đề tối ngay từ lúc hiện ra, không nháy sang màu kem lúc nào; ngăn `Dark` được tô nền |
+| 2 | Đổi Windows sang chế độ tối, chọn `Light` trong app, đóng app, rồi chạy lại | Cửa sổ và thanh tiêu đề sáng ngay từ lúc hiện ra, không nháy sang tối; ngăn `Light` được tô nền |
+| 3 | Đóng app. Trong `%LOCALAPPDATA%\bitcoin_ticker`, đổi tên `local_store.json` thành `local_store.bak`. Chạy lại app | Ngăn `System` được tô nền; app và thanh tiêu đề tối, theo Windows |
+
+Sau ca này: đóng app, xoá `local_store.json` mới sinh ra và đổi `local_store.bak` về tên cũ; đưa Windows về chế độ ban đầu.
+
+### ST-F14-03 — Theo chế độ của Windows
+
+| | |
+| --- | --- |
+| Mục tiêu | Chọn `System` thì app đổi cùng Windows |
+| Yêu cầu | F14 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang mở, đang chọn `System`. Windows đang ở chế độ sáng. Cửa sổ Settings > Personalization > Colors mở cạnh app |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Trong Settings, đổi Choose your mode sang `Dark` | Trong vòng 1 giây, app và thanh tiêu đề của app cùng chuyển sang tối; ngăn `System` vẫn được tô nền |
+| 2 | Đổi Choose your mode về `Light` | Trong vòng 1 giây, app và thanh tiêu đề cùng chuyển sang sáng |
+| 3 | Trong app chọn `Light`, rồi đổi Windows sang `Dark`, đợi 5 giây | App và thanh tiêu đề của app vẫn sáng |
+
+Sau ca này: chọn lại `System` và đưa Windows về chế độ ban đầu.
+
+### ST-F14-04 — Bản Sáng đọc được ở mọi trạng thái
+
+| | |
+| --- | --- |
+| Mục tiêu | Bản Sáng dễ đọc như bản Tối, kể cả lúc lỗi và ở cửa sổ nhỏ nhất |
+| Yêu cầu | F14 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang mở, đang chọn `Light` và `RUB`, đang hiện giá, máy có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Kéo cửa sổ về nhỏ nhất, nhìn toàn bộ | Thấy trọn công tắc, ba thẻ và thanh đáy, không có thanh cuộn, không phần nào che phần nào; đọc rõ mọi chữ |
+| 2 | Bấm nút `RUB` | Bảng hiện đủ 21 mã, đọc rõ từng mã; `RUB` được tô màu. Nhấn Esc thì bảng đóng |
+| 3 | Ngắt mạng, bấm Refresh, đợi tối đa 35 giây | Hiện `No internet connection` hoặc `Request timed out` cùng nút `Retry`, đọc rõ; nhãn giờ đổi màu và có hình tam giác. Vẫn thấy trọn công tắc, ba giá và thanh đáy |
+| 4 | Bấm `Dark` ngay khi thông báo lỗi còn hiện | Giao diện chuyển sang tối; thông báo lỗi và nhãn giờ vẫn còn, không đổi chữ |
+
+Nếu thông báo biến mất trước thao tác 4 vì app tự làm mới: chọn lại `Light` và làm lại thao tác 3. Sau ca này: bật mạng lại, chọn lại `USD`.
+
+### ST-F14-05 — Hiệu ứng chuyển màu
+
+| | |
+| --- | --- |
+| Mục tiêu | Màu chuyển êm, và tắt được bằng thiết lập của Windows |
+| Yêu cầu | F14 |
+| Ưu tiên | Thấp |
+| Điều kiện trước | App đang mở, đang chọn `Light`. Windows đang bật Settings > Accessibility > Visual effects > Animation effects |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Bấm `Dark`, rồi `Light`, vài lần | Mỗi lần, màu chuyển dần rất nhanh (0,2 giây), không chớp trắng hay đen, chữ và thẻ không nhảy chỗ |
+| 2 | Tắt Animation effects trong Windows, quay lại app, bấm `Dark` | Màu đổi ngay lập tức, không chuyển dần |
+
+Sau ca này: bật lại Animation effects.
