@@ -18,7 +18,7 @@ Yêu cầu: F10 (giữ F2, F4) trong REQUIREMENTS.md · Trạng thái: đã cài
 | presentation | `lib/features/coin_rates/presentation/cubit/coin_rates_cubit.dart` | sửa | Dòng đầu `fetchRates`: `if (state is CoinRatesLoading) return;`, comment nói vì sao (F10; mọi lần tải phải đi qua đây). Câu kiểm sau `await` giữ nguyên; comment của nó thành: lưới an toàn theo CONVENTIONS, chặn ở đầu hàm đã ngăn trường hợp currency khác |
 | presentation | `lib/features/coin_rates/presentation/pages/price_screen.dart` | sửa | `listener`: thêm nhánh `CoinRatesLoading()` gọi `ScaffoldMessenger.of(context).clearSnackBars()`; nhánh `CoinRatesError` giữ nguyên |
 | test | `test/features/coin_rates/presentation/cubit/coin_rates_cubit_test.dart` | sửa | Test 1, 2 ở dưới |
-| test | `test/features/coin_rates/presentation/pages/price_screen_test.dart` | sửa | Nhóm `F10 stale error SnackBar`, test 3–6 |
+| test | `test/features/coin_rates/presentation/pages/price_screen_test.dart` | sửa | Nhóm `F10 stale error SnackBar`, test 3–5 |
 | test | `test/integration/currency_picker_flow_test.dart` | sửa | Bỏ nhóm `F2 late result of the old currency (kept by F9)` và cụm "(and the F2 criterion it keeps)" trong comment đầu file; không đụng gì khác |
 
 Không có interface, entity hay state mới; chữ ký `Future<void> fetchRates(String currency)` giữ nguyên.
