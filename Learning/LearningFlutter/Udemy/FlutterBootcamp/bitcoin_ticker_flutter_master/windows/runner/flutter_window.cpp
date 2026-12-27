@@ -9,7 +9,9 @@ namespace {
 // F11: smallest client area (the part Flutter draws, without title bar and
 // borders), in logical pixels. At this size the three price cards and the
 // currency picker fit without scrolling; see docs/ARCHITECTURE.md section 7.
-// The widget tests read these two lines, so keep them on one line each.
+// The widget and integration tests of F11, and the integration test of F12,
+// read these two lines by regex: start each at the first column, keep each
+// on one line, and do not repeat either of them.
 constexpr int kMinClientWidth = 350;
 constexpr int kMinClientHeight = 470;
 

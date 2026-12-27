@@ -268,7 +268,7 @@ Tiêu chí chấp nhận của F6–F8, F12 và F13 nằm ở REQUIREMENTS.md m�
   - CHANGELOG.md, dòng quy tắc nhóm: thêm "Giới hạn đã biết" vào danh sách nhóm, để `/release` và `doc-writer` mang nhóm này sang release note.
   - ~~Báo vai trò `requirement`: ST-F11-01 bước 3 và ví dụ trong F11 dùng `RUB` thay cho `IDR`.~~ Người dùng duyệt, đã sửa ngày 2026-12-23.
   - Xong khi: thêm tạm dòng comment `// constexpr int kMinClientWidth = 340;` vào runner thì cả widget test lẫn integration test vẫn xanh (đọc ra 350); thêm tạm một dòng thật trùng `constexpr int kMinClientWidth = 340;` thì cả hai đều `fail`; hoàn tác; cổng xanh.
-- [ ] **B31 — Ghi đúng rằng cả hai tầng test F11 đọc runner và font** · cài đặt · từ review B30, không chặn B20
+- [x] **B31 — Ghi đúng rằng cả hai tầng test F11 đọc runner và font** · cài đặt · từ review B30, không chặn B20
   - `windows/runner/flutter_window.cpp` dòng ~12: comment "The widget tests read these two lines" nêu cả widget lẫn integration test F11, và nói hai dòng hằng phải viết sát đầu dòng, mỗi hằng một dòng, không trùng. Sửa `windows/` phải hỏi người dùng (CLAUDE.md).
   - `docs/design/B19-minimum-window-size.md`: dòng 10 "Widget test đọc thẳng hai hằng này từ file" và dòng 26 (bảng "Thay đổi theo lớp", dòng runner Windows) "widget test đọc hai dòng này" đều nêu test F11 gồm cả widget lẫn integration. ARCHITECTURE mục 7 đã ghi đúng.
   - `test/helpers/segoe_ui.dart` (`loadSegoeUi`): thiếu `WINDIR` thì `fail` với thông điệp nêu `WINDIR`, thay vì báo "Segoe UI not found at null\Fonts\…".
