@@ -9,7 +9,31 @@ Dòng có nhãn **người dùng** là việc chỉ người dùng làm được
 - **Sanity**: `/next-item` và `/fix-bug` thêm dòng này dưới mục vừa làm, kèm các ca gợi ý. Không bắt buộc và không chặn mục kế tiếp.
 - **Smoke**: nằm trong mục phát hành; bắt buộc, `/release tag` chỉ chạy khi dòng này đạt.
 
+## Mục lục
+
+- **[Đang mở](#đang-mở)** — việc sẽ làm, xếp theo thứ tự
+- [Giai đoạn 1](#giai-đoạn-1--đóng-audit-và-dựng-cổng-chất-lượng) — audit, cổng chất lượng
+- [Phát hành 1.0.0](#phát-hành-100)
+- [Giai đoạn 1b](#giai-đoạn-1b--hạ-tầng-kiểm-thử-và-phát-hành) — hạ tầng kiểm thử và phát hành
+- [Giai đoạn 1c](#giai-đoạn-1c--sửa-trải-nghiệm-sau-smoke-test-100) — F9–F11
+- [Giai đoạn 2](#giai-đoạn-2--tính-năng-mới) — F6–F8, F12–F14, quy trình
+- [Phát hiện review](#phát-hiện-review) — việc phát sinh từ review và audit
+- [Ý tưởng chưa chốt](todo/README.md) — ngoài backlog
+
+| Phiên bản | Tính năng → mục | Mục phát hành |
+| --- | --- | --- |
+| 1.0.0 | F1–F5 | B16 |
+| 1.1.0 | F9 → B17 · F10 → B18 · F11 → B19 | B20 |
+| 1.2.0 | F6 → B08 · F7 → B09 · F8 → B10 · F12 → B38 | B11 |
+| 1.3.0 | F13 → B41, B42, B43 | B44 |
+| 1.4.0 | F14 → B48, B49, B50, B51 | B52 |
+
+Quy tắc trình bày: mục đang mở luôn nằm ngoài khối gập. Phát hành xong thì chuyển các mục đã tick vào khối "Đã xong" của phần đó và thêm mã vào dòng `<summary>`. Thêm yêu cầu `F..` thì thêm vào bảng trên.
+
 ## Giai đoạn 1 — Đóng audit và dựng cổng chất lượng
+
+<details>
+<summary>Đã xong: B01, B02, B03, B04, B05, B06, B07</summary>
 
 - [x] **B01 — Ghim phiên bản Flutter** (8.2) · cơ học
   - `.fvmrc` ghi phiên bản cụ thể mà `fvm flutter --version` đang báo, thay cho `stable`.
@@ -45,7 +69,12 @@ Dòng có nhãn **người dùng** là việc chỉ người dùng làm được
   - AUDIT_CHECKLIST.md: thêm quyết định giữ `RON` vào mục "Quyết định có chủ đích"; ngưỡng coverage ở 7.3 đổi thành 90% và trỏ tới `tool/check.sh`.
   - Xong khi: không còn mục `Issue` nào chưa có trạng thái cuối trong AUDIT_REPORT.md; `bash tool/check.sh` xanh.
 
+</details>
+
 ## Phát hành 1.0.0
+
+<details>
+<summary>Đã xong: B16</summary>
 
 Bản đầu tiên, gồm F1–F5. Đã phát hành: tag `bitcoin_ticker-v1.0.0`.
 
@@ -56,7 +85,12 @@ Bản đầu tiên, gồm F1–F5. Đã phát hành: tag `bitcoin_ticker-v1.0.0`
   - [x] **người dùng** — Smoke test: chạy 10 ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) trên bản giải nén từ file zip; ghi kết quả vào [test-runs/smoke-1.0.0-2026-12-15.md](test-runs/smoke-1.0.0-2026-12-15.md) hoặc nói kết quả để phiên chính ghi.
   - [x] Smoke đạt: `/release tag` ghi kết quả, điền ngày vào CHANGELOG, gắn tag `bitcoin_ticker-v1.0.0`. Ca ưu tiên Cao không đạt: `/fix-bug <mã ca>`, build lại, chạy lại toàn bộ.
 
+</details>
+
 ## Giai đoạn 1b — Hạ tầng kiểm thử và phát hành
+
+<details>
+<summary>Đã xong: B13, B14, B15</summary>
 
 Làm trước giai đoạn 2, để mọi tính năng mới đi qua đủ các tầng test của [TESTING.md](TESTING.md).
 
@@ -77,7 +111,12 @@ Làm trước giai đoạn 2, để mọi tính năng mới đi qua đủ các t
   - Chạy được trong Git Bash, tự tìm `fvm` hoặc `fvm.bat`; nén bằng công cụ có sẵn trên Windows (PowerShell `Compress-Archive` hoặc `tar`), không thêm phụ thuộc.
   - Xong khi: chạy script tạo ra file zip, giải nén ra thư mục ngoài project thì `bitcoin_ticker.exe` mở được và hiện giá; `dist/` không xuất hiện trong `git status`.
 
+</details>
+
 ## Giai đoạn 1c — Sửa trải nghiệm sau smoke test 1.0.0
+
+<details>
+<summary>Đã xong: B17, B18, B19, B20</summary>
 
 F9–F11, rút từ góp ý khi chạy smoke test 1.0.0. Làm sau giai đoạn 1b, trước giai đoạn 2. Tiêu chí chấp nhận nằm ở REQUIREMENTS.md mục 2; ca kiểm thử thủ công đã áp dụng nằm ở MANUAL_TEST.md mục 6.
 
@@ -108,9 +147,16 @@ F9–F11, rút từ góp ý khi chạy smoke test 1.0.0. Làm sau giai đoạn 1
   - [x] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F9-*`, `ST-F10-*`, `ST-F11-*`) trên bản giải nén từ file zip. — đạt 13/13 (2026-12-23)
   - [x] Smoke đạt: `/release tag`.
 
+</details>
+
 ## Giai đoạn 2 — Tính năng mới
 
 Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản thiết kế trong [design/](design/README.md) trước khi cài đặt, và chuyển các ca kiểm thử thủ công của nó sang trạng thái `Áp dụng` trong [MANUAL_TEST.md](MANUAL_TEST.md) khi xong.
+
+### Đã xong của giai đoạn 2
+
+<details>
+<summary>Đã xong: B08, B09, B10, B38, B11, B40, B41, B42, B43, B44, B45, B46</summary>
 
 - [x] **B08 — F6: Nhớ loại tiền đã chọn** · thiết kế + cài đặt · cần architect (lần đầu có lưu trữ cục bộ)
   - Xong khi:
@@ -200,6 +246,11 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
   - Phải quyết trong thiết kế: ai tạo và dọn worktree; `YÊU CẦU MƠ HỒ` báo giữa chừng thì `implementer` dừng hay làm tiếp; "Điểm chạm" đổi lúc cài đặt thì báo `tester` thế nào.
   - Cập nhật WORKFLOW (giai đoạn 4, 5 và mục 3.5), skill `/next-item` (kể cả quy tắc "Agent chạy lần lượt, không song song"), agent `designer`, `tester`, `implementer`, mẫu ở [design/README.md](design/README.md), TESTING nếu quy tắc viết test đổi.
   - Xong khi: các file trên thống nhất về thứ tự, nơi làm việc và thứ `tester` được đọc; mục `cài đặt` và `cơ học` vẫn đi theo luồng cũ; đã thử tạo worktree, ghép test và dọn worktree một lần trên máy này; cổng xanh.
+
+</details>
+
+### Đang mở
+
 - [ ] **B48 — F14: Lưu và đọc giao diện đã chọn** · thiết kế + cài đặt · cần architect
   - Phần không nhìn thấy: lưu, đọc một trong ba lựa chọn và quy tắc mặc định. ARCHITECTURE mục 8 (dòng "Lưu thêm một thiết lập không thuộc việc xem giá") đã định trước là phải tách thiết lập ra khỏi `CoinRateRepository`; `architect` quyết chỗ đặt.
   - Xong khi:
@@ -239,6 +290,9 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
 Tiêu chí chấp nhận của F6–F8, F12, F13 và F14 nằm ở REQUIREMENTS.md mục 2.
 
 ## Phát hiện review
+
+<details>
+<summary>Đã xong: B21, B22, B23, B24, B25, B26, B27, B28, B29, B30, B31, B32, B33, B34, B35, B36, B37, B39, B47</summary>
 
 - [x] **B21 — Bổ sung integration test sau review B13** · cài đặt
   - Thêm bài "Refresh tải lại giá" vào `test/integration/price_flow_test.dart` (đổi phản hồi của `MockClient` rồi bấm tooltip `Refresh`), để nhóm `F1-F5 price flow` phủ cả F4.
@@ -348,3 +402,5 @@ Tiêu chí chấp nhận của F6–F8, F12, F13 và F14 nằm ở REQUIREMENTS.
   - TESTING.md mục 3 (9.1 d): danh sách test đo bằng Segoe UI thêm `currency_panel_test.dart`, `currency_panel_flow_test.dart`, `dracula_ui_flow_test.dart`, `glass_bottom_bar_flow_test.dart`.
   - B27, B28, B31 (9.1 e): viết lại hoặc đóng; chúng còn nói về dropdown và thanh lỗi trượt ra, hai thứ F13 đã bỏ.
   - Xong khi: ST-NF-01 thao tác 2 khớp tiêu đề cửa sổ của app đang chạy; tạm truyền `isPanelOpen: false` trong `price_screen.dart` thì test đỏ, rồi hoàn tác; `grep -rnE "Claude (Opus|Sonnet|Haiku) [0-9]" .claude` không còn kết quả; `grep -n "C1083" docs/LESSONS.md` thấy bài học; B27, B28, B31 không còn nhắc dropdown; cổng xanh.
+
+</details>
