@@ -2,6 +2,20 @@
 
 Lệnh: `/requirement ghi log ra file để chẩn đoán lỗi, giữ 5 ngày, không đổi giao diện`
 
+## Đã làm
+
+- [x] Xem app đang mất dấu lỗi ở đâu (2026-12-27)
+- [x] Người dùng đồng ý phạm vi (2026-12-27)
+
+## Còn lại
+
+Xếp theo thứ tự nên làm.
+
+1. [ ] **người dùng** — Gõ `/requirement`, chọn vào bản 1.4.0 cùng F14 hay để bản sau
+2. [ ] Yêu cầu, ca kiểm thử thủ công và mục backlog được duyệt, commit
+
+## Ghi chú
+
 **Vì sao:** `catch (_)` ở hai data source bỏ mất lỗi gốc, và bản release không có console. Khi người dùng báo "không tải được giá" thì không biết do proxy, DNS, chứng chỉ hay JSON lạ.
 
 **Người dùng đã đồng ý (2026-12-27):**
