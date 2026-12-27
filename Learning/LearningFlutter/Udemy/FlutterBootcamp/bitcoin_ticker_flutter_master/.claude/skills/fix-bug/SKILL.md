@@ -28,7 +28,7 @@ Triệu chứng được báo: $ARGUMENTS
 
 ## Phân công
 
-Điều tra và quyết định cách sửa do phiên chính làm. Khi đã có test đỏ và nguyên nhân gốc rõ, có thể giao phần sửa cho agent `implementer`; bug có đụng tới logic bất đồng bộ hoặc dữ liệu lưu trên máy thì giao thêm agent `reviewer` soát commit.
+Điều tra và quyết định cách sửa do phiên chính làm, bằng model của phiên; nên là Opus, effort `high` (`docs/WORKFLOW.md` mục 5). Phiên đang chạy model nhỏ hơn mà nguyên nhân chưa rõ thì nhắc người dùng đổi trước khi điều tra, rồi làm tiếp theo lựa chọn của họ. Khi đã có test đỏ và nguyên nhân gốc rõ, có thể giao phần sửa cho agent `implementer`; bug có đụng tới logic bất đồng bộ hoặc dữ liệu lưu trên máy thì giao thêm agent `reviewer` soát commit.
 
 ## Không làm
 
