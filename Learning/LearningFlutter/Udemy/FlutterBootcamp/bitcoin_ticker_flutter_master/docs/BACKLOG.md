@@ -246,7 +246,7 @@ Tiêu chí chấp nhận của F6–F8, F12 và F13 nằm ở REQUIREMENTS.md m�
   - `git rev-parse -q --verify refs/tags/...` trả 0 thì dừng vì đã có tag; trả 1 thì đi tiếp; mã khác (không phải repo git, `dubious ownership`, không có `git` trên PATH) thì dừng với `cannot check git tags`.
   - Đặt `trap` ngay sau `mktemp -d` (gán `zip` và `partial` trước), để `mkdir -p dist` lỗi không để lại thư mục tạm.
   - Xong khi: trên bản sao trong scratchpad, chạy ngoài repo git và chạy khi không có `git` trên PATH đều dừng trước khi build, zip cũ còn nguyên; cổng xanh.
-- [ ] **B27 — Làm chặt integration test F9 sau review B17** · cài đặt
+- [x] **B27 — Làm chặt integration test F9 sau review B17** · cài đặt
   - `test/integration/currency_picker_flow_test.dart`: bài `greys out the picker and keeps showing the currency being loaded after the user picks another currency` chỉ khẳng định nút loại tiền bị khoá (`onPressed == null`), không kiểm việc làm mờ. Đổi tên cho khớp ("locks" thay cho "greys out"). Không thêm khẳng định về độ mờ: widget test `greys out the picker and keeps showing the currency being loaded` (`price_screen_test.dart`) đã giữ `Opacity` 0,45 của nút loại tiền và Refresh.
   - Cùng file, bài `does not open the currency list when the user taps the picker while loading`: cú bấm nút loại tiền đang khoá (`tester.tap(picker, warnIfMissed: false)`) bỏ `warnIfMissed: false`, hoặc ghi comment vì sao cần.
   - Xong khi: `grep -n "greys out" test/integration/currency_picker_flow_test.dart` không còn kết quả; `warnIfMissed: false` trong file đó đã bỏ hoặc có comment; cổng xanh.

@@ -110,7 +110,7 @@ void main() {
   }
 
   group('F9 currency picker locked while loading', () {
-    testWidgets('greys out the picker and keeps showing the currency being '
+    testWidgets('locks the picker and keeps showing the currency being '
         'loaded after the user picks another currency', (tester) async {
       await openApp(tester);
       holdNext.add('sgd');
@@ -132,7 +132,7 @@ void main() {
       await pick(tester, 'SGD');
       final before = labelsOf('SGD');
 
-      await tester.tap(picker, warnIfMissed: false);
+      await tester.tap(picker);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
 
