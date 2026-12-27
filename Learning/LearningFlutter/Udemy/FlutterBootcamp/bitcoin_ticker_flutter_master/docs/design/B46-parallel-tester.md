@@ -64,7 +64,7 @@ Chữ trong khối là chữ cuối cùng, chép nguyên văn.
 
 ### `.claude/skills/next-item/SKILL.md`
 
-- Bước 1, thêm vào cuối: "Cây sạch rồi thì chạy `git worktree list`: còn thư mục `wt-<mã>` nằm dưới `Temp/claude/` là của phiên đã chết; worktree khác thì để nguyên. Trước khi dọn (cách dọn ở ý **Dọn worktree** của bước 5), tìm trong `git log` commit `Add integration tests for <mã>` hoặc `Fix <mã> to meet acceptance tests`. Có: dọn. Không có mà mục `<mã>` đã tick: dừng, báo người dùng, đề nghị làm nốt bước 5 và 6 của mục đó từ worktree này. Mục chưa tick: nói rõ file test nào sẽ bị bỏ (`git -C <wt> status --short`) rồi mới dọn."
+- Bước 1, thêm vào cuối: "Cây sạch rồi thì chạy `git worktree list`: còn thư mục `wt-<mã>` nằm dưới `Temp/claude/` là của phiên đã chết; worktree khác thì để nguyên. Trước khi dọn (cách dọn ở ý **Dọn worktree** của bước 5), tìm trong `git log` commit `Add integration tests for <mã>` hoặc `Fix <mã> to meet acceptance tests`. Có: dọn. Không có mà mục `<mã>` đã tick: dừng, báo người dùng, đề nghị làm nốt bước 5 và 6 của mục đó từ worktree này: giao `tester` mới kèm đường dẫn `<wt-project>` của nó; test ở đó chưa đủ tiêu chí thì chạy lại lượt viết trong worktree trước khi ghép. Mục chưa tick: nói rõ file test nào sẽ bị bỏ (`git -C <wt> status --short`) rồi mới dọn."
 - Bước 2, dòng "`thiết kế + cài đặt` hoặc `thiết kế` → làm đủ.", thêm: "Mục không có yêu cầu `F..` (chỉ đổi quy trình, tài liệu, công cụ) thì bỏ bước 5 và ý **Song song** của bước 4."
 - Bước 4: đoạn đang có chỉ thêm ngoại lệ cho "cây làm việc sạch": tài liệu vừa sửa theo câu trả lời ở ý **Song song**. Thêm ngay sau đoạn đó:
 
@@ -96,10 +96,10 @@ Chữ trong khối là chữ cuối cùng, chép nguyên văn.
 ```markdown
 5. **Kiểm thử độc lập (lượt ghép).** Đợi đủ ba điều: commit của `implementer` đã qua phần tự kiểm ở bước 4; không còn tiêu chí nào chờ người dùng; và `tester` đã báo `CHỜ GHÉP`, nếu từng có câu hỏi thì là lần báo sau khi nó nhận câu trả lời. Lấy lại mục điểm chạm bằng lệnh ở bước 4, rồi nhắn `tester`: "lượt ghép", mã commit, đường dẫn cây chính, nguyên văn mục điểm chạm **dù có đổi hay không**, và tài liệu nào bạn đã sửa mà chưa commit. Từ đây chỉ một agent chạy một lúc.
    - **Dọn worktree** ngay khi `tester` báo kết luận, kết luận nào cũng vậy, vì test đã nằm trong cây chính: `git worktree remove --force <wt>`, rồi `git worktree list` phải không còn `wt-<mã mục>`. Lệnh báo thư mục đang bị giữ thì xoá thư mục đó bằng một lần gọi `rm -rf` riêng, rồi `git worktree prune`.
-   - `tester` chết hoặc im ở lượt ghép: nhắn nó một lần; không được thì xem `git status` và `git diff -- lib`, hoàn lại phần `lib/` nó phá tạm (code đã commit nên `git restore <file>` được), rồi giao `tester` mới, nói rõ file test nào đã chép sang cây chính và nó được làm tiếp trên các file đó.
+   - `tester` chết hoặc im ở lượt ghép: nhắn nó một lần; không được thì xem `git status` và `git diff -- lib`, hoàn lại phần `lib/` nó phá tạm (code đã commit nên `git restore <file>` được), rồi giao `tester` mới, kèm đường dẫn `<wt-project>`, nói rõ file test nào đã chép sang cây chính và nó được làm tiếp trên các file đó.
    - `tester` báo trùng tên file: xem file trong cây chính là của ai (`git log -- <file>`), rồi cho ghi đè hoặc bảo đặt tên khác.
    - `ĐẠT`: nó đã commit test; sang bước 6.
-   - `CODE SAI`: file test đỏ đang nằm trong cây chính, chưa commit. Giao `implementer` sửa code cho các test đó xanh (không sửa test, trừ khi chỉ ra được test sai so với REQUIREMENTS) và commit cả hai, cùng tài liệu chưa commit của mục: `Udemy bitcoin ticker Fix <mã mục> to meet acceptance tests`. Sau mỗi lần `implementer` sửa, bạn tự kiểm: chạy các file test đó (`fvm.bat flutter test <file>`) và `bash tool/check.sh`; đã commit và xanh thì sang bước 6. Tối đa hai vòng; vẫn chưa đạt thì dừng và báo người dùng.
+   - `CODE SAI`: file test đỏ đang nằm trong cây chính, chưa commit. Giao `implementer` sửa code cho các test đó xanh (không sửa test, trừ khi chỉ ra được test sai so với REQUIREMENTS) và commit cả hai, cùng tài liệu chưa commit của mục và dòng của file test đó trong bảng test ở `docs/ARCHITECTURE.md` mục 9: `Udemy bitcoin ticker Fix <mã mục> to meet acceptance tests`. Sau mỗi lần `implementer` sửa, bạn tự kiểm: chạy các file test đó (`fvm.bat flutter test <file>`) và `bash tool/check.sh`; đã commit và xanh thì sang bước 6. Tối đa hai vòng; vẫn chưa đạt thì dừng và báo người dùng.
    - `YÊU CẦU MƠ HỒ`: file test nằm trong cây chính, chưa commit. Dừng, trình hai cách hiểu cho người dùng; họ chọn rồi thì sửa `docs/REQUIREMENTS.md` (và ca `ST-F..` liên quan), giao `designer` nếu thiết kế phải đổi, rồi nhắn `tester` sửa test theo câu trả lời và kết luận lại.
    - Chạy lại bước này sau review (bước 6): không có worktree, `tester` sửa test thẳng trong cây chính sau commit của `implementer`.
 ```
@@ -211,7 +211,7 @@ Không có test Dart và không qua `tester`: mục không có `F..`, không đ�
 
 | Ca đi thử | Luồng phải ra |
 | --- | --- |
-| `cơ học` | `chore` → review; không worktree |
+| `cơ học` | `chore`; không review, không worktree |
 | `cài đặt` | `implementer` → review; không worktree, không `tester` |
 | `thiết kế + cài đặt`, `ĐẠT` | tạo worktree → hai agent → commit code → ghép → commit test → dọn → review |
 | Như trên, mơ hồ ở lượt viết | hỏi ngay → hai agent làm phần khác → trả lời → REQUIREMENTS vào commit của `implementer` → ghép |
