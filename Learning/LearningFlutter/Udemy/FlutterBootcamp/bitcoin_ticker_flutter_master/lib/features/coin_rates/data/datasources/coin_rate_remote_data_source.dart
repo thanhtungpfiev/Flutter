@@ -27,11 +27,6 @@ class CoinRateRemoteDataSourceImpl implements CoinRateRemoteDataSource {
   static const _offlineMessage = 'No internet connection';
   static const _failedMessage = 'Failed to load coin rates';
 
-  // No status code: the request itself succeeded, only its body is unusable.
-  static const _unexpectedResponse = ServerException(
-    message: 'Unexpected response from CoinGecko',
-  );
-
   // CoinGecko identifies coins by id rather than ticker symbol.
   static const Map<String, String> coinGeckoIds = {
     'BTC': 'bitcoin',
@@ -44,6 +39,19 @@ class CoinRateRemoteDataSourceImpl implements CoinRateRemoteDataSource {
     required List<String> cryptos,
     required String currency,
   }) async {
+    // What has come back so far, for the log.
+    int? status;
+    http.Response? response;
+    ErrorOrigin origin(Object error, StackTrace stackTrace) => (
+      error: error,
+      stackTrace: stackTrace,
+      response: switch ((response, status)) {
+        (final http.Response whole, _) => _describe(whole),
+        (_, final int code) => 'status $code',
+        _ => null,
+      },
+    );
+
     try {
       final coinIds = cryptos.map(_coinIdOf).toList();
       // One request for every coin keeps us within the free rate limit.
@@ -52,45 +60,78 @@ class CoinRateRemoteDataSourceImpl implements CoinRateRemoteDataSource {
         'vs_currencies': currency.toLowerCase(),
       });
 
-      final response = await _get(uri);
-      if (response.statusCode != 200) {
+      final received = await _get(uri, onStatus: (code) => status = code);
+      response = received;
+      if (received.statusCode != 200) {
         throw ServerException(
-          message: response.statusCode == 429
+          message: received.statusCode == 429
               ? 'Too many requests, try again in a minute'
               : _failedMessage,
-          statusCode: '${response.statusCode}',
+          statusCode: '${received.statusCode}',
+          origin: origin(
+            HttpException('Unexpected status ${received.statusCode}'),
+            StackTrace.current,
+          ),
         );
       }
 
-      final json = _decodeObject(response.body);
-      return [
-        for (var i = 0; i < cryptos.length; i++)
-          CoinRateModel.fromJson(
-            _coinEntry(json, coinIds[i], currency),
-            crypto: cryptos[i],
-            currency: currency,
-          ),
-      ];
+      // Outside the `try` below: a body that cannot be decoded at all is left
+      // to the last `catch`.
+      final body = received.body;
+      try {
+        final json = _decodeObject(body);
+        return [
+          for (var i = 0; i < cryptos.length; i++)
+            CoinRateModel.fromJson(
+              _coinEntry(json, coinIds[i], cryptos[i], currency),
+              crypto: cryptos[i],
+              currency: currency,
+            ),
+        ];
+      } on FormatException catch (e, stackTrace) {
+        // No status code: the request itself succeeded, only its body is
+        // unusable.
+        throw ServerException(
+          message: 'Unexpected response from CoinGecko',
+          origin: origin(e, stackTrace),
+        );
+      }
     } on ServerException {
       rethrow;
-    } on http.ClientException {
-      throw const NetworkException(message: _offlineMessage);
-    } on SocketException {
-      throw const NetworkException(message: _offlineMessage);
-    } on TimeoutException {
-      throw const NetworkException(message: 'Request timed out');
-    } catch (_) {
+    } on http.ClientException catch (e, stackTrace) {
+      throw NetworkException(
+        message: _offlineMessage,
+        origin: origin(e, stackTrace),
+      );
+    } on SocketException catch (e, stackTrace) {
+      throw NetworkException(
+        message: _offlineMessage,
+        origin: origin(e, stackTrace),
+      );
+    } on TimeoutException catch (e, stackTrace) {
+      throw NetworkException(
+        message: 'Request timed out',
+        origin: origin(e, stackTrace),
+      );
+    } catch (e, stackTrace) {
       // Last line of defence: anything unforeseen still ends as a Failure
       // instead of leaving the Cubit stuck in Loading, and its details
       // stay out of the UI.
-      throw const ServerException(message: _failedMessage);
+      throw ServerException(
+        message: _failedMessage,
+        origin: origin(e, stackTrace),
+      );
     }
   }
 
   /// Like `_client.get`, but the request is aborted once [_timeout] is over,
   /// so a hung one does not stay alive next to the next load. The timeout
-  /// covers the body too.
-  Future<http.Response> _get(Uri uri) {
+  /// covers the body too. [onStatus] is called as soon as the headers are in,
+  /// so the status is known even if the body never ends.
+  Future<http.Response> _get(
+    Uri uri, {
+    required void Function(int status) onStatus,
+  }) {
     final abort = Completer<void>();
     final request = http.AbortableRequest(
       'GET',
@@ -99,7 +140,10 @@ class CoinRateRemoteDataSourceImpl implements CoinRateRemoteDataSource {
     );
     return _client
         .send(request)
-        .then(http.Response.fromStream)
+        .then((response) {
+          onStatus(response.statusCode);
+          return http.Response.fromStream(response);
+        })
         .timeout(
           _timeout,
           onTimeout: () {
@@ -111,24 +155,50 @@ class CoinRateRemoteDataSourceImpl implements CoinRateRemoteDataSource {
         );
   }
 
-  DataMap _decodeObject(String body) {
+  /// The response on one line of the log, once the log has joined the lines of
+  /// the body. It must not throw, or the message of a 429 would be lost.
+  static String _describe(http.Response response) {
+    String body;
     try {
-      if (jsonDecode(body) case final DataMap json) return json;
-    } on FormatException {
-      // Not JSON at all, e.g. an HTML error page from a proxy.
+      body = response.body;
+    } catch (_) {
+      // Wrong encoding, or a content type that cannot be read.
+      body = utf8.decode(response.bodyBytes, allowMalformed: true);
     }
-    throw _unexpectedResponse;
+    // Runes, so that a character outside the BMP is never cut in two.
+    final start = String.fromCharCodes(body.runes.take(200));
+    return 'status ${response.statusCode}, '
+        'content type ${response.headers['content-type'] ?? 'unknown'}, '
+        'length ${response.bodyBytes.length} bytes, body "$start"';
+  }
+
+  /// Throws [FormatException] for a body that is not a JSON object, e.g. an
+  /// HTML page from a proxy.
+  DataMap _decodeObject(String body) {
+    if (jsonDecode(body) case final DataMap json) return json;
+    throw const FormatException('Not a JSON object');
   }
 
   /// Returns `json[coinId]` only if it holds a numeric rate for [currency];
   /// CoinGecko answers 200 with `{}` for unknown coins and currencies.
-  DataMap _coinEntry(DataMap json, String coinId, String currency) =>
-      switch (json[coinId]) {
-        final DataMap entry when entry[currency.toLowerCase()] is num => entry,
-        _ => throw _unexpectedResponse,
-      };
+  DataMap _coinEntry(
+    DataMap json,
+    String coinId,
+    String crypto,
+    String currency,
+  ) => switch (json[coinId]) {
+    final DataMap entry when entry[currency.toLowerCase()] is num => entry,
+    _ => throw FormatException('No $crypto price for $coinId'),
+  };
 
   String _coinIdOf(String crypto) =>
       coinGeckoIds[crypto] ??
-      (throw ServerException(message: 'Unsupported coin: $crypto'));
+      (throw ServerException(
+        message: 'Unsupported coin: $crypto',
+        origin: (
+          error: ArgumentError.value(crypto, 'crypto', 'Not in coinGeckoIds'),
+          stackTrace: StackTrace.current,
+          response: null,
+        ),
+      ));
 }

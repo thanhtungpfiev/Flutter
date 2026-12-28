@@ -241,4 +241,47 @@ void main() {
       );
     });
   });
+
+  group('F15 original error', () {
+    final ErrorOrigin origin = (
+      error: StateError('boom'),
+      stackTrace: StackTrace.fromString('#0 here'),
+      response: 'status 200',
+    );
+    final errors = <String, Exception>{
+      'server': ServerException(message: 'x', origin: origin),
+      'network': NetworkException(message: 'x', origin: origin),
+    };
+
+    for (final MapEntry(key: kind, value: error) in errors.entries) {
+      test('passes the original error on in the failure: $kind', () async {
+        stubRemote().thenAnswer((_) => Future.error(error));
+
+        final result = await load();
+
+        expect(result.getLeft().toNullable()?.origin, origin);
+      });
+    }
+
+    test('the original error does not change equality', () {
+      expect(
+        ServerException(message: 'x', origin: origin),
+        const ServerException(message: 'x'),
+      );
+      expect(
+        NetworkException(message: 'x', origin: origin),
+        const NetworkException(message: 'x'),
+      );
+      expect(
+        ServerFailure(message: 'x', origin: origin),
+        const ServerFailure(message: 'x'),
+      );
+      expect(
+        NetworkFailure.fromException(
+          NetworkException(message: 'x', origin: origin),
+        ),
+        const NetworkFailure('x'),
+      );
+    });
+  });
 }

@@ -63,6 +63,33 @@ void main() {
       expect(readLog(disk, name), endsWith('#1 two\n'));
     });
 
+    // Its `toString()` prints the text around the fault: from a saved file or
+    // a response of CoinGecko that text holds prices.
+    for (final (offset, place) in [(10, ' (at offset 10)'), (null, '')]) {
+      testWidgets('does not write the source excerpt of a FormatException, '
+          'offset $offset', (tester) async {
+        final disk = memoryDisk();
+        final logger = buildLogger(disk, TestClock());
+
+        logger.log(
+          LogLevel.warning,
+          'Could not read',
+          error: FormatException(
+            'Unexpected character',
+            '{"BTC": 46942.5,,}',
+            offset,
+          ),
+        );
+        await settle(tester);
+
+        expect(
+          logLines(disk, name).skip(1).single,
+          '2026-12-28 14:05:32.123 +07:00 WARNING Could not read: '
+          'FormatException: FormatException: Unexpected character$place',
+        );
+      });
+    }
+
     testWidgets('does not write DEBUG', (tester) async {
       final disk = memoryDisk();
       final logger = buildLogger(disk, TestClock())..start();

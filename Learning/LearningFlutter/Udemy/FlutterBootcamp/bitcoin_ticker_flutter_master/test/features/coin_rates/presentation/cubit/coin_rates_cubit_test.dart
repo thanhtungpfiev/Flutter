@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:bitcoin_ticker/core/error/exceptions.dart';
 import 'package:bitcoin_ticker/core/error/failures.dart';
+import 'package:bitcoin_ticker/core/logging/app_logger.dart';
 import 'package:bitcoin_ticker/core/utils/typedefs.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/entities/coin_rate.dart';
@@ -20,7 +22,43 @@ class MockGetSavedCoinRates extends Mock implements GetSavedCoinRates {}
 
 class MockSaveSelectedCurrency extends Mock implements SaveSelectedCurrency {}
 
+typedef LogCall = ({
+  LogLevel level,
+  String message,
+  Object? error,
+  StackTrace? trace,
+});
+
+/// Keeps what was logged.
+class FakeAppLogger implements AppLogger {
+  final events = <LogCall>[];
+
+  /// What a load wrote, without the lines about the states.
+  List<LogCall> get loads => [
+    for (final event in events)
+      if (!event.message.startsWith('State changed to ')) event,
+  ];
+
+  @override
+  void start() {}
+
+  @override
+  void log(
+    LogLevel level,
+    String message, {
+    Object? error,
+    StackTrace? stackTrace,
+  }) => events.add((
+    level: level,
+    message: message,
+    error: error,
+    trace: stackTrace,
+  ));
+}
+
 void main() {
+  late FakeAppLogger logger;
+  late DateTime time;
   late MockGetCoinRates getCoinRates;
   late MockGetSavedCoinRates getSavedCoinRates;
   late MockSaveSelectedCurrency saveSelectedCurrency;
@@ -42,6 +80,8 @@ void main() {
   );
 
   setUp(() {
+    logger = FakeAppLogger();
+    time = DateTime.utc(2026, 12, 28, 7);
     getCoinRates = MockGetCoinRates();
     getSavedCoinRates = MockGetSavedCoinRates();
     saveSelectedCurrency = MockSaveSelectedCurrency();
@@ -57,6 +97,8 @@ void main() {
     getCoinRates: getCoinRates,
     getSavedCoinRates: getSavedCoinRates,
     saveSelectedCurrency: saveSelectedCurrency,
+    logger: logger,
+    now: () => time,
   );
 
   test('starts with the default currency', () {
@@ -658,6 +700,163 @@ void main() {
       expect(asked, ['EUR']);
       await tester.pump(second);
       expect(asked, ['EUR', 'EUR']);
+      await cubit.close();
+    });
+  });
+
+  group('F15 log', () {
+    final ErrorOrigin origin = (
+      error: StateError('boom'),
+      stackTrace: StackTrace.fromString('#0 here'),
+      response: 'status 502, body "no"',
+    );
+    final failure = ServerFailure(message: 'Failed', origin: origin);
+
+    /// The load answers [result], [took] after it was asked for.
+    void answer(
+      Either<Failure, CoinRatesSnapshot> result, {
+      Duration took = const Duration(milliseconds: 812),
+    }) => when(() => getCoinRates(any())).thenAnswer((_) async {
+      time = time.add(took);
+      return result;
+    });
+
+    test('logs a load with its currency and milliseconds', () async {
+      answer(
+        Right(eurRates),
+        took: const Duration(seconds: 1, milliseconds: 5),
+      );
+      final cubit = buildCubit();
+
+      await cubit.fetchRates('EUR');
+
+      expect(logger.loads, [
+        (
+          level: LogLevel.info,
+          message: 'Loaded EUR in 1005 ms',
+          error: null,
+          trace: null,
+        ),
+      ]);
+      await cubit.close();
+    });
+
+    for (final (isAutoRefresh, level) in [
+      (false, LogLevel.error),
+      (true, LogLevel.warning),
+    ]) {
+      test('logs a failed load once with the original error, as an error when '
+          'the user asked and as a warning on auto refresh: '
+          '${level.name}', () async {
+        answer(Left(failure));
+        final cubit = buildCubit();
+
+        await cubit.fetchRates('EUR', isAutoRefresh: isAutoRefresh);
+
+        expect(logger.loads, [
+          (
+            level: level,
+            message: 'Loading EUR failed after 812 ms, status 502, body "no"',
+            error: origin.error,
+            trace: origin.stackTrace,
+          ),
+        ]);
+        await cubit.close();
+      });
+    }
+
+    test('logs a failed load without a response', () async {
+      answer(const Left(NetworkFailure()));
+      final cubit = buildCubit();
+
+      await cubit.fetchRates('EUR');
+
+      expect(logger.loads.single.message, 'Loading EUR failed after 812 ms');
+      await cubit.close();
+    });
+
+    test('logs a load whose result is dropped because the cubit was '
+        'closed', () async {
+      final held = Completer<Either<Failure, CoinRatesSnapshot>>();
+      when(() => getCoinRates(any())).thenAnswer((_) => held.future);
+      final cubit = buildCubit();
+      final load = cubit.fetchRates('EUR');
+      await cubit.close();
+      logger.events.clear();
+
+      time = time.add(const Duration(milliseconds: 40));
+      held.complete(Right(eurRates));
+      await load;
+
+      expect(
+        [for (final event in logger.events) event.message],
+        ['Loaded EUR in 40 ms'],
+      );
+    });
+
+    test('logs nothing for a load that is skipped', () async {
+      final held = Completer<Either<Failure, CoinRatesSnapshot>>();
+      when(() => getCoinRates(any())).thenAnswer((_) => held.future);
+      final cubit = buildCubit();
+      final load = cubit.fetchRates('EUR');
+      logger.events.clear();
+
+      await cubit.fetchRates('JPY');
+
+      expect(logger.events, isEmpty);
+      held.complete(Right(eurRates));
+      await load;
+      await cubit.close();
+    });
+
+    test('logs the failure without waiting for the saved prices', () async {
+      final slowSaved = Completer<Either<Failure, CoinRatesSnapshot?>>();
+      when(() => getSavedCoinRates(any())).thenAnswer((_) => slowSaved.future);
+      answer(Left(failure));
+      final cubit = buildCubit();
+
+      final load = cubit.fetchRates('EUR');
+      await pumpEventQueue();
+
+      expect(logger.loads, hasLength(1));
+      slowSaved.complete(const Right(null));
+      await load;
+      await cubit.close();
+    });
+
+    test('logs only the name of each new state', () async {
+      when(
+        () => getSavedCoinRates(any()),
+      ).thenAnswer((_) async => Right(savedEur));
+      final held = Completer<Either<Failure, CoinRatesSnapshot>>();
+      when(() => getCoinRates(any())).thenAnswer((_) => held.future);
+      final cubit = buildCubit();
+
+      final load = cubit.fetchRates('EUR');
+      await pumpEventQueue();
+      held.complete(Right(eurRates));
+      await load;
+      answer(Left(failure));
+      await cubit.fetchRates('EUR');
+
+      final states = [
+        for (final event in logger.events)
+          if (event.message.startsWith('State changed to ')) event,
+      ];
+      expect(
+        [for (final event in states) event.message],
+        [
+          'State changed to CoinRatesLoading',
+          'State changed to CoinRatesLoading',
+          'State changed to CoinRatesLoaded',
+          'State changed to CoinRatesLoading',
+          'State changed to CoinRatesError',
+        ],
+      );
+      expect(
+        states.every((e) => e.level == LogLevel.info && e.error == null),
+        isTrue,
+      );
       await cubit.close();
     });
   });

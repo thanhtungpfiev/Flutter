@@ -42,7 +42,7 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 ### data
 
 - Model không kế thừa entity. Chuyển đổi bằng extension trong `mappers/` (`toEntity()`).
-- Data source **ném** exception (`ServerException`, `NetworkException`, …); repository **bắt** và trả `Failure`. Repository không để exception nào lọt ra ngoài.
+- Data source **ném** exception (`ServerException`, `NetworkException`, …); repository **bắt** và trả `Failure`. Repository không để exception nào lọt ra ngoài. Lỗi gốc đi vào log theo mục 3.
 - Dữ liệu từ ngoài (JSON của API, dữ liệu đã lưu trên máy) phải kiểm tra kiểu tường minh (`is Map`, `is num`) trước khi dùng. Không ép `as` lên dữ liệu chưa kiểm.
 - File lưu trữ: đọc, ghi qua `FileSystem` của `package:file` nhận từ constructor, không gọi `File` của `dart:io` trong data source (test thay bằng `MemoryFileSystem`). Ngoại lệ duy nhất trong `lib/` là bước tạo file log ở `core/logging/log_file_writer.dart`, vì `package:file` 7.0.1 bỏ qua `exclusive` (ARCHITECTURE mục 7). Biết file chưa có bằng `exists()`, không bằng kiểu exception: `PathNotFoundException` chỉ có ở `dart:io`, `MemoryFileSystem` ném `FileSystemException`. Nội dung phải là JSON object, từng giá trị phải đúng kiểu; giá trị sai kiểu là "không có" (`null`), không phải lỗi.
 - Mọi hàm public của data source trên một file có nhiều khoá, đọc cũng như ghi, chạy lần lượt qua một hàng đợi trong data source đó. Một lần lưu là **một** lượt: đọc file cũ, sửa khoá của mình, giữ khoá khác, ghi. Nội dung cũ hỏng thì coi là rỗng; lỗi IO khi đọc file cũ thì lần lưu đó lỗi và file giữ nguyên. Lý do: ARCHITECTURE mục 5, mục 7.
@@ -54,7 +54,7 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 
 ### presentation
 
-- Cubit chỉ gọi use case. Không gọi repository, data source, `http`, hay kho lưu trữ.
+- Cubit chỉ gọi use case. Không gọi repository, data source, `http`, hay kho lưu trữ. Ngoài use case, Cubit chỉ nhận thêm `AppLogger` và `Clock` của `core/`.
 - State là `sealed class`, bất biến, `Equatable`. Mọi state đều mang đủ dữ liệu để vẽ lại cả màn hình (ví dụ `currency` đang chọn). Dữ liệu mà nhiều state có thể có (giá đang hiện) là một trường nullable ở lớp cha; state nào chắc chắn có thì bắt buộc trong constructor của nó.
 - Sau mỗi `await` trong Cubit: kiểm tra `isClosed` và kết quả có còn ứng với lựa chọn hiện tại không, rồi mới `emit`.
 - Việc phụ không được làm chậm luồng chính (ví dụ lưu loại tiền đã chọn) thì gọi use case bằng `unawaited(...)` và bỏ qua kết quả, không `emit` theo nó. Chỉ làm vậy khi repository bắt hết exception, để future không đợi đó không bao giờ ném.
@@ -68,6 +68,9 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 - Ghi bằng `AppLogger` nhận qua constructor. Không gọi static, không gọi `sl()` để lấy nó ngoài `injection_container.dart` và `main.dart`. Nơi khác chỉ dùng `app_logger.dart`; `log_entry.dart` và `log_file_writer.dart` là phần bên trong.
 - `log()` không ném và không có gì để đợi: không bọc `try`/`catch`, không để kết quả hiển thị phụ thuộc vào nó.
 - Nội dung bằng tiếng Anh, mức theo phần "Ghi những gì" của F15. Không ghi giá của các coin.
+- Ai ghi gì: Cubit ghi kết quả của việc nó gọi (một lần tải, một dòng) và tên state mới; lớp giữ một file ghi lỗi đọc, ghi file đó. Repository và use case không ghi.
+- Không ghi `toString()` của state, entity, model: ở bản debug Equatable in cả giá. Cần tên thì dùng `runtimeType`.
+- Lỗi do app tự tạo về dữ liệu từ ngoài nói thiếu hay sai cái gì (`No BTC price for bitcoin`), không kèm giá trị nhận được.
 - Trong `core/logging/` chỉ `uncaught_errors.dart` được import `flutter`, để `data` ghi log mà không kéo Flutter vào.
 
 ### DI
@@ -80,6 +83,8 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 
 - Thêm một tình huống lỗi mới thì thêm một dòng vào bảng lỗi ở ARCHITECTURE.md mục 5, kèm message hiển thị.
 - Message cho người dùng: câu tiếng Anh ngắn, nói điều đã xảy ra hoặc việc nên làm. Không chứa tên exception, status code, URL, `e.toString()`.
+- Đổi một lỗi thành exception của app thì không được bỏ lỗi gốc, và chỉ một nơi ghi nó vào log. Chỗ bắt biết mức log thì ghi ngay và ném exception không có `origin`. Không biết (mức tuỳ ai gọi) thì gắn `origin` gồm lỗi, stack trace và mô tả phản hồi nếu có, để lớp biết mức ghi; `fromException` của `Failure` chép `origin` sang. Bắt bằng `catch (e, stackTrace)`; lỗi do app tự phát hiện thì dùng `StackTrace.current`.
+- `origin` chỉ để ghi log: không đưa vào `props`, state hay UI. Vì `==` không thấy nó, mỗi chỗ gắn hoặc chép nó cần một test đọc thẳng `origin`. Lý do: ARCHITECTURE mục 5, mục 7.
 - Không dùng status code giả. `statusCode` chỉ có giá trị khi server thật sự trả về.
 - Lỗi lập trình (cấu hình sai, hai danh sách lệch nhau) phải bị một test bắt trước khi chạy app, không chỉ dựa vào xử lý lúc chạy.
 - Khối `catch` chung chỉ đặt ở ranh giới data source, để UI không kẹt ở trạng thái đang tải.

@@ -1,11 +1,13 @@
 import 'dart:convert';
 
 import 'package:bitcoin_ticker/core/error/exceptions.dart';
+import 'package:bitcoin_ticker/core/logging/app_logger.dart';
 import 'package:bitcoin_ticker/core/utils/typedefs.dart';
 import 'package:bitcoin_ticker/features/coin_rates/data/models/coin_rates_snapshot_model.dart';
 import 'package:file/file.dart';
 
-/// Data saved on this machine. Every failure is thrown as [CacheException].
+/// Data saved on this machine. Every failure is thrown as [CacheException],
+/// and the implementation logs the error behind it.
 abstract interface class CoinRateLocalDataSource {
   /// `null` when nothing usable is saved.
   Future<String?> getSelectedCurrency();
@@ -30,11 +32,14 @@ class CoinRateLocalDataSourceImpl implements CoinRateLocalDataSource {
   CoinRateLocalDataSourceImpl({
     required FileSystem fileSystem,
     required String? localAppDataPath,
+    required AppLogger logger,
   }) : _fileSystem = fileSystem,
-       _localAppDataPath = localAppDataPath;
+       _localAppDataPath = localAppDataPath,
+       _logger = logger;
 
   final FileSystem _fileSystem;
   final String? _localAppDataPath;
+  final AppLogger _logger;
 
   static const _folderName = 'bitcoin_ticker';
   static const _fileName = 'local_store.json';
@@ -103,35 +108,33 @@ class CoinRateLocalDataSourceImpl implements CoinRateLocalDataSource {
 
   /// The saved values; empty when there is no file yet.
   Future<DataMap> _readStore() async {
-    final root = _localAppDataPath;
-    if (root == null) throw _readFailed;
     try {
+      final root = _requireRoot();
       final file = _storeFile(root);
       // A missing file is found with `exists()`, not by exception type:
       // dart:io throws PathNotFoundException, MemoryFileSystem does not.
       if (!await file.exists()) return {};
-      if (_decode(await file.readAsBytes()) case final DataMap json) {
-        return json;
-      }
-    } catch (_) {
+      return _decodeObject(await file.readAsBytes());
+    } catch (e, stackTrace) {
       // Not JSON, IO error or anything unforeseen: the caller falls back to
-      // its default, so the details are not needed.
+      // its default, so the details only go to the log.
+      _warn('read', e, stackTrace);
+      throw _readFailed;
     }
-    throw _readFailed;
   }
 
   /// One save: reads the file, applies [change] and writes the whole file
   /// back, so the other keys are kept.
   Future<void> _updateStore(void Function(DataMap json) change) async {
-    final root = _localAppDataPath;
-    if (root == null) throw _saveFailed;
     try {
+      final root = _requireRoot();
       final file = _storeFile(root);
       final json = await _readForSave(file);
       change(json);
       await file.parent.create(recursive: true);
       await file.writeAsString(jsonEncode(json), flush: true);
-    } catch (_) {
+    } catch (e, stackTrace) {
+      _warn('save', e, stackTrace);
       throw _saveFailed;
     }
   }
@@ -145,14 +148,30 @@ class CoinRateLocalDataSourceImpl implements CoinRateLocalDataSource {
     // error and for content that is not UTF-8.
     final bytes = await file.readAsBytes();
     try {
-      if (_decode(bytes) case final DataMap json) return json;
-    } on FormatException {
-      // Not UTF-8 or not JSON.
+      return _decodeObject(bytes);
+    } on FormatException catch (e, stackTrace) {
+      // Not UTF-8 or not a JSON object.
+      _warn('read', e, stackTrace);
+      return {};
     }
-    return {};
   }
 
-  Object? _decode(List<int> bytes) => jsonDecode(utf8.decode(bytes));
+  /// Throws [FormatException] unless [bytes] are a JSON object in UTF-8.
+  DataMap _decodeObject(List<int> bytes) {
+    if (jsonDecode(utf8.decode(bytes)) case final DataMap json) return json;
+    throw const FormatException('Not a JSON object');
+  }
+
+  String _requireRoot() =>
+      _localAppDataPath ?? (throw StateError('LOCALAPPDATA is not set'));
+
+  /// Logged here, where it is caught: whoever asked, the level is the same.
+  void _warn(String action, Object error, StackTrace stackTrace) => _logger.log(
+    LogLevel.warning,
+    'Could not $action $_fileName',
+    error: error,
+    stackTrace: stackTrace,
+  );
 
   File _storeFile(String root) =>
       _fileSystem.file(_fileSystem.path.join(root, _folderName, _fileName));

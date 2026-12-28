@@ -24,6 +24,8 @@ Các mục dưới đây được rút từ lịch sử commit và báo cáo aud
 ## Dart và Flutter
 
 - **`package:file` 7.0.1 nhận `exclusive` của `create` nhưng bỏ qua**, ở cả bản thật lẫn bản trong bộ nhớ: "chỉ tạo nếu chưa có" qua package này luôn thành công, hai cửa sổ ghi chung một file. Cần `exclusive` thì gọi `File` của `dart:io`. *Nguồn: mục B53.*
+- **`toString()` của `FormatException` kèm tới 78 ký tự của nguồn đang đọc.** Ghi nó vào log là ghi luôn một đoạn file lưu hay phản hồi, gồm cả giá. `AppLogger` chỉ giữ câu lỗi và vị trí. *Nguồn: mục B54; test `does not write the source excerpt of a FormatException`.*
+- **`response.body` của `http` ném khi body sai bảng mã hoặc `content-type` không đọc được.** Dùng nó trong lúc đang xử lý một lỗi thì lỗi đó bị thay bằng `FormatException`; giải mã `bodyBytes` với `allowMalformed` để dự phòng. *Nguồn: mục B54.*
 - **Lỗi ném trong `testWidgets` không tới `PlatformDispatcher.instance.onError`**: khung test giữ lấy nó. Muốn kiểm handler thì gọi thẳng handler. *Nguồn: mục B53.*
 - **Ép `as` lên JSON biến lỗi dữ liệu thành `TypeError`**, rồi rơi vào `catch` chung và ra UI dưới dạng `500 Error: type 'Null' is not a subtype…`. `strict-casts` không bắt được `as` viết tường minh, nên đây vẫn là việc của người viết và của test. *Nguồn: audit 4.2.*
 - **Ký hiệu tiền tệ không phân biệt được các loại tiền.** `NumberFormat.simpleCurrency` cho `$` với 7 loại tiền của app, `¥` cho CNY và JPY, `kr` cho NOK và SEK. Dùng mã ISO. *Nguồn: commit "Format prices with decimals and grouping"; test trong `price_formatter_test.dart`.*

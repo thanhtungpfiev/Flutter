@@ -1,12 +1,41 @@
 import 'dart:io' as io;
 
 import 'package:bitcoin_ticker/core/error/exceptions.dart';
+import 'package:bitcoin_ticker/core/logging/app_logger.dart';
 import 'package:bitcoin_ticker/features/coin_rates/data/datasources/coin_rate_local_data_source.dart';
 import 'package:bitcoin_ticker/features/coin_rates/data/models/coin_rate_model.dart';
 import 'package:bitcoin_ticker/features/coin_rates/data/models/coin_rates_snapshot_model.dart';
 import 'package:file/local.dart';
 import 'package:file/memory.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+typedef LogCall = ({
+  LogLevel level,
+  String message,
+  Object? error,
+  StackTrace? trace,
+});
+
+/// Keeps what was logged.
+class FakeAppLogger implements AppLogger {
+  final events = <LogCall>[];
+
+  @override
+  void start() {}
+
+  @override
+  void log(
+    LogLevel level,
+    String message, {
+    Object? error,
+    StackTrace? stackTrace,
+  }) => events.add((
+    level: level,
+    message: message,
+    error: error,
+    trace: stackTrace,
+  ));
+}
 
 void main() {
   const localAppData = r'C:\Users\u\AppData\Local';
@@ -27,19 +56,24 @@ void main() {
   final gbp = snapshot('GBP', 35000.25);
 
   late MemoryFileSystem fileSystem;
+  late FakeAppLogger logger;
 
   CoinRateLocalDataSourceImpl dataSource({
     String? localAppDataPath = localAppData,
   }) => CoinRateLocalDataSourceImpl(
     fileSystem: fileSystem,
     localAppDataPath: localAppDataPath,
+    logger: logger,
   );
 
   void writeStore(String content) => fileSystem.file(storePath)
     ..createSync(recursive: true)
     ..writeAsStringSync(content);
 
-  setUp(() => fileSystem = MemoryFileSystem(style: FileSystemStyle.windows));
+  setUp(() {
+    fileSystem = MemoryFileSystem(style: FileSystemStyle.windows);
+    logger = FakeAppLogger();
+  });
 
   test('returns the currency it saved', () async {
     await dataSource().saveSelectedCurrency('GBP');
@@ -258,6 +292,145 @@ void main() {
     });
   });
 
+  group('F15', () {
+    const readMessage = 'Could not read local_store.json';
+    const saveMessage = 'Could not save local_store.json';
+
+    /// The only thing logged: a warning with [message], the original error and
+    /// its stack trace.
+    void expectWarning(String message, Matcher error) {
+      final event = logger.events.single;
+      expect(event.level, LogLevel.warning);
+      expect(event.message, message);
+      expect(event.error, error);
+      expect('${event.trace}', contains('.dart'));
+    }
+
+    Matcher stateError() => isA<StateError>().having(
+      (e) => e.message,
+      'message',
+      'LOCALAPPDATA is not set',
+    );
+
+    void failReads() => fileSystem = MemoryFileSystem(
+      style: FileSystemStyle.windows,
+      opHandle: (path, operation) {
+        if (operation == FileSystemOp.read) {
+          throw io.FileSystemException('cannot read', path);
+        }
+      },
+    );
+
+    final badReads = <String, (void Function(), Matcher)>{
+      'not JSON': (() => writeStore('{"rates": {'), isA<FormatException>()),
+      'an array': (
+        () => writeStore('[]'),
+        isA<FormatException>().having(
+          (e) => e.message,
+          'message',
+          'Not a JSON object',
+        ),
+      ),
+      'not UTF-8': (
+        () => fileSystem.file(storePath)
+          ..createSync(recursive: true)
+          ..writeAsBytesSync([0xff, 0xfe, 0x00]),
+        isA<FormatException>(),
+      ),
+      'an IO error': (
+        () {
+          failReads();
+          writeStore('{}');
+        },
+        isA<io.FileSystemException>(),
+      ),
+    };
+    for (final MapEntry(key: reason, value: (arrange, error))
+        in badReads.entries) {
+      test('logs a failed read once as a warning: $reason', () async {
+        arrange();
+
+        await expectLater(
+          dataSource().getSelectedCurrency(),
+          throwsA(readFailed),
+        );
+
+        expectWarning(readMessage, error);
+      });
+    }
+
+    test('logs a failed read once as a warning: no variable', () async {
+      await expectLater(
+        savedRates(dataSource(localAppDataPath: null), 'USD'),
+        throwsA(readFailed),
+      );
+
+      expectWarning(readMessage, stateError());
+    });
+
+    test('logs a failed save once as a warning: folder is a file', () async {
+      fileSystem.file('$localAppData\\bitcoin_ticker')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('not a folder');
+
+      await expectLater(
+        dataSource().saveSelectedCurrency('GBP'),
+        throwsA(saveFailed),
+      );
+
+      expectWarning(saveMessage, isA<io.FileSystemException>());
+    });
+
+    test('logs a failed save once as a warning: old file unreadable', () async {
+      failReads();
+      writeStore('{}');
+
+      await expectLater(
+        dataSource().saveSelectedCurrency('GBP'),
+        throwsA(saveFailed),
+      );
+
+      expectWarning(saveMessage, isA<io.FileSystemException>());
+    });
+
+    test('logs a failed save once as a warning: no variable', () async {
+      await expectLater(
+        dataSource(localAppDataPath: null).saveSelectedCurrency('GBP'),
+        throwsA(saveFailed),
+      );
+
+      expectWarning(saveMessage, stateError());
+    });
+
+    for (final content in ['{"selected_currency": "GB', '[]']) {
+      test(
+        'logs damaged content once when a save replaces it: $content',
+        () async {
+          writeStore(content);
+
+          await dataSource().saveSelectedCurrency('GBP');
+
+          expectWarning(readMessage, isA<FormatException>());
+        },
+      );
+    }
+
+    test('logs nothing without a file, for a value of the wrong type, or after '
+        'a good read and save', () async {
+      await dataSource().getSelectedCurrency();
+      await savedRates(dataSource(), 'USD');
+      writeStore('{"selected_currency": 42, "rates": {"USD": 7}}');
+      await dataSource().getSelectedCurrency();
+      await savedRates(dataSource(), 'USD');
+      await dataSource().saveSelectedCurrency('XYZ');
+      await dataSource().getSelectedCurrency();
+      await dataSource().saveRates(usd, currency: 'USD');
+      await savedRates(dataSource(), 'USD');
+
+      expect(logger.events, isEmpty);
+    });
+  });
+
   group('on the real file system', () {
     late io.Directory temp;
 
@@ -273,6 +446,7 @@ void main() {
       final local = CoinRateLocalDataSourceImpl(
         fileSystem: const LocalFileSystem(),
         localAppDataPath: temp.path,
+        logger: logger,
       );
 
       expect(await local.getSelectedCurrency(), isNull);
@@ -285,6 +459,7 @@ void main() {
       final local = CoinRateLocalDataSourceImpl(
         fileSystem: const LocalFileSystem(),
         localAppDataPath: temp.path,
+        logger: logger,
       );
 
       await Future.wait([

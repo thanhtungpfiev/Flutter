@@ -74,11 +74,18 @@ Lần tải lúc mở ứng dụng hoặc do bạn yêu cầu (Refresh, Retry, �
 
 ### File log để tìm nguyên nhân lỗi
 
-Ứng dụng ghi một file log chẩn đoán, chỉ nằm trên máy của bạn. Hiện log ghi lần mở ứng dụng (kèm số phiên bản) và những lỗi không lường trước của chính ứng dụng; chi tiết của một lần tải giá không thành công chưa được ghi.
+Ứng dụng ghi một file log chẩn đoán, chỉ nằm trên máy của bạn. Log ghi:
+
+- lần mở ứng dụng, kèm số phiên bản;
+- mỗi lần tải giá, kể cả tự làm mới: loại tiền, thời gian tải và kết quả; tải lỗi thì thêm nguyên nhân kỹ thuật, còn màn hình vẫn chỉ hiện câu báo lỗi ngắn như trước;
+- lỗi đọc, ghi file lưu loại tiền và giá;
+- những lỗi không lường trước của chính ứng dụng.
+
+Giá các coin không được ghi vào log, trừ khi nằm trong đoạn đầu của một phản hồi không dùng được.
 
 Cách tìm: dán `%LOCALAPPDATA%\bitcoin_ticker\logs` vào thanh địa chỉ của File Explorer rồi nhấn Enter. Mỗi lần mở ứng dụng là một file mới, tên là ngày giờ mở, ví dụ `2026-12-28_140532.log`; mở bằng Notepad được, kể cả khi ứng dụng đang chạy. Để ứng dụng mở qua nửa đêm, hoặc file sắp quá 10 MB, thì ghi tiếp sang file mới. Ứng dụng giữ log của hôm nay và của 4 ngày gần nhất có log trước đó, tổng cộng tối đa 50 MB (mở hai cửa sổ cùng lúc thì có thể hơn); cũ hơn thì tự xoá.
 
-Trước khi gửi file log cho người khác, hãy mở ra xem lại nội dung. Đường dẫn `%LOCALAPPDATA%` (có tên đăng nhập Windows của bạn) đã được thay bằng chính chữ `%LOCALAPPDATA%`, nhưng đường dẫn khác có thể xuất hiện trong nội dung lỗi thì không được thay.
+Trước khi gửi file log cho người khác, hãy mở ra xem lại nội dung. Đường dẫn `%LOCALAPPDATA%` (có tên đăng nhập Windows của bạn) đã được thay bằng chính chữ `%LOCALAPPDATA%`, nhưng đường dẫn khác có thể xuất hiện trong nội dung lỗi thì không được thay. Khi máy chủ hay proxy trả về thứ không dùng được, log còn chứa đoạn đầu (tối đa 200 ký tự) của trang đó.
 
 Không ghi được log (ví dụ ổ đĩa đầy hay không có quyền) thì ứng dụng vẫn chạy như thường và không báo gì.
 

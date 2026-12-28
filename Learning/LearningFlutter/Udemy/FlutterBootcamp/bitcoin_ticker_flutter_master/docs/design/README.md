@@ -99,3 +99,4 @@ Cột "Bản thiết kế" của yêu cầu mới ghi `chưa có`; `ui-designer`
 | B45 | [B45-mockup-step.md](B45-mockup-step.md) | đã cài đặt |
 | B46 | [B46-parallel-tester.md](B46-parallel-tester.md) | đã cài đặt |
 | B53 | [B53-log-to-file.md](B53-log-to-file.md) | đã cài đặt |
+| B54 | [B54-log-price-loads.md](B54-log-price-loads.md) | đã cài đặt |

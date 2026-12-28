@@ -62,6 +62,8 @@ void _initCoinRates() {
         getCoinRates: sl(),
         getSavedCoinRates: sl(),
         saveSelectedCurrency: sl(),
+        logger: sl(),
+        now: sl(),
       ),
     )
     // domain
@@ -81,6 +83,7 @@ void _initCoinRates() {
       () => CoinRateLocalDataSourceImpl(
         fileSystem: sl(),
         localAppDataPath: Platform.environment['LOCALAPPDATA'],
+        logger: sl(),
       ),
     );
 }

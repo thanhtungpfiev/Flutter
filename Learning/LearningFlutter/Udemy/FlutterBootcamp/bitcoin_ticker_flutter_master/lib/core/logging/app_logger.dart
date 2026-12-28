@@ -63,7 +63,7 @@ class AppLogger {
       // outside cannot pass for a line of the log.
       var text = error == null
           ? message
-          : '$message: ${error.runtimeType}: $error';
+          : '$message: ${error.runtimeType}: ${_textOf(error)}';
       text = text.replaceAll(RegExp(r'[\r\n]+'), ' ');
       final trace = stackTrace?.toString().trimRight() ?? '';
       if (trace.isNotEmpty) text = '$text\n$trace';
@@ -76,6 +76,12 @@ class AppLogger {
       // For example the error's own `toString()` throws.
     }
   }
+
+  /// A `FormatException` prints part of what it was reading, which may hold
+  /// prices, so only what went wrong and where is kept.
+  static String _textOf(Object error) => error is FormatException
+      ? '${FormatException(error.message, null, error.offset)}'
+      : '$error';
 
   LogTime _time() {
     final now = _now().toUtc();

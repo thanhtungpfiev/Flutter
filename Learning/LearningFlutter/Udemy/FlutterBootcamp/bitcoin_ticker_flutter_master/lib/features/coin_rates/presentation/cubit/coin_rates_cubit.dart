@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:bitcoin_ticker/core/error/failures.dart';
+import 'package:bitcoin_ticker/core/logging/app_logger.dart';
+import 'package:bitcoin_ticker/core/utils/typedefs.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/entities/coin_rates_snapshot.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/usecases/get_coin_rates.dart';
@@ -7,6 +10,7 @@ import 'package:bitcoin_ticker/features/coin_rates/domain/usecases/get_saved_coi
 import 'package:bitcoin_ticker/features/coin_rates/domain/usecases/save_selected_currency.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fpdart/fpdart.dart';
 
 part 'coin_rates_state.dart';
 
@@ -15,16 +19,22 @@ class CoinRatesCubit extends Cubit<CoinRatesState> {
     required GetCoinRates getCoinRates,
     required GetSavedCoinRates getSavedCoinRates,
     required SaveSelectedCurrency saveSelectedCurrency,
+    required AppLogger logger,
+    required Clock now,
     Duration refreshInterval = const Duration(seconds: 60),
   }) : _getCoinRates = getCoinRates,
        _getSavedCoinRates = getSavedCoinRates,
        _saveSelectedCurrency = saveSelectedCurrency,
+       _logger = logger,
+       _now = now,
        _refreshInterval = refreshInterval,
        super(const CoinRatesInitial(defaultCurrency));
 
   final GetCoinRates _getCoinRates;
   final GetSavedCoinRates _getSavedCoinRates;
   final SaveSelectedCurrency _saveSelectedCurrency;
+  final AppLogger _logger;
+  final Clock _now;
 
   /// F8: must stay longer than the request timeout, or the next auto refresh
   /// finds the load still running and is skipped.
@@ -37,6 +47,16 @@ class CoinRatesCubit extends Cubit<CoinRatesState> {
     _autoRefresh = Timer.periodic(
       _refreshInterval,
       (_) => unawaited(fetchRates(state.currency, isAutoRefresh: true)),
+    );
+  }
+
+  /// Only the name: `toString()` of a state prints the prices in a debug build.
+  @override
+  void onChange(Change<CoinRatesState> change) {
+    super.onChange(change);
+    _logger.log(
+      LogLevel.info,
+      'State changed to ${change.nextState.runtimeType}',
     );
   }
 
@@ -72,7 +92,15 @@ class CoinRatesCubit extends Cubit<CoinRatesState> {
     // F6: remember the pick without waiting, so a slow or failed save never
     // holds back the prices. Refresh and Retry keep the currency: no write.
     if (isNewCurrency) unawaited(_saveSelectedCurrency(currency));
+    final startedAt = _now();
     final result = await _getCoinRates(params);
+    // Before the check below: the load happened even if its result is dropped.
+    _logLoad(
+      currency,
+      result,
+      took: _now().difference(startedAt),
+      isAutoRefresh: isAutoRefresh,
+    );
     // Safety net required by CONVENTIONS; the check at the top already
     // keeps another currency from being picked meanwhile.
     if (isClosed || state.currency != currency) return;
@@ -89,6 +117,28 @@ class CoinRatesCubit extends Cubit<CoinRatesState> {
         ),
       );
     }, (snapshot) async => emit(CoinRatesLoaded(currency, snapshot)));
+  }
+
+  /// The one line of a load, written here because only this class knows
+  /// whether the user asked for it (F15).
+  void _logLoad(
+    String currency,
+    Either<Failure, CoinRatesSnapshot> result, {
+    required Duration took,
+    required bool isAutoRefresh,
+  }) {
+    final time = '${took.inMilliseconds} ms';
+    result.fold((failure) {
+      final origin = failure.origin;
+      final response = origin?.response;
+      _logger.log(
+        isAutoRefresh ? LogLevel.warning : LogLevel.error,
+        'Loading $currency failed after $time'
+        '${response == null ? '' : ', $response'}',
+        error: origin?.error,
+        stackTrace: origin?.stackTrace,
+      );
+    }, (_) => _logger.log(LogLevel.info, 'Loaded $currency in $time'));
   }
 
   /// Puts the saved prices on screen if the load is still waiting for new
