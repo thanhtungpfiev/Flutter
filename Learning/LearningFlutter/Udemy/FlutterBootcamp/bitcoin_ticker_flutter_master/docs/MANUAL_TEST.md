@@ -96,6 +96,8 @@ Bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, k
 | ST-F13-03 | Bảng chọn loại tiền | F13 | Cao | có | Áp dụng |
 | ST-F15-01 | Log ghi lần mở app và lần tải giá | F15 | Trung bình | có | Áp dụng |
 | ST-F15-02 | Log ghi lỗi gốc khi mất mạng | F15 | Trung bình | có | Áp dụng |
+| ST-F17-01 | Log ghi vị trí trong mã nguồn | F17 | Trung bình | có | Chờ B58 |
+| ST-F17-02 | Màu theo mức trên console | F17 | Thấp | có | Chờ B58 |
 | ST-F16-01 | Mở và đóng bảng Settings | F16 | Cao | có | Chờ B56 |
 | ST-F16-02 | Đổi mức log có hiệu lực ngay | F16 | Cao | có | Chờ B56 |
 | ST-F16-03 | Nhớ mức log đã chọn | F16 | Trung bình | có | Chờ B56 |
@@ -608,7 +610,43 @@ Sau ca này: chọn lại `USD`, đóng app, xoá file `logs`, đổi `logs.bak`
 
 ## 7. Các ca chờ tính năng
 
-Các ca của F16 và F14, viết cùng lúc với yêu cầu. Mục làm xong tính năng thì chuyển ca sang `Áp dụng` và dời lên mục 6.
+Các ca của F17, F16 và F14, viết cùng lúc với yêu cầu. Mục làm xong tính năng thì chuyển ca sang `Áp dụng` và dời lên mục 6.
+
+### ST-F17-01 — Log ghi vị trí trong mã nguồn
+
+| | |
+| --- | --- |
+| Mục tiêu | Đọc một dòng log là biết nó đến từ file, dòng và hàm nào |
+| Yêu cầu | F17 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang đóng, máy có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Mở app, đợi giá hiện, rồi mở file log mới nhất trong `%LOCALAPPDATA%\bitcoin_ticker\logs` bằng Notepad | Dòng đầu ghi phiên bản app, không có vị trí. Mọi dòng `INFO` bên dưới có vị trí ngay sau chữ `INFO`, dạng `[coin_rates_cubit.dart:<số> CoinRatesCubit.<tên hàm>]` |
+| 2 | Xem các dòng `State changed to …` | Không dòng nào ghi hàm `onChange` |
+| 3 | Đóng Notepad. Ngắt mạng, bấm Refresh trong app, đợi tối đa 35 giây tới khi hiện thông báo lỗi, rồi mở lại file log đó, xem các dòng cuối | Dòng `ERROR` cũng có vị trí ngay sau chữ `ERROR`; các dòng ngay dưới là stack trace |
+| 4 | Tìm (Ctrl+F) `[0m` trong file | Không tìm thấy (file không chứa mã màu) |
+
+Sau ca này: bật mạng lại.
+
+### ST-F17-02 — Màu theo mức trên console
+
+| | |
+| --- | --- |
+| Mục tiêu | Dev nhìn màu là biết mức của dòng log; bản release không in gì |
+| Yêu cầu | F17 |
+| Ưu tiên | Thấp |
+| Điều kiện trước | App đang đóng, máy có mạng. Bản giải nén từ file zip: chỉ làm thao tác 1. Bản chạy từ mã nguồn: chỉ làm thao tác 2 tới 4, trong terminal nền tối |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Bản từ file zip: mở PowerShell trong thư mục đã giải nén, chạy `.\bitcoin_ticker.exe`, đợi giá hiện | PowerShell không in dòng log nào |
+| 2 | Bản chạy từ mã nguồn: chạy `fvm flutter run -d windows`, đợi giá hiện | Các dòng `INFO` xanh lá cả dòng, có vị trí như trong file log; chữ do Flutter in vẫn màu bình thường |
+| 3 | Ngắt mạng, bấm Refresh, đợi tối đa 35 giây | Có dòng `ERROR` đỏ cả dòng, stack trace ngay dưới cũng đỏ |
+| 4 | Không bấm gì, đợi tối đa 95 giây | Có dòng `WARNING` vàng (app tự làm mới bị lỗi), stack trace ngay dưới cũng vàng |
+
+Sau ca này: bật mạng lại.
 
 ### ST-F16-01 — Mở và đóng bảng Settings
 
@@ -689,7 +727,7 @@ Sau ca này: đóng app, xoá file `logs`, đổi `logs.bak` (nếu có) về t�
 | --- | --- | --- |
 | 1 | Bản từ file zip: nhấn `Ctrl + Shift + L` | Không có gì hiện ra |
 | 2 | Bản chạy từ mã nguồn: nhấn `Ctrl + Shift + L` hai lần | Lần đầu bảng `Console log level` hiện ra với năm mức; lần sau bảng ẩn đi |
-| 3 | Nhấn `Ctrl + Shift + L`, chọn `Debug`, nhấn lại để ẩn, bấm Refresh | Terminal in thêm các dòng `DEBUG`, trong đó một dòng có `api.coingecko.com` |
+| 3 | Nhấn `Ctrl + Shift + L`, chọn `Debug`, nhấn lại để ẩn, bấm Refresh | Terminal in thêm các dòng `DEBUG` màu xám, trong đó một dòng có `api.coingecko.com` |
 | 4 | Bấm nút bánh răng, xem mức log | Mức log của file không đổi theo |
 
 Sau ca này: nhấn `Ctrl + Shift + L`, chọn lại `Info`.

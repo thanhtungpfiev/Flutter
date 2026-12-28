@@ -16,7 +16,7 @@ Dòng có nhãn **người dùng** là việc chỉ người dùng làm được
 - [Phát hành 1.0.0](#phát-hành-100)
 - [Giai đoạn 1b](#giai-đoạn-1b--hạ-tầng-kiểm-thử-và-phát-hành) — hạ tầng kiểm thử và phát hành
 - [Giai đoạn 1c](#giai-đoạn-1c--sửa-trải-nghiệm-sau-smoke-test-100) — F9–F11
-- [Giai đoạn 2](#giai-đoạn-2--tính-năng-mới) — F6–F8, F12–F16, quy trình
+- [Giai đoạn 2](#giai-đoạn-2--tính-năng-mới) — F6–F8, F12–F17, quy trình
 - [Phát hiện review](#phát-hiện-review) — việc phát sinh từ review và audit
 - [Ý tưởng chưa chốt](todo/README.md) — ngoài backlog
 
@@ -26,7 +26,7 @@ Dòng có nhãn **người dùng** là việc chỉ người dùng làm được
 | 1.1.0 | F9 → B17 · F10 → B18 · F11 → B19 | B20 |
 | 1.2.0 | F6 → B08 · F7 → B09 · F8 → B10 · F12 → B38 | B11 |
 | 1.3.0 | F13 → B41, B42, B43 | B44 |
-| 1.4.0 | F15 → B53, B54 · F16 → B55, B56 · F14 → B48, B49, B50, B51 | B52 |
+| 1.4.0 | F15 → B53, B54 · F16 → B55, B56 · F17 → B58 · F14 → B48, B49, B50, B51 | B52 |
 
 Quy tắc trình bày: mục đang mở luôn nằm ngoài khối gập. Phát hành xong thì chuyển các mục đã tick vào khối "Đã xong" của phần đó và thêm mã vào dòng `<summary>`. Thêm yêu cầu `F..` thì thêm vào bảng trên.
 
@@ -275,6 +275,14 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - File `local_store.json` do 1.3.0 ghi ra vẫn đọc được loại tiền và giá; lưu mức log không làm mất chúng và ngược lại, có test. Tiêu chí của F6, F7 vẫn có test xanh.
     - Dòng Bảo mật ở REQUIREMENTS mục 3 đã sửa theo bảng của F16; ARCHITECTURE đã cập nhật; cổng xanh.
   - [x] **người dùng** — Sanity: ST-F7-01, ST-F15-01, ST-F6-01, ST-F15-04 — đạt cả 4 (2026-12-28)
+- [ ] **B58 — F17: Log ghi vị trí trong mã nguồn, console có màu theo mức** · thiết kế + cài đặt · cần architect
+  - Đổi dạng của mọi dòng log nên làm trước B56. Đã thử ngày 2026-12-28: chương trình Dart biên dịch AOT vẫn có tên file, số dòng và hàm trong stack trace; chưa thử trên bản release của app.
+  - Xong khi:
+    - Mọi tiêu chí của F17 có test xanh, gồm cả bốn mức, dòng đổi state, dòng đọc và ghi `local_store.json`, lỗi không ai bắt (có và không có dòng của app trong stack trace, không có stack trace) và sự kiện xảy ra trước khi log khởi động. Mọi tiêu chí khác của F15, F16 đã có test vẫn xanh.
+    - Đã chạy bản build release trên máy này và thấy vị trí đúng trong file log; đã chạy `fvm flutter run -d windows` và thấy màu trên terminal, hoặc ghi rõ phần màu để người dùng kiểm bằng ST-F17-02.
+    - Các dòng F15 (Dạng dòng) và F16 (Console) trong REQUIREMENTS đã sửa theo bảng của F17.
+    - ST-F17-01, ST-F17-02 chuyển sang `Áp dụng` và được dời lên mục 6.
+    - ARCHITECTURE, CONVENTIONS nếu cách gọi log đổi, USER_MANUAL (log ghi những gì) và CHANGELOG đã cập nhật; cổng xanh.
 - [ ] **B56 — F16: Nút cài đặt, bảng `Settings` và bảng mức log của console** · thiết kế + cài đặt · cần architect
   - Mở File Explorer từ app là loại hạ tầng mới: `architect` quyết cách làm, không thêm plugin native khi chưa hỏi người dùng.
   - Xong khi:
@@ -310,7 +318,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - UI_GUIDELINES, ARCHITECTURE, USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
 - [ ] **B52 — Phát hành 1.4.0** · `/release 1.4.0`
   - [ ] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
-  - [ ] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F14-*`, `ST-F15-*` và `ST-F16-*`) trên bản giải nén từ file zip.
+  - [ ] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F14-*`, `ST-F15-*`, `ST-F16-*` và `ST-F17-*`) trên bản giải nén từ file zip.
   - [ ] Smoke đạt: `/release tag`.
 - [ ] **B12 — Rút template cho các app khác vào `docs/` ở gốc repo (song ngữ)** · thiết kế
   - Gồm bộ tài liệu trong `docs/`, `CLAUDE.md`, `tool/check*`, và `.claude/` (agent, skill, hook) đã được dùng thật qua ít nhất một bản phát hành.
@@ -318,7 +326,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
   - Phạm vi: chỉ cho các app Flutter trong repo này, không làm bản cho mọi loại app.
   - Template tách hai phần: **quy trình** (backlog, vai trò, lệnh, mẫu debug log và bản thiết kế, LESSONS, quy ước commit; không chứa chi tiết riêng của Flutter hay bitcoin_ticker) và **kỹ thuật Flutter** (`tool/check*`, `tool/release.sh`, ARCHITECTURE, CONVENTIONS, TESTING, mục kỹ thuật của checklist audit; ghi rõ phần nào chỉ cho Windows desktop). Sau này cần cho loại app khác thì chỉ viết lại phần kỹ thuật.
 
-Tiêu chí chấp nhận của F6–F8, F12, F13, F14, F15 và F16: xem bảng ở REQUIREMENTS.md mục 2.
+Tiêu chí chấp nhận của F6–F8, F12, F13, F14, F15, F16 và F17: xem bảng ở REQUIREMENTS.md mục 2.
 
 ## Phát hiện review
 

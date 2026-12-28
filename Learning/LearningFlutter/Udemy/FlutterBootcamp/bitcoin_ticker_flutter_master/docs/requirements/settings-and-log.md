@@ -117,3 +117,37 @@ Cố ý không làm:
 - Xem nội dung log trong app.
 - Mật khẩu hay chế độ riêng cho engineer.
 - Nút xoá log.
+
+## F17 — Log ghi vị trí trong mã nguồn, console có màu theo mức
+
+Vì sao: đọc một dòng log thì chưa biết nó đến từ đâu trong code, và trên console các mức trông giống nhau. Người dùng chốt ngày 2026-12-28.
+
+- **Vị trí**
+  - Ngay sau mức, trước nội dung, dạng `[<tên file>:<số dòng> <hàm>]`, ví dụ `2026-12-28 23:13:05.412 +07:00 INFO [coin_rates_cubit.dart:141 CoinRatesCubit.fetchRates] Loaded USD in 412 ms`.
+  - Có ở cả bốn mức, trong file lẫn trên console, ở bản release cũng như bản chạy từ mã nguồn.
+  - Chỉ ghi tên file, không ghi thư mục. Hàm thuộc một lớp thì ghi `Lớp.hàm`; code nằm trong hàm không tên thì ghi hàm bao ngoài nó.
+- **Trỏ vào đâu**
+  - Vào hàm thật sự làm việc được ghi, không vào hàm chung chỉ để ghi log hộ: dòng đổi state trỏ vào hàm đã đổi state, dòng đọc, ghi `local_store.json` trỏ vào hàm đọc, ghi.
+  - Dòng tải giá bị lỗi trỏ vào hàm tải giá; nơi lỗi phát sinh vẫn nằm trong stack trace ngay dưới như F15.
+  - Lỗi không ai bắt trỏ vào dòng đầu tiên thuộc code của app trong stack trace; không có dòng nào của app thì lấy dòng đầu của stack trace.
+- **Không có vị trí**
+  - Dòng đầu file (`App … started` và `App …, continued from …`) không ghi vị trí. Dòng đổi mức vẫn có.
+  - Không lấy được vị trí (ví dụ lỗi không có stack trace) thì bỏ cả cặp ngoặc vuông, sự kiện vẫn được ghi.
+- **Màu trên console**, chỉ ở bản chạy từ mã nguồn
+  - Tô cả sự kiện, gồm cả stack trace: `DEBUG` xám, `INFO` xanh lá, `WARNING` vàng, `ERROR` đỏ. Dòng `App … started` là `INFO` nên cũng xanh lá.
+  - Hết mỗi sự kiện thì màu trở lại bình thường, không lem sang chữ do Flutter in.
+  - Bỏ phần màu đi thì nội dung giống hệt trong file. File log không chứa mã màu.
+- Mọi tiêu chí khác của F15 và F16 giữ nguyên, kể cả 10 MB, 50 MB, việc thay `%LOCALAPPDATA%`, và việc không ghi giá.
+
+F17 đổi các dòng đã duyệt sau. Mục backlog nào đổi hành vi thì sửa dòng tương ứng ở cùng commit:
+
+| Chỗ | Đang ghi | Thành |
+| --- | --- | --- |
+| F15, Dạng dòng | Mỗi sự kiện bắt đầu bằng ngày, giờ, độ lệch GMT và mức | Thêm vị trí ngay sau mức, theo F17 |
+| F16, Console | In ra console cùng nội dung như trong file | Thêm màu theo mức ở console, theo F17 |
+
+Cố ý không làm:
+
+- Tô màu lỗi không ai bắt trên console: Flutter tự in lỗi đó, như F16.
+- Tắt màu hoặc đổi màu. Chuyển output của `flutter run` vào một file thì file đó có mã màu.
+- Bấm vào vị trí để mở file trong editor.

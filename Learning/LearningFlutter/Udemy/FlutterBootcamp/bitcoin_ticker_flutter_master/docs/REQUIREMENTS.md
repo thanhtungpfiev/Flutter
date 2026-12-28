@@ -38,6 +38,7 @@ Trang này cho biết app có gì và yêu cầu nào đang chờ. Tiêu chí ch
 | F14 | Chọn giao diện Sáng, Tối hoặc theo hệ thống | Chờ 1.4.0 | [appearance](requirements/appearance.md#f14--chọn-giao-diện-sáng-tối-hoặc-theo-hệ-thống) |
 | F15 | Ghi log ra file để chẩn đoán lỗi | Chờ 1.4.0 | [settings-and-log](requirements/settings-and-log.md#f15--ghi-log-ra-file-để-chẩn-đoán-lỗi) |
 | F16 | Bảng cài đặt và chọn mức log | Chờ 1.4.0 | [settings-and-log](requirements/settings-and-log.md#f16--bảng-cài-đặt-và-chọn-mức-log) |
+| F17 | Log ghi vị trí trong mã nguồn, console có màu theo mức | Chờ 1.4.0 | [settings-and-log](requirements/settings-and-log.md#f17--log-ghi-vị-trí-trong-mã-nguồn-console-có-màu-theo-mức) |
 
 Yêu cầu đang chờ có thể đổi một yêu cầu đã có. Khi đó mục của nó có bảng "Đang ghi → Thành"; mục backlog nào đổi hành vi thì sửa tiêu chí cũ ở cùng commit. Mọi dòng của bảng đã áp dụng thì bỏ bảng.
 
