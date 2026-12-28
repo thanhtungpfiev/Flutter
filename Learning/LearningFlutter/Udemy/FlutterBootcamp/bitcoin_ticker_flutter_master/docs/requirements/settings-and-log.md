@@ -23,7 +23,7 @@ Vì sao: bản release không có console và app bỏ mất lỗi gốc, nên k
   - Stack trace nằm ở các dòng ngay sau dòng lỗi.
   - Các sự kiện nằm đúng thứ tự xảy ra và có trong file chậm nhất 1 giây sau khi xảy ra, khi ổ đĩa ghi được bình thường.
 - **Ghi những gì**:
-  - `INFO`, dòng đầu của mọi file: phiên bản app, trùng với `version` trong `pubspec.yaml`, và file bắt đầu do mở app hay do ghi tiếp file trước.
+  - `INFO`, dòng đầu của mọi file: phiên bản app, đúng nguyên giá trị `version` trong `pubspec.yaml` kể cả số build (ví dụ `1.3.0+4`), và file bắt đầu do mở app hay do ghi tiếp file trước.
   - Mỗi lần tải giá, kể cả tự làm mới: loại tiền, thời gian tải tính bằng mili giây, và kết quả. Thành công là `INFO`. Lỗi khi mở app hoặc do người dùng bấm (Refresh, Retry, đổi loại tiền) là `ERROR`; lỗi khi tự làm mới là `WARNING`.
   - Tải lỗi: loại và nội dung của lỗi gốc kèm stack trace; có phản hồi HTTP thì thêm status code. Phản hồi không dùng được (status khác 200, hoặc 200 nhưng nội dung sai dạng) thì thêm loại nội dung, độ dài, và 200 ký tự đầu của nội dung, viết gọn trên một dòng.
   - `WARNING`, lỗi đọc, ghi `local_store.json`: lỗi gốc kèm stack trace. Chưa có file thì không phải lỗi.

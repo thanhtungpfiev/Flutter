@@ -251,7 +251,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
 
 ### Đang mở
 
-- [ ] **B53 — F15: Ghi log ra file** · thiết kế + cài đặt · cần architect
+- [x] **B53 — F15: Ghi log ra file** · thiết kế + cài đặt · cần architect
   - Phần nền: chỗ ghi log, và hai nguồn đầu tiên là lần mở app và lỗi không ai bắt. Người dùng đã đồng ý (2026-12-27): `AppLogger` truyền qua constructor, không gọi static; dùng lại `package:file`; không dùng `path_provider`, `shared_preferences`. `architect` quyết dùng package `logger` hay tự viết một lớp nhỏ, và cách lấy phiên bản app; thư mục log truyền từ ngoài vào để sau này thêm được Android.
   - Xong khi:
     - Tiêu chí "Chỗ lưu", "Sang file mới khi app đang mở", "Dạng dòng", "Giữ 5 ngày", "Tổng tối đa 50 MB", "Không làm hỏng app" của F15 có test xanh, kể cả hai lần mở trong cùng một giây, qua nửa đêm, file vừa chạm 10 MB, tổng vừa chạm 50 MB và việc ghi bị treo.

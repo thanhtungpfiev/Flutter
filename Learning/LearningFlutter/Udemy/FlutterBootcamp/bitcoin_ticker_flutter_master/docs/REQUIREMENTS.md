@@ -55,7 +55,7 @@ Yêu cầu đang chờ có thể đổi một yêu cầu đã có. Khi đó mụ
 - Chỉ gọi HTTPS. Không có secret, API key hay token trong code và trong git.
 - Mọi dữ liệu từ ngoài vào (response API, dữ liệu đã lưu trên máy) phải được kiểm tra kiểu tường minh trước khi dùng, không ép kiểu `as` trực tiếp.
 - Message cho người dùng không chứa chi tiết kỹ thuật (stack trace, tên exception, URL, status code).
-- Chỉ lưu cục bộ dữ liệu không nhạy cảm: loại tiền đã chọn, giá và thời điểm tải.
+- Chỉ lưu cục bộ dữ liệu không nhạy cảm: loại tiền đã chọn, giá và thời điểm tải, và log chẩn đoán theo F15; log chỉ nằm trên máy, app không tự gửi đi.
 - Dependency: không thêm package khi chưa cần; `fvm flutter pub outdated` không có bản major bị bỏ lỡ mà không ghi lý do.
 
 ### Dễ kiểm thử

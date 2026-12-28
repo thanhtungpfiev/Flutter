@@ -10,7 +10,7 @@ Coin Ticker là ứng dụng Windows hiển thị giá hiện tại của Bitcoi
 2. Chạy `bitcoin_ticker.exe`. Giữ nguyên các file và thư mục `data` nằm cạnh nó; thiếu chúng thì ứng dụng không mở được.
 3. Máy cần có kết nối Internet. Không cần cài thêm gì.
 
-Gỡ bỏ: đóng ứng dụng rồi xoá thư mục đã giải nén. Muốn xoá cả loại tiền ứng dụng đã nhớ và giá đã lưu thì xoá thêm thư mục `%LOCALAPPDATA%\bitcoin_ticker`.
+Gỡ bỏ: đóng ứng dụng rồi xoá thư mục đã giải nén. Muốn xoá cả loại tiền ứng dụng đã nhớ, giá đã lưu và các file log thì xoá thêm thư mục `%LOCALAPPDATA%\bitcoin_ticker`.
 
 ## 2. Màn hình
 
@@ -72,6 +72,16 @@ Lần tải lúc mở ứng dụng hoặc do bạn yêu cầu (Refresh, Retry, �
 | `Failed to load coin rates` | CoinGecko báo lỗi | Thử lại sau vài phút |
 | `Unexpected response from CoinGecko` | CoinGecko trả dữ liệu ứng dụng không đọc được, hoặc đã ngừng hỗ trợ loại tiền đang chọn | Chọn loại tiền khác; nếu loại nào cũng lỗi thì thử lại sau |
 
+### File log để tìm nguyên nhân lỗi
+
+Ứng dụng ghi một file log chẩn đoán, chỉ nằm trên máy của bạn. Hiện log ghi lần mở ứng dụng (kèm số phiên bản) và những lỗi không lường trước của chính ứng dụng; chi tiết của một lần tải giá không thành công chưa được ghi.
+
+Cách tìm: dán `%LOCALAPPDATA%\bitcoin_ticker\logs` vào thanh địa chỉ của File Explorer rồi nhấn Enter. Mỗi lần mở ứng dụng là một file mới, tên là ngày giờ mở, ví dụ `2026-12-28_140532.log`; mở bằng Notepad được, kể cả khi ứng dụng đang chạy. Để ứng dụng mở qua nửa đêm, hoặc file sắp quá 10 MB, thì ghi tiếp sang file mới. Ứng dụng giữ log của hôm nay và của 4 ngày gần nhất có log trước đó, tổng cộng tối đa 50 MB (mở hai cửa sổ cùng lúc thì có thể hơn); cũ hơn thì tự xoá.
+
+Trước khi gửi file log cho người khác, hãy mở ra xem lại nội dung. Đường dẫn `%LOCALAPPDATA%` (có tên đăng nhập Windows của bạn) đã được thay bằng chính chữ `%LOCALAPPDATA%`, nhưng đường dẫn khác có thể xuất hiện trong nội dung lỗi thì không được thay.
+
+Không ghi được log (ví dụ ổ đĩa đầy hay không có quyền) thì ứng dụng vẫn chạy như thường và không báo gì.
+
 ## 5. Câu hỏi thường gặp
 
 **Giá lệch so với sàn tôi đang dùng?** Giá là mức tổng hợp của CoinGecko từ nhiều sàn, nên lệch nhẹ so với từng sàn là bình thường.
@@ -80,7 +90,7 @@ Lần tải lúc mở ứng dụng hoặc do bạn yêu cầu (Refresh, Retry, �
 
 **Không có mạng thì có xem được giá cũ không?** Có. Ứng dụng lưu giá tải được gần nhất của từng loại tiền. Mở ứng dụng hoặc chọn loại tiền đó là thấy giá, kèm nhãn `Prices from <ngày>, <giờ> GMT<độ lệch>` màu cam nhạt. Loại tiền chưa từng tải được trên máy này thì hiện `?`. Nếu file lưu bị xoá hoặc bị sửa hỏng thì coi như chưa lưu gì, không báo lỗi.
 
-**Ứng dụng có lưu hay gửi dữ liệu gì của tôi không?** Ứng dụng chỉ lưu loại tiền đã chọn, cùng giá tải được gần nhất của từng loại tiền và thời điểm tải, trong `%LOCALAPPDATA%\bitcoin_ticker\`. Thứ duy nhất gửi đi là yêu cầu hỏi giá tới CoinGecko, gồm mã ba coin và mã loại tiền đang chọn.
+**Ứng dụng có lưu hay gửi dữ liệu gì của tôi không?** Ứng dụng chỉ lưu loại tiền đã chọn, giá tải được gần nhất của từng loại tiền và thời điểm tải, cùng các file log chẩn đoán (mục 4), trong `%LOCALAPPDATA%\bitcoin_ticker\`. Ứng dụng không tự gửi log đi đâu. Thứ duy nhất gửi đi là yêu cầu hỏi giá tới CoinGecko, gồm mã ba coin và mã loại tiền đang chọn.
 
 ## 6. Giới hạn đã biết
 

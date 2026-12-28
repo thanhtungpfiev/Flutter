@@ -1,9 +1,5 @@
 import 'package:intl/intl.dart' show DateFormat;
 
-/// How far the machine's clock is ahead of GMT at [time]; daylight saving
-/// changes it.
-Duration machineGmtOffsetAt(DateTime time) => time.toLocal().timeZoneOffset;
-
 /// Says when prices were loaded, e.g. `Prices from 24 Dec, 14:05:32 GMT+7`,
 /// with a 24-hour clock that is [gmtOffset] ahead of GMT. The date is part of
 /// it: prices saved yesterday must not look like today's. With [twoLines] the

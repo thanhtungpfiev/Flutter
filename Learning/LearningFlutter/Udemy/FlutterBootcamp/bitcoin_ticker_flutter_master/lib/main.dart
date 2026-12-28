@@ -1,3 +1,5 @@
+import 'package:bitcoin_ticker/core/logging/app_logger.dart';
+import 'package:bitcoin_ticker/core/logging/uncaught_errors.dart';
 import 'package:bitcoin_ticker/core/usecase/usecase.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/usecases/get_selected_currency.dart';
@@ -11,12 +13,15 @@ import 'package:material_ui/material_ui.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await init();
+  logUncaughtErrors(sl<AppLogger>());
   runApp(await createApp());
 }
 
 /// Reads the saved currency before the first frame, so the app opens on the
 /// currency picked last time and never flashes [defaultCurrency] (F6).
 Future<MyApp> createApp() async {
+  // Not awaited: the log never holds the app back.
+  sl<AppLogger>().start();
   final startCurrency = await sl<GetSelectedCurrency>()(const NoParams());
   return MyApp(startCurrency: startCurrency.getOrElse((_) => defaultCurrency));
 }

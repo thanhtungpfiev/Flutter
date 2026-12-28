@@ -33,7 +33,7 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 
 ### domain
 
-- Dart thuần. Chỉ được import `equatable`, `fpdart` và `core/`.
+- Dart thuần. Chỉ được import `equatable`, `fpdart` và `core/`, trừ `core/logging/` (nó biết tới file).
 - Entity bất biến, `const` constructor, `Equatable`.
 - Repository là `abstract interface class`, mọi hàm trả `ResultFuture<T>` (`Either<Failure, T>`).
 - Use case có đúng một hàm `call`. Từ hai tham số trở lên thì gom vào một lớp `Params` (`Equatable`); không có tham số thì dùng `NoParams`; đúng một tham số mà kiểu có sẵn đã so sánh theo giá trị (`String`, `int`, `bool`, enum) thì nhận thẳng giá trị đó: `UseCase<Unit, String>`. Không bao giờ `dynamic` hay nullable. Lý do: ARCHITECTURE mục 7.
@@ -44,7 +44,7 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 - Model không kế thừa entity. Chuyển đổi bằng extension trong `mappers/` (`toEntity()`).
 - Data source **ném** exception (`ServerException`, `NetworkException`, …); repository **bắt** và trả `Failure`. Repository không để exception nào lọt ra ngoài.
 - Dữ liệu từ ngoài (JSON của API, dữ liệu đã lưu trên máy) phải kiểm tra kiểu tường minh (`is Map`, `is num`) trước khi dùng. Không ép `as` lên dữ liệu chưa kiểm.
-- File lưu trữ: đọc, ghi qua `FileSystem` của `package:file` nhận từ constructor, không gọi `File` của `dart:io` trong data source (test thay bằng `MemoryFileSystem`). Biết file chưa có bằng `exists()`, không bằng kiểu exception: `PathNotFoundException` chỉ có ở `dart:io`, `MemoryFileSystem` ném `FileSystemException`. Nội dung phải là JSON object, từng giá trị phải đúng kiểu; giá trị sai kiểu là "không có" (`null`), không phải lỗi.
+- File lưu trữ: đọc, ghi qua `FileSystem` của `package:file` nhận từ constructor, không gọi `File` của `dart:io` trong data source (test thay bằng `MemoryFileSystem`). Ngoại lệ duy nhất trong `lib/` là bước tạo file log ở `core/logging/log_file_writer.dart`, vì `package:file` 7.0.1 bỏ qua `exclusive` (ARCHITECTURE mục 7). Biết file chưa có bằng `exists()`, không bằng kiểu exception: `PathNotFoundException` chỉ có ở `dart:io`, `MemoryFileSystem` ném `FileSystemException`. Nội dung phải là JSON object, từng giá trị phải đúng kiểu; giá trị sai kiểu là "không có" (`null`), không phải lỗi.
 - Mọi hàm public của data source trên một file có nhiều khoá, đọc cũng như ghi, chạy lần lượt qua một hàng đợi trong data source đó. Một lần lưu là **một** lượt: đọc file cũ, sửa khoá của mình, giữ khoá khác, ghi. Nội dung cũ hỏng thì coi là rỗng; lỗi IO khi đọc file cũ thì lần lưu đó lỗi và file giữ nguyên. Lý do: ARCHITECTURE mục 5, mục 7.
 - Giờ hiện tại lấy từ `Clock` (`core/utils/typedefs.dart`) nhận qua constructor. Thời điểm trong model, entity và file luôn là UTC; chỉ formatter đổi sang giờ của máy.
 - Lưu cache là hệ quả của việc tải thì repository tự gọi, bằng `unawaited` qua một hàm riêng bắt `CacheException`, để lưu chậm hay lỗi không ảnh hưởng kết quả trả về.
@@ -63,10 +63,17 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 - Tác vụ định kỳ: `Timer` nằm trong Cubit, chu kỳ nhận qua constructor và có giá trị mặc định. Đến hạn thì gọi đúng hàm tải mà thao tác của người dùng gọi, để chỉ có một câu chặn. Test bằng thời gian giả của `testWidgets` với chu kỳ thật, không rút ngắn chu kỳ. Lý do: ARCHITECTURE mục 7.
 - Chuỗi trên UI bằng tiếng Anh.
 
+### Log (`core/logging/`)
+
+- Ghi bằng `AppLogger` nhận qua constructor. Không gọi static, không gọi `sl()` để lấy nó ngoài `injection_container.dart` và `main.dart`. Nơi khác chỉ dùng `app_logger.dart`; `log_entry.dart` và `log_file_writer.dart` là phần bên trong.
+- `log()` không ném và không có gì để đợi: không bọc `try`/`catch`, không để kết quả hiển thị phụ thuộc vào nó.
+- Nội dung bằng tiếng Anh, mức theo phần "Ghi những gì" của F15. Không ghi giá của các coin.
+- Trong `core/logging/` chỉ `uncaught_errors.dart` được import `flutter`, để `data` ghi log mà không kéo Flutter vào.
+
 ### DI
 
 - Đăng ký trong `injection_container.dart`, mỗi feature một hàm `_init<Feature>()`, theo thứ tự presentation → domain → data → external.
-- Cubit: `registerFactory`. Use case, repository, data source, client, kho lưu trữ: `registerLazySingleton`. Data source giữ state (hàng đợi) không bao giờ `registerFactory`. Biên ngoài (`http.Client`, `FileSystem`, `Clock`) bắt buộc lazy: `init()` không được dựng chúng, để test thay bằng bản giả trước lần dùng đầu. Giá trị lấy từ môi trường (`Platform.environment`) chỉ đọc trong `injection_container.dart` rồi truyền qua constructor.
+- Cubit: `registerFactory`. Use case, repository, data source, client, kho lưu trữ: `registerLazySingleton`. Data source giữ state (hàng đợi) và `AppLogger` không bao giờ `registerFactory`. Biên ngoài (`http.Client`, `FileSystem`, `Clock`) bắt buộc lazy: `init()` không được dựng chúng, để test thay bằng bản giả trước lần dùng đầu. Giá trị lấy từ môi trường (`Platform.environment`) chỉ đọc trong `injection_container.dart` rồi truyền qua constructor.
 - `sl()` chỉ được gọi trong `injection_container.dart` và `main.dart`.
 
 ## 3. Xử lý lỗi
@@ -82,7 +89,7 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 - Comment giải thích **tại sao** (ràng buộc của proxy, giới hạn của API, lý do loại một cách làm). Không mô tả lại code.
 - Comment và tên trong code bằng tiếng Anh. Tài liệu trong `docs/` bằng tiếng Việt.
 - Không để lại `TODO` không có mã mục backlog. Viết `// TODO(B12): ...`.
-- Không dùng `print`. App chưa có logging service (quyết định có chủ đích); cần log thì mở một mục backlog.
+- Không dùng `print`, `debugPrint`. Cần để lại dấu vết thì ghi bằng `AppLogger` (mục 2, Log).
 
 ## 5. Dependency
 

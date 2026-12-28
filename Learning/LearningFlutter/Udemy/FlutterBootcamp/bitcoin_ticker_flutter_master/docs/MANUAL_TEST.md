@@ -96,8 +96,6 @@ Bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, k
 | ST-F13-03 | Bảng chọn loại tiền | F13 | Cao | có | Áp dụng |
 | ST-F15-01 | Log ghi lần mở app và lần tải giá | F15 | Trung bình | có | Chờ B54 |
 | ST-F15-02 | Log ghi lỗi gốc khi mất mạng | F15 | Trung bình | có | Chờ B54 |
-| ST-F15-03 | Chỉ giữ log của 5 ngày | F15 | Trung bình | có | Chờ B53 |
-| ST-F15-04 | Không ghi được log thì app vẫn chạy | F15 | Cao | có | Chờ B53 |
 | ST-F16-01 | Mở và đóng bảng Settings | F16 | Cao | có | Chờ B56 |
 | ST-F16-02 | Đổi mức log có hiệu lực ngay | F16 | Cao | có | Chờ B56 |
 | ST-F16-03 | Nhớ mức log đã chọn | F16 | Trung bình | có | Chờ B56 |
@@ -109,6 +107,8 @@ Bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, k
 | ST-F14-04 | Bản Sáng đọc được ở mọi trạng thái | F14 | Trung bình | có | Chờ B50 |
 | ST-F14-05 | Hiệu ứng chuyển màu | F14 | Thấp | có | Chờ B51 |
 | ST-F6-01 | Nhớ loại tiền đã chọn | F6 | Cao | có | Áp dụng |
+| ST-F15-03 | Chỉ giữ log của 5 ngày | F15 | Trung bình | có | Áp dụng |
+| ST-F15-04 | Không ghi được log thì app vẫn chạy | F15 | Cao | có | Áp dụng |
 | ST-NF-02 | Đóng app | Phạm vi | Trung bình | có | Áp dụng |
 
 Quy tắc giữ danh sách:
@@ -525,6 +525,39 @@ Sau ca này: chọn lại `USD`.
 
 Sau ca này: chọn lại `USD`, để lần mở app sau (kể cả ST-F1-01 của lần chạy kế tiếp) bắt đầu bằng `USD`.
 
+### ST-F15-03 — Chỉ giữ log của 5 ngày
+
+| | |
+| --- | --- |
+| Mục tiêu | Log cũ tự bị xoá, file khác thì không |
+| Yêu cầu | F15 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang đóng. Trong `%LOCALAPPDATA%\bitcoin_ticker`, thư mục `logs` (nếu có) đã được đổi tên thành `logs.bak` |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Mở PowerShell, chạy `foreach ($d in 1..6) { New-Item -Force "$env:LOCALAPPDATA\bitcoin_ticker\logs\2026-01-0${d}_080000.log", "$env:LOCALAPPDATA\bitcoin_ticker\logs\2026-01-0${d}_090000.log" }`, rồi chạy `New-Item "$env:LOCALAPPDATA\bitcoin_ticker\logs\note.txt"` | Thư mục `logs` có 12 file log, mỗi ngày từ `2026-01-01` tới `2026-01-06` hai file, và file `note.txt` |
+| 2 | Mở app, đợi giá hiện, rồi xem lại thư mục `logs` | Còn đúng 9 file log: 8 file của các ngày `2026-01-03` tới `2026-01-06` và một file của hôm nay. `note.txt` vẫn còn |
+
+Sau ca này: đóng app, xoá thư mục `logs`, đổi `logs.bak` (nếu có) về tên `logs`.
+
+### ST-F15-04 — Không ghi được log thì app vẫn chạy
+
+| | |
+| --- | --- |
+| Mục tiêu | Lỗi của phần ghi log không ảnh hưởng tới việc xem giá |
+| Yêu cầu | F15 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang đóng, máy có mạng. Trong `%LOCALAPPDATA%\bitcoin_ticker`, thư mục `logs` (nếu có) đã được đổi tên thành `logs.bak` |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Mở PowerShell, chạy `New-Item -Force "$env:LOCALAPPDATA\bitcoin_ticker\logs" -ItemType File` | Có một file (không phải thư mục) tên `logs`, nên app không tạo được thư mục log |
+| 2 | Mở app, đợi tối đa 35 giây | Ba thẻ hiện giá, không có thông báo lỗi nào |
+| 3 | Chọn `EUR`, đợi giá hiện, rồi bấm Refresh | Cả hai lần đều tải được giá, dưới giá là `EUR`; không có thông báo lỗi nào |
+
+Sau ca này: chọn lại `USD`, đóng app, xoá file `logs`, đổi `logs.bak` (nếu có) về tên `logs`.
+
 ### ST-NF-02 — Đóng app
 
 | | |
@@ -576,39 +609,6 @@ Các ca của F15, F16 và F14, viết cùng lúc với yêu cầu. Mục làm x
 | 3 | Tìm (Ctrl+F) tên đăng nhập Windows của bạn trong file | Không tìm thấy |
 
 Sau ca này: bật mạng lại.
-
-### ST-F15-03 — Chỉ giữ log của 5 ngày
-
-| | |
-| --- | --- |
-| Mục tiêu | Log cũ tự bị xoá, file khác thì không |
-| Yêu cầu | F15 |
-| Ưu tiên | Trung bình |
-| Điều kiện trước | App đang đóng. Trong `%LOCALAPPDATA%\bitcoin_ticker`, thư mục `logs` (nếu có) đã được đổi tên thành `logs.bak` |
-
-| # | Thao tác | Kết quả mong đợi |
-| --- | --- | --- |
-| 1 | Mở PowerShell, chạy `foreach ($d in 1..6) { New-Item -Force "$env:LOCALAPPDATA\bitcoin_ticker\logs\2026-01-0${d}_080000.log", "$env:LOCALAPPDATA\bitcoin_ticker\logs\2026-01-0${d}_090000.log" }`, rồi chạy `New-Item "$env:LOCALAPPDATA\bitcoin_ticker\logs\note.txt"` | Thư mục `logs` có 12 file log, mỗi ngày từ `2026-01-01` tới `2026-01-06` hai file, và file `note.txt` |
-| 2 | Mở app, đợi giá hiện, rồi xem lại thư mục `logs` | Còn đúng 9 file log: 8 file của các ngày `2026-01-03` tới `2026-01-06` và một file của hôm nay. `note.txt` vẫn còn |
-
-Sau ca này: đóng app, xoá thư mục `logs`, đổi `logs.bak` (nếu có) về tên `logs`.
-
-### ST-F15-04 — Không ghi được log thì app vẫn chạy
-
-| | |
-| --- | --- |
-| Mục tiêu | Lỗi của phần ghi log không ảnh hưởng tới việc xem giá |
-| Yêu cầu | F15 |
-| Ưu tiên | Cao |
-| Điều kiện trước | App đang đóng, máy có mạng. Trong `%LOCALAPPDATA%\bitcoin_ticker`, thư mục `logs` (nếu có) đã được đổi tên thành `logs.bak` |
-
-| # | Thao tác | Kết quả mong đợi |
-| --- | --- | --- |
-| 1 | Mở PowerShell, chạy `New-Item -Force "$env:LOCALAPPDATA\bitcoin_ticker\logs" -ItemType File` | Có một file (không phải thư mục) tên `logs`, nên app không tạo được thư mục log |
-| 2 | Mở app, đợi tối đa 35 giây | Ba thẻ hiện giá, không có thông báo lỗi nào |
-| 3 | Chọn `EUR`, đợi giá hiện, rồi bấm Refresh | Cả hai lần đều tải được giá, dưới giá là `EUR`; không có thông báo lỗi nào |
-
-Sau ca này: chọn lại `USD`, đóng app, xoá file `logs`, đổi `logs.bak` (nếu có) về tên `logs`.
 
 ### ST-F16-01 — Mở và đóng bảng Settings
 

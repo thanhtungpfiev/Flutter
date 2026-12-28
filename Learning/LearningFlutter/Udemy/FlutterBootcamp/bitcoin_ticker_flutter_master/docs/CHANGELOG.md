@@ -11,6 +11,10 @@ Quy tắc:
 
 ## Chưa phát hành
 
+### Thêm
+
+- Ứng dụng ghi file log chẩn đoán trong `%LOCALAPPDATA%\bitcoin_ticker\logs`: lần mở ứng dụng và những lỗi không lường trước; chỉ nằm trên máy, giữ 5 ngày có log, tối đa 50 MB (F15).
+
 ## 1.3.0 — 2026-12-27
 
 Smoke test: đạt 26/26 ca đang áp dụng của MANUAL_TEST.md (17 Cao, 9 Trung bình).

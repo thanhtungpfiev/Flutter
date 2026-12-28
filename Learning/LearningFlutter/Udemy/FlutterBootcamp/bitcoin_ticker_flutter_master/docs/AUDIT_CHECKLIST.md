@@ -30,7 +30,7 @@ Kết quả ghi vào `AUDIT_REPORT.md` (cùng thư mục), mỗi mục của che
 - **Không dùng `ConnectionChecker`**: `internet_connection_checker_plus` báo "offline" sai sau proxy công ty. Data source tự map `ClientException` / `SocketException` / `TimeoutException` → `NetworkException` → `NetworkFailure`. Với `http` ≥ 1.1 (pubspec `^1.7.0`; đã kiểm ở 1.7.0), `IOClient` gói `SocketException` thành một `ClientException`, nên lỗi mạng thật đi qua nhánh `ClientException`; nhánh `SocketException` chỉ để phòng client khác ném nó trần, và có unit test riêng bằng `MockClient`. Xem `docs/clean-architecture-migration-plan.md` ở gốc repo (mục "Connectivity check behind a proxy").
 - **Timeout 30s**: request đầu tiên qua proxy công ty có thể > 10s.
 - **Một request cho mọi coin** (`/simple/price?ids=...`): để nằm trong rate limit của gói free.
-- **Không có logging service**: app một màn hình, chưa cần `LoggingService` / `AppLogger`.
+- **Log do app tự viết** (`lib/core/logging/`, F15), không dùng package logging; `log()` không có gì để đợi và nuốt mọi lỗi của chính nó, nên các `catch (_)` trong đó là cố ý. Bước tạo file log gọi thẳng `dart:io` vì `package:file` bỏ qua `exclusive` (ARCHITECTURE mục 7).
 - **Giữ `RON` dù không có trong `supported_vs_currencies`**: `/simple/price` vẫn trả giá cho RON, nên giữ. Nếu sau này endpoint ngừng trả, người dùng thấy `Unexpected response from CoinGecko` thay vì lỗi kỹ thuật (xem AUDIT_REPORT.md, 4.3).
 
 ## Known issues (đã phát hiện trước khi audit)
