@@ -283,6 +283,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - Các dòng F15 (Dạng dòng) và F16 (Console) trong REQUIREMENTS đã sửa theo bảng của F17.
     - ST-F17-01, ST-F17-02 chuyển sang `Áp dụng` và được dời lên mục 6.
     - ARCHITECTURE, CONVENTIONS nếu cách gọi log đổi, USER_MANUAL (log ghi những gì) và CHANGELOG đã cập nhật; cổng xanh.
+  - [ ] **người dùng** — Sanity: ST-F15-01, ST-F15-02, ST-F17-01, ST-F17-02, ST-F15-04
 - [ ] **B56 — F16: Nút cài đặt, bảng `Settings` và bảng mức log của console** · thiết kế + cài đặt · cần architect
   - Mở File Explorer từ app là loại hạ tầng mới: `architect` quyết cách làm, không thêm plugin native khi chưa hỏi người dùng.
   - Xong khi:
