@@ -101,3 +101,4 @@ Cột "Bản thiết kế" của yêu cầu mới ghi `chưa có`; `ui-designer`
 | B53 | [B53-log-to-file.md](B53-log-to-file.md) | đã cài đặt |
 | B54 | [B54-log-price-loads.md](B54-log-price-loads.md) | đã cài đặt |
 | B55 | [B55-log-levels.md](B55-log-levels.md) | đã cài đặt |
+| B58 | [B58-log-source-location.md](B58-log-source-location.md) | đã cài đặt |

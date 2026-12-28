@@ -36,7 +36,7 @@ void main() {
   const first = '2026-12-28_140532.log';
   const second = '2026-12-28_140532-2.log';
   const startedLine = 'App 1.3.0+4 started';
-  final started = infoLineBytes(startedLine);
+  final started = headerLineBytes(startedLine);
 
   group('F15 where the files are', () {
     testWidgets('creates a file named after the local time of the machine', (
@@ -65,7 +65,7 @@ void main() {
 
       expect(logNames(disk), [second, first]);
       expect(readLog(disk, first), before);
-      expect(logLines(disk, second).single, endsWith(startedLine));
+      expect(bareLines(disk, second).single, endsWith(startedLine));
     });
 
     testWidgets('numbers past a file that was deleted', (tester) async {
@@ -89,7 +89,7 @@ void main() {
 
       expect(logNames(disk), [second, first]);
       for (final name in logNames(disk)) {
-        expect(logLines(disk, name).single, endsWith(startedLine));
+        expect(bareLines(disk, name).single, endsWith(startedLine));
       }
     });
   });
@@ -179,7 +179,7 @@ void main() {
         '2026-12-28_235959.log',
         '2026-12-29_000001.log',
       ]);
-      expect(logLines(disk, '2026-12-29_000001.log'), [
+      expect(bareLines(disk, '2026-12-29_000001.log'), [
         '2026-12-29 00:00:01.000 +07:00 INFO App 1.3.0+4, continued from '
             '2026-12-28_235959.log',
         '2026-12-29 00:00:01.000 +07:00 INFO new day',
@@ -210,7 +210,7 @@ void main() {
           '2026-12-29_000000.log',
         ]);
         expect(
-          logLines(memory, '2026-12-28_235900.log').last,
+          bareLines(memory, '2026-12-28_235900.log').last,
           '2026-12-28 23:59:59.900 +07:00 INFO late',
         );
         expect(
@@ -269,11 +269,11 @@ void main() {
         '2026-03-29_004000.log',
       ]);
       expect(
-        logLines(disk, '2026-03-28_233000.log').single,
+        bareLines(disk, '2026-03-28_233000.log').single,
         startsWith('2026-03-28 23:30:00.000 +01:00'),
       );
       expect(
-        logLines(disk, '2026-03-29_004000.log').last,
+        bareLines(disk, '2026-03-29_004000.log').last,
         '2026-03-29 00:40:00.000 +02:00 INFO summer',
       );
     });
@@ -282,7 +282,7 @@ void main() {
   group('F15 at most 10 MB in a file', () {
     final filler = 'x' * (tenMb - started - infoLineBytes(''));
     const continued = 'App 1.3.0+4, continued from $first';
-    final header = infoLineBytes(continued);
+    final header = headerLineBytes(continued);
 
     /// A first file that holds more than the started line, so that an event of
     /// nearly 10 MB cannot join it.
@@ -299,15 +299,14 @@ void main() {
       final disk = memoryDisk();
       final logger = buildLogger(disk, TestClock())..start();
 
-      logger
-        ..log(LogLevel.info, filler)
-        ..log(LogLevel.info, 'next');
+      logInfo(logger, filler);
+      logger.log(LogLevel.info, 'next');
       await settle(tester);
 
       expect(logNames(disk), [second, first]);
       expect(logSize(disk, first), tenMb);
       expect(readLog(disk, first), endsWith('xxx\n'));
-      expect(logLines(disk, second).last, endsWith('INFO next'));
+      expect(bareLines(disk, second).last, endsWith('INFO next'));
     });
 
     testWidgets('names the previous file on the first line', (tester) async {
@@ -315,11 +314,11 @@ void main() {
       final logger = buildLogger(disk, TestClock())..start();
       await settle(tester);
 
-      logger.log(LogLevel.info, filler);
+      logInfo(logger, filler);
       logger.log(LogLevel.info, 'next');
       await settle(tester);
 
-      expect(logLines(disk, second), [
+      expect(bareLines(disk, second), [
         '2026-12-28 14:05:32.123 +07:00 INFO $continued',
         '2026-12-28 14:05:32.123 +07:00 INFO next',
       ]);
@@ -331,23 +330,23 @@ void main() {
       final logger = await usedLogger(tester, disk);
       final text = 'y' * (tenMb - header - infoLineBytes(''));
 
-      logger.log(LogLevel.info, text);
+      logInfo(logger, text);
       await settle(tester);
 
       expect(logSize(disk, second), tenMb);
-      expect(logLines(disk, second).last, endsWith(text));
+      expect(bareLines(disk, second).last, endsWith(text));
     });
 
     testWidgets('cuts it when they are one byte over', (tester) async {
       final disk = memoryDisk();
       final logger = await usedLogger(tester, disk);
 
-      logger.log(LogLevel.info, 'y' * (tenMb - header - infoLineBytes('') + 1));
+      logInfo(logger, 'y' * (tenMb - header - infoLineBytes('') + 1));
       await settle(tester);
 
       expect(logSize(disk, second), tenMb);
       expect(readLog(disk, second), endsWith('y [truncated]\n'));
-      expect(logLines(disk, second), hasLength(2));
+      expect(bareLines(disk, second), hasLength(2));
     });
 
     testWidgets('cuts between characters, not inside one', (tester) async {
@@ -379,13 +378,13 @@ void main() {
       await settle(tester);
 
       final names = logNames(disk);
-      expect(logLines(disk, names[0]).first, endsWith('INFO $startedLine'));
+      expect(bareLines(disk, names[0]).first, endsWith('INFO $startedLine'));
       expect(
-        logLines(disk, names[1]).first,
+        bareLines(disk, names[1]).first,
         endsWith('INFO App 1.3.0+4, continued from ${names[0]}'),
       );
       expect(
-        logLines(disk, names[2]).first,
+        bareLines(disk, names[2]).first,
         endsWith('INFO App 1.3.0+4, continued from ${names[1]}'),
       );
     });
@@ -401,7 +400,7 @@ void main() {
       await settle(tester);
 
       expect(
-        [for (final line in logLines(disk, first)) line.substring(36)],
+        [for (final line in bareLines(disk, first)) line.substring(36)],
         [startedLine, 'early', 'after'],
       );
     });

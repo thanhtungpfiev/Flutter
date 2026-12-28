@@ -17,6 +17,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/fake_app_logger.dart';
+import '../../../../helpers/log_disk.dart';
 
 class MockGetCoinRates extends Mock implements GetCoinRates {}
 
@@ -68,6 +69,93 @@ void main() {
     logger: logger,
     now: () => time,
   );
+
+  group('F17 where the log of a load points', () {
+    const source =
+        'lib/features/coin_rates/presentation/cubit/coin_rates_cubit.dart';
+    const loading = 'Future<void> fetchRates(';
+    const answered = 'final result = await _getCoinRates(params);';
+    const failed = 'final snapshot = onScreen ?? await saved;';
+    late List<String> printed;
+    late CoinRatesCubit cubit;
+
+    String at(String function, String text, {String? after}) =>
+        'coin_rates_cubit.dart:${lineOf(source, text, after: after)} '
+        'CoinRatesCubit.$function';
+
+    /// `<level> [<location>] <message>` of each event, without the error.
+    List<String> events() => [
+      for (final event in printed.skip(1))
+        withoutColor(
+          event,
+        ).split('\n').first.substring(31).split(RegExp(' after |: ')).first,
+    ];
+
+    setUp(() {
+      printed = [];
+      cubit = CoinRatesCubit(
+        getCoinRates: getCoinRates,
+        getSavedCoinRates: getSavedCoinRates,
+        saveSelectedCurrency: saveSelectedCurrency,
+        logger: buildLogger(
+          memoryDisk(),
+          TestClock(),
+          folderPath: null,
+          console: printed.add,
+        )..start(),
+        now: () => time,
+      );
+      when(
+        () => getSavedCoinRates(any()),
+      ).thenAnswer((_) async => Right(savedEur));
+    });
+
+    tearDown(() => cubit.close());
+
+    test(
+      'a load that succeeds, with the saved prices shown meanwhile',
+      () async {
+        final answer = Completer<Either<Failure, CoinRatesSnapshot>>();
+        when(() => getCoinRates(any())).thenAnswer((_) => answer.future);
+
+        final load = cubit.fetchRates('EUR');
+        await pumpEventQueue();
+        answer.complete(Right(eurRates));
+        await load;
+
+        final started = at('fetchRates', 'emit(', after: loading);
+        final shown = at('_showSaved', 'emit(CoinRatesLoading(params.currency');
+        final logged = at('fetchRates', '_logLoad(', after: answered);
+        final loaded = at('fetchRates', 'emit(CoinRatesLoaded(');
+        expect(events(), [
+          'INFO [$started] State changed to CoinRatesLoading',
+          'INFO [$shown] State changed to CoinRatesLoading',
+          'INFO [$logged] Loaded EUR in 0 ms',
+          'INFO [$loaded] State changed to CoinRatesLoaded',
+        ]);
+      },
+    );
+
+    for (final (auto, level) in [(false, 'ERROR'), (true, 'WARNING')]) {
+      test('a failed load, auto refresh: $auto', () async {
+        when(
+          () => getCoinRates(any()),
+        ).thenAnswer((_) async => const Left(NetworkFailure('offline')));
+
+        await cubit.fetchRates('EUR', isAutoRefresh: auto);
+
+        final logged = at('fetchRates', '_logLoad(', after: answered);
+        final shown = at('fetchRates', 'emit(', after: failed);
+        expect(
+          events(),
+          containsAllInOrder([
+            '$level [$logged] Loading EUR failed',
+            'INFO [$shown] State changed to CoinRatesError',
+          ]),
+        );
+      });
+    }
+  });
 
   test('starts with the default currency', () {
     expect(buildCubit().state, const CoinRatesInitial(defaultCurrency));

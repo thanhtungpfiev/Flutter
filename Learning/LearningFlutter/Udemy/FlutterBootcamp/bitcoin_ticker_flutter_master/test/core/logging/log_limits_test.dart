@@ -9,7 +9,7 @@ const _mb = 1024 * 1024;
 
 void main() {
   const first = '2026-12-28_140532.log';
-  final started = infoLineBytes('App 1.3.0+4 started');
+  final started = headerLineBytes('App 1.3.0+4 started');
 
   /// Past the hung turn's limit of 30 s.
   Future<void> timeOut(WidgetTester tester) async {
@@ -141,7 +141,7 @@ void main() {
       await settle(tester);
 
       expect(logNames(disk), [first]);
-      expect(logLines(disk, first), hasLength(2));
+      expect(bareLines(disk, first), hasLength(2));
     });
 
     testWidgets('treats -10 as newer than -9', (tester) async {
@@ -172,7 +172,7 @@ void main() {
       await settle(tester);
 
       expect(logNames(memory), [old, first]);
-      expect(logLines(memory, first).last, endsWith('more'));
+      expect(bareLines(memory, first).last, endsWith('more'));
     });
 
     testWidgets('does not write past 50 MB when nothing can be deleted', (
@@ -195,7 +195,7 @@ void main() {
       await settle(tester);
 
       expect(logNames(memory), [first]);
-      expect(logLines(memory, first).skip(1), [
+      expect(bareLines(memory, first).skip(1), [
         endsWith('held back'),
         endsWith('go'),
       ]);
@@ -218,7 +218,7 @@ void main() {
       await settle(tester);
 
       expect(
-        [for (final line in logLines(disk, first)) line.substring(36)],
+        [for (final line in bareLines(disk, first)) line.substring(36)],
         ['App 1.3.0+4 started', 'waiting', 'now'],
       );
     });
@@ -241,7 +241,7 @@ void main() {
 
       expect(logNames(memory), [first]);
       expect(
-        [for (final line in logLines(memory, first)) line.substring(36)],
+        [for (final line in bareLines(memory, first)) line.substring(36)],
         [
           'App 1.3.0+4 started',
           'the first event',
@@ -264,7 +264,7 @@ void main() {
       await settle(tester);
 
       expect(
-        [for (final line in logLines(memory, first)) line.substring(36)],
+        [for (final line in bareLines(memory, first)) line.substring(36)],
         ['App 1.3.0+4 started', 'next'],
       );
     });
@@ -279,7 +279,7 @@ void main() {
       buildLogger(disk, TestClock()).start();
       await settle(tester);
 
-      expect(logLines(memory, first).single, endsWith('started'));
+      expect(bareLines(memory, first).single, endsWith('started'));
     });
 
     testWidgets('starts a new file when the current one was deleted', (
@@ -295,7 +295,7 @@ void main() {
 
       // The name is free again, so the new file takes it.
       expect(logNames(disk), [first]);
-      expect(logLines(disk, first), [
+      expect(bareLines(disk, first), [
         endsWith('App 1.3.0+4, continued from $first'),
         endsWith('after'),
       ]);
@@ -320,8 +320,8 @@ void main() {
 
       const second = '2026-12-28_140532-2.log';
       expect(logNames(memory), [second, first]);
-      expect(logLines(memory, first), hasLength(1));
-      expect(logLines(memory, second), [
+      expect(bareLines(memory, first), hasLength(1));
+      expect(bareLines(memory, second), [
         endsWith('App 1.3.0+4, continued from $first'),
         endsWith('stuck'),
         endsWith('next'),
@@ -334,8 +334,8 @@ void main() {
       logger.log(LogLevel.info, 'last');
       await settle(tester);
 
-      expect(logLines(memory, first).last, endsWith('stuck'));
-      expect(logLines(memory, second).last, endsWith('last'));
+      expect(bareLines(memory, first).last, endsWith('stuck'));
+      expect(bareLines(memory, second).last, endsWith('last'));
     });
 
     testWidgets('does not take the file of a late write for the previous one', (
@@ -362,7 +362,7 @@ void main() {
       await settle(tester);
 
       expect(
-        logLines(memory, '2026-12-29_140532.log').first,
+        bareLines(memory, '2026-12-29_140532.log').first,
         endsWith('continued from 2026-12-28_140532-2.log'),
       );
     });
@@ -421,7 +421,7 @@ void main() {
       await settle(tester);
 
       expect(
-        [for (final line in logLines(memory, first)) line.substring(36)],
+        [for (final line in bareLines(memory, first)) line.substring(36)],
         ['App 1.3.0+4 started', for (var i = 1; i <= 5; i++) 'event $i'],
       );
     });
@@ -444,7 +444,7 @@ void main() {
       await settle(tester);
 
       final written = [
-        for (final name in logNames(memory)) ...logLines(memory, name),
+        for (final name in logNames(memory)) ...bareLines(memory, name),
       ];
       expect([
         for (final line in written)
@@ -470,7 +470,7 @@ void main() {
       await settle(tester);
 
       final written = [
-        for (final name in logNames(memory)) ...logLines(memory, name),
+        for (final name in logNames(memory)) ...bareLines(memory, name),
       ];
       expect(
         [for (final line in written) line.substring(36).split(' ').first],
@@ -501,7 +501,7 @@ void main() {
       logger.setFileLevel(LogThreshold.info);
       await settle(tester);
 
-      expect(logLines(disk, logNames(disk).single), [
+      expect(bareLines(disk, logNames(disk).single), [
         endsWith('INFO App 1.3.0+4 started'),
         endsWith('INFO Log level changed from Off to Info'),
       ]);
@@ -520,7 +520,7 @@ void main() {
       await timeOut(tester);
 
       expect(logNames(disk), contains(first));
-      expect(logLines(disk, first).last, endsWith('to Info'));
+      expect(bareLines(disk, first).last, endsWith('to Info'));
       faulty.releaseHung();
       await settle(tester);
     });

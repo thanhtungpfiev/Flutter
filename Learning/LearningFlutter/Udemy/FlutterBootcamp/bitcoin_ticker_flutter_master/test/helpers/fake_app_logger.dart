@@ -36,6 +36,7 @@ class FakeAppLogger implements AppLogger {
     String message, {
     Object? error,
     StackTrace? stackTrace,
+    bool forCaller = false,
   }) => events.add((
     level: level,
     message: message,

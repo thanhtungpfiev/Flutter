@@ -109,7 +109,7 @@ class LocalStore {
       _localAppDataPath ?? (throw StateError('LOCALAPPDATA is not set'));
 
   void _logDone(String action) =>
-      _logger.log(LogLevel.debug, '$action $_fileName');
+      _logger.log(LogLevel.debug, '$action $_fileName', forCaller: true);
 
   /// Logged here, where it is caught: whoever asked, the level is the same.
   void _warn(String action, Object error, StackTrace stackTrace) => _logger.log(
@@ -117,6 +117,7 @@ class LocalStore {
     'Could not $action $_fileName',
     error: error,
     stackTrace: stackTrace,
+    forCaller: true,
   );
 
   File _storeFile(String root) =>

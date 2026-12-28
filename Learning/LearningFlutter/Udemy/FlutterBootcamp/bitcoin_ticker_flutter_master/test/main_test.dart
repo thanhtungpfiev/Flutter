@@ -60,7 +60,7 @@ void main() {
               .directory(disk.path.join(root, 'bitcoin_ticker', 'logs'))
               .listSync()
               .whereType<File>())
-        file.readAsStringSync(),
+        withoutLocation(file.readAsStringSync()),
     ].join();
 
     setUp(() => disk = MemoryFileSystem(style: FileSystemStyle.windows));

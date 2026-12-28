@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../helpers/currency_panel.dart';
 import '../helpers/faulty_file_system.dart';
+import '../helpers/log_disk.dart' show withoutLocation;
 import '../helpers/price_card.dart';
 
 /// One event of the log, and where its first line is.
@@ -179,7 +180,9 @@ void main() {
     ]..sort((a, b) => a.basename.compareTo(b.basename));
     return [
       for (final file in files)
-        ...const LineSplitter().convert(file.readAsStringSync()),
+        ...const LineSplitter().convert(
+          withoutLocation(file.readAsStringSync()),
+        ),
     ];
   }
 

@@ -6,6 +6,7 @@ import 'package:file/memory.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/faulty_file_system.dart';
+import '../helpers/log_disk.dart' show withoutLocation;
 
 /// F15 from the side of someone who opens the log folder: a real `AppLogger`
 /// on a [MemoryFileSystem], with a fixed clock and GMT offset. Two loggers on
@@ -120,7 +121,9 @@ void main() {
 
   String read(String name) => fileNamed(name).readAsStringSync();
 
-  List<String> lines(String name) => const LineSplitter().convert(read(name));
+  /// Without the location of each event (F17).
+  List<String> lines(String name) =>
+      const LineSplitter().convert(withoutLocation(read(name)));
 
   List<String> allLines() => [for (final name in logNames()) ...lines(name)];
 

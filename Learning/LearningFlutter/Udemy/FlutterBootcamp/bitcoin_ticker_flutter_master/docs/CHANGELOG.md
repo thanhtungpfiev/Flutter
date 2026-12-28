@@ -14,6 +14,7 @@ Quy tắc:
 ### Thêm
 
 - Ứng dụng ghi file log chẩn đoán trong `%LOCALAPPDATA%\bitcoin_ticker\logs`: lần mở ứng dụng, từng lần tải giá kèm nguyên nhân kỹ thuật khi lỗi, lỗi đọc ghi dữ liệu đã lưu và những lỗi không lường trước; chỉ nằm trên máy, giữ 5 ngày có log, tối đa 50 MB (F15).
+- Mỗi sự kiện trong file log ghi kèm tên file mã nguồn, số dòng và hàm đã sinh ra nó, để tìm nguyên nhân lỗi nhanh hơn (F17).
 
 ### Đổi
 

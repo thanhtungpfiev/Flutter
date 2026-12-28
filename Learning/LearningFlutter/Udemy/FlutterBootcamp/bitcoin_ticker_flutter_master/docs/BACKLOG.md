@@ -275,7 +275,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - File `local_store.json` do 1.3.0 ghi ra vẫn đọc được loại tiền và giá; lưu mức log không làm mất chúng và ngược lại, có test. Tiêu chí của F6, F7 vẫn có test xanh.
     - Dòng Bảo mật ở REQUIREMENTS mục 3 đã sửa theo bảng của F16; ARCHITECTURE đã cập nhật; cổng xanh.
   - [x] **người dùng** — Sanity: ST-F7-01, ST-F15-01, ST-F6-01, ST-F15-04 — đạt cả 4 (2026-12-28)
-- [ ] **B58 — F17: Log ghi vị trí trong mã nguồn, console có màu theo mức** · thiết kế + cài đặt · cần architect
+- [x] **B58 — F17: Log ghi vị trí trong mã nguồn, console có màu theo mức** · thiết kế + cài đặt · cần architect
   - Đổi dạng của mọi dòng log nên làm trước B56. Đã thử ngày 2026-12-28: chương trình Dart biên dịch AOT vẫn có tên file, số dòng và hàm trong stack trace; chưa thử trên bản release của app.
   - Xong khi:
     - Mọi tiêu chí của F17 có test xanh, gồm cả bốn mức, dòng đổi state, dòng đọc và ghi `local_store.json`, lỗi không ai bắt (có và không có dòng của app trong stack trace, không có stack trace) và sự kiện xảy ra trước khi log khởi động. Mọi tiêu chí khác của F15, F16 đã có test vẫn xanh.

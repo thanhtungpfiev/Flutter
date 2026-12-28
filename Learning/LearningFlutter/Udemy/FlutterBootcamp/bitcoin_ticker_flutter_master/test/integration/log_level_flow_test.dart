@@ -22,6 +22,7 @@ import 'package:material_ui/material_ui.dart';
 import '../fixtures/fixture_reader.dart';
 import '../helpers/currency_panel.dart';
 import '../helpers/faulty_file_system.dart';
+import '../helpers/log_disk.dart' show withoutColor, withoutLocation;
 import '../helpers/price_card.dart';
 
 class ProbeError {
@@ -209,7 +210,8 @@ void main() {
   /// The events among [texts]; lines of stack traces are left out.
   List<_Line> parse(Iterable<String> texts) => [
     for (final text in texts)
-      if (lineStart.firstMatch(text) case final match?)
+      if (lineStart.firstMatch(withoutLocation(withoutColor(text)))
+          case final match?)
         (level: match[1]!, message: match[2]!),
   ];
 
@@ -750,7 +752,10 @@ void main() {
 
       expect(levelsOf(consoleLines()), written[debug]);
       expect(console.where((event) => event.endsWith('\n')), isEmpty);
-      expect(console.map((event) => '$event\n').join(), logText());
+      expect(
+        console.map((event) => '${withoutColor(event)}\n').join(),
+        logText(),
+      );
     });
 
     for (final MapEntry(key: level, value: expected) in written.entries) {

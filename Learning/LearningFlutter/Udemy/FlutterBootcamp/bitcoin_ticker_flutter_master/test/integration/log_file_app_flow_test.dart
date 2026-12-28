@@ -19,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 import '../fixtures/fixture_reader.dart';
 import '../helpers/currency_panel.dart';
 import '../helpers/faulty_file_system.dart';
+import '../helpers/log_disk.dart' show withoutLocation;
 import '../helpers/price_card.dart';
 
 class ProbeError {
@@ -120,8 +121,9 @@ void main() {
     ]..sort();
   }
 
+  /// Without the location of each event (F17).
   List<String> lines([String name = first]) => const LineSplitter().convert(
-    disk.file('$folder\\$name').readAsStringSync(),
+    withoutLocation(disk.file('$folder\\$name').readAsStringSync()),
   );
 
   List<String> allLines() => [for (final name in names()) ...lines(name)];

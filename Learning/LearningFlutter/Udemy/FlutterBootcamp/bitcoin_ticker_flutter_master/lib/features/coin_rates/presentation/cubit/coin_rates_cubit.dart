@@ -57,6 +57,7 @@ class CoinRatesCubit extends Cubit<CoinRatesState> {
     _logger.log(
       LogLevel.info,
       'State changed to ${change.nextState.runtimeType}',
+      forCaller: true,
     );
   }
 
@@ -128,17 +129,27 @@ class CoinRatesCubit extends Cubit<CoinRatesState> {
     required bool isAutoRefresh,
   }) {
     final time = '${took.inMilliseconds} ms';
-    result.fold((failure) {
-      final origin = failure.origin;
-      final response = origin?.response;
-      _logger.log(
-        isAutoRefresh ? LogLevel.warning : LogLevel.error,
-        'Loading $currency failed after $time'
-        '${response == null ? '' : ', $response'}',
-        error: origin?.error,
-        stackTrace: origin?.stackTrace,
-      );
-    }, (_) => _logger.log(LogLevel.info, 'Loaded $currency in $time'));
+    result.fold(
+      (failure) {
+        final origin = failure.origin;
+        final response = origin?.response;
+        _logger.log(
+          isAutoRefresh ? LogLevel.warning : LogLevel.error,
+          'Loading $currency failed after $time'
+          '${response == null ? '' : ', $response'}',
+          error: origin?.error,
+          stackTrace: origin?.stackTrace,
+          forCaller: true,
+        );
+      },
+      (_) {
+        _logger.log(
+          LogLevel.info,
+          'Loaded $currency in $time',
+          forCaller: true,
+        );
+      },
+    );
   }
 
   /// Puts the saved prices on screen if the load is still waiting for new

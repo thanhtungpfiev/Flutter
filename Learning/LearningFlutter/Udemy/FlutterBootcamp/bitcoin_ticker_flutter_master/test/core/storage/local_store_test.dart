@@ -3,11 +3,13 @@ import 'dart:io' as io;
 import 'package:bitcoin_ticker/core/error/exceptions.dart';
 import 'package:bitcoin_ticker/core/logging/app_logger.dart';
 import 'package:bitcoin_ticker/core/storage/local_store.dart';
+import 'package:bitcoin_ticker/core/utils/log_threshold.dart';
 import 'package:file/local.dart';
 import 'package:file/memory.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/fake_app_logger.dart';
+import '../../helpers/log_disk.dart' hide localAppData;
 
 void main() {
   const localAppData = r'C:\Users\u\AppData\Local';
@@ -294,6 +296,96 @@ void main() {
         ],
       );
       expect(logger.events.map((event) => event.error), everyElement(isNull));
+    });
+  });
+
+  group('F17 where its lines point', () {
+    const source = 'lib/core/storage/local_store.dart';
+    const reading = 'Future<DataMap> read()';
+    const readingForSave = 'Future<DataMap> _readForSave(';
+    late List<String> printed;
+
+    LocalStore loggedStore() => LocalStore(
+      fileSystem: fileSystem,
+      localAppDataPath: localAppData,
+      logger: buildLogger(
+        fileSystem,
+        TestClock(),
+        folderPath: null,
+        console: printed.add,
+      )..start((file: LogThreshold.off, console: LogThreshold.debug)),
+    );
+
+    /// `<level> [<location>] <message>` of each line about the store.
+    List<String> events() => [
+      for (final event in printed.skip(1))
+        withoutColor(event).split('\n').first.substring(31),
+    ];
+
+    String at(String function, String text, {String? after}) =>
+        'local_store.dart:${lineOf(source, text, after: after)} '
+        'LocalStore.$function';
+
+    setUp(() => printed = []);
+
+    test('a read points into read', () async {
+      writeStore('{}');
+
+      await loggedStore().read();
+
+      final location = at('read', "_logDone('Read')", after: reading);
+      expect(events(), ['DEBUG [$location] Read local_store.json']);
+    });
+
+    test('a save points into update, the read inside it into '
+        '_readForSave', () async {
+      writeStore('{}');
+
+      await save(loggedStore(), 'one', 1);
+
+      final read = at(
+        '_readForSave',
+        "_logDone('Read')",
+        after: readingForSave,
+      );
+      final saved = at('update', "_logDone('Saved')");
+      expect(events(), [
+        'DEBUG [$read] Read local_store.json',
+        'DEBUG [$saved] Saved local_store.json',
+      ]);
+    });
+
+    test('a failed read points into read', () async {
+      writeStore('[]');
+
+      await expectLater(loggedStore().read(), throwsA(readFailed));
+
+      final location = at('read', "_warn('read'", after: reading);
+      expect(events().single, startsWith('WARNING [$location] Could not read'));
+    });
+
+    test('damaged content met by a save points into _readForSave', () async {
+      writeStore('[]');
+
+      await save(loggedStore(), 'one', 1);
+
+      final location = at(
+        '_readForSave',
+        "_warn('read'",
+        after: readingForSave,
+      );
+      expect(events().first, startsWith('WARNING [$location] Could not read'));
+    });
+
+    test('a failed save points into update', () async {
+      fileSystem.file('$localAppData\\bitcoin_ticker')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('not a folder');
+
+      await expectLater(save(loggedStore(), 'one', 1), throwsA(saveFailed));
+
+      final location = at('update', "_warn('save'");
+      expect(events().single, startsWith('WARNING [$location] Could not save'));
     });
   });
 

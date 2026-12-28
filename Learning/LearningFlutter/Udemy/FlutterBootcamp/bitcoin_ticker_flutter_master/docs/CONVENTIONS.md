@@ -67,10 +67,12 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 
 ### Log (`core/logging/`)
 
-- Ghi bằng `AppLogger` nhận qua constructor. Không gọi static, không gọi `sl()` để lấy nó ngoài `injection_container.dart` và `main.dart`. Nơi khác chỉ dùng `app_logger.dart`; `log_entry.dart` và `log_file_writer.dart` là phần bên trong.
+- Ghi bằng `AppLogger` nhận qua constructor. Không gọi static, không gọi `sl()` để lấy nó ngoài `injection_container.dart` và `main.dart`. Nơi khác chỉ dùng `app_logger.dart`; `log_entry.dart`, `log_file_writer.dart` và `source_location.dart` là phần bên trong.
 - `log()` không ném và không có gì để đợi: không bọc `try`/`catch`, không để kết quả hiển thị phụ thuộc vào nó.
 - Nội dung bằng tiếng Anh, mức theo phần "Ghi những gì" của F15. Không ghi giá của các coin.
 - Ai ghi gì: Cubit ghi kết quả của việc nó gọi (một lần tải, một dòng) và tên state mới; lớp giữ một file ghi lỗi đọc, ghi file đó, và mỗi lần đọc, ghi thành công ở mức `DEBUG`; data source remote ghi request và phản hồi dùng được ở mức `DEBUG`, còn lỗi thì gắn `origin` (mục 3). Repository và use case không ghi.
+- Vị trí trong mã nguồn do `AppLogger` tự lấy (F17): không gõ tên file, hàm hay số dòng vào nội dung.
+- Hàm chỉ ghi hộ hàm khác (`onChange`, `_logLoad`, `_logDone`, `_warn`) truyền `forCaller: true`, để dòng log trỏ vào hàm đã gọi nó. Hàm ghi hộ không `async`, và được gọi thẳng từ hàm làm việc hoặc closure của hàm đó: ghi sau một `await` thì hàm gọi có thể không còn trong stack trace và dòng log mất vị trí. Mỗi hàm ghi hộ có test kiểm vị trí bằng `AppLogger` thật, vì quên `forCaller` thì app vẫn chạy và dòng log trỏ sai hàm. Lý do: ARCHITECTURE mục 7.
 - Nơi ghi không hỏi mức đang chọn: gọi `log()` với mức của sự kiện, `AppLogger` lọc. Mức của sự kiện là `LogLevel`, mức người dùng chọn là `LogThreshold`.
 - `AppLogger` chỉ phát sự kiện sau `start()`. Test dựng riêng nó phải gọi `start()`; `createApp()` gọi `start()` trên mọi đường ra. Lý do: ARCHITECTURE mục 7.
 - Không ghi `toString()` của state, entity, model: ở bản debug Equatable in cả giá. Cần tên thì dùng `runtimeType`.

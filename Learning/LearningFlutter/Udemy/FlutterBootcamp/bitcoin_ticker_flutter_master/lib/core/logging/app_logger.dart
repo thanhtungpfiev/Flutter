@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:bitcoin_ticker/core/logging/log_entry.dart';
 import 'package:bitcoin_ticker/core/logging/log_file_writer.dart';
+import 'package:bitcoin_ticker/core/logging/source_location.dart';
 import 'package:bitcoin_ticker/core/utils/gmt_offset.dart';
 import 'package:bitcoin_ticker/core/utils/log_threshold.dart';
 import 'package:bitcoin_ticker/core/utils/typedefs.dart';
@@ -93,6 +94,7 @@ class AppLogger {
       final line = _entry(
         LogLevel.info,
         'Log level changed from ${_titleOf(old)} to ${_titleOf(level)}',
+        location: callSiteIn(StackTrace.current.toString()),
       );
       _writer?.add(line);
       if (_consoleTakes(line.level)) _print(line);
@@ -105,17 +107,23 @@ class AppLogger {
   /// Only after [start].
   void setConsoleLevel(LogThreshold level) => _consoleLevel = level;
 
+  /// The line says where it was called from (F17). A function that only writes
+  /// for the one that called it passes [forCaller], and the line names that
+  /// one.
   void log(
     LogLevel level,
     String message, {
     Object? error,
     StackTrace? stackTrace,
+    bool forCaller = false,
   }) => _record(
     level,
     message,
     error: error,
     stackTrace: stackTrace,
     toConsole: true,
+    locate: (_) =>
+        callSiteIn(StackTrace.current.toString(), forCaller: forCaller),
   );
 
   /// For an error nobody caught: to the file only, because Flutter prints it
@@ -126,6 +134,7 @@ class AppLogger {
     error: error,
     stackTrace: stackTrace,
     toConsole: false,
+    locate: errorSiteIn,
   );
 
   void _record(
@@ -134,6 +143,7 @@ class AppLogger {
     required Object? error,
     required StackTrace? stackTrace,
     required bool toConsole,
+    required String? Function(String trace) locate,
   }) {
     final held = _held;
     // Nothing is built for an event that goes nowhere.
@@ -142,7 +152,14 @@ class AppLogger {
         : _fileTakes(level) || (toConsole && _consoleTakes(level));
     if (!wanted) return;
     try {
-      final entry = _entry(level, message, error: error, trace: stackTrace);
+      final trace = _textOfTrace(stackTrace);
+      final entry = _entry(
+        level,
+        message,
+        location: locate(trace),
+        error: error,
+        trace: trace,
+      );
       if (held != null) {
         held.add((entry: entry, toConsole: toConsole));
       } else {
@@ -172,17 +189,32 @@ class AppLogger {
   /// not hold the console back.
   void _print(LogEntry entry) {
     try {
-      _console?.call(entry.text);
+      _console?.call(_colored(entry));
     } catch (_) {
       // Nor does a console that fails stop the file.
     }
   }
 
+  /// Each line on its own: what Flutter prints between two of them keeps its
+  /// own color (F17).
+  static String _colored(LogEntry entry) {
+    final color = switch (entry.level) {
+      LogLevel.debug => 90,
+      LogLevel.info => 32,
+      LogLevel.warning => 33,
+      LogLevel.error => 31,
+    };
+    return [
+      for (final line in entry.text.split('\n')) '\x1B[${color}m$line\x1B[0m',
+    ].join('\n');
+  }
+
   LogEntry _entry(
     LogLevel level,
     String message, {
+    required String? location,
     Object? error,
-    StackTrace? trace,
+    String trace = '',
   }) {
     final time = _time();
     // One line, so that the stack trace sits right under it and text from
@@ -191,13 +223,22 @@ class AppLogger {
         ? message
         : '$message: ${error.runtimeType}: ${_textOf(error)}';
     text = text.replaceAll(RegExp(r'[\r\n]+'), ' ');
-    final lines = trace?.toString().trimRight() ?? '';
-    if (lines.isNotEmpty) text = '$text\n$lines';
+    if (location != null) text = '[$location] $text';
+    if (trace.isNotEmpty) text = '$text\n$trace';
     final privatePath = _privatePath;
     if (privatePath != null) {
       text = text.replaceAll(privatePath, '%LOCALAPPDATA%');
     }
     return LogEntry(time, level, text);
+  }
+
+  /// A stack trace that cannot be printed counts as none, so its event is kept.
+  static String _textOfTrace(StackTrace? trace) {
+    try {
+      return trace?.toString().trimRight() ?? '';
+    } catch (_) {
+      return '';
+    }
   }
 
   static String _titleOf(LogThreshold level) =>

@@ -16,7 +16,7 @@ Vì sao: bản release không có console và app bỏ mất lỗi gốc, nên k
   - Không file nào vượt 10 MB, không file nào chứa dòng của hai ngày, không mất và không cắt đôi sự kiện nào ở chỗ chuyển.
   - Dòng đầu của file tiếp theo ghi tên file trước.
 - **Dạng dòng**
-  - Mỗi sự kiện bắt đầu bằng ngày, giờ tới mili giây, độ lệch GMT và mức, ví dụ `2026-12-28 14:05:32.123 +07:00 INFO`.
+  - Mỗi sự kiện bắt đầu bằng ngày, giờ tới mili giây, độ lệch GMT và mức, ví dụ `2026-12-28 14:05:32.123 +07:00 INFO`; ngay sau mức là vị trí trong mã nguồn, theo F17.
   - Có bốn mức `DEBUG`, `INFO`, `WARNING`, `ERROR`, chia như ở "Ghi những gì".
   - F15 ghi từ mức `INFO` trở lên; chọn mức khác là việc của F16.
   - Nội dung bằng tiếng Anh.
@@ -81,7 +81,7 @@ Mockup người dùng đã chọn ngày 2026-12-28: [HTML](../design/mockups/F16
   - Lưu thất bại thì mức vẫn đổi cho tới khi đóng app, không hiện lỗi.
   - Loại tiền và giá đã lưu còn nguyên.
 - **Console, chỉ ở bản chạy từ mã nguồn** (`fvm flutter run`, bản debug)
-  - Các dòng log được in ra console, cùng nội dung như trong file, theo một mức riêng, độc lập với mức của file. Dòng `App … started` và dòng đổi mức của file là `INFO` bình thường ở console: mức `Warning`, `Error` không in chúng (người dùng chốt 2026-12-28).
+  - Các dòng log được in ra console, cùng nội dung như trong file, có màu theo mức như ở F17, theo một mức riêng, độc lập với mức của file. Dòng `App … started` và dòng đổi mức của file là `INFO` bình thường ở console: mức `Warning`, `Error` không in chúng (người dùng chốt 2026-12-28).
   - Không ghi được file thì console vẫn in.
   - Lỗi không ai bắt luôn hiện ở console đúng một lần, kể cả ở `Off`, theo dạng Flutter tự in, không theo dạng dòng log (người dùng chốt 2026-12-28).
   - Bản release không in gì ra console.

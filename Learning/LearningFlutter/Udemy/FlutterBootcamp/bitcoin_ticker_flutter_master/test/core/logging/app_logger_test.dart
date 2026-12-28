@@ -11,6 +11,14 @@ class _Unprintable {
   String toString() => throw StateError('no text');
 }
 
+class _UnprintableTrace implements StackTrace {
+  @override
+  String toString() => throw StateError('no trace');
+}
+
+/// A console event as it was before F17: no color, no location.
+String bare(String event) => withoutLocation(withoutColor(event));
+
 void main() {
   const name = '2026-12-28_140532.log';
 
@@ -34,7 +42,7 @@ void main() {
           ..log(LogLevel.error, 'an error');
         await settle(tester);
 
-        expect(logLines(disk, logNames(disk).single), [
+        expect(bareLines(disk, logNames(disk).single), [
           '$stamp INFO App 1.3.0+4 started',
           '$stamp INFO an info',
           '$stamp WARNING a warning',
@@ -57,7 +65,7 @@ void main() {
       );
       await settle(tester);
 
-      expect(logLines(disk, name).skip(1), [
+      expect(bareLines(disk, name).skip(1), [
         '2026-12-28 14:05:32.123 +07:00 ERROR Load failed: FormatException: '
             'FormatException: first second third',
         '#0 one',
@@ -86,7 +94,7 @@ void main() {
         await settle(tester);
 
         expect(
-          logLines(disk, name).skip(1).single,
+          bareLines(disk, name).skip(1).single,
           '2026-12-28 14:05:32.123 +07:00 WARNING Could not read: '
           'FormatException: FormatException: Unexpected character$place',
         );
@@ -101,7 +109,7 @@ void main() {
       await settle(tester);
 
       expect(readLog(disk, name), isNot(contains('secret detail')));
-      expect(logLines(disk, name), hasLength(1));
+      expect(bareLines(disk, name), hasLength(1));
     });
 
     testWidgets('keeps the order of events', (tester) async {
@@ -115,7 +123,10 @@ void main() {
       await settle(tester);
 
       expect(
-        [for (final line in logLines(disk, name).skip(1)) line.split(' ').last],
+        [
+          for (final line in bareLines(disk, name).skip(1))
+            line.split(' ').last,
+        ],
         [for (var i = 0; i < 50; i++) '$i'],
       );
     });
@@ -128,7 +139,7 @@ void main() {
       // No time passes: only what is already due runs.
       await tester.pump();
 
-      expect(logLines(disk, name).last, endsWith('INFO now'));
+      expect(bareLines(disk, name).last, endsWith('INFO now'));
     });
   });
 
@@ -156,8 +167,8 @@ void main() {
         ..log(LogLevel.info, 'still alive');
       await settle(tester);
 
-      expect(logLines(disk, name), hasLength(2));
-      expect(logLines(disk, name).last, endsWith('still alive'));
+      expect(bareLines(disk, name), hasLength(2));
+      expect(bareLines(disk, name).last, endsWith('still alive'));
     });
   });
 
@@ -221,7 +232,7 @@ void main() {
         logger.log(LogLevel.info, text);
         await settle(tester);
 
-        expect(logLines(disk, name).last, endsWith('INFO $expected'));
+        expect(bareLines(disk, name).last, endsWith('INFO $expected'));
       });
     }
 
@@ -277,7 +288,7 @@ void main() {
 
         final lines = logNames(disk).isEmpty
             ? <String>[]
-            : logLines(disk, name);
+            : bareLines(disk, name);
         expect(events(lines), expected);
       });
 
@@ -287,7 +298,7 @@ void main() {
         final logger = buildLogger(
           memoryDisk(),
           TestClock(),
-          console: printed.add,
+          console: (event) => printed.add(bare(event)),
         )..start((file: LogThreshold.off, console: level));
 
         logOneOfEach(logger);
@@ -320,7 +331,7 @@ void main() {
 
         String title(LogThreshold value) =>
             '${value.name[0].toUpperCase()}${value.name.substring(1)}';
-        expect(logLines(disk, name), [
+        expect(bareLines(disk, name), [
           '2026-12-28 14:05:32.123 +07:00 INFO App 1.3.0+4 started',
           '2026-12-28 14:05:32.123 +07:00 INFO Log level changed from '
               '${title(level)} to ${title(next)}',
@@ -337,7 +348,7 @@ void main() {
       logger.log(LogLevel.debug, 'after');
       await settle(tester);
 
-      expect(events(logLines(disk, name)), ['Debug', 'after']);
+      expect(events(bareLines(disk, name)), ['Debug', 'after']);
     });
 
     testWidgets('writes the old and new level as the last line before Off', (
@@ -351,7 +362,7 @@ void main() {
       logger.log(LogLevel.error, 'lost');
       await settle(tester);
 
-      expect(logLines(disk, name).skip(1), [
+      expect(bareLines(disk, name).skip(1), [
         endsWith('INFO kept'),
         endsWith('INFO Log level changed from Info to Off'),
       ]);
@@ -360,13 +371,16 @@ void main() {
     testWidgets('picking the same level writes nothing', (tester) async {
       final disk = memoryDisk();
       final printed = <String>[];
-      final logger = buildLogger(disk, TestClock(), console: printed.add)
-        ..start();
+      final logger = buildLogger(
+        disk,
+        TestClock(),
+        console: (event) => printed.add(bare(event)),
+      )..start();
 
       logger.setFileLevel(LogThreshold.info);
       await settle(tester);
 
-      expect(logLines(disk, name), hasLength(1));
+      expect(bareLines(disk, name), hasLength(1));
       expect(printed, hasLength(1));
     });
   });
@@ -399,7 +413,7 @@ void main() {
       await settle(tester);
 
       expect(logNames(disk), [name]);
-      expect(logLines(disk, name).skip(1), [
+      expect(bareLines(disk, name).skip(1), [
         endsWith('INFO first'),
         endsWith('INFO Log level changed from Info to Off'),
         endsWith('INFO Log level changed from Off to Info'),
@@ -420,7 +434,7 @@ void main() {
       await settle(tester);
 
       expect(logNames(disk), ['2026-12-28_140632.log']);
-      expect(logLines(disk, logNames(disk).single), [
+      expect(bareLines(disk, logNames(disk).single), [
         '2026-12-28 14:06:32.123 +07:00 INFO App 1.3.0+4 started',
         '2026-12-28 14:06:32.123 +07:00 INFO Log level changed from Off to '
             'Warning',
@@ -442,7 +456,7 @@ void main() {
 
       const next = '2026-12-29_140532.log';
       expect(logNames(disk), [name, next]);
-      expect(logLines(disk, next), [
+      expect(bareLines(disk, next), [
         endsWith('INFO App 1.3.0+4, continued from $name'),
         endsWith('INFO Log level changed from Off to Info'),
       ]);
@@ -459,7 +473,11 @@ void main() {
           'the first line: ${level.name}', (tester) async {
         final disk = memoryDisk();
         final printed = <String>[];
-        final logger = buildLogger(disk, TestClock(), console: printed.add);
+        final logger = buildLogger(
+          disk,
+          TestClock(),
+          console: (event) => printed.add(bare(event)),
+        );
 
         logger
           ..log(LogLevel.debug, 'event one')
@@ -481,7 +499,7 @@ void main() {
         final written = logNames(disk).isEmpty
             ? <String>[]
             : [
-                for (final line in logLines(disk, logNames(disk).single))
+                for (final line in bareLines(disk, logNames(disk).single))
                   line.split(' ').last,
               ];
         // The file has the first line at every level but Off.
@@ -497,7 +515,11 @@ void main() {
     ) async {
       final disk = memoryDisk();
       final printed = <String>[];
-      final logger = buildLogger(disk, TestClock(), console: printed.add);
+      final logger = buildLogger(
+        disk,
+        TestClock(),
+        console: (event) => printed.add(bare(event)),
+      );
 
       logger.logUncaught(StateError('early'), null);
       logger.start((file: LogThreshold.debug, console: LogThreshold.debug));
@@ -520,10 +542,198 @@ void main() {
         ..start();
       await settle(tester);
 
-      expect(logLines(disk, logNames(disk).single), [
+      expect(bareLines(disk, logNames(disk).single), [
         '2026-12-28 14:05:32.123 +07:00 INFO App 1.3.0+4 started',
         '2026-12-28 14:05:32.123 +07:00 INFO early',
       ]);
+    });
+  });
+
+  group('F17 the location', () {
+    const self = 'test/core/logging/app_logger_test.dart';
+    const stamp = '2026-12-28 14:05:32.123 +07:00';
+    const everything = (file: LogThreshold.debug, console: LogThreshold.debug);
+
+    /// The location of the line of this file marked `// [mark]`.
+    String here(String mark) =>
+        'app_logger_test.dart:${lineOf(self, '// [$mark]')} main';
+
+    testWidgets('writes the line that called log, at each level, to the file '
+        'and the console', (tester) async {
+      final disk = memoryDisk();
+      final printed = <String>[];
+      final logger = buildLogger(disk, TestClock(), console: printed.add)
+        ..start(everything);
+
+      logger.log(LogLevel.debug, 'at debug'); // [one]
+      logger.log(LogLevel.info, 'at info'); // [two]
+      logger.log(LogLevel.warning, 'at warning'); // [three]
+      logger.log(LogLevel.error, 'at error'); // [four]
+      await settle(tester);
+
+      final expected = [
+        for (final (level, mark) in [
+          ('DEBUG', 'one'),
+          ('INFO', 'two'),
+          ('WARNING', 'three'),
+          ('ERROR', 'four'),
+        ])
+          '$stamp $level [${here(mark)}] at ${level.toLowerCase()}',
+      ];
+      expect(logLines(disk, name).skip(1), expected);
+      expect(printed.skip(1).map(withoutColor), expected);
+    });
+
+    testWidgets('keeps the location of an event from before start', (
+      tester,
+    ) async {
+      final disk = memoryDisk();
+      final logger = buildLogger(disk, TestClock());
+
+      logger.log(LogLevel.info, 'held back'); // [held]
+      logger.start();
+      await settle(tester);
+
+      expect(
+        logLines(disk, name).last,
+        '$stamp INFO [${here('held')}] held back',
+      );
+    });
+
+    testWidgets('writes no location on the two first lines of a file, but one '
+        'on the level change', (tester) async {
+      final disk = memoryDisk();
+      final clock = TestClock();
+      final logger = buildLogger(disk, clock)..start();
+      await settle(tester);
+      clock.now = startTime.add(const Duration(days: 1));
+
+      logger.setFileLevel(LogThreshold.warning); // [changed]
+      await settle(tester);
+
+      expect(logLines(disk, name), ['$stamp INFO App 1.3.0+4 started']);
+      expect(logLines(disk, '2026-12-29_140532.log'), [
+        '2026-12-29 14:05:32.123 +07:00 INFO App 1.3.0+4, continued from $name',
+        '2026-12-29 14:05:32.123 +07:00 INFO [${here('changed')}] '
+            'Log level changed from Info to Warning',
+      ]);
+    });
+
+    testWidgets('writes an uncaught error without brackets when it has no '
+        'stack trace', (tester) async {
+      final disk = memoryDisk();
+      final logger = buildLogger(disk, TestClock())..start();
+
+      logger
+        ..logUncaught('no trace', null)
+        ..logUncaught('empty trace', StackTrace.empty)
+        ..logUncaught(
+          'framework trace',
+          StackTrace.fromString(
+            '#0      Foo.bar (package:flutter/a.dart:12:3)',
+          ),
+        );
+      await settle(tester);
+
+      expect(logLines(disk, name).skip(1), [
+        '$stamp ERROR Uncaught error: String: no trace',
+        '$stamp ERROR Uncaught error: String: empty trace',
+        '$stamp ERROR [a.dart:12 Foo.bar] Uncaught error: String: '
+            'framework trace',
+        '#0      Foo.bar (package:flutter/a.dart:12:3)',
+      ]);
+    });
+
+    testWidgets('keeps an event whose stack trace cannot be printed', (
+      tester,
+    ) async {
+      final disk = memoryDisk();
+      final logger = buildLogger(disk, TestClock())..start();
+
+      logger.logUncaught('kept', _UnprintableTrace());
+      await settle(tester);
+
+      expect(
+        logLines(disk, name).skip(1).single,
+        '$stamp ERROR Uncaught error: String: kept',
+      );
+    });
+  });
+
+  group('F17 the colors of the console', () {
+    const everything = (file: LogThreshold.debug, console: LogThreshold.debug);
+    const colors = {
+      LogLevel.debug: 90,
+      LogLevel.info: 32,
+      LogLevel.warning: 33,
+      LogLevel.error: 31,
+    };
+
+    for (final MapEntry(key: level, value: color) in colors.entries) {
+      testWidgets(
+        'colors every line of an event and resets it: ${level.name}',
+        (tester) async {
+          final printed = <String>[];
+          final logger = buildLogger(
+            memoryDisk(),
+            TestClock(),
+            console: printed.add,
+          )..start(everything);
+
+          logger.log(
+            level,
+            'two',
+            stackTrace: StackTrace.fromString('#0 a\n#1 b'),
+          );
+          await settle(tester);
+
+          final lines = printed.last.split('\n');
+          expect(lines, hasLength(3));
+          for (final line in lines) {
+            expect(line, startsWith('\x1B[${color}m'));
+            expect(line, endsWith('\x1B[0m'));
+            expect('\x1B'.allMatches(line), hasLength(2));
+          }
+        },
+      );
+    }
+
+    testWidgets('prints the file content once the colors are taken out', (
+      tester,
+    ) async {
+      final disk = memoryDisk();
+      final printed = <String>[];
+      final logger = buildLogger(disk, TestClock(), console: printed.add)
+        ..start(everything);
+
+      logger.log(
+        LogLevel.error,
+        'x',
+        stackTrace: StackTrace.fromString('#0 a'),
+      );
+      await settle(tester);
+
+      expect(printed, hasLength(2));
+      expect(printed.first, startsWith('\x1B[32m'));
+      expect(
+        printed.map((event) => '${withoutColor(event)}\n').join(),
+        readLog(disk, name),
+      );
+    });
+
+    testWidgets('writes no color to the file', (tester) async {
+      final disk = memoryDisk();
+      final logger = buildLogger(disk, TestClock(), console: (_) {})
+        ..start(everything);
+
+      logger.log(
+        LogLevel.error,
+        'x',
+        stackTrace: StackTrace.fromString('#0 a'),
+      );
+      await settle(tester);
+
+      expect(readLog(disk, name), isNot(contains('\x1B')));
     });
   });
 
@@ -549,10 +759,13 @@ void main() {
       await settle(tester);
 
       expect(printed, hasLength(2));
-      expect(printed.map((event) => '$event\n').join(), readLog(disk, name));
+      expect(
+        printed.map((event) => '${withoutColor(event)}\n').join(),
+        readLog(disk, name),
+      );
       expect(printed.last, contains('%LOCALAPPDATA%'));
       expect(printed.last, isNot(contains('Users')));
-      expect(printed.last, endsWith('#1 two'));
+      expect(withoutColor(printed.last), endsWith('#1 two'));
     });
 
     testWidgets('prints when the folder is missing', (tester) async {
@@ -561,7 +774,7 @@ void main() {
         memoryDisk(),
         TestClock(),
         folderPath: null,
-        console: printed.add,
+        console: (event) => printed.add(bare(event)),
       )..start();
 
       logger.log(LogLevel.info, 'seen');
@@ -579,8 +792,11 @@ void main() {
         final disk = FaultyFileSystem(memoryDisk(), folder: logFolder)
           ..fault = fault;
         final printed = <String>[];
-        final logger = buildLogger(disk, TestClock(), console: printed.add)
-          ..start();
+        final logger = buildLogger(
+          disk,
+          TestClock(),
+          console: (event) => printed.add(bare(event)),
+        )..start();
 
         logger.log(LogLevel.info, 'seen');
 
@@ -593,16 +809,19 @@ void main() {
     testWidgets('the two levels are independent', (tester) async {
       final disk = memoryDisk();
       final printed = <String>[];
-      final logger = buildLogger(disk, TestClock(), console: printed.add)
-        ..start((file: LogThreshold.error, console: LogThreshold.debug));
+      final logger = buildLogger(
+        disk,
+        TestClock(),
+        console: (event) => printed.add(bare(event)),
+      )..start((file: LogThreshold.error, console: LogThreshold.debug));
 
       logger.log(LogLevel.debug, 'console only');
       logger.setConsoleLevel(LogThreshold.off);
       logger.log(LogLevel.error, 'file only');
       await settle(tester);
 
-      expect(events(logLines(disk, name)), ['only']);
-      expect(logLines(disk, name).last, endsWith('ERROR file only'));
+      expect(events(bareLines(disk, name)), ['only']);
+      expect(bareLines(disk, name).last, endsWith('ERROR file only'));
       expect(printed, [
         endsWith('INFO App 1.3.0+4 started'),
         endsWith('DEBUG console only'),
@@ -614,13 +833,16 @@ void main() {
     ) async {
       final disk = memoryDisk();
       final printed = <String>[];
-      final logger = buildLogger(disk, TestClock(), console: printed.add)
-        ..start();
+      final logger = buildLogger(
+        disk,
+        TestClock(),
+        console: (event) => printed.add(bare(event)),
+      )..start();
 
       logger.setConsoleLevel(LogThreshold.debug);
       await settle(tester);
 
-      expect(logLines(disk, name), hasLength(1));
+      expect(bareLines(disk, name), hasLength(1));
       expect(printed, hasLength(1));
     });
 
@@ -634,7 +856,7 @@ void main() {
           memoryDisk(),
           TestClock(),
           folderPath: null,
-          console: printed.add,
+          console: (event) => printed.add(bare(event)),
         )..start((file: LogThreshold.info, console: level));
 
         logger.setFileLevel(LogThreshold.off);
@@ -663,7 +885,7 @@ void main() {
       }
 
       expect(printed, isEmpty);
-      expect(logLines(disk, name), hasLength(2));
+      expect(bareLines(disk, name), hasLength(2));
     });
 
     testWidgets('a console that throws does not stop the file', (tester) async {
@@ -681,7 +903,7 @@ void main() {
       logger.setFileLevel(LogThreshold.debug);
       await settle(tester);
 
-      expect(events(logLines(disk, name)), ['held', 'later', 'Debug']);
+      expect(events(bareLines(disk, name)), ['held', 'later', 'Debug']);
     });
   });
 }
