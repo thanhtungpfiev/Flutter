@@ -434,3 +434,11 @@ Tiêu chí chấp nhận của F6–F8, F12, F13, F14, F15 và F16: xem bảng �
   - Xong khi: ST-NF-01 thao tác 2 khớp tiêu đề cửa sổ của app đang chạy; tạm truyền `isPanelOpen: false` trong `price_screen.dart` thì test đỏ, rồi hoàn tác; `grep -rnE "Claude (Opus|Sonnet|Haiku) [0-9]" .claude` không còn kết quả; `grep -n "C1083" docs/LESSONS.md` thấy bài học; B27, B28, B31 không còn nhắc dropdown; cổng xanh.
 
 </details>
+
+- [ ] **B57 — F5: Phản hồi 200 không giải mã được phải báo `Unexpected response from CoinGecko`** · cài đặt
+  - Phát hiện khi làm B54, lỗi có từ trước, hiếm gặp: phản hồi 200 có nội dung sai bảng mã, hoặc có `content-type` không đọc được, làm `response.body` của `http` ném lỗi. Lỗi đó rơi vào `catch` chung của `coin_rate_remote_data_source.dart` nên màn hình hiện `Failed to load coin rates`. Theo bảng lỗi ở ARCHITECTURE mục 5, phản hồi 200 không dùng được phải hiện `Unexpected response from CoinGecko`.
+  - Không đổi câu của các lỗi khác (429, status khác 200, mạng, timeout, lỗi TLS), kể cả khi nội dung của chúng cũng không giải mã được.
+  - Xong khi:
+    - Cả hai trường hợp hiện `Unexpected response from CoinGecko`: unit test ở data source, và một bài integration thấy câu đó trên màn hình. Unit test `keeps the message of a 200 whose … cannot be decoded` đang giữ hành vi cũ, sửa theo hành vi mới.
+    - Log vẫn có đúng một dòng lỗi cho mỗi lần tải, kèm lỗi gốc, status, loại nội dung, độ dài và đoạn đầu như F15.
+    - ARCHITECTURE mục 5 (bảng lỗi, đoạn phân biệt lỗi gốc của `Failed to load coin rates`) và CHANGELOG đã cập nhật; cổng xanh.
