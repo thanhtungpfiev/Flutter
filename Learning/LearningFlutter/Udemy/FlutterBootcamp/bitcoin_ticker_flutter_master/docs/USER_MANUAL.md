@@ -79,6 +79,7 @@ Lần tải lúc mở ứng dụng hoặc do bạn yêu cầu (Refresh, Retry, �
 - lần mở ứng dụng, kèm số phiên bản;
 - mỗi lần tải giá, kể cả tự làm mới: loại tiền, thời gian tải và kết quả; tải lỗi thì thêm nguyên nhân kỹ thuật, còn màn hình vẫn chỉ hiện câu báo lỗi ngắn như trước;
 - lỗi đọc, ghi file lưu loại tiền và giá;
+- mỗi lần màn hình đổi trạng thái (đang tải, đã có giá, lỗi): chỉ tên trạng thái;
 - những lỗi không lường trước của chính ứng dụng.
 
 Giá các coin không được ghi vào log, trừ khi nằm trong đoạn đầu của một phản hồi không dùng được.

@@ -42,6 +42,7 @@ void main() {
   late FaultyFileSystem faulty;
   late List<String> sent;
   late DateTime clock;
+  late bool offline;
 
   Future<void> bootApp() async {
     await init();
@@ -57,6 +58,7 @@ void main() {
       () => MockClient((request) async {
         final currency = request.url.queryParameters['vs_currencies'] ?? '';
         sent.add(currency);
+        if (offline) throw http.ClientException('Failed host lookup');
         return currency == 'usd'
             ? http.Response(fixture('coin_rates_usd.json'), 200)
             : http.Response(
@@ -72,6 +74,7 @@ void main() {
     disk = MemoryFileSystem(style: FileSystemStyle.windows);
     faulty = FaultyFileSystem(disk, folder: folder);
     sent = [];
+    offline = false;
     clock = DateTime(2026, 12, 28, 14, 5, 32, 123);
     await bootApp();
   });
@@ -341,6 +344,26 @@ void main() {
         allLines().where((line) => line.endsWith('after recovery')),
         hasLength(1),
       );
+    });
+
+    testWidgets('when a load fails and is tried again while nothing can be '
+        'written', (tester) async {
+      faulty.fault = DiskFault.writeFails;
+      offline = true;
+
+      await openApp(tester);
+
+      expect(find.text('No internet connection'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+
+      offline = false;
+      await tester.tap(find.text('Retry'));
+      await settle(tester);
+
+      expect(sent, ['usd', 'usd']);
+      expectUsdPrices();
+      expect(find.byType(ErrorNotice), findsNothing);
+      expect(names(), isEmpty);
     });
 
     testWidgets('when old log files cannot be deleted', (tester) async {

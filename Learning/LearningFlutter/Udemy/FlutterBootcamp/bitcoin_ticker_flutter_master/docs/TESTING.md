@@ -27,7 +27,7 @@ Mỗi lớp kiểm đúng trách nhiệm của nó:
 | Mapper | `toEntity()` mang đủ mọi trường | — |
 | Repository | Model thành entity; mỗi exception thành đúng `Failure`; phối hợp remote và local | `mocktail` cho data source |
 | Use case | Chuyển đúng tham số cho repository | `mocktail` cho repository |
-| Cubit | Chuỗi state phát ra; bỏ kết quả lỗi thời; không `emit` sau khi đóng | `mocktail` cho use case, `bloc_test` |
+| Cubit | Chuỗi state phát ra; bỏ kết quả lỗi thời; không `emit` sau khi đóng | `mocktail` cho use case, `bloc_test`, `FakeAppLogger` của `test/helpers/fake_app_logger.dart` |
 | Formatter | Hàm thuần: đầu vào → chuỗi | — |
 
 Test mới cho một nhánh lỗi phải kiểm cả **message** người dùng sẽ thấy, không chỉ kiểu exception.

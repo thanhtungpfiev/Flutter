@@ -9,33 +9,7 @@ import 'package:file/local.dart';
 import 'package:file/memory.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-typedef LogCall = ({
-  LogLevel level,
-  String message,
-  Object? error,
-  StackTrace? trace,
-});
-
-/// Keeps what was logged.
-class FakeAppLogger implements AppLogger {
-  final events = <LogCall>[];
-
-  @override
-  void start() {}
-
-  @override
-  void log(
-    LogLevel level,
-    String message, {
-    Object? error,
-    StackTrace? stackTrace,
-  }) => events.add((
-    level: level,
-    message: message,
-    error: error,
-    trace: stackTrace,
-  ));
-}
+import '../../../../helpers/fake_app_logger.dart';
 
 void main() {
   const localAppData = r'C:\Users\u\AppData\Local';

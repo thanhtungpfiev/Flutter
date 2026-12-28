@@ -16,45 +16,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/fake_app_logger.dart';
+
 class MockGetCoinRates extends Mock implements GetCoinRates {}
 
 class MockGetSavedCoinRates extends Mock implements GetSavedCoinRates {}
 
 class MockSaveSelectedCurrency extends Mock implements SaveSelectedCurrency {}
-
-typedef LogCall = ({
-  LogLevel level,
-  String message,
-  Object? error,
-  StackTrace? trace,
-});
-
-/// Keeps what was logged.
-class FakeAppLogger implements AppLogger {
-  final events = <LogCall>[];
-
-  /// What a load wrote, without the lines about the states.
-  List<LogCall> get loads => [
-    for (final event in events)
-      if (!event.message.startsWith('State changed to ')) event,
-  ];
-
-  @override
-  void start() {}
-
-  @override
-  void log(
-    LogLevel level,
-    String message, {
-    Object? error,
-    StackTrace? stackTrace,
-  }) => events.add((
-    level: level,
-    message: message,
-    error: error,
-    trace: stackTrace,
-  ));
-}
 
 void main() {
   late FakeAppLogger logger;
