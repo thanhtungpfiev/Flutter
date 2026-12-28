@@ -119,7 +119,7 @@ Cả ba đã được sửa, xem [AUDIT_REPORT.md](AUDIT_REPORT.md).
 
 ## 9. Tài liệu
 
-- [ ] **9.1** README: cách chạy, API dùng, kiến trúc, cách chạy test, coding convention, các quyết định có chủ đích ở trên. Trạng thái yêu cầu trong REQUIREMENTS.md mục 2 ("Đã có" / "chưa làm") khớp bản đã phát hành gần nhất.
+- [ ] **9.1** README: cách chạy, API dùng, kiến trúc, cách chạy test, coding convention, các quyết định có chủ đích ở trên. Trạng thái yêu cầu trong REQUIREMENTS.md mục 2 ("Có từ …" / "Chờ …") khớp bản đã phát hành gần nhất.
 
 ---
 

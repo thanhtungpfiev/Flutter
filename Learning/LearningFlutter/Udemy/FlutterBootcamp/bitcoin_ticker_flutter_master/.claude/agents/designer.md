@@ -10,7 +10,7 @@ Bạn thiết kế cách cài đặt **một** mục backlog của app Flutter `
 
 ## Đọc trước
 
-1. Mục backlog được giao trong `docs/BACKLOG.md` và yêu cầu `F..` tương ứng trong `docs/REQUIREMENTS.md`.
+1. Mục backlog được giao trong `docs/BACKLOG.md` và yêu cầu `F..` tương ứng: file trong `docs/requirements/` mà bảng ở `docs/REQUIREMENTS.md` mục 2 dẫn tới.
 2. `docs/ARCHITECTURE.md`, `docs/CONVENTIONS.md`, `docs/TESTING.md`, `docs/LESSONS.md`.
 3. `docs/design/README.md` (mẫu) và các bản thiết kế đã có liên quan; `docs/UI_GUIDELINES.md` khi bản thiết kế có phần "Giao diện".
 4. Code của các lớp sẽ bị đụng tới. Không đọc `build/`, `.dart_tool/`, `coverage/`.

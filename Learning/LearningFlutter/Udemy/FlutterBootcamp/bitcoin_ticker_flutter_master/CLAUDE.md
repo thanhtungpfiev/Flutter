@@ -11,7 +11,7 @@ Chỉ đọc file cần cho việc đang làm.
 | Việc tiếp theo và tiêu chí "xong" | [BACKLOG.md](docs/BACKLOG.md) — chỉ mục đang làm |
 | Ý tưởng chưa chốt, ghi nhanh | [todo/](docs/todo/README.md) — chỉ khi người dùng nhắc tới; không cài đặt từ đây |
 | Giai đoạn, vai trò, định nghĩa "xong" | [WORKFLOW.md](docs/WORKFLOW.md) |
-| App phải làm gì, ngưỡng chất lượng | [REQUIREMENTS.md](docs/REQUIREMENTS.md) |
+| App phải làm gì, ngưỡng chất lượng | [REQUIREMENTS.md](docs/REQUIREMENTS.md); tiêu chí của từng `F..` ở file chủ đề mà bảng mục 2 dẫn tới trong [requirements/](docs/requirements/) — chỉ đọc file có yêu cầu đang làm |
 | Lớp, luồng dữ liệu, bảng lỗi, lý do thiết kế | [ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | Quy ước code từng lớp | [CONVENTIONS.md](docs/CONVENTIONS.md) — trước khi viết code |
 | Tầng test, quy tắc viết test | [TESTING.md](docs/TESTING.md) — trước khi viết test |

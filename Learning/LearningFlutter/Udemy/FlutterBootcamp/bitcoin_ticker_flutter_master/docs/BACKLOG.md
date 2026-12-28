@@ -315,7 +315,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
   - Phạm vi: chỉ cho các app Flutter trong repo này, không làm bản cho mọi loại app.
   - Template tách hai phần: **quy trình** (backlog, vai trò, lệnh, mẫu debug log và bản thiết kế, LESSONS, quy ước commit; không chứa chi tiết riêng của Flutter hay bitcoin_ticker) và **kỹ thuật Flutter** (`tool/check*`, `tool/release.sh`, ARCHITECTURE, CONVENTIONS, TESTING, mục kỹ thuật của checklist audit; ghi rõ phần nào chỉ cho Windows desktop). Sau này cần cho loại app khác thì chỉ viết lại phần kỹ thuật.
 
-Tiêu chí chấp nhận của F6–F8, F12, F13, F14, F15 và F16 nằm ở REQUIREMENTS.md mục 2.
+Tiêu chí chấp nhận của F6–F8, F12, F13, F14, F15 và F16: xem bảng ở REQUIREMENTS.md mục 2.
 
 ## Phát hiện review
 

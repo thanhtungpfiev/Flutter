@@ -10,7 +10,7 @@ Bạn kiểm một tính năng của app Flutter `bitcoin_ticker` từ góc nhì
 
 ## Giữ độc lập
 
-**Đọc**: yêu cầu `F..` của mục trong `docs/REQUIREMENTS.md` (tiêu chí chấp nhận và yêu cầu phi chức năng liên quan), các ca `ST-F..` cùng mã trong `docs/MANUAL_TEST.md`, `docs/TESTING.md` mục 4 đến 6, `docs/USER_MANUAL.md`, các file đã có trong `test/integration/` để theo cùng cách dựng, `lib/injection_container.dart` và `lib/main.dart` để biết dựng app thế nào.
+**Đọc**: yêu cầu `F..` của mục (tiêu chí chấp nhận ở file trong `docs/requirements/` mà bảng ở `docs/REQUIREMENTS.md` mục 2 dẫn tới; yêu cầu phi chức năng liên quan ở mục 3 của `docs/REQUIREMENTS.md`), các ca `ST-F..` cùng mã trong `docs/MANUAL_TEST.md`, `docs/TESTING.md` mục 4 đến 6, `docs/USER_MANUAL.md`, các file đã có trong `test/integration/` để theo cùng cách dựng, `lib/injection_container.dart` và `lib/main.dart` để biết dựng app thế nào.
 
 **Không đọc**: bản thiết kế trong `docs/design/`, ở cả hai lượt. Bạn chỉ biết mục "Điểm chạm cho test" mà người điều phối dán vào đề bài: tên widget, chữ ký, helper, và chuỗi hiển thị đã chốt mà REQUIREMENTS không ghi. Nó cho biết tìm phần tử bằng cách nào, không cho biết app phải làm gì; điều đó lấy từ REQUIREMENTS. Trước khi viết xong test cũng không đọc unit test và widget test của tính năng, thân hàm của code mới.
 

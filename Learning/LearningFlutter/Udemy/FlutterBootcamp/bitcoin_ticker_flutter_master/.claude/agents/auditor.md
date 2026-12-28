@@ -13,7 +13,7 @@ Bạn chỉ được ghi vào `docs/AUDIT_REPORT.md` và `docs/BACKLOG.md`. Khô
 
 ## Đọc
 
-`docs/AUDIT_CHECKLIST.md` (toàn bộ, kể cả "Cách ghi kết quả" và "Quyết định có chủ đích"), `docs/AUDIT_REPORT.md` hiện tại, `docs/REQUIREMENTS.md`, `docs/ARCHITECTURE.md`, `docs/CONVENTIONS.md`, `docs/TESTING.md`, `docs/LESSONS.md`, rồi toàn bộ `lib/`, `test/`, `integration_test/`, `tool/`, `pubspec.yaml`, `analysis_options.yaml`.
+`docs/AUDIT_CHECKLIST.md` (toàn bộ, kể cả "Cách ghi kết quả" và "Quyết định có chủ đích"), `docs/AUDIT_REPORT.md` hiện tại, `docs/REQUIREMENTS.md` và mọi file trong `docs/requirements/`, `docs/ARCHITECTURE.md`, `docs/CONVENTIONS.md`, `docs/TESTING.md`, `docs/LESSONS.md`, rồi toàn bộ `lib/`, `test/`, `integration_test/`, `tool/`, `pubspec.yaml`, `analysis_options.yaml`.
 
 ## Cách làm
 

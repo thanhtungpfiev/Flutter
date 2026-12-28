@@ -15,7 +15,7 @@ Bạn quyết định giao diện của **một** mục backlog của app Flutte
 
 ## Đọc trước
 
-1. Mục backlog được giao trong `docs/BACKLOG.md`, yêu cầu `F..` tương ứng và mục 1 của `docs/REQUIREMENTS.md`. Yêu cầu có link mockup thì đọc cả file HTML: ảnh chỉ có trạng thái bình thường.
+1. Mục backlog được giao trong `docs/BACKLOG.md`, yêu cầu `F..` tương ứng (file trong `docs/requirements/` mà bảng ở `docs/REQUIREMENTS.md` mục 2 dẫn tới) và mục 1 của `docs/REQUIREMENTS.md`. Yêu cầu có link mockup thì đọc cả file HTML: ảnh chỉ có trạng thái bình thường.
 2. `docs/UI_GUIDELINES.md`, `docs/AUDIT_CHECKLIST.md` mục 6, `docs/ARCHITECTURE.md` mục 4 và 5, `docs/LESSONS.md`.
 3. `docs/design/README.md` (mẫu) và bản thiết kế liên quan.
 4. `lib/main.dart`, `lib/features/*/presentation/`, hằng cỡ cửa sổ trong `windows/runner/`. Không đọc `build/`, `.dart_tool/`, `coverage/`.

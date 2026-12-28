@@ -16,7 +16,7 @@ Mã commit hoặc khoảng commit cần review, và mã mục backlog. Nếu kh�
 ## Đọc
 
 1. `git show --stat <commit>` rồi diff đầy đủ.
-2. Mục backlog, yêu cầu `F..` trong `docs/REQUIREMENTS.md`, bản thiết kế trong `docs/design/` nếu có; `docs/UI_GUIDELINES.md` khi mục đụng giao diện.
+2. Mục backlog, yêu cầu `F..` (file trong `docs/requirements/` mà bảng ở `docs/REQUIREMENTS.md` mục 2 dẫn tới), bản thiết kế trong `docs/design/` nếu có; `docs/UI_GUIDELINES.md` khi mục đụng giao diện.
 3. `docs/CONVENTIONS.md`, `docs/TESTING.md`, `docs/LESSONS.md`; `docs/ARCHITECTURE.md` phần liên quan.
 4. Code xung quanh chỗ thay đổi, đủ để hiểu tác động.
 

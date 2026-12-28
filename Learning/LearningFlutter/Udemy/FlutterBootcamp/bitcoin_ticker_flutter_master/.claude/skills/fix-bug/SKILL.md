@@ -10,7 +10,7 @@ Triệu chứng được báo: $ARGUMENTS
 
 ## Các bước
 
-1. Đọc `docs/bugs/README.md` (quy trình, mẫu), `docs/LESSONS.md`, và yêu cầu `F..` bị ảnh hưởng trong `docs/REQUIREMENTS.md`. Nếu được cho mã ca `ST-..`: đọc ca đó trong `docs/MANUAL_TEST.md` và dòng của nó trong file kết quả mới nhất ở `docs/test-runs/`; đó là triệu chứng và cách tái hiện. Nếu phiên có skill `debug-log`, dùng nó để giữ log.
+1. Đọc `docs/bugs/README.md` (quy trình, mẫu), `docs/LESSONS.md`, và yêu cầu `F..` bị ảnh hưởng (file trong `docs/requirements/` mà bảng ở `docs/REQUIREMENTS.md` mục 2 dẫn tới). Nếu được cho mã ca `ST-..`: đọc ca đó trong `docs/MANUAL_TEST.md` và dòng của nó trong file kết quả mới nhất ở `docs/test-runs/`; đó là triệu chứng và cách tái hiện. Nếu phiên có skill `debug-log`, dùng nó để giữ log.
 2. **Mở log** `docs/bugs/<ngày hôm nay>-<tên-ngắn>.md` theo mẫu. Điền Triệu chứng và Cách tái hiện **trước khi đọc code**. Thiếu thông tin để tái hiện (bản build, thao tác, thông báo nguyên văn) thì hỏi người dùng.
 3. **Tái hiện.** Chưa tái hiện ổn định thì chưa đoán nguyên nhân. Bug chỉ thấy trên bản release: tái hiện trên bản release. Rồi xác nhận đây là bug so với `F..`: app làm đúng yêu cầu thì dừng và báo kèm câu trích, yêu cầu không nói tới thì hỏi người dùng.
 4. **Viết test đỏ** ở tầng thấp nhất còn thấy triệu chứng (`docs/TESTING.md`). Chạy và xác nhận nó đỏ vì đúng triệu chứng đã ghi.
