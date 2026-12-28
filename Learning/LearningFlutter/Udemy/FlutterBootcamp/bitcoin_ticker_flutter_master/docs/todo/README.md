@@ -4,9 +4,9 @@ Chỗ ghi ý tưởng chưa chốt. Chưa phải yêu cầu, chưa phải việc
 
 ## Thứ tự nên làm
 
-**Việc kế tiếp:** gõ `/requirement` cho phần ghi log (lệnh có sẵn trong [logging.md](logging.md)).
+**Việc kế tiếp:** gõ `/requirement` cho phần đa ngôn ngữ (lệnh có sẵn trong [localization.md](localization.md)).
 
-1. [ ] Chốt yêu cầu ghi log
+1. [x] Chốt yêu cầu ghi log: F15, mục B53 và B54 ([BACKLOG.md](../BACKLOG.md))
 2. [ ] Chốt yêu cầu đa ngôn ngữ
 3. [ ] Chốt yêu cầu Android và nhiều cỡ màn hình
 4. [ ] Người dùng chốt thứ tự cài đặt, gồm cả vị trí của B12
@@ -23,7 +23,6 @@ ghi log và F14 → phát hành 1.4.0 → B12 → đa ngôn ngữ → Android
 
 | Ý tưởng | Ngày ghi | Đang ở đâu | Chi tiết |
 | --- | --- | --- | --- |
-| Ghi log ra file để chẩn đoán lỗi | 2026-12-27 | Đã đồng ý phạm vi, chờ `/requirement` | [logging.md](logging.md) |
 | Đa ngôn ngữ Anh/Việt | 2026-12-27 | Mới có đề xuất | [localization.md](localization.md) |
 | Chạy trên Android, co giãn theo nhiều cỡ màn hình | 2026-12-27 | Mới có đề xuất | [android-responsive.md](android-responsive.md) |
 

@@ -94,6 +94,10 @@ Bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, k
 | ST-F13-01 | Giao diện mới khi có giá | F13 | Trung bình | có | Áp dụng |
 | ST-F13-02 | Bố cục theo cỡ cửa sổ | F13 | Trung bình | có | Áp dụng |
 | ST-F13-03 | Bảng chọn loại tiền | F13 | Cao | có | Áp dụng |
+| ST-F15-01 | Log ghi lần mở app và lần tải giá | F15 | Trung bình | có | Chờ B54 |
+| ST-F15-02 | Log ghi lỗi gốc khi mất mạng | F15 | Trung bình | có | Chờ B54 |
+| ST-F15-03 | Chỉ giữ log của 5 ngày | F15 | Trung bình | có | Chờ B53 |
+| ST-F15-04 | Không ghi được log thì app vẫn chạy | F15 | Cao | có | Chờ B53 |
 | ST-F14-01 | Đổi giao diện bằng công tắc | F14 | Cao | có | Chờ B51 |
 | ST-F14-02 | Nhớ giao diện đã chọn | F14 | Cao | có | Chờ B51 |
 | ST-F14-03 | Theo chế độ của Windows | F14 | Cao | có | Chờ B51 |
@@ -532,7 +536,74 @@ Sau ca này: chọn lại `USD`, để lần mở app sau (kể cả ST-F1-01 c�
 
 ## 7. Các ca chờ tính năng
 
-Các ca của F14, viết cùng lúc với yêu cầu. Mục làm xong tính năng thì chuyển ca sang `Áp dụng` và dời lên mục 6.
+Các ca của F15 và F14, viết cùng lúc với yêu cầu. Mục làm xong tính năng thì chuyển ca sang `Áp dụng` và dời lên mục 6.
+
+### ST-F15-01 — Log ghi lần mở app và lần tải giá
+
+| | |
+| --- | --- |
+| Mục tiêu | Mở file log là biết app phiên bản nào, đã tải giá lúc nào và kết quả ra sao |
+| Yêu cầu | F15 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang đóng, máy có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Mở app, đợi giá hiện, ghi lại giờ trên thanh đáy | Giao diện như trước, không có nút hay thông báo nào về log |
+| 2 | Giữ app mở. Dán `%LOCALAPPDATA%\bitcoin_ticker\logs` vào thanh địa chỉ của File Explorer, nhấn Enter | File mới nhất có tên là ngày giờ lúc mở app, dạng `2026-12-28_140532.log` |
+| 3 | Mở file đó bằng Notepad | Mở được dù app đang chạy. Dòng đầu là `INFO`, ghi phiên bản app. Bên dưới có dòng `INFO` ghi lần tải thành công kèm loại tiền và số mili giây; giờ của dòng này lệch giờ trên thanh đáy không quá 1 giây |
+| 4 | Trong Notepad, tìm (Ctrl+F) giá Bitcoin đang hiện trên thẻ, bỏ dấu phẩy và phần sau dấu chấm | Không tìm thấy |
+| 5 | Đóng app, mở lại, đợi giá hiện, rồi xem lại thư mục `logs` | Có thêm một file mới mang giờ vừa mở; file ở thao tác 3 vẫn còn |
+
+### ST-F15-02 — Log ghi lỗi gốc khi mất mạng
+
+| | |
+| --- | --- |
+| Mục tiêu | Log có chi tiết kỹ thuật để tìm nguyên nhân, còn giao diện thì không |
+| Yêu cầu | F15 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang mở, đang hiện giá, máy có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Ngắt mạng, bấm Refresh, đợi tối đa 35 giây | Hiện `No internet connection` hoặc `Request timed out` cùng nút `Retry`, không có chi tiết kỹ thuật nào khác |
+| 2 | Mở file log mới nhất trong `%LOCALAPPDATA%\bitcoin_ticker\logs` bằng Notepad, xem các dòng cuối | Có dòng `ERROR` đúng lúc vừa lỗi, ghi loại tiền, số mili giây và tên lỗi gốc (có chữ `Exception`); các dòng ngay dưới là stack trace |
+| 3 | Tìm (Ctrl+F) tên đăng nhập Windows của bạn trong file | Không tìm thấy |
+
+Sau ca này: bật mạng lại.
+
+### ST-F15-03 — Chỉ giữ log của 5 ngày
+
+| | |
+| --- | --- |
+| Mục tiêu | Log cũ tự bị xoá, file khác thì không |
+| Yêu cầu | F15 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang đóng. Trong `%LOCALAPPDATA%\bitcoin_ticker`, thư mục `logs` (nếu có) đã được đổi tên thành `logs.bak` |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Mở PowerShell, chạy `foreach ($d in 1..6) { New-Item -Force "$env:LOCALAPPDATA\bitcoin_ticker\logs\2026-01-0${d}_080000.log", "$env:LOCALAPPDATA\bitcoin_ticker\logs\2026-01-0${d}_090000.log" }`, rồi chạy `New-Item "$env:LOCALAPPDATA\bitcoin_ticker\logs\note.txt"` | Thư mục `logs` có 12 file log, mỗi ngày từ `2026-01-01` tới `2026-01-06` hai file, và file `note.txt` |
+| 2 | Mở app, đợi giá hiện, rồi xem lại thư mục `logs` | Còn đúng 9 file log: 8 file của các ngày `2026-01-03` tới `2026-01-06` và một file của hôm nay. `note.txt` vẫn còn |
+
+Sau ca này: đóng app, xoá thư mục `logs`, đổi `logs.bak` (nếu có) về tên `logs`.
+
+### ST-F15-04 — Không ghi được log thì app vẫn chạy
+
+| | |
+| --- | --- |
+| Mục tiêu | Lỗi của phần ghi log không ảnh hưởng tới việc xem giá |
+| Yêu cầu | F15 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang đóng, máy có mạng. Trong `%LOCALAPPDATA%\bitcoin_ticker`, thư mục `logs` (nếu có) đã được đổi tên thành `logs.bak` |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Mở PowerShell, chạy `New-Item -Force "$env:LOCALAPPDATA\bitcoin_ticker\logs" -ItemType File` | Có một file (không phải thư mục) tên `logs`, nên app không tạo được thư mục log |
+| 2 | Mở app, đợi tối đa 35 giây | Ba thẻ hiện giá, không có thông báo lỗi nào |
+| 3 | Chọn `EUR`, đợi giá hiện, rồi bấm Refresh | Cả hai lần đều tải được giá, dưới giá là `EUR`; không có thông báo lỗi nào |
+
+Sau ca này: chọn lại `USD`, đóng app, xoá file `logs`, đổi `logs.bak` (nếu có) về tên `logs`.
 
 ### ST-F14-01 — Đổi giao diện bằng công tắc
 

@@ -69,6 +69,7 @@ Cố ý không làm trong F13: giao diện sáng hay chọn theme, biểu đồ,
 | Mã | Yêu cầu | Tiêu chí chấp nhận |
 | --- | --- | --- |
 | F14 | Chọn giao diện Sáng, Tối hoặc theo hệ thống | Xem các nhóm tiêu chí ngay dưới bảng |
+| F15 | Ghi log ra file để chẩn đoán lỗi | Xem các nhóm tiêu chí ở [Chi tiết F15](#chi-tiết-f15) |
 
 ### Chi tiết F14
 
@@ -97,6 +98,36 @@ F14 đổi các dòng đã duyệt sau, người dùng duyệt ngày 2026-12-27.
 | Mục 3, Bảo mật | Chỉ lưu loại tiền đã chọn, giá và thời điểm tải | Thêm giao diện đã chọn |
 
 Cố ý không làm trong F14: hẹn giờ đổi sáng, tối; tự chọn màu hoặc thêm bảng màu; phím tắt riêng; hỗ trợ riêng cho chế độ High Contrast của Windows.
+
+### Chi tiết F15
+
+Vì sao: bản release không có console và app bỏ mất lỗi gốc, nên khi người dùng báo "không tải được giá" thì không biết do proxy, DNS, chứng chỉ hay nội dung trả về lạ. Người dùng chốt phạm vi ngày 2026-12-27 và các con số ngày 2026-12-28.
+
+Tiêu chí của F15:
+
+- **Chỗ lưu**: `%LOCALAPPDATA%\bitcoin_ticker\logs\`, file văn bản UTF-8. Mỗi lần mở app là một file mới, tên là ngày giờ của máy lúc tạo file, dạng `YYYY-MM-DD_HHmmss.log`, ví dụ `2026-12-28_140532.log`; trùng tên thì thêm `-2`, `-3`… trước `.log`, không ghi vào file có sẵn. Hai cửa sổ app mở cùng lúc thì mỗi cửa sổ một file. Mở được file bằng Notepad trong lúc app đang chạy.
+- **Sang file mới khi app đang mở**: khi file đang ghi sắp vượt 10 MB (10 × 1024 × 1024 byte), hoặc khi qua nửa đêm. Không file nào vượt 10 MB, không file nào chứa dòng của hai ngày, không mất và không cắt đôi sự kiện nào ở chỗ chuyển. Dòng đầu của file tiếp theo ghi tên file trước.
+- **Dạng dòng**: mỗi sự kiện bắt đầu bằng ngày, giờ tới mili giây, độ lệch GMT và mức, ví dụ `2026-12-28 14:05:32.123 +07:00 INFO`. Có hai mức: `ERROR` cho mọi lỗi, `INFO` cho phần còn lại. Nội dung bằng tiếng Anh. Stack trace nằm ở các dòng ngay sau dòng lỗi. Các sự kiện nằm đúng thứ tự xảy ra và có trong file chậm nhất 1 giây sau khi xảy ra, khi ổ đĩa ghi được bình thường.
+- **Ghi những gì**:
+  - Dòng đầu của mọi file: phiên bản app, trùng với `version` trong `pubspec.yaml`, và file bắt đầu do mở app hay do ghi tiếp file trước.
+  - Mỗi lần tải giá, kể cả tự làm mới: loại tiền, thời gian tải tính bằng mili giây, và kết quả thành công hay lỗi.
+  - Tải lỗi: loại và nội dung của lỗi gốc kèm stack trace; có phản hồi HTTP thì thêm status code. Phản hồi không dùng được (status khác 200, hoặc 200 nhưng nội dung sai dạng) thì thêm loại nội dung, độ dài, và 200 ký tự đầu của nội dung, viết gọn trên một dòng.
+  - Lỗi đọc, ghi `local_store.json`: lỗi gốc kèm stack trace. Chưa có file thì không phải lỗi.
+  - Lỗi không ai bắt, gồm lỗi khi dựng giao diện và lỗi bất đồng bộ: lỗi gốc kèm stack trace.
+  - Mỗi lần Cubit đổi state: chỉ tên state.
+- **Không ghi**: giá của các coin (trừ khi nằm trong 200 ký tự đầu của phản hồi không dùng được). Đường dẫn thật của `%LOCALAPPDATA%` được thay bằng chính chữ `%LOCALAPPDATA%`, vì nó chứa tên đăng nhập Windows.
+- **Giữ 5 ngày**: giữ mọi file của hôm nay và của 4 ngày gần nhất có log trước đó, dù các ngày đó cách nhau bao lâu; ngày không mở app thì không tính. File của các ngày cũ hơn bị xoá lúc mở app và mỗi lần sang file mới. Chỉ xoá file có tên đúng dạng ở "Chỗ lưu", không đụng file khác trong thư mục.
+- **Tổng tối đa 50 MB**: tổng các file log không vượt 50 MB (50 × 1024 × 1024 byte) khi chỉ mở một cửa sổ app. Sắp vượt thì xoá file cũ nhất trước, kể cả file còn trong 5 ngày; không xoá file đang ghi.
+- **Không làm hỏng app**: không tạo được thư mục, không ghi hay không xoá được file, không có biến `LOCALAPPDATA`, hoặc việc ghi bị treo thì app vẫn mở, tải giá, lưu và hiện mọi thứ như khi không có log; không hiện lỗi nào. Lần ghi sau vẫn được thử lại.
+- **Giao diện**: không đổi gì. Người dùng vẫn chỉ thấy các câu của F5. USER_MANUAL có cách tìm file log, và lời nhắc xem lại nội dung trước khi gửi cho người khác.
+
+F15 đổi dòng đã duyệt sau. Mục backlog nào đổi hành vi thì sửa dòng tương ứng ở cùng commit:
+
+| Chỗ | Đang ghi | Thành |
+| --- | --- | --- |
+| Mục 3, Bảo mật | Chỉ lưu loại tiền đã chọn, giá và thời điểm tải | Thêm log chẩn đoán theo F15; log chỉ nằm trên máy, app không tự gửi đi |
+
+Cố ý không làm trong F15: màn hình xem log hay chỉnh mức log; tự gửi log đi; cho người dùng đổi các con số 10 MB, 50 MB, 5 ngày; ghi lại việc app bị Windows tắt đột ngột hoặc lỗi trong phần native.
 
 ## 3. Yêu cầu phi chức năng
 
