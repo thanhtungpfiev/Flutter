@@ -27,6 +27,7 @@ AppLogger buildLogger(
   TestClock clock, {
   String? folderPath = logFolder,
   String? localAppDataPath = localAppData,
+  void Function(String event)? console,
 }) => AppLogger(
   fileSystem: fileSystem,
   folderPath: folderPath,
@@ -34,6 +35,7 @@ AppLogger buildLogger(
   appVersion: version,
   now: () => clock.now,
   gmtOffsetAt: (_) => clock.offset,
+  console: console,
 );
 
 /// Gives the writer's turns time to finish on the fake disk.

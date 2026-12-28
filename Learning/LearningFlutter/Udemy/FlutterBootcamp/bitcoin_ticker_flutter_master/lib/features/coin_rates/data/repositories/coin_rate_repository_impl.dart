@@ -68,23 +68,4 @@ class CoinRateRepositoryImpl implements CoinRateRepository {
       // The prices are on screen anyway; there is nothing the user can do.
     }
   }
-
-  @override
-  ResultFuture<String?> getSelectedCurrency() async {
-    try {
-      return Right(await _local.getSelectedCurrency());
-    } on CacheException catch (e) {
-      return Left(CacheFailure.fromException(e));
-    }
-  }
-
-  @override
-  ResultVoid saveSelectedCurrency(String currency) async {
-    try {
-      await _local.saveSelectedCurrency(currency);
-      return const Right(unit);
-    } on CacheException catch (e) {
-      return Left(CacheFailure.fromException(e));
-    }
-  }
 }

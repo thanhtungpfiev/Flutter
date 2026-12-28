@@ -77,12 +77,13 @@ Mockup người dùng đã chọn ngày 2026-12-28: [HTML](../design/mockups/F16
 - **Nhớ mức**
   - Mở lại app thì dùng mức lần trước, áp dụng từ dòng log đầu tiên.
   - Chưa từng chọn, hoặc giá trị đã lưu không đọc được hay không phải một trong năm mức, thì dùng `Info`.
+  - Ổ đĩa treo khi đọc `local_store.json` lúc mở app: đợi tối đa 5 giây rồi mở với `USD` và mức `Info`, không ghi đè lựa chọn đã lưu (người dùng chốt 2026-12-28).
   - Lưu thất bại thì mức vẫn đổi cho tới khi đóng app, không hiện lỗi.
   - Loại tiền và giá đã lưu còn nguyên.
 - **Console, chỉ ở bản chạy từ mã nguồn** (`fvm flutter run`, bản debug)
-  - Các dòng log được in ra console, cùng nội dung như trong file, theo một mức riêng, độc lập với mức của file.
+  - Các dòng log được in ra console, cùng nội dung như trong file, theo một mức riêng, độc lập với mức của file. Dòng `App … started` và dòng đổi mức của file là `INFO` bình thường ở console: mức `Warning`, `Error` không in chúng (người dùng chốt 2026-12-28).
   - Không ghi được file thì console vẫn in.
-  - Lỗi không ai bắt luôn hiện ở console đúng một lần, kể cả ở `Off`.
+  - Lỗi không ai bắt luôn hiện ở console đúng một lần, kể cả ở `Off`, theo dạng Flutter tự in, không theo dạng dòng log (người dùng chốt 2026-12-28).
   - Bản release không in gì ra console.
 - **Bảng mức log của console, chỉ ở bản chạy từ mã nguồn**
   - `Ctrl + Shift + L` mở một bảng kính nhỏ tên `Console log level`, có năm ngăn và câu mô tả như phần mức log của `Settings`; nhấn lại `Ctrl + Shift + L`, nút ✕, Esc hoặc bấm ra ngoài thì đóng.

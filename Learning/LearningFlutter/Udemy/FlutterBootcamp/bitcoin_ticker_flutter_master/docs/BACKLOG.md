@@ -268,7 +268,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - ST-F15-01, ST-F15-02 chuyển sang `Áp dụng` và được dời lên mục 6.
     - ARCHITECTURE, USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
   - [x] **người dùng** — Sanity: ST-F8-02, ST-F15-01, ST-F15-02 — đạt cả 3 (2026-12-28); ST-F15-03, ST-F15-04 người dùng chọn không chạy lại ở mục này (đã đạt ở B53)
-- [ ] **B55 — F16: Mức log, lưu và đọc mức đã chọn** · thiết kế + cài đặt · cần architect
+- [x] **B55 — F16: Mức log, lưu và đọc mức đã chọn** · thiết kế + cài đặt · cần architect
   - Phần không nhìn thấy. ARCHITECTURE mục 8 (dòng "Lưu thêm một thiết lập không thuộc việc xem giá") đã định trước là phải tách thiết lập ra khỏi `CoinRateRepository`; `architect` quyết chỗ đặt, để F14 dùng lại.
   - Xong khi:
     - Tiêu chí "Mỗi mức ghi gì", "Dòng đổi mức", "Nhớ mức", "Console" của F16 và các dòng `DEBUG` của F15 có test xanh. App chưa có chỗ chọn mức nên file và console vẫn chạy ở `Info`.

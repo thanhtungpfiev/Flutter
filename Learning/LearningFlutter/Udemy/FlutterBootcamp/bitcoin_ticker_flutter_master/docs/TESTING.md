@@ -22,7 +22,8 @@ Mỗi lớp kiểm đúng trách nhiệm của nó:
 | Lớp | Kiểm | Thay bằng |
 | --- | --- | --- |
 | Data source (remote) | URL và tham số gửi đi; đổi response thành model; mỗi kiểu response hỏng và mỗi kiểu lỗi mạng ném đúng exception | `MockClient` của `package:http/testing.dart` |
-| Data source (local) | Ghi rồi đọc lại; dữ liệu sai kiểu được coi là không có; dữ liệu hỏng, đọc lỗi, ghi lỗi ném đúng exception | `MemoryFileSystem(style: FileSystemStyle.windows)` của `package:file`; cộng một bài trên đĩa thật trong thư mục tạm, viết bằng `test()` (không `testWidgets`: IO thật không hoàn thành trong đó) |
+| Data source (local) | Ghi rồi đọc lại; dữ liệu sai kiểu được coi là không có; đọc lỗi ném đúng exception | `LocalStore` thật trên `MemoryFileSystem(style: FileSystemStyle.windows)` của `package:file` |
+| `LocalStore` (`test/core/storage/`) | Đọc, ghi, giữ khoá khác; dữ liệu hỏng, đọc lỗi, ghi lỗi ném đúng exception và ghi đúng dòng log; hàng đợi | `MemoryFileSystem` như trên; cộng bài trên đĩa thật trong thư mục tạm, viết bằng `test()` (không `testWidgets`: IO thật không hoàn thành trong đó) |
 | Model | `fromJson` / `toJson`, kể cả số nguyên và số thực | — |
 | Mapper | `toEntity()` mang đủ mọi trường | — |
 | Repository | Model thành entity; mỗi exception thành đúng `Failure`; phối hợp remote và local | `mocktail` cho data source |
@@ -60,8 +61,9 @@ Mục đích: bắt lỗi ở chỗ nối giữa các lớp mà unit test không
 - Kho lưu trữ trong bộ nhớ là `MemoryFileSystem(style: FileSystemStyle.windows)`, đăng ký thay `FileSystem` của `init()`. Mọi test dựng bằng `init()` phải thay nó: quên thì `createApp()` đọc đĩa thật, IO thật không hoàn thành trong `testWidgets`, và bài treo tới timeout. "Mở lại app": giữ cùng một `MemoryFileSystem`, `sl.reset()`, `init()`, thay lại các biên ngoài, rồi `pumpWidget(await createApp())`.
 - `createApp()` cũng ghi log (F15), nên đĩa giả của bài có thêm thư mục `%LOCALAPPDATA%\bitcoin_ticker\logs`. Cần đĩa lỗi hay treo thì bọc nó bằng `FaultyFileSystem` của `test/helpers/faulty_file_system.dart`; setup của unit test log ở `test/helpers/log_disk.dart`. Bài giả đĩa treo phải `pump` quá hạn 30 giây của một lượt ghi trước khi hết thân, nếu không khung test báo còn timer. Lỗi ném trong `testWidgets` không tới `PlatformDispatcher.onError` (LESSONS.md): bài test gọi thẳng handler, và trả hai handler toàn cục về giá trị cũ ngay trong thân test.
 - App tự tải lại giá mỗi 60 giây (F8): `pump` tổng cộng từ 60 giây trở lên kể từ lần tải cuối là có thêm một request. Bài không kiểm việc đó thì chờ ngắn hơn. Không cần tự dọn timer: `testWidgets` gỡ cây widget là Cubit đóng.
+- `init()` không in gì ra console. Bài kiểm console (F16) truyền hàm thu dòng: `init(console: lines.add)`. `AppLogger` chỉ phát sự kiện sau `start()`: bài dựng riêng nó phải gọi `start()`.
 - Đồng hồ là đăng ký `Clock` của `init()`. Bài kiểm giờ trên nhãn thì gỡ đăng ký và thay bằng hàm trả giờ cố định, như `http.Client`.
-- Không dựng `CoinRateLocalDataSource` (kể cả gián tiếp qua `sl` lấy repository, use case, Cubit) trong `setUp` rồi dùng trong `testWidgets`: hàng đợi của nó ra đời ngoài vùng FakeAsync, lượt đầu không bao giờ chạy và bài treo tới timeout.
+- Không dựng `LocalStore` (kể cả gián tiếp qua `sl` lấy data source, repository, use case, Cubit) trong `setUp` rồi dùng trong `testWidgets`: hàng đợi của nó ra đời ngoài vùng FakeAsync, lượt đầu không bao giờ chạy và bài treo tới timeout.
 - Mỗi luồng chính một bài, viết theo hành động của người dùng: mở app thấy giá → đổi loại tiền → bấm Refresh thì thấy giá mới → API lỗi thì thấy message và Retry → Retry thành công thì thấy giá.
 - Không gọi mạng thật, không đọc ghi đĩa thật, không chờ thời gian thật.
 - Đổi cách viết giờ thì chạy cả bộ test thêm hai lần với múi giờ khác, không đưa vào cổng: `TZ=IST-5:30 fvm.bat flutter test` và `TZ=NST3:30 fvm.bat flutter test`. Dart trên Windows theo biến này. Tên đúng ba chữ cái, dấu ngược với GMT; sai dạng thì thành GMT+0 mà không báo.

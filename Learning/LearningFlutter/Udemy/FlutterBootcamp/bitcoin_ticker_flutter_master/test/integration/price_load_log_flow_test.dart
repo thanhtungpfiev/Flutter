@@ -651,7 +651,7 @@ void main() {
 
         expectPrices('USD');
         expect(find.text('Retry'), findsNothing);
-        expect(reads(), hasLength(3), reason: wholeLog());
+        expect(reads(), hasLength(4), reason: wholeLog());
         expect(saves(), isEmpty, reason: wholeLog());
         for (final event in reads()) {
           expect(event.level, 'WARNING');
@@ -682,7 +682,7 @@ void main() {
       );
     });
 
-    testWidgets('logs an IO error on reading as two failed reads and one '
+    testWidgets('logs an IO error on reading as three failed reads and one '
         'failed save, without the real path of LOCALAPPDATA', (tester) async {
       disk.directory(appFolder).createSync(recursive: true);
       disk.file(storePath).writeAsStringSync('{}');
@@ -692,7 +692,7 @@ void main() {
 
       expectPrices('USD');
       expect(find.text('Retry'), findsNothing);
-      expect(reads(), hasLength(2), reason: wholeLog());
+      expect(reads(), hasLength(3), reason: wholeLog());
       expect(saves(), hasLength(1), reason: wholeLog());
       for (final event in [...reads(), ...saves()]) {
         expect(event.level, 'WARNING');
@@ -701,7 +701,7 @@ void main() {
         expect(event.message, contains('%LOCALAPPDATA%'));
         expectStackTraceBelow(event);
       }
-      expect(occurrences('probe locked'), 3);
+      expect(occurrences('probe locked'), 4);
       expect(
         wholeLog().toLowerCase(),
         isNot(contains(localAppData.toLowerCase())),
@@ -718,7 +718,7 @@ void main() {
       await openApp(tester);
 
       expectPrices('USD');
-      expect(reads(), hasLength(2), reason: wholeLog());
+      expect(reads(), hasLength(3), reason: wholeLog());
       expect(
         reads().first.message,
         startsWith(

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:bitcoin_ticker/core/error/exceptions.dart';
+import 'package:bitcoin_ticker/core/logging/app_logger.dart';
 import 'package:bitcoin_ticker/features/coin_rates/data/datasources/coin_rate_remote_data_source.dart';
 import 'package:bitcoin_ticker/features/coin_rates/data/models/coin_rate_model.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
@@ -11,8 +12,13 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 import '../../../../fixtures/fixture_reader.dart';
+import '../../../../helpers/fake_app_logger.dart';
 
 void main() {
+  final logger = FakeAppLogger();
+
+  setUp(logger.events.clear);
+
   CoinRateRemoteDataSourceImpl dataSourceReturning(
     int statusCode, {
     String body = '',
@@ -22,6 +28,7 @@ void main() {
       onRequest?.call(request);
       return http.Response(body, statusCode);
     }),
+    logger: logger,
   );
 
   // cryptoList (domain) and coinGeckoIds (data) are kept by hand in two
@@ -145,6 +152,7 @@ void main() {
     () {
       final dataSource = CoinRateRemoteDataSourceImpl(
         MockClient((_) => throw StateError('internal detail')),
+        logger: logger,
       );
 
       expect(
@@ -157,6 +165,7 @@ void main() {
   test('throws NetworkException when the request cannot be sent', () {
     final dataSource = CoinRateRemoteDataSourceImpl(
       MockClient((_) => throw http.ClientException('Failed host lookup')),
+      logger: logger,
     );
 
     expect(
@@ -170,6 +179,7 @@ void main() {
   test('throws NetworkException on a bare SocketException', () {
     final dataSource = CoinRateRemoteDataSourceImpl(
       MockClient((_) => throw const SocketException('Failed host lookup')),
+      logger: logger,
     );
 
     expect(
@@ -182,6 +192,7 @@ void main() {
     final dataSource = CoinRateRemoteDataSourceImpl(
       MockClient((_) => Completer<http.Response>().future),
       timeout: Duration.zero,
+      logger: logger,
     );
 
     expect(
@@ -198,6 +209,7 @@ void main() {
         return Completer<http.StreamedResponse>().future;
       }),
       timeout: Duration.zero,
+      logger: logger,
     );
     await expectLater(
       dataSource.getCoinRates(cryptos: ['BTC'], currency: 'USD'),
@@ -224,6 +236,7 @@ void main() {
         return http.StreamedResponse(body.stream, 200);
       }),
       timeout: Duration.zero,
+      logger: logger,
     );
     await expectLater(
       dataSource.getCoinRates(cryptos: ['BTC'], currency: 'USD'),
@@ -261,11 +274,15 @@ void main() {
     };
 
     CoinRateRemoteDataSourceImpl answering(http.Response response) =>
-        CoinRateRemoteDataSourceImpl(MockClient((_) async => response));
+        CoinRateRemoteDataSourceImpl(
+          MockClient((_) async => response),
+          logger: logger,
+        );
 
     CoinRateRemoteDataSourceImpl throwing(Object error) =>
         CoinRateRemoteDataSourceImpl(
           MockClient((_) => Future<http.Response>.error(error)),
+          logger: logger,
         );
 
     String described(int status, String body) =>
@@ -318,6 +335,7 @@ void main() {
             CoinRateRemoteDataSourceImpl(
               MockClient((_) => Completer<http.Response>().future),
               timeout: Duration.zero,
+              logger: logger,
             ),
             const NetworkException(message: 'Request timed out'),
             isA<TimeoutException>(),
@@ -455,6 +473,7 @@ void main() {
     }) => CoinRateRemoteDataSourceImpl(
       MockClient.streaming((_, _) async => http.StreamedResponse(body, 200)),
       timeout: timeout,
+      logger: logger,
     );
 
     test('keeps the status when the body stops halfway: it hangs', () async {
@@ -483,5 +502,54 @@ void main() {
 
       expect(originOf(result).response, isNull);
     });
+  });
+
+  group('F15 debug lines', () {
+    List<(LogLevel, String)> lines() => [
+      for (final event in logger.events) (event.level, event.message),
+    ];
+    const url =
+        'https://api.coingecko.com/api/v3/simple/price?'
+        'ids=bitcoin%2Cethereum&vs_currencies=eur';
+
+    Future<void> load(CoinRateRemoteDataSourceImpl dataSource) =>
+        dataSource.getCoinRates(cryptos: ['BTC', 'ETH'], currency: 'EUR');
+
+    test('logs the URL before the request', () async {
+      late List<(LogLevel, String)> atRequest;
+      final dataSource = CoinRateRemoteDataSourceImpl(
+        MockClient((_) {
+          atRequest = lines();
+          throw http.ClientException('Failed host lookup');
+        }),
+        logger: logger,
+      );
+
+      await expectLater(load(dataSource), throwsA(isA<NetworkException>()));
+
+      expect(atRequest, [(LogLevel.debug, 'GET $url')]);
+      expect(lines(), atRequest);
+    });
+
+    const usable = '{"bitcoin":{"eur":46942.5},"ethereum":{"eur":1466}}';
+
+    test('logs status and length of a usable response only', () async {
+      await load(dataSourceReturning(200, body: usable));
+
+      expect(lines(), [
+        (LogLevel.debug, 'GET $url'),
+        (LogLevel.debug, 'Response status 200, length ${usable.length} bytes'),
+      ]);
+    });
+
+    for (final (status, body) in [(200, '{}'), (503, '')]) {
+      test('logs no response line for an unusable one: $status', () async {
+        final dataSource = dataSourceReturning(status, body: body);
+
+        await expectLater(load(dataSource), throwsA(isA<ServerException>()));
+
+        expect(lines(), [(LogLevel.debug, 'GET $url')]);
+      });
+    }
   });
 }

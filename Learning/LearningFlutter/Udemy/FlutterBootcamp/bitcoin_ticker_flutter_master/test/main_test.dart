@@ -1,12 +1,137 @@
-import 'dart:io';
+import 'dart:async';
+import 'dart:io' show Platform;
+import 'dart:io' as io;
 
+import 'package:bitcoin_ticker/core/logging/app_logger.dart';
+import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
+import 'package:bitcoin_ticker/features/settings/domain/repositories/settings_repository.dart';
+import 'package:bitcoin_ticker/injection_container.dart';
+import 'package:bitcoin_ticker/main.dart';
+import 'package:file/file.dart';
+import 'package:file/memory.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart' show Right;
+import 'package:mocktail/mocktail.dart';
+
+import 'helpers/faulty_file_system.dart';
+import 'helpers/log_disk.dart';
+
+class MockSettingsRepository extends Mock implements SettingsRepository {}
 
 void main() {
   // `main()` cannot run in a test: both error handlers are global and it opens
   // the real disk. So its source is read, as windows_runner_test.dart does.
+  test('main prints to the console in a debug run only', () {
+    final source = io.File('lib/main.dart').readAsStringSync();
+    final main = source.substring(
+      source.indexOf('Future<void> main()'),
+      source.indexOf('runApp('),
+    );
+
+    expect(
+      main,
+      contains(
+        'await init(console: kDebugMode ? debugPrintSynchronously : null);',
+      ),
+    );
+    expect(
+      main,
+      contains(
+        'logUncaughtErrors(sl<AppLogger>(), printsToConsole: kDebugMode);',
+      ),
+    );
+    expect('kDebugMode'.allMatches(source), hasLength(2));
+  });
+
+  group('F16 createApp', () {
+    late MemoryFileSystem disk;
+
+    final root = Platform.environment['LOCALAPPDATA']!;
+
+    Future<void> build(FileSystem fileSystem) async {
+      await init();
+      await sl.unregister<FileSystem>();
+      sl.registerLazySingleton<FileSystem>(() => fileSystem);
+    }
+
+    String log() => [
+      for (final file
+          in disk
+              .directory(disk.path.join(root, 'bitcoin_ticker', 'logs'))
+              .listSync()
+              .whereType<File>())
+        file.readAsStringSync(),
+    ].join();
+
+    setUp(() => disk = MemoryFileSystem(style: FileSystemStyle.windows));
+    tearDown(() => sl.reset());
+
+    testWidgets(
+      'starts the log and rethrows when reading the settings throws',
+      (tester) async {
+        await build(disk);
+        final repository = MockSettingsRepository();
+        final error = StateError('broken settings');
+        when(repository.getLogLevels).thenAnswer((_) async => throw error);
+        when(
+          repository.getSelectedCurrency,
+        ).thenAnswer((_) async => const Right(null));
+        await sl.unregister<SettingsRepository>();
+        sl.registerLazySingleton<SettingsRepository>(() => repository);
+        Object? thrown;
+
+        unawaited(
+          createApp().then<void>((_) {}, onError: (Object e) => thrown = e),
+        );
+        await settle(tester);
+
+        expect(thrown, same(error));
+        sl<AppLogger>().logUncaught(error, null);
+        await settle(tester);
+        expect(log(), contains('INFO App $appVersion started'));
+        expect(log(), contains('ERROR Uncaught error: StateError'));
+      },
+    );
+
+    testWidgets('opens with the defaults after 5 seconds when the store hangs, '
+        'keeps the saved choice, and logs it once', (tester) async {
+      final storePath = disk.path.join(
+        root,
+        'bitcoin_ticker',
+        'local_store.json',
+      );
+      const saved = '{"selected_currency":"GBP","log_level":"debug"}';
+      disk.file(storePath)
+        ..createSync(recursive: true)
+        ..writeAsStringSync(saved);
+      final faulty = FaultyFileSystem(disk, folder: storePath)
+        ..fault = DiskFault.hangs;
+      await build(faulty);
+      MyApp? app;
+
+      unawaited(createApp().then((value) => app = value));
+      await tester.pump(const Duration(milliseconds: 4900));
+      expect(app, isNull);
+      await tester.pump(const Duration(milliseconds: 200));
+      await settle(tester);
+
+      expect(app?.startCurrency, defaultCurrency);
+      expect(disk.file(storePath).readAsStringSync(), saved);
+      expect(
+        'WARNING Could not read local_store.json: TimeoutException'.allMatches(
+          log(),
+        ),
+        hasLength(1),
+      );
+      faulty
+        ..fault = DiskFault.none
+        ..releaseHung();
+      await settle(tester);
+    });
+  });
+
   test('main sends uncaught errors to the log before the app runs', () {
-    final source = File('lib/main.dart').readAsStringSync();
+    final source = io.File('lib/main.dart').readAsStringSync();
     int at(String statement) {
       final match = RegExp(
         '^  ${RegExp.escape(statement)}',
@@ -16,8 +141,8 @@ void main() {
       return match!.start;
     }
 
-    final init = at('await init();');
-    final logging = at('logUncaughtErrors(sl<AppLogger>());');
+    final init = at('await init(');
+    final logging = at('logUncaughtErrors(');
     final run = at('runApp(');
 
     expect(logging, inExclusiveRange(init, run));

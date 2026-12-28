@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:bitcoin_ticker/core/error/exceptions.dart';
+import 'package:bitcoin_ticker/core/logging/app_logger.dart';
 import 'package:bitcoin_ticker/core/utils/typedefs.dart';
 import 'package:bitcoin_ticker/features/coin_rates/data/models/coin_rate_model.dart';
 import 'package:http/http.dart' as http;
@@ -17,11 +18,14 @@ abstract interface class CoinRateRemoteDataSource {
 class CoinRateRemoteDataSourceImpl implements CoinRateRemoteDataSource {
   const CoinRateRemoteDataSourceImpl(
     this._client, {
+    required AppLogger logger,
     // The first request behind a corporate proxy can take >10s.
     Duration timeout = const Duration(seconds: 30),
-  }) : _timeout = timeout;
+  }) : _logger = logger,
+       _timeout = timeout;
 
   final http.Client _client;
+  final AppLogger _logger;
   final Duration _timeout;
 
   static const _offlineMessage = 'No internet connection';
@@ -60,6 +64,7 @@ class CoinRateRemoteDataSourceImpl implements CoinRateRemoteDataSource {
         'vs_currencies': currency.toLowerCase(),
       });
 
+      _logger.log(LogLevel.debug, 'GET $uri');
       final received = await _get(uri, onStatus: (code) => status = code);
       response = received;
       if (received.statusCode != 200) {
@@ -80,7 +85,7 @@ class CoinRateRemoteDataSourceImpl implements CoinRateRemoteDataSource {
       final body = received.body;
       try {
         final json = _decodeObject(body);
-        return [
+        final rates = [
           for (var i = 0; i < cryptos.length; i++)
             CoinRateModel.fromJson(
               _coinEntry(json, coinIds[i], cryptos[i], currency),
@@ -88,6 +93,12 @@ class CoinRateRemoteDataSourceImpl implements CoinRateRemoteDataSource {
               currency: currency,
             ),
         ];
+        // Not the body: it holds the prices.
+        _logger.log(
+          LogLevel.debug,
+          'Response status 200, length ${received.bodyBytes.length} bytes',
+        );
+        return rates;
       } on FormatException catch (e, stackTrace) {
         // No status code: the request itself succeeded, only its body is
         // unusable.

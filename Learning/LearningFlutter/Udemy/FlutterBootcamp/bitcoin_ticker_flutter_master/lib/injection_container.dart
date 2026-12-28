@@ -1,6 +1,7 @@
 import 'dart:io' show Platform;
 
 import 'package:bitcoin_ticker/core/logging/app_logger.dart';
+import 'package:bitcoin_ticker/core/storage/local_store.dart';
 import 'package:bitcoin_ticker/core/utils/typedefs.dart';
 import 'package:bitcoin_ticker/features/coin_rates/data/datasources/coin_rate_local_data_source.dart';
 import 'package:bitcoin_ticker/features/coin_rates/data/datasources/coin_rate_remote_data_source.dart';
@@ -11,6 +12,12 @@ import 'package:bitcoin_ticker/features/coin_rates/domain/usecases/get_saved_coi
 import 'package:bitcoin_ticker/features/coin_rates/domain/usecases/get_selected_currency.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/usecases/save_selected_currency.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/cubit/coin_rates_cubit.dart';
+import 'package:bitcoin_ticker/features/settings/data/datasources/settings_local_data_source.dart';
+import 'package:bitcoin_ticker/features/settings/data/repositories/settings_repository_impl.dart';
+import 'package:bitcoin_ticker/features/settings/domain/repositories/settings_repository.dart';
+import 'package:bitcoin_ticker/features/settings/domain/usecases/get_log_levels.dart';
+import 'package:bitcoin_ticker/features/settings/domain/usecases/save_console_log_level.dart';
+import 'package:bitcoin_ticker/features/settings/domain/usecases/save_file_log_level.dart';
 import 'package:file/file.dart';
 import 'package:file/local.dart';
 import 'package:flutter/services.dart' show appBuildName, appBuildNumber;
@@ -26,17 +33,19 @@ const String appVersion = appBuildName == null
     : '$appBuildName'
           '${appBuildNumber == null ? '' : '+$appBuildNumber'}';
 
-Future<void> init() async {
+Future<void> init({void Function(String event)? console}) async {
   // external: lazy, so tests can replace them before their first use.
   sl
     ..registerLazySingleton<http.Client>(http.Client.new)
     ..registerLazySingleton<FileSystem>(() => const LocalFileSystem())
     ..registerLazySingleton<Clock>(() => DateTime.now);
-  _initLogging();
+  _initLogging(console);
+  _initStorage();
+  _initSettings();
   _initCoinRates();
 }
 
-void _initLogging() {
+void _initLogging(void Function(String event)? console) {
   // A singleton: it owns the queue and the file of this run. Lazy, so that
   // tests can replace the disk and the clock first.
   sl.registerLazySingleton<AppLogger>(() {
@@ -50,8 +59,35 @@ void _initLogging() {
       localAppDataPath: root,
       appVersion: appVersion,
       now: sl(),
+      console: console,
     );
   });
+}
+
+void _initStorage() {
+  // A singleton: it owns the queue of reads and writes of the file.
+  sl.registerLazySingleton(
+    () => LocalStore(
+      fileSystem: sl(),
+      localAppDataPath: Platform.environment['LOCALAPPDATA'],
+      logger: sl(),
+    ),
+  );
+}
+
+void _initSettings() {
+  sl
+    // domain
+    ..registerLazySingleton(() => GetLogLevels(sl()))
+    ..registerLazySingleton(() => SaveFileLogLevel(sl()))
+    ..registerLazySingleton(() => SaveConsoleLogLevel(sl()))
+    // data
+    ..registerLazySingleton<SettingsRepository>(
+      () => SettingsRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton<SettingsLocalDataSource>(
+      () => SettingsLocalDataSourceImpl(sl()),
+    );
 }
 
 void _initCoinRates() {
@@ -76,14 +112,9 @@ void _initCoinRates() {
       () => CoinRateRepositoryImpl(sl(), sl(), now: sl()),
     )
     ..registerLazySingleton<CoinRateRemoteDataSource>(
-      () => CoinRateRemoteDataSourceImpl(sl()),
+      () => CoinRateRemoteDataSourceImpl(sl(), logger: sl()),
     )
-    // A singleton: it owns the queue of reads and writes of its file.
     ..registerLazySingleton<CoinRateLocalDataSource>(
-      () => CoinRateLocalDataSourceImpl(
-        fileSystem: sl(),
-        localAppDataPath: Platform.environment['LOCALAPPDATA'],
-        logger: sl(),
-      ),
+      () => CoinRateLocalDataSourceImpl(sl()),
     );
 }

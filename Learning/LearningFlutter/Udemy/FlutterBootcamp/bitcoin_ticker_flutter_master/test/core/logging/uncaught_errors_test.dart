@@ -1,4 +1,5 @@
 import 'package:bitcoin_ticker/core/logging/uncaught_errors.dart';
+import 'package:bitcoin_ticker/core/utils/log_threshold.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -25,7 +26,7 @@ void main() {
     testWidgets('logs a framework error once and still calls the previous '
         'handler once', (tester) async {
       final disk = memoryDisk();
-      final logger = buildLogger(disk, TestClock());
+      final logger = buildLogger(disk, TestClock())..start();
       final passedOn = <FlutterErrorDetails>[];
 
       await withHandlers(() async {
@@ -50,7 +51,7 @@ void main() {
     testWidgets('logs an asynchronous error once and still calls the previous '
         'handler once', (tester) async {
       final disk = memoryDisk();
-      final logger = buildLogger(disk, TestClock());
+      final logger = buildLogger(disk, TestClock())..start();
       final passedOn = <Object>[];
 
       await withHandlers(() async {
@@ -76,7 +77,7 @@ void main() {
     for (final previous in [true, false, null]) {
       testWidgets('returns what the previous handler returned, false without '
           'one: $previous', (tester) async {
-        final logger = buildLogger(memoryDisk(), TestClock());
+        final logger = buildLogger(memoryDisk(), TestClock())..start();
         late bool handled;
 
         await withHandlers(() async {
@@ -98,7 +99,7 @@ void main() {
     testWidgets('a failing disk raises no further error', (tester) async {
       final disk = FaultyFileSystem(memoryDisk(), folder: logFolder)
         ..fault = DiskFault.writeFails;
-      final logger = buildLogger(disk, TestClock());
+      final logger = buildLogger(disk, TestClock())..start();
       final passedOn = <Object>[];
 
       await withHandlers(() async {
@@ -115,5 +116,76 @@ void main() {
       expect(passedOn, ['only one']);
       expect(tester.takeException(), isNull);
     });
+  });
+
+  group('F16 errors nobody caught', () {
+    for (final level in LogThreshold.values) {
+      testWidgets('leaves an uncaught error to the previous handler, once, at '
+          'every level: ${level.name}', (tester) async {
+        final disk = memoryDisk();
+        final printed = <String>[];
+        final logger = buildLogger(disk, TestClock(), console: printed.add)
+          ..start((file: level, console: level));
+        printed.clear();
+        final passedOn = <Object>[];
+
+        await withHandlers(() async {
+          FlutterError.onError = (details) => passedOn.add(details.exception);
+          PlatformDispatcher.instance.onError = (error, stack) {
+            passedOn.add(error);
+            return false;
+          };
+          logUncaughtErrors(logger);
+          FlutterError.reportError(
+            const FlutterErrorDetails(exception: 'build'),
+          );
+          PlatformDispatcher.instance.onError!('later', StackTrace.empty);
+          await settle(tester);
+        });
+
+        expect(passedOn, ['build', 'later']);
+        // Flutter prints it; the logger must not print it a second time.
+        expect(printed, isEmpty);
+        final written = logNames(disk).isEmpty ? '' : readLog(disk, first);
+        expect(
+          'ERROR Uncaught error'.allMatches(written),
+          hasLength(level == LogThreshold.off ? 0 : 2),
+        );
+      });
+    }
+
+    testWidgets(
+      'hands nothing on and reports the error as handled in release',
+      (tester) async {
+        final disk = memoryDisk();
+        final logger = buildLogger(disk, TestClock())..start();
+        final passedOn = <Object>[];
+        late bool handled;
+
+        await withHandlers(() async {
+          FlutterError.onError = (details) => passedOn.add(details.exception);
+          PlatformDispatcher.instance.onError = (error, stack) {
+            passedOn.add(error);
+            return false;
+          };
+          logUncaughtErrors(logger, printsToConsole: false);
+          FlutterError.reportError(
+            const FlutterErrorDetails(exception: 'build'),
+          );
+          handled = PlatformDispatcher.instance.onError!(
+            'later',
+            StackTrace.empty,
+          );
+          await settle(tester);
+        });
+
+        expect(passedOn, isEmpty);
+        expect(handled, isTrue);
+        expect(
+          'ERROR Uncaught error'.allMatches(readLog(disk, first)),
+          hasLength(2),
+        );
+      },
+    );
   });
 }

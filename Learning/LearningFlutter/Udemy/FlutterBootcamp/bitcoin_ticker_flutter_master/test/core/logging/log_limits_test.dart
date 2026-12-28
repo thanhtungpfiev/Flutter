@@ -1,4 +1,5 @@
 import 'package:bitcoin_ticker/core/logging/app_logger.dart';
+import 'package:bitcoin_ticker/core/utils/log_threshold.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/faulty_file_system.dart';
@@ -403,7 +404,7 @@ void main() {
       final memory = memoryDisk();
       final disk = FaultyFileSystem(memory, folder: logFolder)
         ..fault = DiskFault.hangs;
-      final logger = buildLogger(disk, TestClock());
+      final logger = buildLogger(disk, TestClock())..start();
       for (var i = 1; i <= 3; i++) {
         logger.log(LogLevel.info, 'event $i');
         await timeOut(tester);
@@ -475,6 +476,53 @@ void main() {
         [for (final line in written) line.substring(36).split(' ').first],
         ['App', for (var i = 13; i < 22; i++) '$i', 'last'],
       );
+    });
+  });
+
+  group('F16 keeps five days of logs at Off', () {
+    const off = (file: LogThreshold.off, console: LogThreshold.off);
+
+    testWidgets('deletes old days when started at Off', (tester) async {
+      final disk = memoryDisk();
+      twoADay(6).forEach((name) => seedLog(disk, name));
+
+      buildLogger(disk, TestClock()).start(off);
+      await settle(tester);
+
+      expect(logNames(disk), twoADay(6).skip(4));
+    });
+
+    testWidgets('writes at once when a level is picked while the clean up '
+        'fails', (tester) async {
+      // No folder yet: listing it fails.
+      final disk = memoryDisk();
+      final logger = buildLogger(disk, TestClock())..start(off);
+
+      logger.setFileLevel(LogThreshold.info);
+      await settle(tester);
+
+      expect(logLines(disk, logNames(disk).single), [
+        endsWith('INFO App 1.3.0+4 started'),
+        endsWith('INFO Log level changed from Off to Info'),
+      ]);
+    });
+
+    testWidgets('gives up on a clean up that hangs', (tester) async {
+      final disk = memoryDisk();
+      twoADay(6).forEach((name) => seedLog(disk, name));
+      final faulty = FaultyFileSystem(disk, folder: logFolder)
+        ..fault = DiskFault.hangs;
+      final logger = buildLogger(faulty, TestClock())..start(off);
+      // The listing of the clean up is stuck; the disk is fine afterwards.
+      faulty.fault = DiskFault.none;
+
+      logger.setFileLevel(LogThreshold.info);
+      await timeOut(tester);
+
+      expect(logNames(disk), contains(first));
+      expect(logLines(disk, first).last, endsWith('to Info'));
+      faulty.releaseHung();
+      await settle(tester);
     });
   });
 }

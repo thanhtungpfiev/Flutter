@@ -1,20 +1,20 @@
 import 'package:bitcoin_ticker/core/error/failures.dart';
 import 'package:bitcoin_ticker/core/usecase/usecase.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
-import 'package:bitcoin_ticker/features/coin_rates/domain/repositories/coin_rate_repository.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/usecases/get_selected_currency.dart';
+import 'package:bitcoin_ticker/features/settings/domain/repositories/settings_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockCoinRateRepository extends Mock implements CoinRateRepository {}
+class MockSettingsRepository extends Mock implements SettingsRepository {}
 
 void main() {
-  late MockCoinRateRepository repository;
+  late MockSettingsRepository repository;
   late GetSelectedCurrency usecase;
 
   setUp(() {
-    repository = MockCoinRateRepository();
+    repository = MockSettingsRepository();
     usecase = GetSelectedCurrency(repository);
   });
 

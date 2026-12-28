@@ -1,4 +1,5 @@
 import 'package:bitcoin_ticker/core/logging/app_logger.dart';
+import 'package:bitcoin_ticker/core/utils/log_threshold.dart';
 
 typedef LogCall = ({
   LogLevel level,
@@ -18,7 +19,16 @@ class FakeAppLogger implements AppLogger {
   ];
 
   @override
-  void start() {}
+  void start([LogLevels levels = defaultLogLevels]) {}
+
+  @override
+  void setFileLevel(LogThreshold level) {}
+
+  @override
+  void setConsoleLevel(LogThreshold level) {}
+
+  @override
+  void logUncaught(Object error, StackTrace? stackTrace) {}
 
   @override
   void log(

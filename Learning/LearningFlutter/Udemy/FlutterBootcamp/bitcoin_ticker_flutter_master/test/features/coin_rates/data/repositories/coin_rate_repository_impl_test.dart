@@ -193,55 +193,6 @@ void main() {
     );
   });
 
-  group('selected currency', () {
-    test('returns the saved currency from the local data source', () async {
-      when(() => local.getSelectedCurrency()).thenAnswer((_) async => 'GBP');
-
-      final result = await repository.getSelectedCurrency();
-
-      expect(result, const Right<Failure, String?>('GBP'));
-    });
-
-    test('saves the currency through the local data source', () async {
-      when(() => local.saveSelectedCurrency(any())).thenAnswer((_) async {});
-
-      final result = await repository.saveSelectedCurrency('SEK');
-
-      expect(result, const Right<Failure, Unit>(unit));
-      verify(() => local.saveSelectedCurrency('SEK')).called(1);
-    });
-
-    test('turns CacheException into CacheFailure when reading', () async {
-      when(() => local.getSelectedCurrency()).thenThrow(
-        const CacheException(message: 'Could not read saved settings'),
-      );
-
-      final result = await repository.getSelectedCurrency();
-
-      expect(
-        result,
-        const Left<Failure, String?>(
-          CacheFailure(message: 'Could not read saved settings'),
-        ),
-      );
-    });
-
-    test('turns CacheException into CacheFailure when saving', () async {
-      when(
-        () => local.saveSelectedCurrency(any()),
-      ).thenThrow(const CacheException(message: 'Could not save settings'));
-
-      final result = await repository.saveSelectedCurrency('SEK');
-
-      expect(
-        result,
-        const Left<Failure, Unit>(
-          CacheFailure(message: 'Could not save settings'),
-        ),
-      );
-    });
-  });
-
   group('F15 original error', () {
     final ErrorOrigin origin = (
       error: StateError('boom'),

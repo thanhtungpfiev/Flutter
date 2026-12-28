@@ -3,17 +3,23 @@ import 'dart:convert';
 import 'package:bitcoin_ticker/core/logging/log_entry.dart';
 import 'package:bitcoin_ticker/core/logging/log_file_writer.dart';
 import 'package:bitcoin_ticker/core/utils/gmt_offset.dart';
+import 'package:bitcoin_ticker/core/utils/log_threshold.dart';
 import 'package:bitcoin_ticker/core/utils/typedefs.dart';
 import 'package:file/file.dart';
 
 export 'log_entry.dart' show LogLevel;
 
-/// The diagnostic log (F15). Both calls only queue: they never throw and give
-/// nothing to wait for, so the app behaves the same whatever the disk does.
+/// The diagnostic log (F15, F16). Its calls only queue: they never throw and
+/// give nothing to wait for, so the app behaves the same whatever the disk
+/// does.
+///
+/// Events are held until [start] says which levels to take them at, so that
+/// the saved level applies from the first line.
 class AppLogger {
-  /// [folderPath] is the folder of the log files; with `null` nothing is
-  /// logged. [localAppDataPath] holds the Windows user name, so it is written
-  /// as `%LOCALAPPDATA%`.
+  /// [folderPath] is the folder of the log files; with `null` no file is
+  /// written. [localAppDataPath] holds the Windows user name, so it is written
+  /// as `%LOCALAPPDATA%`. [console] receives each event once, stack trace
+  /// included; with `null` nothing is printed.
   AppLogger({
     required FileSystem fileSystem,
     required String? folderPath,
@@ -22,8 +28,11 @@ class AppLogger {
     required Clock now,
     Duration Function(DateTime time) gmtOffsetAt = machineGmtOffsetAt,
     Duration stuckAfter = const Duration(seconds: 30),
-  }) : _now = now,
+    void Function(String event)? console,
+  }) : _appVersion = appVersion,
+       _now = now,
        _gmtOffsetAt = gmtOffsetAt,
+       _console = console,
        _privatePath = _patternOf(localAppDataPath) {
     if (folderPath == null) return;
     _writer = LogFileWriter(
@@ -35,47 +44,164 @@ class AppLogger {
     );
   }
 
+  final String _appVersion;
   final Clock _now;
   final Duration Function(DateTime time) _gmtOffsetAt;
+  final void Function(String event)? _console;
   final RegExp? _privatePath;
   LogFileWriter? _writer;
 
-  /// Says that the app has just been opened.
-  void start() {
+  LogThreshold _fileLevel = defaultLogLevels.file;
+  LogThreshold _consoleLevel = defaultLogLevels.console;
+
+  /// The events from before [start]; `null` once started.
+  List<({LogEntry entry, bool toConsole})>? _held = [];
+
+  /// Says that the app has just been opened, and at which levels it logs;
+  /// does nothing the second time.
+  void start([LogLevels levels = defaultLogLevels]) {
+    final held = _held;
+    if (held == null) return;
+    _held = null;
+    _fileLevel = levels.file;
+    _consoleLevel = levels.console;
     try {
-      _writer?.start(_time());
+      // Not later than the events that follow it.
+      final time = held.isEmpty ? _time() : held.first.entry.time;
+      if (_fileLevel == LogThreshold.off) {
+        _writer?.cleanUp(_time());
+      } else {
+        _writer?.start(time);
+      }
+      // The writer makes its own copy of this line, at any level but `off`.
+      final started = LogEntry.appStarted(time, _appVersion);
+      if (_consoleTakes(started.level)) _print(started);
     } catch (_) {
       // A log that fails must not be noticed.
     }
+    for (final (:entry, :toConsole) in held) {
+      _emit(entry, toConsole: toConsole);
+    }
   }
+
+  /// Only after [start]. The change itself is written whatever the two levels
+  /// of the file are, so it is the last line before `off`.
+  void setFileLevel(LogThreshold level) {
+    final old = _fileLevel;
+    if (level == old) return;
+    try {
+      final line = _entry(
+        LogLevel.info,
+        'Log level changed from ${_titleOf(old)} to ${_titleOf(level)}',
+      );
+      _writer?.add(line);
+      if (_consoleTakes(line.level)) _print(line);
+    } catch (_) {
+      // The new level applies even without its line.
+    }
+    _fileLevel = level;
+  }
+
+  /// Only after [start].
+  void setConsoleLevel(LogThreshold level) => _consoleLevel = level;
 
   void log(
     LogLevel level,
     String message, {
     Object? error,
     StackTrace? stackTrace,
+  }) => _record(
+    level,
+    message,
+    error: error,
+    stackTrace: stackTrace,
+    toConsole: true,
+  );
+
+  /// For an error nobody caught: to the file only, because Flutter prints it
+  /// itself.
+  void logUncaught(Object error, StackTrace? stackTrace) => _record(
+    LogLevel.error,
+    'Uncaught error',
+    error: error,
+    stackTrace: stackTrace,
+    toConsole: false,
+  );
+
+  void _record(
+    LogLevel level,
+    String message, {
+    required Object? error,
+    required StackTrace? stackTrace,
+    required bool toConsole,
   }) {
-    final writer = _writer;
-    if (writer == null || level.index < LogLevel.info.index) return;
+    final held = _held;
+    // Nothing is built for an event that goes nowhere.
+    final wanted = held != null
+        ? _writer != null || (toConsole && _console != null)
+        : _fileTakes(level) || (toConsole && _consoleTakes(level));
+    if (!wanted) return;
     try {
-      final time = _time();
-      // One line, so that the stack trace sits right under it and text from
-      // outside cannot pass for a line of the log.
-      var text = error == null
-          ? message
-          : '$message: ${error.runtimeType}: ${_textOf(error)}';
-      text = text.replaceAll(RegExp(r'[\r\n]+'), ' ');
-      final trace = stackTrace?.toString().trimRight() ?? '';
-      if (trace.isNotEmpty) text = '$text\n$trace';
-      final privatePath = _privatePath;
-      if (privatePath != null) {
-        text = text.replaceAll(privatePath, '%LOCALAPPDATA%');
+      final entry = _entry(level, message, error: error, trace: stackTrace);
+      if (held != null) {
+        held.add((entry: entry, toConsole: toConsole));
+      } else {
+        _emit(entry, toConsole: toConsole);
       }
-      writer.add(LogEntry(time, level, text));
     } catch (_) {
       // For example the error's own `toString()` throws.
     }
   }
+
+  void _emit(LogEntry entry, {required bool toConsole}) {
+    try {
+      if (_fileTakes(entry.level)) _writer?.add(entry);
+    } catch (_) {
+      // A log that fails must not be noticed.
+    }
+    if (toConsole && _consoleTakes(entry.level)) _print(entry);
+  }
+
+  bool _fileTakes(LogLevel level) =>
+      _writer != null && level.index >= _fileLevel.index;
+
+  bool _consoleTakes(LogLevel level) =>
+      _console != null && level.index >= _consoleLevel.index;
+
+  /// Called at once, not through the writer: a disk that fails or hangs does
+  /// not hold the console back.
+  void _print(LogEntry entry) {
+    try {
+      _console?.call(entry.text);
+    } catch (_) {
+      // Nor does a console that fails stop the file.
+    }
+  }
+
+  LogEntry _entry(
+    LogLevel level,
+    String message, {
+    Object? error,
+    StackTrace? trace,
+  }) {
+    final time = _time();
+    // One line, so that the stack trace sits right under it and text from
+    // outside cannot pass for a line of the log.
+    var text = error == null
+        ? message
+        : '$message: ${error.runtimeType}: ${_textOf(error)}';
+    text = text.replaceAll(RegExp(r'[\r\n]+'), ' ');
+    final lines = trace?.toString().trimRight() ?? '';
+    if (lines.isNotEmpty) text = '$text\n$lines';
+    final privatePath = _privatePath;
+    if (privatePath != null) {
+      text = text.replaceAll(privatePath, '%LOCALAPPDATA%');
+    }
+    return LogEntry(time, level, text);
+  }
+
+  static String _titleOf(LogThreshold level) =>
+      '${level.name[0].toUpperCase()}${level.name.substring(1)}';
 
   /// A `FormatException` prints part of what it was reading, which may hold
   /// prices, so only what went wrong and where is kept.

@@ -62,17 +62,28 @@ class LogFileWriter {
   bool _lastTurnFailed = false;
   int _hungTurns = 0;
 
+  /// Set while the clean up of a run that writes nothing waits for its turn.
+  LogTime? _cleanUpAt;
+
   /// Queues the first line of the run; does nothing the second time.
   void start(LogTime at) {
     if (_started != null) return;
-    final entry = LogEntry(at, LogLevel.info, 'App $_appVersion started');
+    final entry = LogEntry.appStarted(at, _appVersion);
     _started = entry;
     _enqueue(entry);
     _wake();
   }
 
+  /// Deletes the logs that are too old without creating a file or a folder,
+  /// for a run that starts with the log switched off.
+  void cleanUp(LogTime at) {
+    _cleanUpAt = at;
+    _wake();
+  }
+
   void add(LogEntry entry) {
-    // An event before `start()` still comes after the first line.
+    // A run that started switched off has no first line yet: it takes the
+    // time of the first event written.
     if (_started == null) start(entry.time);
     _enqueue(entry);
     _wake();
@@ -103,21 +114,38 @@ class LogFileWriter {
 
   Future<void> _drain() async {
     _writing = true;
-    while (_queue.isNotEmpty && _hungTurns < _maxHungTurns) {
+    while ((_cleanUpAt != null || _queue.isNotEmpty) &&
+        _hungTurns < _maxHungTurns) {
       final turn = _Turn();
-      final done = _run(turn);
+      final cleanUpAt = _cleanUpAt;
+      _cleanUpAt = null;
+      final done = cleanUpAt == null
+          ? _run(turn)
+          : _runCleanUp(turn, LogEntry.dayOf(cleanUpAt));
       try {
         await done.timeout(_stuckAfter);
-        _lastTurnFailed = false;
+        // A clean up wrote nothing, so it says nothing about writing.
+        if (cleanUpAt == null) _lastTurnFailed = false;
       } on TimeoutException {
         _abandon(turn, done);
-        break;
+        // The events that came meanwhile have not been tried yet.
+        if (cleanUpAt == null) break;
       } catch (_) {
         _putBack(turn);
         break;
       }
     }
     _writing = false;
+  }
+
+  Future<void> _runCleanUp(_Turn turn, String day) async {
+    try {
+      final logs = await _listLogs(turn);
+      if (turn.abandoned) return;
+      await _deleteOldDays(turn, logs, day);
+    } catch (_) {
+      // No folder yet, say. It must not stop the events that wait.
+    }
   }
 
   void _putBack(_Turn turn) {
