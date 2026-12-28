@@ -13,9 +13,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../test/helpers/currency_panel.dart';
 
-/// End-to-end: the real app on Windows against the real CoinGecko API.
-/// Nothing is replaced, so this can go red because of the network or the
-/// API's rate limit; rerun once after a minute before blaming the app.
 /// F15: the newest file of the real log folder is the one of this run, can be
 /// read while the app is running, and its first line carries the app version.
 void expectThisRunsLog(DateTime start) {
@@ -51,6 +48,9 @@ void expectThisRunsLog(DateTime start) {
   );
 }
 
+/// End-to-end: the real app on Windows against the real CoinGecko API.
+/// Nothing is replaced, so this can go red because of the network or the
+/// API's rate limit; rerun once after a minute before blaming the app.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 

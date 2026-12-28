@@ -1,4 +1,5 @@
 import 'dart:io' as io;
+import 'dart:isolate';
 
 import 'package:bitcoin_ticker/core/logging/app_logger.dart';
 import 'package:file/file.dart';
@@ -7,6 +8,29 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/faulty_file_system.dart';
 import '../../helpers/log_disk.dart';
+
+/// Opens a window of the app on a folder of the real disk. Its isolate ends by
+/// itself once no write is pending, so no file is left open.
+void _openWindow((String, int) args) {
+  final (folder, window) = args;
+  AppLogger(
+      fileSystem: const LocalFileSystem(),
+      folderPath: folder,
+      localAppDataPath: null,
+      appVersion: version,
+      now: () => startTime,
+      gmtOffsetAt: (_) => const Duration(hours: 7),
+    )
+    ..start()
+    ..log(LogLevel.info, 'window $window');
+}
+
+/// Completes when the window's isolate has ended.
+Future<void> _openInIsolate(String folder, int window) async {
+  final exit = ReceivePort();
+  await Isolate.spawn(_openWindow, (folder, window), onExit: exit.sendPort);
+  await exit.first;
+}
 
 void main() {
   const first = '2026-12-28_140532.log';
@@ -101,17 +125,25 @@ void main() {
       }
     }
 
-    test('five loggers started at once write five files', () async {
-      for (var i = 0; i < 5; i++) {
-        realLogger().start();
-      }
-      await until(
-        () => files().length >= 5 && files().every((f) => f.lengthSync() > 0),
-      );
+    // Each window is an isolate of its own: loggers of one isolate list and
+    // create in turn, and would not notice a name that is not exclusive.
+    test('windows opened at the same time write one file each', () async {
+      const windows = 8;
+      for (var round = 0; round < 10; round++) {
+        final folder = '${temp.path}\\round$round';
+        await Future.wait([
+          for (var window = 0; window < windows; window++)
+            _openInIsolate(folder, window),
+        ]);
 
-      expect(files(), hasLength(5));
-      for (final file in files()) {
-        expect(file.readAsLinesSync().single, endsWith(startedLine));
+        final written = io.Directory(folder).listSync().whereType<io.File>();
+        expect(written, hasLength(windows), reason: 'round $round');
+        for (final file in written) {
+          expect(file.readAsLinesSync(), [
+            endsWith(startedLine),
+            contains('window '),
+          ], reason: 'round $round');
+        }
       }
     });
 

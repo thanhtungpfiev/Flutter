@@ -137,7 +137,13 @@ class LogFileWriter {
     _file = null;
     _putBack(turn);
     _hungTurns++;
-    void returned() => _hungTurns--;
+    void returned() {
+      _hungTurns--;
+      // Its write may have landed after all, unaccounted for: list the files
+      // again before the next write.
+      _totalBytes = _maxTotalBytes;
+    }
+
     unawaited(
       done.then<void>((_) => returned(), onError: (Object _) => returned()),
     );
@@ -322,8 +328,9 @@ class LogFileWriter {
       if (entity is! File) continue;
       final match = _fileName.firstMatch(entity.basename);
       if (match == null) continue;
-      final number = match[7] == null ? 1 : int.parse(match[7]!);
-      if (match[7] != null && number < 2) continue;
+      // Too many digits for an `int` is not a name of the app either.
+      final number = match[7] == null ? 1 : int.tryParse(match[7]!);
+      if (number == null || (match[7] != null && number < 2)) continue;
       final parts = [for (var i = 1; i <= 6; i++) int.parse(match[i]!)];
       final date = DateTime.utc(
         parts[0],

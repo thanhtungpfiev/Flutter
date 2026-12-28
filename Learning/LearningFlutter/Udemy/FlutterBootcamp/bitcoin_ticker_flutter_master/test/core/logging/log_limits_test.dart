@@ -52,6 +52,8 @@ void main() {
       '2026-01-01_250000.log',
       '2026-01-01_080000.log.bak',
       'a2026-01-01_080000.log',
+      // Too many digits for an `int`.
+      '2026-01-01_080000-99999999999999999999.log',
     ];
     for (final other in others) {
       testWidgets('deletes only names of the exact form, not $other', (
@@ -335,6 +337,66 @@ void main() {
       expect(logLines(memory, second).last, endsWith('last'));
     });
 
+    testWidgets('does not take the file of a late write for the previous one', (
+      tester,
+    ) async {
+      final memory = memoryDisk();
+      final disk = FaultyFileSystem(memory, folder: logFolder);
+      final clock = TestClock();
+      final logger = buildLogger(disk, clock)..start();
+      await settle(tester);
+      disk
+        ..fault = DiskFault.hangs
+        ..onlyWritesHang = true;
+      logger.log(LogLevel.info, 'stuck');
+      await timeOut(tester);
+      disk.fault = DiskFault.none;
+      logger.log(LogLevel.info, 'next');
+      await settle(tester);
+
+      disk.releaseHung();
+      await settle(tester);
+      clock.now = startTime.add(const Duration(days: 1));
+      logger.log(LogLevel.info, 'tomorrow');
+      await settle(tester);
+
+      expect(
+        logLines(memory, '2026-12-29_140532.log').first,
+        endsWith('continued from 2026-12-28_140532-2.log'),
+      );
+    });
+
+    testWidgets('counts a hung write that finishes late toward the 50 MB', (
+      tester,
+    ) async {
+      final memory = memoryDisk();
+      final disk = FaultyFileSystem(memory, folder: logFolder);
+      const old = '2026-12-27_080000.log';
+      seedLog(memory, old, 47 * _mb);
+      final logger = buildLogger(disk, TestClock())..start();
+      await settle(tester);
+      disk
+        ..fault = DiskFault.hangs
+        ..onlyWritesHang = true;
+      logger.log(LogLevel.info, 'x' * (2 * _mb));
+      await timeOut(tester);
+      disk.fault = DiskFault.none;
+      logger.log(LogLevel.info, 'next');
+      await settle(tester);
+
+      // The 2 MB are now in two files: 51 MB in all.
+      disk.releaseHung();
+      await settle(tester);
+      logger.log(LogLevel.info, 'last');
+      await settle(tester);
+
+      expect(logNames(memory), isNot(contains(old)));
+      expect(
+        logNames(memory).fold(0, (sum, name) => sum + logSize(memory, name)),
+        lessThanOrEqualTo(50 * _mb),
+      );
+    });
+
     testWidgets('stops trying after three hung writes, until one returns', (
       tester,
     ) async {
@@ -361,6 +423,32 @@ void main() {
         [for (final line in logLines(memory, first)) line.substring(36)],
         ['App 1.3.0+4 started', for (var i = 1; i <= 5; i++) 'event $i'],
       );
+    });
+
+    testWidgets('drops nothing once the disk writes again, however much comes '
+        'at once', (tester) async {
+      final memory = memoryDisk();
+      final disk = FaultyFileSystem(memory, folder: logFolder)
+        ..fault = DiskFault.writeFails;
+      final logger = buildLogger(disk, TestClock())..start();
+      await settle(tester);
+      disk.fault = DiskFault.none;
+      logger.log(LogLevel.info, 'recovered');
+      await settle(tester);
+
+      final padding = 'x' * _mb;
+      for (var i = 10; i < 22; i++) {
+        logger.log(LogLevel.info, '$i $padding');
+      }
+      await settle(tester);
+
+      final written = [
+        for (final name in logNames(memory)) ...logLines(memory, name),
+      ];
+      expect([
+        for (final line in written)
+          if (line.endsWith('x')) line.substring(36).split(' ').first,
+      ], unorderedEquals([for (var i = 10; i < 22; i++) '$i']));
     });
 
     testWidgets('keeps at most 10 MB in memory while writing fails, newest '

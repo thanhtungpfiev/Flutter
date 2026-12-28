@@ -16,7 +16,7 @@ App một màn hình hiển thị giá của **BTC, ETH, LTC** theo một loại
 | State management | Một `Cubit`, state sealed; Cubit giữ timer tự làm mới (F8) |
 | Kết quả có lỗi | `Either<Failure, T>` |
 | DI | Service locator `sl`, composition root ở `injection_container.dart` |
-| Test | 726 test trong cổng `tool/check.sh` (419 unit + widget cho data, domain, cubit, page, widget, formatter, log, phiên bản app, tiêu đề cửa sổ; 307 integration); 1 test end-to-end ngoài cổng (`integration_test/`) |
+| Test | 731 test trong cổng `tool/check.sh` (424 unit + widget cho data, domain, cubit, page, widget, formatter, log, phiên bản app, nối lỗi không ai bắt trong `main()`, tiêu đề cửa sổ; 307 integration); 1 test end-to-end ngoài cổng (`integration_test/`) |
 
 ### Tech stack
 
@@ -314,7 +314,7 @@ Lỗi của phần ghi log không ra khỏi `core/logging/`: không ném, không
 | Chỉ ghi được nửa chừng | Lượt sau cắt file về độ dài đã biết rồi ghi lại, nên không mất, không trùng |
 | Không xoá được một file cũ | Bỏ qua, xét file cũ kế tiếp |
 | File đã liệt kê mà không đọc được cỡ (cửa sổ khác vừa xoá) | Bỏ file đó khỏi danh sách, lượt ghi vẫn chạy |
-| Một lượt quá 30 giây | Bỏ lượt đó cùng file của nó; sự kiện về lại hàng đợi, sự kiện kế tiếp thử lại ở file mới. Đang có ba lượt treo thì thôi thử tới khi một lượt trả về. Lượt treo sau đó lại chạy xong thì vài dòng nằm ở cả hai file |
+| Một lượt quá 30 giây | Bỏ lượt đó cùng file của nó; sự kiện về lại hàng đợi, sự kiện kế tiếp thử lại ở file mới. Đang có ba lượt treo thì thôi thử tới khi một lượt trả về. Lượt treo sau đó lại chạy xong thì vài dòng nằm ở cả hai file; lần ghi kế tiếp liệt kê lại thư mục để tính cả byte đó vào 50 MB |
 | Dựng nội dung bị lỗi (`toString()` của lỗi gốc cũng ném) | `log()` nuốt lỗi, bỏ sự kiện đó |
 
 ## 6. Dependency injection
@@ -417,10 +417,11 @@ Test dựng app bằng `init()` phải thay **cả hai** biên ngoài, `http.Cli
 | Widget | `bottom_bar_test.dart` | mũi tên chỉ xuống khi bảng mở; giá cũ có hình tam giác, không chỉ khác màu; trình đọc màn hình bỏ qua đồng hồ, đọc tam giác và `Currency USD` |
 | Widget | `crypto_card_test.dart` | tên, mã, giá, loại tiền là bốn chữ riêng; `?` ở chỗ giá; giá là chữ lớn nhất ở cả bốn kiểu (không tính hình ký hiệu); độ mờ, độ đậm của hình ký hiệu và bo góc thẻ ở từng kiểu; phần dưới thanh đáy để trống ở ba cột; trình đọc màn hình đọc một lượt, bỏ hình ký hiệu; tên, ký hiệu, màu của mọi coin trong `cryptoList` |
 | Log | `test/core/logging/app_logger_test.dart` | F15, `MemoryFileSystem`: dạng dòng ở `+07:00`, `-03:30`, `+00:00`; stack trace ngay dưới dòng lỗi một dòng; không ghi `DEBUG`; đúng thứ tự; ghi mà không đợi timer; không thư mục thì không làm gì; không ném kể cả khi `toString()` của lỗi ném; thay đường dẫn `%LOCALAPPDATA%` (mọi kiểu dấu phân cách, `%XX`, khác hoa thường, tên đăng nhập nhiều dấu câu, trong stack trace) |
-| Log | `test/core/logging/log_file_writer_test.dart` | tên file theo giờ máy, trùng giây, số đã xoá, hai logger cùng lúc; đĩa thật: năm logger ra năm file, đọc được giữa hai lần ghi; qua nửa đêm, sự kiện ghi muộn, đổi giờ mùa; đúng 10 MB, thừa một byte thì cắt đúng ranh giới ký tự; dòng đầu `started` / `continued from`, `log` trước `start` |
-| Log | `test/core/logging/log_limits_test.dart` | giữ 5 ngày và chỉ đụng tên đúng dạng; đúng 50 MB, xoá cũ nhất trừ file đang ghi, `-10` sau `-9`, file không xoá được; thư mục hỏng, ghi nửa chừng, file đang ghi bị xoá, file liệt kê đã mất; lượt treo, lệnh treo chạy xong muộn, tối đa ba lượt treo; hàng đợi 10 MB khi không ghi được |
+| Log | `test/core/logging/log_file_writer_test.dart` | tên file theo giờ máy, trùng giây, số đã xoá, hai logger cùng lúc; đĩa thật: tám cửa sổ mở cùng lúc, mỗi cửa sổ một isolate, ra tám file (10 vòng), đọc được giữa hai lần ghi; qua nửa đêm, sự kiện ghi muộn, đổi giờ mùa; đúng 10 MB, thừa một byte thì cắt đúng ranh giới ký tự; dòng đầu `started` / `continued from`, `log` trước `start` |
+| Log | `test/core/logging/log_limits_test.dart` | giữ 5 ngày và chỉ đụng tên đúng dạng; đúng 50 MB, xoá cũ nhất trừ file đang ghi, `-10` sau `-9`, file không xoá được; thư mục hỏng, ghi nửa chừng, file đang ghi bị xoá, file liệt kê đã mất; lượt treo, lệnh treo chạy xong muộn (không thành file trước, byte của nó tính vào 50 MB), tối đa ba lượt treo, ghi được lại thì không còn bỏ sự kiện; tên có số quá lớn; hàng đợi 10 MB khi không ghi được |
 | Log | `test/core/logging/uncaught_errors_test.dart` | lỗi giao diện và lỗi bất đồng bộ được ghi một lần, handler cũ vẫn chạy một lần, giá trị trả về giữ nguyên (`false` khi không có), đĩa lỗi không sinh thêm lỗi |
 | Unit | `test/injection_container_test.dart` | `appVersion` trùng `version` trong `pubspec.yaml` |
+| Unit | `test/main_test.dart` | đọc `lib/main.dart`: `logUncaughtErrors` được gọi sau `init()` và trước `runApp` |
 | Unit | `test/windows_runner_test.dart` | tên cửa sổ trong `windows/runner/main.cpp` là `Coin Ticker` |
 | Integration | `test/integration/price_flow_test.dart` | app dựng bằng `init()` thật và `createApp()`, chỉ `http.Client` bị thay bằng `MockClient` và `FileSystem` bằng `MemoryFileSystem` (như mọi bài integration): mở app thấy giá USD, đổi loại tiền thấy giá mới, bấm Refresh thì thấy giá mới, 429 thì thấy `Too many requests, try again in a minute` và Retry mà không có `429` nào trên màn hình, Retry khi API đã ổn thì thấy giá |
 | Integration | `test/integration/currency_picker_flow_test.dart` | F9, viết từ REQUIREMENTS (`tester`); `init()` thật, `MockClient` giữ response bằng `Completer` để app ở trạng thái đang tải: nút loại tiền tắt và hiện loại tiền đang tải khi đổi loại tiền, khi mở app, khi Refresh, khi Retry; bấm vào không mở bảng; bật lại sau khi tải xong và sau lỗi mạng (vẫn hiện loại tiền vừa lỗi, chọn tiếp được) |
