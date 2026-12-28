@@ -16,7 +16,7 @@ Dòng có nhãn **người dùng** là việc chỉ người dùng làm được
 - [Phát hành 1.0.0](#phát-hành-100)
 - [Giai đoạn 1b](#giai-đoạn-1b--hạ-tầng-kiểm-thử-và-phát-hành) — hạ tầng kiểm thử và phát hành
 - [Giai đoạn 1c](#giai-đoạn-1c--sửa-trải-nghiệm-sau-smoke-test-100) — F9–F11
-- [Giai đoạn 2](#giai-đoạn-2--tính-năng-mới) — F6–F8, F12–F15, quy trình
+- [Giai đoạn 2](#giai-đoạn-2--tính-năng-mới) — F6–F8, F12–F16, quy trình
 - [Phát hiện review](#phát-hiện-review) — việc phát sinh từ review và audit
 - [Ý tưởng chưa chốt](todo/README.md) — ngoài backlog
 
@@ -26,7 +26,7 @@ Dòng có nhãn **người dùng** là việc chỉ người dùng làm được
 | 1.1.0 | F9 → B17 · F10 → B18 · F11 → B19 | B20 |
 | 1.2.0 | F6 → B08 · F7 → B09 · F8 → B10 · F12 → B38 | B11 |
 | 1.3.0 | F13 → B41, B42, B43 | B44 |
-| 1.4.0 | F15 → B53, B54 · F14 → B48, B49, B50, B51 | B52 |
+| 1.4.0 | F15 → B53, B54 · F16 → B55, B56 · F14 → B48, B49, B50, B51 | B52 |
 
 Quy tắc trình bày: mục đang mở luôn nằm ngoài khối gập. Phát hành xong thì chuyển các mục đã tick vào khối "Đã xong" của phần đó và thêm mã vào dòng `<summary>`. Thêm yêu cầu `F..` thì thêm vào bảng trên.
 
@@ -262,15 +262,28 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
 - [ ] **B54 — F15: Ghi lần tải giá và lỗi gốc vào log** · thiết kế + cài đặt · cần architect
   - Hai data source đang bỏ lỗi gốc khi đổi sang exception của app. Đổi cách xử lý lỗi nên `architect` quyết ghi ở lớp nào; quy tắc "UI chỉ hiện `Failure.message`" giữ nguyên.
   - Xong khi:
-    - Phần còn lại của "Ghi những gì" và "Không ghi" trong F15 có test xanh: mỗi dòng ở bảng lỗi của ARCHITECTURE mục 5 cho ra lỗi gốc trong log; phản hồi không dùng được cho ra đúng 200 ký tự đầu; đọc, ghi `local_store.json` lỗi thì có dòng `ERROR`; state chỉ ghi tên.
+    - Phần còn lại của "Ghi những gì" và "Không ghi" trong F15 có test xanh: mỗi dòng ở bảng lỗi của ARCHITECTURE mục 5 cho ra lỗi gốc trong log; phản hồi không dùng được cho ra đúng 200 ký tự đầu; mỗi dòng đúng mức đã chia trong F15; state chỉ ghi tên. Các dòng `DEBUG` để B55.
     - Mỗi lỗi gốc được ghi một lần, không lặp lại ở lớp khác. Mọi câu lỗi của F5 không đổi, có test.
     - ST-F15-01, ST-F15-02 chuyển sang `Áp dụng` và được dời lên mục 6.
     - ARCHITECTURE, USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
+- [ ] **B55 — F16: Mức log, lưu và đọc mức đã chọn** · thiết kế + cài đặt · cần architect
+  - Phần không nhìn thấy. ARCHITECTURE mục 8 (dòng "Lưu thêm một thiết lập không thuộc việc xem giá") đã định trước là phải tách thiết lập ra khỏi `CoinRateRepository`; `architect` quyết chỗ đặt, để F14 dùng lại.
+  - Xong khi:
+    - Tiêu chí "Mỗi mức ghi gì", "Dòng đổi mức", "Nhớ mức", "Console" của F16 và các dòng `DEBUG` của F15 có test xanh. App chưa có chỗ chọn mức nên file và console vẫn chạy ở `Info`.
+    - File `local_store.json` do 1.3.0 ghi ra vẫn đọc được loại tiền và giá; lưu mức log không làm mất chúng và ngược lại, có test. Tiêu chí của F6, F7 vẫn có test xanh.
+    - Dòng Bảo mật ở REQUIREMENTS mục 3 đã sửa theo bảng của F16; ARCHITECTURE đã cập nhật; cổng xanh.
+- [ ] **B56 — F16: Nút cài đặt, bảng `Settings` và bảng mức log của console** · thiết kế + cài đặt · cần architect
+  - Mở File Explorer từ app là loại hạ tầng mới: `architect` quyết cách làm, không thêm plugin native khi chưa hỏi người dùng.
+  - Xong khi:
+    - Các tiêu chí còn lại của F16 có test xanh ở cả ba cỡ bố cục, kể cả 350 × 470 có thông báo lỗi; mọi tiêu chí của F8, F10, F11, F13 vẫn có test xanh.
+    - Các dòng F11 và F13 (Kính) trong REQUIREMENTS đã sửa theo bảng của F16.
+    - ST-F16-01 tới ST-F16-05 chuyển sang `Áp dụng` và được dời lên mục 6. Các ca cũ lệch với giao diện mới được sửa, ít nhất ST-F11-01, ST-F13-01 và ST-F13-02 (chưa kể nút cài đặt).
+    - UI_GUIDELINES, ARCHITECTURE, USER_MANUAL (cách bật `Debug` và lấy file log khi báo lỗi; không nhắc tới `Ctrl + Shift + L`) và CHANGELOG đã cập nhật; phím tắt cho dev được ghi ở ARCHITECTURE; cổng xanh.
 - [ ] **B48 — F14: Lưu và đọc giao diện đã chọn** · thiết kế + cài đặt · cần architect
-  - Phần không nhìn thấy: lưu, đọc một trong ba lựa chọn và quy tắc mặc định. ARCHITECTURE mục 8 (dòng "Lưu thêm một thiết lập không thuộc việc xem giá") đã định trước là phải tách thiết lập ra khỏi `CoinRateRepository`; `architect` quyết chỗ đặt.
+  - Phần không nhìn thấy: lưu, đọc một trong ba lựa chọn và quy tắc mặc định. Dùng lại chỗ lưu thiết lập đã tách ở B55.
   - Xong khi:
     - Lưu rồi đọc lại ra đúng lựa chọn. Chưa lưu, giá trị lạ, sai kiểu hoặc đọc lỗi đều ra `System`; lưu lỗi không ném ra ngoài. Mỗi nhánh một test.
-    - File `local_store.json` do 1.3.0 ghi ra vẫn đọc được loại tiền và giá; lưu giao diện không làm mất chúng và ngược lại, có test.
+    - File `local_store.json` do 1.3.0 ghi ra vẫn đọc được loại tiền và giá; lưu giao diện không làm mất chúng và mức log, và ngược lại, có test.
     - Tiêu chí của F6, F7 vẫn có test xanh; app chạy y như trước. Dòng Bảo mật ở REQUIREMENTS mục 3 đã sửa theo bảng của F14.
     - ARCHITECTURE đã cập nhật; cổng xanh.
 - [ ] **B49 — F14: Bộ màu Sáng** · thiết kế + cài đặt
@@ -281,9 +294,9 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - Các dòng F12 và F13 (Màu) trong REQUIREMENTS đã sửa theo bảng của F14; UI_GUIDELINES có cả hai bộ màu; ARCHITECTURE đã cập nhật; cổng xanh.
 - [ ] **B50 — F14: Công tắc giao diện, nhớ và theo hệ thống** · thiết kế + cài đặt · cần architect
   - Xong khi:
-    - Tiêu chí "Công tắc", "Bàn phím và trình đọc màn hình", "Theo hệ thống", "Nhớ lựa chọn", "Độc lập với việc tải giá" của F14 có test xanh, kể cả 350 × 470 có thông báo lỗi; mọi tiêu chí của F8, F10, F11, F13 vẫn có test xanh.
-    - Các dòng F11 và F13 (Cố ý không làm) trong REQUIREMENTS đã sửa theo bảng của F14.
-    - ST-F14-04 chuyển sang `Áp dụng` và được dời lên mục 6. Các ca cũ lệch với giao diện mới được sửa, ít nhất ST-F13-01 (ghi "Nền tối"), ST-F11-01 và ST-F13-02 (chưa kể công tắc).
+    - Tiêu chí "Công tắc", "Bàn phím và trình đọc màn hình", "Theo hệ thống", "Nhớ lựa chọn", "Độc lập với việc tải giá" của F14 có test xanh, kể cả bảng `Settings` ở 350 × 470; mọi tiêu chí của F8, F10, F11, F13, F16 vẫn có test xanh.
+    - Dòng F13 (Cố ý không làm) trong REQUIREMENTS đã sửa theo bảng của F14.
+    - ST-F14-04 chuyển sang `Áp dụng` và được dời lên mục 6. Các ca cũ lệch với giao diện mới được sửa, ít nhất ST-F13-01 (ghi "Nền tối") và ST-F16-01 (chưa kể phần `Theme`).
     - UI_GUIDELINES, ARCHITECTURE, USER_MANUAL (đang ghi "chỉ có nền tối") và CHANGELOG đã cập nhật; cổng xanh.
 - [ ] **B51 — F14: Thanh tiêu đề Windows và hiệu ứng chuyển màu** · thiết kế + cài đặt · cần architect
   - Thanh tiêu đề hiện chỉ theo chế độ của Windows (`UpdateTheme` trong `windows/runner/win32_window.cpp`). Sửa `windows/` phải hỏi người dùng (CLAUDE.md).
@@ -294,7 +307,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - UI_GUIDELINES, ARCHITECTURE, USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
 - [ ] **B52 — Phát hành 1.4.0** · `/release 1.4.0`
   - [ ] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
-  - [ ] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F14-*` và `ST-F15-*`) trên bản giải nén từ file zip.
+  - [ ] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F14-*`, `ST-F15-*` và `ST-F16-*`) trên bản giải nén từ file zip.
   - [ ] Smoke đạt: `/release tag`.
 - [ ] **B12 — Rút template cho các app khác vào `docs/` ở gốc repo (song ngữ)** · thiết kế
   - Gồm bộ tài liệu trong `docs/`, `CLAUDE.md`, `tool/check*`, và `.claude/` (agent, skill, hook) đã được dùng thật qua ít nhất một bản phát hành.
@@ -302,7 +315,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
   - Phạm vi: chỉ cho các app Flutter trong repo này, không làm bản cho mọi loại app.
   - Template tách hai phần: **quy trình** (backlog, vai trò, lệnh, mẫu debug log và bản thiết kế, LESSONS, quy ước commit; không chứa chi tiết riêng của Flutter hay bitcoin_ticker) và **kỹ thuật Flutter** (`tool/check*`, `tool/release.sh`, ARCHITECTURE, CONVENTIONS, TESTING, mục kỹ thuật của checklist audit; ghi rõ phần nào chỉ cho Windows desktop). Sau này cần cho loại app khác thì chỉ viết lại phần kỹ thuật.
 
-Tiêu chí chấp nhận của F6–F8, F12, F13, F14 và F15 nằm ở REQUIREMENTS.md mục 2.
+Tiêu chí chấp nhận của F6–F8, F12, F13, F14, F15 và F16 nằm ở REQUIREMENTS.md mục 2.
 
 ## Phát hiện review
 

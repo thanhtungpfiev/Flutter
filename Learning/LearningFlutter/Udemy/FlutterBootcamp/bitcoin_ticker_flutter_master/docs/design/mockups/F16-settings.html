@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>F16: mockup bảng Settings</title>
+<style>
+body{margin:0;background:#8F8D86;color:#1F1F1F;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{background:#FFFBEB;padding:10px 24px;display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;font-size:14px}
+h1{font-size:16px;margin:0}
+.g{display:flex;align-items:center;gap:8px}.g>b{font-weight:600}
+.sw{display:flex;border:1px solid #6C664B;border-radius:8px;overflow:hidden}
+.sw a,.sw button{font:inherit;padding:5px 11px;border:0;border-left:1px solid #CECCC0;background:none;color:#1F1F1F;text-decoration:none;cursor:pointer}
+.sw>:first-child{border-left:0}.sw .on{background:#644AC9;color:#FFFBEB}
+header :focus-visible{outline:2px solid #036A96;outline-offset:-2px}
+details{flex-basis:100%;line-height:1.5}summary{cursor:pointer}details p{margin:6px 0;max-width:1000px}details a{color:#036A96}
+main{flex:1;display:flex;justify-content:center;align-items:flex-start;padding:20px 24px 32px}
+#size{font-variant-numeric:tabular-nums}
+.grip{position:absolute;right:0;bottom:0;width:26px;height:26px;cursor:nwse-resize;touch-action:none;z-index:9;background:linear-gradient(135deg,transparent 55%,#6C664B 55% 62%,transparent 62% 72%,#6C664B 72% 79%,transparent 79%)}
+.all main{display:grid;grid-template-columns:max-content max-content;gap:24px;justify-content:start}.all .grip{display:none}.all main>:nth-child(-n+2){grid-column:1/3}
+[data-f]{position:relative;width:max-content}.fade{position:absolute!important;left:0;top:0;pointer-events:none}.win{display:block;border-radius:8px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.tb{height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:12px;background:var(--tb);color:var(--tbfg)}
+.app{position:relative;overflow:hidden;box-sizing:border-box;background:var(--page);color:var(--fg);display:flex;flex-direction:column}
+.app button{border:0;font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;color:inherit;background:none;padding:0;flex:none}
+.app button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.app button:disabled{opacity:.45;cursor:default}
+.cards{display:flex;flex:1;min-height:0}.wide .cards{gap:16px}.rows .cards{flex-direction:column;gap:8px}
+.card{position:relative;overflow:hidden;flex:1;min-width:0;min-height:0;box-sizing:border-box}
+.wide .card{border-radius:28px;padding:32px 30px;display:flex;flex-direction:column;gap:28px}
+.rows .card{border-radius:22px;padding:0 18px;display:flex;align-items:center;justify-content:space-between}
+.gl{position:absolute;line-height:1;font-weight:700}
+.wide .gl{left:0;right:0;text-align:center;opacity:.5}.rows .gl{left:calc(50% - 46px);transform:translateX(-50%);opacity:.25}
+.id,.pr{position:relative;display:flex}.wide .id{justify-content:space-between;align-items:baseline}
+.rows .id{flex-direction:column;gap:2px}.pr{flex-direction:column;gap:4px}.rows .pr{align-items:flex-end;gap:2px}
+.nm{font-size:17px}.cd{font-size:13px;font-weight:600}.cu{font-size:13px;color:var(--sub)}
+.pv{font-weight:600;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:36px}
+.wide .nm{font-size:24px}.wide .cd{font-size:16px}.wide .cu{font-size:18px}.wide .pv{font-size:50px;letter-spacing:-1px}.small .pv{font-size:26px}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border:1px solid var(--line);box-shadow:var(--shadow);box-sizing:border-box}
+.dock{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.dock>*{pointer-events:auto}.wide .dock{bottom:44px;gap:12px}
+.bar{position:relative;height:64px;border-radius:32px;padding:0 7px;display:flex;align-items:center;gap:12px;overflow:hidden}
+.small .bar{width:100%;justify-content:space-between;gap:8px}
+.app .cur{height:48px;padding:0 20px;border-radius:24px;gap:8px;background:var(--accent);color:var(--on);font-size:17px;font-weight:700}
+.small .cur{padding:0 14px;font-size:15px}
+.app .rd{width:48px;height:48px;border-radius:24px;background:var(--btn)}
+.lb{display:flex;align-items:center;gap:8px;padding:0 8px;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.small .lb{padding:0;font-size:12px;gap:8px}.lb.w{color:var(--warn)}.lb svg{flex:none}
+.run{position:absolute;left:0;bottom:0;height:3px;width:30%;background:var(--prog);animation:s .9s linear infinite}
+@keyframes s{from{left:-30%}to{left:100%}}
+.er{min-height:56px;border-radius:28px;padding:5px 5px 5px 19px;display:flex;align-items:center;gap:16px;font-size:16px}
+.small .er{width:100%;font-size:14px}.er span{flex:1}.er i{width:10px;height:10px;border-radius:5px;background:var(--red)}
+.app .er button{height:44px;padding:0 18px;border-radius:22px;background:var(--btn);color:var(--link);font-weight:700}
+.pn{border-radius:28px;padding:11px;display:grid;grid-template-columns:repeat(7,68px);gap:4px}
+.small .pn{width:100%;grid-template-columns:repeat(5,1fr)}
+.app .pn button{height:48px;border-radius:12px;font-size:15px;font-weight:600}.small .pn button{height:44px}
+.app .pn .on,.app .seg .on{background:var(--accent);color:var(--on)}
+.top{display:flex;justify-content:flex-end;flex:none;margin-bottom:12px}.rows .top{justify-content:center;margin-bottom:8px}
+.seg{display:flex;padding:4px;border-radius:22px;background:var(--card);gap:4px}
+.app .seg button{height:36px;padding:0 14px;border-radius:18px;gap:8px;font-size:14px;font-weight:600}
+@media (prefers-reduced-motion:reduce){.run{animation:none;width:100%}}
+.app .gear{width:44px;height:44px;border-radius:22px;background:var(--btn)}.rows .top{justify-content:flex-end}
+.scrim{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;padding:12px}
+.eng{display:flex;flex-direction:column;box-sizing:border-box;overflow:auto;width:524px;max-width:100%;max-height:100%;border-radius:28px;padding:16px 20px 20px;gap:14px}
+.eh{display:flex;align-items:center;justify-content:space-between;font-size:20px;flex:none}.app .x{width:40px;height:40px;border-radius:20px;background:var(--btn)}
+.eng h3{font-size:13px;font-weight:600;color:var(--sub);margin:0 0 6px}.lv{display:flex;gap:4px}
+.app .lv button{flex:1;min-height:44px;border-radius:14px;gap:8px;font-size:15px;font-weight:600;background:var(--btn)}.app .lv .on{background:var(--accent);color:var(--on)}
+.ds{margin:6px 0 0;font-size:14px}.eng dl{display:grid;grid-template-columns:max-content 1fr;gap:5px 14px;margin:0;font-size:14px}.eng dt{color:var(--sub)}.eng dd{margin:0;overflow-wrap:anywhere}
+.fo{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--sub)}.app .od{height:44px;padding:0 18px;border-radius:22px;background:var(--btn);color:var(--link);font-weight:700;font-size:14px;gap:8px}
+.bad{display:flex;gap:8px;align-items:center;color:var(--warn);font-size:14px;margin-bottom:6px}
+.small .eng{padding:8px 14px 12px;gap:9px}.small .eng h3{margin-bottom:4px}.app.small .lv button{font-size:13px}.small .eng dl{font-size:13px;gap:3px 8px}.small .ds{font-size:13px;margin-top:4px}
+</style>
+</head>
+<body>
+<header>
+<h1>F16: bảng Settings</h1>
+<div class="g" id="st"><b>Trạng thái</b><span class="sw"><a href="#binh-thuong">Bình thường</a><a href="#dang-tai">Đang tải</a><a href="#loi">Lỗi</a><a href="#chua-co-du-lieu">Chưa có dữ liệu</a><a href="#du-lieu-cu">Dữ liệu cũ</a></span></div>
+<div class="g" id="sz"><b>Cửa sổ</b><span class="sw"><button data-w="1264" data-h="681">Rộng</button><button data-w="800" data-h="600">Vừa</button><button data-w="350" data-h="470">Nhỏ nhất</button></span><span id="size"></span></div>
+<div class="g" id="os"><b>Windows đang</b><span class="sw"><button data-os="light">Sáng</button><button data-os="dark">Tối</button></span></div>
+<div class="g"><span class="sw"><button id="con">Bảng console của dev</button></span><span>Ctrl + Shift + L</span></div>
+<details><summary>Về mockup này</summary><p>Người dùng chọn ngày 2026-12-28 (hướng B cho bảng, hướng D cho chỗ đặt nút, công tắc giao diện của F14 nằm trong bảng). Bấm được: nút bánh răng mở bảng; Esc, nút ✕ hoặc bấm ra ngoài thì đóng; chọn giao diện và mức log bằng chuột, hoặc phím mũi tên rồi Enter; Open log folder; Ctrl + Shift + L bật, tắt bảng mức log của console (chỉ có ở bản chạy từ mã nguồn); nút loại tiền, Refresh, Retry. Kéo góc dưới bên phải của cửa sổ để đổi cỡ. Trạng thái "Lỗi" gồm mất mạng và không ghi được log. Phần Theme thuộc F14, làm sau phần còn lại. "Windows đang" chỉ có tác dụng khi chọn System. Giá, giờ, phiên bản, tên file và dung lượng là số giả. Chỗ nào lệch thì theo <a href="../../REQUIREMENTS.md">REQUIREMENTS</a> (F16, F14).</p></details>
+</header>
+<main></main>
+<script>
+const DARK={page:'#191A21',card:'#282A36',fg:'#F8F8F2',sub:'#CECFCC',accent:'#BD93F9',on:'#21222C',glass:'rgba(33,34,44,.78)',line:'rgba(248,248,242,.2)',shadow:'0 18px 40px rgba(15,15,20,.45)',btn:'rgba(248,248,242,.08)',warn:'#FFB86C',link:'#8BE9FD',focus:'#8BE9FD',prog:'#50FA7B',red:'#FF5555',tb:'#202020',tbfg:'#FFFFFF',coins:['#BD93F9','#FF79C6','#8BE9FD']};
+const LIGHT={fg:'#1F1F1F',sub:'#5B563F',accent:'#644AC9',on:'#FFFBEB',glass:'rgba(255,251,235,.78)',line:'rgba(31,31,31,.18)',shadow:'0 12px 32px rgba(31,31,31,.18)',btn:'rgba(31,31,31,.08)',warn:'#7D380C',link:'#02496B',focus:'#036A96',prog:'#14710A',red:'#CB3A2A',tb:'#F3F3F3',tbfg:'#1F1F1F',coins:['#644AC9','#A3144D','#036A96'],...{page:'#FFFBEB',card:'#EFEDDC'}};
+const ic=(p,s=20)=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const I={system:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>',dark:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',re:'<path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 5v6h-6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',warn:'<path d="M12 4L2.5 20h19z"/><path d="M12 10v4M12 17v.1"/>',up:'<path d="M6 15l6-6 6 6"/>',down:'<path d="M6 9l6 6 6-6"/>'};
+const T=[['system','System'],['light','Light'],['dark','Dark']];
+const LV=[['Debug','Everything, including requests and file access'],['Info','App start, price loads and all problems'],['Warning','Problems the app recovered from, and errors'],['Error','Only failures'],['Off','Nothing is written to the log']];
+const GEAR='<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.6"/>';
+const FX={AUD:1.52,BRL:5.4,CAD:1.37,CNY:7.1,EUR:.92,GBP:.79,HKD:7.8,IDR:15800,ILS:3.7,INR:84,JPY:150,MXN:18.5,NOK:10.8,NZD:1.66,PLN:3.95,RON:4.6,RUB:92,SEK:10.5,SGD:1.34,USD:1,ZAR:18.2};
+const COINS=[['Bitcoin','BTC','\u20BF',46942.5],['Ethereum','ETH','\u039E',2481.36],['Litecoin','LTC','\u0141',72.18]];
+const ST={'binh-thuong':{},'dang-tai':{load:1},'loi':{err:1,stale:1},'chua-co-du-lieu':{none:1,load:1},'du-lieu-cu':{stale:1}};
+let os='light';const frames=[];
+class F{
+ constructor(h){this.host=h;const[w,ht,th,cur,op]=h.dataset.f.split(',');this.w=+w;this.h=+ht;this.theme=th;this.cur=cur;this.time='14:05:32';this.open='';this.eng=!!op;this.level='Info';this.clevel='Info';
+  h.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled){this.act(...b.dataset.a.split(':'));}else if(this.open&&!e.target.closest('.pn')){this.open='';this.draw();}else if((this.eng||this.con)&&e.target.closest('.scrim')&&!e.target.closest('.eng'))this.toggle();});
+  h.addEventListener('keydown',e=>{if(e.key==='Escape'){if(this.open){this.open='';this.draw();}else if(this.eng||this.con)this.toggle();}
+   const o=e.target.closest('.lv button');if(o&&/^Arrow/.test(e.key)){e.preventDefault();const l=[...o.parentNode.children],n=l[l.indexOf(o)+(/Down|Right/.test(e.key)?1:-1)];n&&n.focus();}});}
+ reset(s){clearTimeout(this.t);this.s={...s};this.open='';this.draw();}
+ console(){this.con=!this.con;this.eng=false;this.open='';this.draw();const n=this.host.querySelector(this.con?'.x':'.gear');n&&n.focus({preventScroll:true});}
+ toggle(){if(this.con){this.console();return;}this.eng=!this.eng;this.open='';this.note='';this.draw();const n=this.host.querySelector(this.eng?'.x':'.gear');n&&n.focus({preventScroll:true});}
+ // Cross-fades from the old look to the new one, as F14 asks (200 ms).
+ fade(change){
+  this.host.querySelectorAll('.fade').forEach(n=>n.remove());const old=this.host.querySelector('.win').cloneNode(true);change();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  old.classList.add('fade');old.inert=true;this.host.append(old);
+  old.animate({opacity:[1,0]},200).onfinish=()=>old.remove();}
+ act(a,v){
+  if(a==='open')this.open=this.open===v?'':v;
+  if(a==='eng'){this.toggle();return;}
+  if(a==='lv')this.level=v;
+  if(a==='cl')this.clevel=v;
+  if(a==='dir')this.note='File Explorer opens';
+  if(a==='theme'){this.open='';this.fade(()=>{this.theme=v;this.draw();});return;}
+  if(a==='cur'){this.cur=v;this.load();}
+  if(a==='load')this.load();
+  this.draw();}
+ load(){this.open='';this.s={...this.s,load:1,err:0};clearTimeout(this.t);this.t=setTimeout(()=>{this.s={};this.time=new Date().toTimeString().slice(0,8);this.draw();},1200);}
+ draw(){
+  this.k=this.w>=1160?'wide':this.w>=540?'mid':'small';const s=this.s,wide=this.k==='wide',small=this.k==='small',dark=(this.theme==='system'?os:this.theme)==='dark',p=dark?DARK:LIGHT;
+  const dec=this.cur==='JPY'||this.cur==='IDR'?0:2;
+  const pad=wide?20:12,top=wide?56:52,dock=wide?0:84+(s.err?64:0);
+  const ch=wide?this.h-40-top:(this.h-12-dock-top-16)/3;
+  const g=wide?Math.min(320,.785*(ch-176-88)):Math.min(160,.785*ch);
+  const gs=wide?`font-size:${g}px;bottom:${112+.016*g}px`:`font-size:${g}px;top:${ch/2-.57*g}px`;
+  const cards=COINS.map((c,i)=>`<div class="card" style="background:${p.card}"><div class="gl" aria-hidden="true" style="${gs};color:${p.coins[i]}">${c[2]}</div><div class="id"><span class="nm">${c[0]}</span><span class="cd" style="color:${p.coins[i]}">${c[1]}</span></div><div class="pr"><span class="pv">${s.none?'?':(c[3]*FX[this.cur]).toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec})}</span><span class="cu">${this.cur}</span></div></div>`).join('');
+  const seg=`<div class="top"><button class="gear" data-a="eng" aria-label="Settings" title="Settings">${ic(GEAR,22)}</button></div>`;
+  const bad=s.err,off=this.level==='Off',opt=(a,v,on,t)=>`<button data-a="${a}:${v}" role="radio" aria-checked="${on}" class="${on?'on':''}">${t}</button>`;
+  const eng=this.eng?`<div class="scrim"><div class="eng glass" role="dialog" aria-label="Settings"><div class="eh"><b>Settings</b><button class="x" data-a="eng" aria-label="Close" title="Close">${ic('<path d="M6 6l12 12M18 6L6 18"/>',18)}</button></div>
+<div><h3>Theme</h3><div class="lv" role="radiogroup" aria-label="Theme">${T.map(t=>opt('theme',t[0],t[0]===this.theme,ic(I[t[0]],18)+t[1])).join('')}</div></div>
+<div><h3>Log level</h3><div class="lv" role="radiogroup" aria-label="Log level">${LV.map(l=>opt('lv',l[0],l[0]===this.level,l[0])).join('')}</div><p class="ds">${LV.find(l=>l[0]===this.level)[1]}</p></div>
+<div>${bad?'<div class="bad">'+ic(I.warn,16)+'<span>Cannot write to the log folder</span></div>':''}<dl><dt>Version</dt><dd>1.4.0</dd><dt>Log file</dt><dd>${bad||off?'None':'2026-12-28_140532.log'}</dd><dt>Folder</dt><dd>%LOCALAPPDATA%\\bitcoin_ticker\\logs</dd><dt>Size</dt><dd>${bad?'Unknown':'3.2 MB of 50 MB'}</dd></dl></div>
+<div class="fo"><button class="od" data-a="dir" ${bad?'disabled':''}>${ic('<path d="M3 6h6l2 2h10v11H3z"/>',18)}Open log folder</button><span role="status">${this.note||''}</span></div></div></div>`:'';
+  const con=this.con?`<div class="scrim"><div class="eng glass" role="dialog" aria-label="Console log level"><div class="eh"><b>Console log level</b><button class="x" data-a="eng" aria-label="Close" title="Close">${ic('<path d="M6 6l12 12M18 6L6 18"/>',18)}</button></div>
+<div><div class="lv" role="radiogroup" aria-label="Console log level">${LV.map(l=>opt('cl',l[0],l[0]===this.clevel,l[0])).join('')}</div><p class="ds">${this.clevel==='Off'?'Nothing is printed to the console':LV.find(l=>l[0]===this.clevel)[1]}</p></div></div></div>`:'';
+  const pn=this.open==='cur'?`<div class="pn glass">${Object.keys(FX).map(c=>`<button data-a="cur:${c}" class="${c===this.cur?'on':''}">${c}</button>`).join('')}</div>`:s.err?`<div class="er glass" role="status"><i></i><span>No internet connection</span><button data-a="load">Retry</button></div>`:'';
+  const lb=s.none?(small?'<span></span>':''):`<div class="lb ${s.stale?'w':''}">${ic(s.stale?I.warn:I.clock,16)}<span>Prices from 24 Dec,${small?'<br>':' '}${this.time} GMT+7</span></div>`;
+  const bar=`<div class="bar glass"><button class="cur" data-a="open:cur" ${s.load?'disabled':''} aria-label="Currency ${this.cur}">${this.cur}${ic(this.open==='cur'?I.down:I.up,18)}</button>${lb}<button class="rd" data-a="load" aria-label="Refresh" title="Refresh" ${s.load?'disabled':''}>${ic(I.re,22)}</button>${s.load?'<span class="run"></span>':''}</div>`;
+  const f=document.activeElement,a=this.host.contains(f)&&f.dataset.a;
+  const vars=Object.entries(p).filter(e=>typeof e[1]==='string').map(e=>`--${e[0]}:${e[1]}`).join(';');
+  const html=`<div class="win" style="${vars}"><div class="tb"><span>Coin Ticker</span><span>─&emsp;□&emsp;✕</span></div><div class="app ${wide?'wide':'rows '+this.k}" style="width:${this.w}px;height:${this.h}px;padding:${pad}px ${pad}px ${wide?pad:dock}px">${seg}<div class="cards">${cards}</div><div class="dock">${pn}${bar}</div>${eng}${con}</div></div>`;const cur=this.host.querySelector('.win:not(.fade)');if(cur)cur.outerHTML=html;else this.host.insertAdjacentHTML('afterbegin',html);
+  if(a){const n=this.host.querySelector(`[data-a="${a}"]`)||this.host.querySelector('[data-a^="open:cur"]');n&&n.focus({preventScroll:true});}
+ }}
+const all=location.hash==='#tong-quan',main=document.querySelector('main');
+document.body.classList.toggle('all',all);
+// "#tong-quan" lays out the fixed frames the .png is taken from.
+for(const d of all?['1264,681,dark,USD','1264,681,light,USD,1','350,470,dark,RUB','350,470,dark,RUB,1']:['1264,681,system,USD']){const h=document.createElement('div');h.dataset.f=d;main.append(h);frames.push(new F(h));}
+const app=frames[0];
+function mark(id,on){document.querySelectorAll(id+' .sw>*').forEach(b=>b.classList.toggle('on',on(b)));}
+function fit(){if(all)return;const box=app.host;let g=box.querySelector('.grip');if(!g){g=document.createElement('div');g.className='grip';g.title='Kéo để đổi cỡ cửa sổ';g.onpointerdown=drag;box.append(g);}
+ const z=Math.min(1,(innerWidth-48)/app.w,(innerHeight-document.querySelector('header').offsetHeight-52)/(app.h+32));
+ box.style.zoom=app.zoom=app.dragging||Math.max(.5,z);
+ document.getElementById('size').textContent=`${Math.round(app.w)} × ${Math.round(app.h)}`+(app.zoom<.995?` (thu ${Math.round(app.zoom*100)}%)`:'');
+ mark('#sz',b=>+b.dataset.w===app.w&&+b.dataset.h===app.h);}
+function resize(w,h){app.w=Math.max(350,Math.min(1600,w));app.h=Math.max(470,Math.min(1000,h));app.open='';app.draw();fit();}
+function drag(e){e.preventDefault();const x=e.clientX,y=e.clientY,w=app.w,h=app.h,z=app.zoom;app.dragging=z;
+ const mv=m=>resize(Math.round(w+2*(m.clientX-x)/z),Math.round(h+(m.clientY-y)/z)),up=()=>{app.dragging=0;removeEventListener('pointermove',mv);fit();};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up,{once:true});}
+function go(){const k=ST[location.hash.slice(1)]?location.hash.slice(1):'binh-thuong';mark('#st',a=>a.hash==='#'+k);frames.forEach(f=>f.reset(ST[k]));}
+document.getElementById('con').onclick=()=>app.console();
+addEventListener('keydown',e=>{if(e.ctrlKey&&e.shiftKey&&e.code==='KeyL'){e.preventDefault();app.console();}});
+function setOs(v){os=v;mark('#os',b=>b.dataset.os===v);frames.forEach(f=>f.theme==='system'&&f.fade(()=>f.draw()));}
+document.querySelectorAll('#os button').forEach(b=>b.onclick=()=>setOs(b.dataset.os));
+document.querySelectorAll('#sz button').forEach(b=>b.onclick=()=>resize(+b.dataset.w,+b.dataset.h));
+addEventListener('hashchange',go);addEventListener('resize',fit);document.querySelector('details').addEventListener('toggle',fit);
+go();mark('#os',b=>b.dataset.os===os);fit();
+</script>
+</body>
+</html>

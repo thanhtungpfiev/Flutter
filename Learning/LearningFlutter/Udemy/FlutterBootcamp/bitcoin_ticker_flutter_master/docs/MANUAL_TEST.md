@@ -98,6 +98,11 @@ Bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, k
 | ST-F15-02 | Log ghi lỗi gốc khi mất mạng | F15 | Trung bình | có | Chờ B54 |
 | ST-F15-03 | Chỉ giữ log của 5 ngày | F15 | Trung bình | có | Chờ B53 |
 | ST-F15-04 | Không ghi được log thì app vẫn chạy | F15 | Cao | có | Chờ B53 |
+| ST-F16-01 | Mở và đóng bảng Settings | F16 | Cao | có | Chờ B56 |
+| ST-F16-02 | Đổi mức log có hiệu lực ngay | F16 | Cao | có | Chờ B56 |
+| ST-F16-03 | Nhớ mức log đã chọn | F16 | Trung bình | có | Chờ B56 |
+| ST-F16-04 | Bảng Settings ở cửa sổ nhỏ nhất và khi không ghi được log | F16 | Trung bình | có | Chờ B56 |
+| ST-F16-05 | Mức log của console chỉ dành cho dev | F16 | Trung bình | có | Chờ B56 |
 | ST-F14-01 | Đổi giao diện bằng công tắc | F14 | Cao | có | Chờ B51 |
 | ST-F14-02 | Nhớ giao diện đã chọn | F14 | Cao | có | Chờ B51 |
 | ST-F14-03 | Theo chế độ của Windows | F14 | Cao | có | Chờ B51 |
@@ -536,7 +541,7 @@ Sau ca này: chọn lại `USD`, để lần mở app sau (kể cả ST-F1-01 c�
 
 ## 7. Các ca chờ tính năng
 
-Các ca của F15 và F14, viết cùng lúc với yêu cầu. Mục làm xong tính năng thì chuyển ca sang `Áp dụng` và dời lên mục 6.
+Các ca của F15, F16 và F14, viết cùng lúc với yêu cầu. Mục làm xong tính năng thì chuyển ca sang `Áp dụng` và dời lên mục 6.
 
 ### ST-F15-01 — Log ghi lần mở app và lần tải giá
 
@@ -605,21 +610,105 @@ Sau ca này: đóng app, xoá thư mục `logs`, đổi `logs.bak` (nếu có) v
 
 Sau ca này: chọn lại `USD`, đóng app, xoá file `logs`, đổi `logs.bak` (nếu có) về tên `logs`.
 
+### ST-F16-01 — Mở và đóng bảng Settings
+
+| | |
+| --- | --- |
+| Mục tiêu | Mở, đóng được bảng bằng chuột và bàn phím, không ảnh hưởng giá đang xem |
+| Yêu cầu | F16 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang mở ở cỡ lúc mới mở (1280 × 720), đang hiện giá, máy có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Ghi lại nhãn giờ trên thanh đáy, rồi bấm nút bánh răng ở góc trên bên phải | Bảng `Settings` hiện giữa cửa sổ, có năm mức `Debug`, `Info`, `Warning`, `Error`, `Off`; dưới đó là phiên bản app, tên file log, thư mục và dung lượng dạng `… MB of 50 MB` |
+| 2 | Bấm `Open log folder` | File Explorer mở thư mục `logs`; trong đó có file mang tên ghi ở dòng `Log file` |
+| 3 | Quay lại app, nhấn Esc | Bảng đóng. Mở, đóng bảng không làm thanh tiến trình chạy (app vẫn tự tải lại mỗi 60 giây) |
+| 4 | Mở lại bảng, rồi bấm ra ngoài bảng, đúng vào nút Refresh | Bảng đóng, giá không tải lại |
+| 5 | Không dùng chuột: nhấn Tab tới nút bánh răng, nhấn Enter, dùng Tab và phím mũi tên đi trong bảng, rồi nhấn Esc | Luôn thấy rõ đang đứng ở đâu, không đi ra khỏi bảng, mức log không đổi khi chỉ di chuyển; Esc đóng bảng và về lại nút bánh răng |
+
+### ST-F16-02 — Đổi mức log có hiệu lực ngay
+
+| | |
+| --- | --- |
+| Mục tiêu | Bật được log chi tiết và tắt được log mà không cần mở lại app |
+| Yêu cầu | F16 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang mở, mức log là `Info`, máy có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Bấm nút bánh răng, chọn `Debug`, đóng bảng, bấm Refresh, đợi giá hiện | Ngăn `Debug` được tô nền và câu mô tả đổi theo. Giá tải như thường |
+| 2 | Mở file log mới nhất trong `%LOCALAPPDATA%\bitcoin_ticker\logs` bằng Notepad, xem các dòng cuối | Có một dòng ghi mức đổi từ `Info` sang `Debug`, sau đó có các dòng `DEBUG`, trong đó một dòng có `api.coingecko.com` |
+| 3 | Đóng Notepad. Trong app chọn `Off`, xem dòng `Log file`, đóng bảng, bấm Refresh, đợi giá hiện, rồi mở lại file log đó | Dòng `Log file` là `None`. Dòng cuối của file ghi mức đổi từ `Debug` sang `Off`; không có dòng nào của lần tải vừa rồi |
+
+Sau ca này: chọn lại `Info`.
+
+### ST-F16-03 — Nhớ mức log đã chọn
+
+| | |
+| --- | --- |
+| Mục tiêu | Mở lại app thì dùng mức của lần trước |
+| Yêu cầu | F16 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang mở, máy có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Bấm nút bánh răng, chọn `Debug`, đóng app, chạy lại app, đợi giá hiện, rồi bấm nút bánh răng | Ngăn `Debug` được tô nền |
+| 2 | Mở file log mới nhất trong `%LOCALAPPDATA%\bitcoin_ticker\logs` bằng Notepad | File của lần mở này có các dòng `DEBUG` ngay từ lúc khởi động |
+
+Sau ca này: chọn lại `Info`.
+
+### ST-F16-04 — Bảng Settings ở cửa sổ nhỏ nhất và khi không ghi được log
+
+| | |
+| --- | --- |
+| Mục tiêu | Bảng dùng được ở cửa sổ nhỏ nhất, và nói rõ khi không ghi được log |
+| Yêu cầu | F16 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang đóng, máy có mạng. Trong `%LOCALAPPDATA%\bitcoin_ticker`, thư mục `logs` (nếu có) đã được đổi tên thành `logs.bak` |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Mở PowerShell, chạy `New-Item -Force "$env:LOCALAPPDATA\bitcoin_ticker\logs" -ItemType File`, mở app, đợi giá hiện, rồi kéo cửa sổ về nhỏ nhất | Thấy trọn nút bánh răng, ba thẻ và thanh đáy, không có thanh cuộn, không phần nào che phần nào |
+| 2 | Bấm nút bánh răng | Thấy trọn cả bảng, không cần cuộn. Có hình tam giác và câu `Cannot write to the log folder`; `Log file` là `None`, `Size` là `Unknown`; nút `Open log folder` mờ, bấm không có gì xảy ra |
+
+Sau ca này: đóng app, xoá file `logs`, đổi `logs.bak` (nếu có) về tên `logs`.
+
+### ST-F16-05 — Mức log của console chỉ dành cho dev
+
+| | |
+| --- | --- |
+| Mục tiêu | Người dùng bản release không thấy bảng của dev; dev chỉnh được mức log của console |
+| Yêu cầu | F16 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang mở, không bảng nào đang mở, máy có mạng. Bản giải nén từ file zip: chỉ làm thao tác 1. Bản chạy bằng `fvm flutter run -d windows`: chỉ làm thao tác 2 tới 4, để terminal cạnh app |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Bản từ file zip: nhấn `Ctrl + Shift + L` | Không có gì hiện ra |
+| 2 | Bản chạy từ mã nguồn: nhấn `Ctrl + Shift + L` hai lần | Lần đầu bảng `Console log level` hiện ra với năm mức; lần sau bảng ẩn đi |
+| 3 | Nhấn `Ctrl + Shift + L`, chọn `Debug`, nhấn lại để ẩn, bấm Refresh | Terminal in thêm các dòng `DEBUG`, trong đó một dòng có `api.coingecko.com` |
+| 4 | Bấm nút bánh răng, xem mức log | Mức log của file không đổi theo |
+
+Sau ca này: nhấn `Ctrl + Shift + L`, chọn lại `Info`.
+
 ### ST-F14-01 — Đổi giao diện bằng công tắc
 
 | | |
 | --- | --- |
-| Mục tiêu | Đổi được giao diện bằng một lần bấm, không ảnh hưởng giá đang xem |
+| Mục tiêu | Đổi được giao diện trong bảng `Settings`, không ảnh hưởng giá đang xem |
 | Yêu cầu | F14 |
 | Ưu tiên | Cao |
 | Điều kiện trước | App đang mở ở cỡ lúc mới mở (1280 × 720), đang hiện giá, máy có mạng |
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Bấm `Dark` ở công tắc phía trên các thẻ | Ngăn `Dark` được tô nền. Nền cửa sổ gần đen, thẻ xám đen, chữ trắng. Thanh tiêu đề Windows chuyển sang tối trong vòng 1 giây |
+| 1 | Bấm nút bánh răng, bấm `Dark` ở phần `Theme` | Bảng vẫn mở, ngăn `Dark` được tô nền. Nền cửa sổ gần đen, thẻ xám đen, chữ trắng. Thanh tiêu đề Windows chuyển sang tối trong vòng 1 giây |
 | 2 | Ghi lại nhãn giờ trên thanh đáy, rồi bấm `Light` ngay | Ngăn `Light` được tô nền. Nền cửa sổ màu kem, thẻ đậm hơn nền một chút, chữ gần đen; Bitcoin tím, Ethereum hồng, Litecoin xanh. Thanh tiêu đề chuyển sang sáng trong vòng 1 giây |
-| 3 | Nhìn thanh đáy và ba giá ngay sau khi bấm | Giá và nhãn giờ như vừa ghi; thanh tiến trình không chạy vì việc đổi giao diện (app vẫn tự tải lại mỗi 60 giây) |
-| 4 | Không dùng chuột: nhấn Tab tới công tắc, dùng phím mũi tên tới `Dark`, nhấn Enter | Luôn thấy rõ đang đứng ở ngăn nào. Giao diện chỉ đổi sang tối khi nhấn Enter |
+| 3 | Đóng bảng, nhìn thanh đáy và ba giá ngay | Giá và nhãn giờ như vừa ghi; thanh tiến trình không chạy vì việc đổi giao diện (app vẫn tự tải lại mỗi 60 giây) |
+| 4 | Không dùng chuột: nhấn Tab tới nút bánh răng, nhấn Enter, nhấn Tab tới phần `Theme`, dùng phím mũi tên tới `Dark`, nhấn Enter | Luôn thấy rõ đang đứng ở ngăn nào. Giao diện chỉ đổi sang tối khi nhấn Enter |
 
 ### ST-F14-02 — Nhớ giao diện đã chọn
 
@@ -632,9 +721,9 @@ Sau ca này: chọn lại `USD`, đóng app, xoá file `logs`, đổi `logs.bak`
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Chọn `Dark`, đóng app, rồi chạy lại app | Cửa sổ và thanh tiêu đề tối ngay từ lúc hiện ra, không nháy sang màu kem lúc nào; ngăn `Dark` được tô nền |
-| 2 | Đổi Windows sang chế độ tối, chọn `Light` trong app, đóng app, rồi chạy lại | Cửa sổ và thanh tiêu đề sáng ngay từ lúc hiện ra, không nháy sang tối; ngăn `Light` được tô nền |
-| 3 | Đóng app. Trong `%LOCALAPPDATA%\bitcoin_ticker`, đổi tên `local_store.json` thành `local_store.bak`. Chạy lại app | Ngăn `System` được tô nền; app và thanh tiêu đề tối, theo Windows |
+| 1 | Bấm nút bánh răng, chọn `Dark`, đóng app, chạy lại app, rồi bấm nút bánh răng | Cửa sổ và thanh tiêu đề tối ngay từ lúc hiện ra, không nháy sang màu kem lúc nào; trong bảng, ngăn `Dark` được tô nền |
+| 2 | Đổi Windows sang chế độ tối, chọn `Light` trong app, đóng app, chạy lại, rồi bấm nút bánh răng | Cửa sổ và thanh tiêu đề sáng ngay từ lúc hiện ra, không nháy sang tối; ngăn `Light` được tô nền |
+| 3 | Đóng app. Trong `%LOCALAPPDATA%\bitcoin_ticker`, đổi tên `local_store.json` thành `local_store.bak`. Chạy lại app, bấm nút bánh răng | Ngăn `System` được tô nền; app và thanh tiêu đề tối, theo Windows |
 
 Sau ca này: đóng app, xoá `local_store.json` mới sinh ra và đổi `local_store.bak` về tên cũ; đưa Windows về chế độ ban đầu.
 
@@ -645,11 +734,11 @@ Sau ca này: đóng app, xoá `local_store.json` mới sinh ra và đổi `local
 | Mục tiêu | Chọn `System` thì app đổi cùng Windows |
 | Yêu cầu | F14 |
 | Ưu tiên | Cao |
-| Điều kiện trước | App đang mở, đang chọn `System`. Windows đang ở chế độ sáng. Cửa sổ Settings > Personalization > Colors mở cạnh app |
+| Điều kiện trước | App đang mở, bảng `Settings` đang mở, đang chọn `System`. Windows đang ở chế độ sáng. Cửa sổ Settings > Personalization > Colors mở cạnh app |
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Trong Settings, đổi Choose your mode sang `Dark` | Trong vòng 1 giây, app và thanh tiêu đề của app cùng chuyển sang tối; ngăn `System` vẫn được tô nền |
+| 1 | Trong Settings của Windows, đổi Choose your mode sang `Dark` | Trong vòng 1 giây, app và thanh tiêu đề của app cùng chuyển sang tối; ngăn `System` vẫn được tô nền |
 | 2 | Đổi Choose your mode về `Light` | Trong vòng 1 giây, app và thanh tiêu đề cùng chuyển sang sáng |
 | 3 | Trong app chọn `Light`, rồi đổi Windows sang `Dark`, đợi 5 giây | App và thanh tiêu đề của app vẫn sáng |
 
@@ -666,12 +755,13 @@ Sau ca này: chọn lại `System` và đưa Windows về chế độ ban đầu
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Kéo cửa sổ về nhỏ nhất, nhìn toàn bộ | Thấy trọn công tắc, ba thẻ và thanh đáy, không có thanh cuộn, không phần nào che phần nào; đọc rõ mọi chữ |
+| 1 | Kéo cửa sổ về nhỏ nhất, nhìn toàn bộ | Thấy trọn nút bánh răng, ba thẻ và thanh đáy, không có thanh cuộn, không phần nào che phần nào; đọc rõ mọi chữ |
 | 2 | Bấm nút `RUB` | Bảng hiện đủ 21 mã, đọc rõ từng mã; `RUB` được tô màu. Nhấn Esc thì bảng đóng |
-| 3 | Ngắt mạng, bấm Refresh, đợi tối đa 35 giây | Hiện `No internet connection` hoặc `Request timed out` cùng nút `Retry`, đọc rõ; nhãn giờ đổi màu và có hình tam giác. Vẫn thấy trọn công tắc, ba giá và thanh đáy |
-| 4 | Bấm `Dark` ngay khi thông báo lỗi còn hiện | Giao diện chuyển sang tối; thông báo lỗi và nhãn giờ vẫn còn, không đổi chữ |
+| 3 | Ngắt mạng, bấm Refresh, đợi tối đa 35 giây | Hiện `No internet connection` hoặc `Request timed out` cùng nút `Retry`, đọc rõ; nhãn giờ đổi màu và có hình tam giác. Vẫn thấy trọn nút bánh răng, ba giá và thanh đáy |
+| 4 | Bấm nút bánh răng ngay khi thông báo lỗi còn hiện | Thấy trọn bảng `Settings`, đọc rõ mọi chữ |
+| 5 | Bấm `Dark`, đóng bảng | Giao diện chuyển sang tối; thông báo lỗi và nhãn giờ vẫn còn, không đổi chữ |
 
-Nếu thông báo biến mất trước thao tác 4 vì app tự làm mới: chọn lại `Light` và làm lại thao tác 3. Sau ca này: bật mạng lại, chọn lại `USD`.
+Nếu thông báo biến mất trước thao tác 5 vì app tự làm mới: chọn lại `Light` và làm lại thao tác 3. Sau ca này: bật mạng lại, chọn lại `USD`.
 
 ### ST-F14-05 — Hiệu ứng chuyển màu
 
@@ -680,7 +770,7 @@ Nếu thông báo biến mất trước thao tác 4 vì app tự làm mới: ch�
 | Mục tiêu | Màu chuyển êm, và tắt được bằng thiết lập của Windows |
 | Yêu cầu | F14 |
 | Ưu tiên | Thấp |
-| Điều kiện trước | App đang mở, đang chọn `Light`. Windows đang bật Settings > Accessibility > Visual effects > Animation effects |
+| Điều kiện trước | App đang mở, bảng `Settings` đang mở, đang chọn `Light`. Windows đang bật Settings > Accessibility > Visual effects > Animation effects |
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |

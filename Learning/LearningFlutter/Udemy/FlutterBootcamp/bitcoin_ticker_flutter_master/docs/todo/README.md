@@ -13,7 +13,7 @@ Chỗ ghi ý tưởng chưa chốt. Chưa phải yêu cầu, chưa phải việc
 
 Bước 1–3 chỉ đưa vào backlog, chưa viết code. Thứ tự cài đặt đang nghiêng về (đề xuất, chưa chốt):
 
-ghi log và F14 → phát hành 1.4.0 → B12 → đa ngôn ngữ → Android
+ghi log (F15, F16) và F14 → phát hành 1.4.0 → B12 → đa ngôn ngữ → Android
 
 - Ghi log trước: các tính năng sau có lỗi thì đã có log để tra, và B12 có sẵn mẫu log.
 - Đa ngôn ngữ sau F14: dùng lại chỗ lưu và cách chọn thiết lập.
