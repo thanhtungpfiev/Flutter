@@ -274,6 +274,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - Tiêu chí "Mỗi mức ghi gì", "Dòng đổi mức", "Nhớ mức", "Console" của F16 và các dòng `DEBUG` của F15 có test xanh. App chưa có chỗ chọn mức nên file và console vẫn chạy ở `Info`.
     - File `local_store.json` do 1.3.0 ghi ra vẫn đọc được loại tiền và giá; lưu mức log không làm mất chúng và ngược lại, có test. Tiêu chí của F6, F7 vẫn có test xanh.
     - Dòng Bảo mật ở REQUIREMENTS mục 3 đã sửa theo bảng của F16; ARCHITECTURE đã cập nhật; cổng xanh.
+  - [ ] **người dùng** — Sanity: ST-F7-01, ST-F15-01, ST-F6-01, ST-F15-04
 - [ ] **B56 — F16: Nút cài đặt, bảng `Settings` và bảng mức log của console** · thiết kế + cài đặt · cần architect
   - Mở File Explorer từ app là loại hạ tầng mới: `architect` quyết cách làm, không thêm plugin native khi chưa hỏi người dùng.
   - Xong khi:
