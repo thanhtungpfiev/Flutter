@@ -259,7 +259,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - Dòng Bảo mật ở REQUIREMENTS mục 3 đã sửa theo bảng của F15. Quyết định "không có logging" được thay ở mọi chỗ đang ghi: ARCHITECTURE (tech stack, mục 5, mục 7), CONVENTIONS, AUDIT_CHECKLIST.
     - ST-F15-03, ST-F15-04 chuyển sang `Áp dụng` và được dời lên mục 6.
     - USER_MANUAL (cách tìm file log, lời nhắc trước khi gửi, câu "Ứng dụng có lưu hay gửi dữ liệu gì của tôi không?", phần gỡ bỏ) và CHANGELOG đã cập nhật; cổng xanh.
-  - [ ] **người dùng** — Sanity: ST-F6-01, ST-F15-03, ST-F15-04
+  - [x] **người dùng** — Sanity: ST-F6-01, ST-F15-03, ST-F15-04 — đạt cả 3 (2026-12-28)
 - [ ] **B54 — F15: Ghi lần tải giá và lỗi gốc vào log** · thiết kế + cài đặt · cần architect
   - Hai data source đang bỏ lỗi gốc khi đổi sang exception của app. Đổi cách xử lý lỗi nên `architect` quyết ghi ở lớp nào; quy tắc "UI chỉ hiện `Failure.message`" giữ nguyên.
   - Xong khi:
