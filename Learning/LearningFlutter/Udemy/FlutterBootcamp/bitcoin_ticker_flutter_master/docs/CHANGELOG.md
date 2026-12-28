@@ -15,6 +15,10 @@ Quy tắc:
 
 - Ứng dụng ghi file log chẩn đoán trong `%LOCALAPPDATA%\bitcoin_ticker\logs`: lần mở ứng dụng, từng lần tải giá kèm nguyên nhân kỹ thuật khi lỗi, lỗi đọc ghi dữ liệu đã lưu và những lỗi không lường trước; chỉ nằm trên máy, giữ 5 ngày có log, tối đa 50 MB (F15).
 
+### Đổi
+
+- Ổ đĩa không trả lời quá 5 giây lúc mở ứng dụng thì ứng dụng mở bằng `USD` thay vì chờ tiếp; loại tiền đã chọn vẫn còn, mở lại khi ổ đĩa bình thường là có lại (F6, F16).
+
 ## 1.3.0 — 2026-12-27
 
 Smoke test: đạt 26/26 ca đang áp dụng của MANUAL_TEST.md (17 Cao, 9 Trung bình).

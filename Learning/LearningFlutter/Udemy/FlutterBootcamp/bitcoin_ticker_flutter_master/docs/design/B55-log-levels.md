@@ -135,7 +135,7 @@ Unit và widget; mỗi bài mở app hay logger dùng `testWidgets`, đĩa giả
 - ARCHITECTURE và CONVENTIONS: `architect` đã viết (2026-12-28), đi cùng commit cài đặt. Implementer đối chiếu với code, rồi sửa số test ở ARCHITECTURE mục 1 và bảng mục 9.
 - `docs/requirements/settings-and-log.md`: người điều phối đã ghi ba câu người dùng chọn vào F16; đi cùng commit cài đặt.
 - REQUIREMENTS mục 3, Bảo mật, theo bảng của F16. TESTING mục 2, 4: `LocalStore` thay `CoinRateLocalDataSource` ở quy tắc `setUp`; `init()` không in, muốn thu console thì truyền `console`. BACKLOG tick B55.
-- Không đổi MANUAL_TEST, USER_MANUAL, CHANGELOG: người dùng chưa chọn được mức.
+- Không đổi MANUAL_TEST: người dùng chưa chọn được mức. USER_MANUAL và CHANGELOG chỉ thêm việc người dùng thấy được ở mục này: ổ đĩa treo quá 5 giây lúc mở app thì mở bằng `USD`, lựa chọn đã lưu còn nguyên.
 
 ## Ngoài phạm vi
 

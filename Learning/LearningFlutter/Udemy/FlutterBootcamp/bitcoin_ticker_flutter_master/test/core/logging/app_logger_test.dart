@@ -492,6 +492,22 @@ void main() {
       });
     }
 
+    testWidgets('writes an uncaught error from before start to the file only', (
+      tester,
+    ) async {
+      final disk = memoryDisk();
+      final printed = <String>[];
+      final logger = buildLogger(disk, TestClock(), console: printed.add);
+
+      logger.logUncaught(StateError('early'), null);
+      logger.start((file: LogThreshold.debug, console: LogThreshold.debug));
+      await settle(tester);
+
+      expect('Uncaught error'.allMatches(readLog(disk, name)), hasLength(1));
+      // Flutter has printed it; only the first line is the logger's.
+      expect(printed, [endsWith('INFO App 1.3.0+4 started')]);
+    });
+
     testWidgets('keeps the time of a held event', (tester) async {
       final disk = memoryDisk();
       final clock = TestClock();

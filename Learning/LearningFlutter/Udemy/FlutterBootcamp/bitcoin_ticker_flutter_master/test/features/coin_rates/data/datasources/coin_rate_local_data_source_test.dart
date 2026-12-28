@@ -1,4 +1,5 @@
 import 'package:bitcoin_ticker/core/error/exceptions.dart';
+import 'package:bitcoin_ticker/core/logging/app_logger.dart';
 import 'package:bitcoin_ticker/core/storage/local_store.dart';
 import 'package:bitcoin_ticker/features/coin_rates/data/datasources/coin_rate_local_data_source.dart';
 import 'package:bitcoin_ticker/features/coin_rates/data/models/coin_rate_model.dart';
@@ -70,6 +71,11 @@ void main() {
     writeStore('{"rates": [1]}');
 
     expect(await savedRates(dataSource(), 'USD'), isNull);
+    // A value of the wrong kind counts as not saved: it is no failure.
+    expect(
+      logger.events.where((event) => event.level != LogLevel.debug),
+      isEmpty,
+    );
   });
 
   group('throws CacheException when saved prices cannot be read because', () {

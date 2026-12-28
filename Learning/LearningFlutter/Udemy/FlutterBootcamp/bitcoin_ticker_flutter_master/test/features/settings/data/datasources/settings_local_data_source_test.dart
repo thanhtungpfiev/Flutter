@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:bitcoin_ticker/core/logging/app_logger.dart';
 import 'package:bitcoin_ticker/core/storage/local_store.dart';
 import 'package:bitcoin_ticker/core/utils/log_threshold.dart';
 import 'package:bitcoin_ticker/features/coin_rates/data/datasources/coin_rate_local_data_source.dart';
@@ -16,11 +17,18 @@ void main() {
   const storePath = '$localAppData\\bitcoin_ticker\\local_store.json';
 
   late MemoryFileSystem fileSystem;
+  late FakeAppLogger logger;
 
   LocalStore store() => LocalStore(
     fileSystem: fileSystem,
     localAppDataPath: localAppData,
-    logger: FakeAppLogger(),
+    logger: logger,
+  );
+
+  /// A value of the wrong kind counts as not saved: it is no failure.
+  void expectNothingAboveDebug() => expect(
+    logger.events.where((event) => event.level != LogLevel.debug),
+    isEmpty,
   );
 
   SettingsLocalDataSourceImpl dataSource() =>
@@ -33,7 +41,10 @@ void main() {
   Object? savedJson() =>
       jsonDecode(fileSystem.file(storePath).readAsStringSync());
 
-  setUp(() => fileSystem = MemoryFileSystem(style: FileSystemStyle.windows));
+  setUp(() {
+    fileSystem = MemoryFileSystem(style: FileSystemStyle.windows);
+    logger = FakeAppLogger();
+  });
 
   group('F6 selected currency', () {
     test('returns the currency it saved', () async {
@@ -50,6 +61,7 @@ void main() {
       writeStore('{"selected_currency": 42}');
 
       expect(await dataSource().getSelectedCurrency(), isNull);
+      expectNothingAboveDebug();
     });
 
     test('reads the currency of a save that is still running', () async {
@@ -104,6 +116,7 @@ void main() {
             file: LogThreshold.debug,
             console: null,
           ));
+          expectNothingAboveDebug();
         },
       );
     }

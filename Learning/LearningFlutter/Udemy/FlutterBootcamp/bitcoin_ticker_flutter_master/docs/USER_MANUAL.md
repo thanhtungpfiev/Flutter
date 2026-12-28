@@ -94,7 +94,7 @@ Không ghi được log (ví dụ ổ đĩa đầy hay không có quyền) thì 
 
 **Giá lệch so với sàn tôi đang dùng?** Giá là mức tổng hợp của CoinGecko từ nhiều sàn, nên lệch nhẹ so với từng sàn là bình thường.
 
-**Mở lại ứng dụng thì loại tiền quay về USD?** Bình thường thì không: ứng dụng nhớ loại tiền bạn chọn lần cuối. Nó quay về USD, không báo lỗi, khi không đọc được lựa chọn đã lưu: file `%LOCALAPPDATA%\bitcoin_ticker\local_store.json` bị xoá, bị sửa hỏng, hoặc không ghi được. Chọn lại loại tiền là file được ghi lại. Đóng ứng dụng ngay sau khi chọn thì lựa chọn đó có thể chưa kịp lưu.
+**Mở lại ứng dụng thì loại tiền quay về USD?** Bình thường thì không: ứng dụng nhớ loại tiền bạn chọn lần cuối. Nó quay về USD, không báo lỗi, khi không đọc được lựa chọn đã lưu: file `%LOCALAPPDATA%\bitcoin_ticker\local_store.json` bị xoá, bị sửa hỏng, hoặc không ghi được. Chọn lại loại tiền là file được ghi lại. Đóng ứng dụng ngay sau khi chọn thì lựa chọn đó có thể chưa kịp lưu. Ứng dụng cũng mở bằng USD khi ổ đĩa không trả lời quá 5 giây lúc mở; lần này lựa chọn cũ vẫn còn nguyên trong file, đóng rồi mở lại khi ổ đĩa đã bình thường là có lại.
 
 **Không có mạng thì có xem được giá cũ không?** Có. Ứng dụng lưu giá tải được gần nhất của từng loại tiền. Mở ứng dụng hoặc chọn loại tiền đó là thấy giá, kèm nhãn `Prices from <ngày>, <giờ> GMT<độ lệch>` màu cam nhạt. Loại tiền chưa từng tải được trên máy này thì hiện `?`. Nếu file lưu bị xoá hoặc bị sửa hỏng thì coi như chưa lưu gì, không báo lỗi.
 

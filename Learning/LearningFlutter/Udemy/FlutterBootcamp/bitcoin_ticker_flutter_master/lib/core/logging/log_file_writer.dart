@@ -124,8 +124,7 @@ class LogFileWriter {
           : _runCleanUp(turn, LogEntry.dayOf(cleanUpAt));
       try {
         await done.timeout(_stuckAfter);
-        // A clean up wrote nothing, so it says nothing about writing.
-        if (cleanUpAt == null) _lastTurnFailed = false;
+        _lastTurnFailed = false;
       } on TimeoutException {
         _abandon(turn, done);
         // The events that came meanwhile have not been tried yet.

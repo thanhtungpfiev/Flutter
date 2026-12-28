@@ -1,6 +1,6 @@
 # Audit checklist — bitcoin_ticker
 
-Bộ tiêu chí audit cho project `bitcoin_ticker` (1 feature `coin_rates`, Clean Architecture + Cubit + get_it, API CoinGecko, ~1.200 dòng code trong `lib/`).
+Bộ tiêu chí audit cho project `bitcoin_ticker` (2 feature `coin_rates`, `settings`, Clean Architecture + Cubit + get_it, API CoinGecko, ~1.200 dòng code trong `lib/`).
 
 > Nguyên tắc chung: project nhỏ — mọi đề xuất (đặc biệt SOLID / design pattern) phải trả lời được câu hỏi *"có đáng không?"*. Tránh over-engineering.
 
