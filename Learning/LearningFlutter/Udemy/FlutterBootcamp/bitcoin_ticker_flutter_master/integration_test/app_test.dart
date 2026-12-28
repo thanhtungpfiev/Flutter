@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:bitcoin_ticker/core/utils/gmt_offset.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/formatters/load_time_formatter.dart';
@@ -14,6 +16,41 @@ import '../test/helpers/currency_panel.dart';
 /// End-to-end: the real app on Windows against the real CoinGecko API.
 /// Nothing is replaced, so this can go red because of the network or the
 /// API's rate limit; rerun once after a minute before blaming the app.
+/// F15: the newest file of the real log folder is the one of this run, can be
+/// read while the app is running, and its first line carries the app version.
+void expectThisRunsLog(DateTime start) {
+  final folder = Directory(
+    '${Platform.environment['LOCALAPPDATA']}\\bitcoin_ticker\\logs',
+  );
+  final name = RegExp(
+    r'^(\d{4}-\d{2}-\d{2})_(\d{2})(\d{2})(\d{2})(?:-(\d+))?\.log$',
+  );
+  // Sorts by the time in the name, then by the number after it.
+  final logs = <String, File>{
+    for (final file in folder.listSync().whereType<File>())
+      if (name.firstMatch(file.uri.pathSegments.last) case final match?)
+        '${match[1]} ${match[2]}:${match[3]}:${match[4]} '
+                '${(match[5] ?? '1').padLeft(6, '0')}':
+            file,
+  };
+  expect(logs, isNotEmpty, reason: 'no log file in ${folder.path}');
+  final newest = (logs.keys.toList()..sort()).last;
+  expect(
+    DateTime.parse(newest.substring(0, 19)).isBefore(start),
+    isFalse,
+    reason: 'the newest log, $newest, is older than this run',
+  );
+
+  expect(appVersion, matches(r'^\d+\.\d+\.\d+\+\d+$'));
+  expect(
+    logs[newest]!.readAsLinesSync().first,
+    matches(
+      r'^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3} [+-]\d{2}:\d{2} INFO '
+      'App ${RegExp.escape(appVersion)} started\$',
+    ),
+  );
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -117,6 +154,7 @@ void main() {
     }
 
     final saved = await waitForPrice(start);
+    expectThisRunsLog(start);
     final other = saved == 'EUR' ? 'GBP' : 'EUR';
 
     // The saved currency goes back at the end: the file is the real app's.
