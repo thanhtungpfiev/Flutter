@@ -735,6 +735,30 @@ void main() {
 
       expect(readLog(disk, name), isNot(contains('\x1B')));
     });
+
+    // For example the body of a proxy's page: its codes must not pass for the
+    // colors of the log.
+    testWidgets('writes no color that comes with the message or the error', (
+      tester,
+    ) async {
+      final disk = memoryDisk();
+      final printed = <String>[];
+      final logger = buildLogger(disk, TestClock(), console: printed.add)
+        ..start(everything);
+
+      logger.log(
+        LogLevel.warning,
+        'body \x1B[31mred',
+        error: 'page \x1B[31mred\x1B[0m',
+      );
+      await settle(tester);
+
+      expect(readLog(disk, name), isNot(contains('\x1B')));
+      final event = printed.last;
+      expect(event, startsWith('\x1B[33m'));
+      expect(event, endsWith('\x1B[0m'));
+      expect('\x1B'.allMatches(event), hasLength(2));
+    });
   });
 
   group('F16 console', () {

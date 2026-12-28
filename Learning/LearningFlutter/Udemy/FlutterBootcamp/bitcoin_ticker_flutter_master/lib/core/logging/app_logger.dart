@@ -218,11 +218,12 @@ class AppLogger {
   }) {
     final time = _time();
     // One line, so that the stack trace sits right under it and text from
-    // outside cannot pass for a line of the log.
+    // outside cannot pass for a line of the log. Nor can it bring a color of
+    // its own into the file or the console (F17).
     var text = error == null
         ? message
         : '$message: ${error.runtimeType}: ${_textOf(error)}';
-    text = text.replaceAll(RegExp(r'[\r\n]+'), ' ');
+    text = text.replaceAll(RegExp(r'[\r\n\x1B]+'), ' ');
     if (location != null) text = '[$location] $text';
     if (trace.isNotEmpty) text = '$text\n$trace';
     final privatePath = _privatePath;
