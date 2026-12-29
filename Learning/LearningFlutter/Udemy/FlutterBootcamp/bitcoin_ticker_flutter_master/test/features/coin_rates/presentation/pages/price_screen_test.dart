@@ -2974,6 +2974,30 @@ void main() {
       expect(_focusedControl(), 'currency');
     }, variant: windows);
 
+    testWidgets(
+      'gives the focus back to the currency button when Tab is let go '
+      'after the panel is closed',
+      (tester) async {
+        await pumpAt(tester, loaded);
+        await press(tester, LogicalKeyboardKey.tab);
+        await press(tester, LogicalKeyboardKey.tab);
+        await press(tester, LogicalKeyboardKey.enter);
+        expect(find.byType(CurrencyPanel), findsOneWidget);
+
+        await emit(tester, const CoinRatesLoading('EUR'));
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        await press(tester, LogicalKeyboardKey.escape);
+        expect(find.byType(CurrencyPanel), findsNothing);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        await emit(tester, loaded);
+
+        expect(_focusedControl(), 'currency');
+      },
+      variant: windows,
+    );
+
     for (final arrow in [
       LogicalKeyboardKey.arrowUp,
       LogicalKeyboardKey.arrowDown,

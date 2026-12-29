@@ -110,8 +110,11 @@ class _PriceScreenState extends State<PriceScreen> {
   /// Never claims the key: it only watches.
   bool _onKey(KeyEvent event) {
     if (_screenKeys.contains(event.logicalKey)) _setLastInputWasKey(true);
-    // Under the currency panel these keys move inside it.
-    if (!_panel.isShowing && _traversalKeys.contains(event.logicalKey)) {
+    // Under the currency panel these keys move inside it, and the release of
+    // one can come after the panel is closed.
+    if (event is! KeyUpEvent &&
+        !_panel.isShowing &&
+        _traversalKeys.contains(event.logicalKey)) {
       _movedSinceLock = true;
     }
     final keyboard = HardwareKeyboard.instance;
