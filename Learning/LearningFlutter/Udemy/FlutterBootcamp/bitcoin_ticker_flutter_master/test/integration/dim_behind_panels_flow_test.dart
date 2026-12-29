@@ -117,9 +117,62 @@ void main() {
     find.descendant(of: panel, matching: find.byType(BackdropFilter)),
   );
 
-  /// Where the shadow of glass at [glass] reaches: mostly below it.
-  Rect shadowOf(Rect glass) =>
-      glass.inflate(60).expandToInclude(glass.shift(const Offset(0, 18)));
+  /// Where the shadow of glass at [glass] reaches: 60 around it, moved down
+  /// by the 18 of its offset.
+  Rect shadowOf(Rect glass) => glass.inflate(60).shift(const Offset(0, 18));
+
+  /// Counts the pixels of [open] outside [glass] that are not those of
+  /// [closed] under [layer]. Where the shadow of the glass reaches, a pixel
+  /// may be anything between that and the full shadow, `#0F0F14` at 45%.
+  /// Pixels in [except] are left out.
+  ({int wrong, int dimmed, String? first}) compare(
+    WidgetTester tester,
+    ByteData closed,
+    ByteData open,
+    Rect glass, {
+    Color layer = const Color(0x00000000),
+    Rect except = Rect.zero,
+    double tolerance = 0,
+  }) {
+    const shadowColor = [0x0F, 0x0F, 0x14];
+    const shadowAlpha = 0.45;
+    final width = tester.view.physicalSize.width.toInt();
+    final height = tester.view.physicalSize.height.toInt();
+    final shadow = shadowOf(glass);
+    final over = [layer.r, layer.g, layer.b];
+    var wrong = 0;
+    var dimmed = 0;
+    String? first;
+    for (var y = 0; y < height; y++) {
+      for (var x = 0; x < width; x++) {
+        final spot = Offset(x + 0.5, y + 0.5);
+        // A pixel the edge of the glass crosses is partly the panel.
+        final pixel = Rect.fromLTWH(x.toDouble(), y.toDouble(), 1, 1);
+        if (glass.overlaps(pixel) || except.contains(spot)) continue;
+        final at = (y * width + x) * 4;
+        for (var channel = 0; channel < 3; channel++) {
+          final was = closed.getUint8(at + channel);
+          final expected = over[channel] * 255 * layer.a + was * (1 - layer.a);
+          final now = open.getUint8(at + channel);
+          if (was - now > 40) dimmed++;
+          var low = expected - tolerance;
+          var high = expected + tolerance;
+          if (shadow.contains(spot)) {
+            final full =
+                expected * (1 - shadowAlpha) +
+                shadowColor[channel] * shadowAlpha;
+            low = min(expected, full) - 2;
+            high = max(expected, full) + 2;
+          }
+          if (now < low || now > high) {
+            wrong++;
+            first ??= '($x, $y): $was became $now, not ${expected.round()}';
+          }
+        }
+      }
+    }
+    return (wrong: wrong, dimmed: dimmed, first: first);
+  }
 
   /// Every pixel of [open] outside the panel at [glass] is that of [closed]
   /// under `#191A21` at 60%; only the shadow of the panel may darken it more.
@@ -129,37 +182,16 @@ void main() {
     ByteData open,
     Rect glass,
   ) {
-    final width = tester.view.physicalSize.width.toInt();
-    final height = tester.view.physicalSize.height.toInt();
-    final shadow = shadowOf(glass);
-    final behind = [scrim.r, scrim.g, scrim.b];
-    var wrong = 0;
-    var dimmedContent = 0;
-    String? first;
-    for (var y = 0; y < height; y++) {
-      for (var x = 0; x < width; x++) {
-        final spot = Offset(x + 0.5, y + 0.5);
-        // A pixel the edge of the glass crosses is partly the panel.
-        final pixel = Rect.fromLTWH(x.toDouble(), y.toDouble(), 1, 1);
-        if (glass.overlaps(pixel)) continue;
-        final at = (y * width + x) * 4;
-        for (var channel = 0; channel < 3; channel++) {
-          final was = closed.getUint8(at + channel);
-          final expected =
-              behind[channel] * 255 * scrim.a + was * (1 - scrim.a);
-          final now = open.getUint8(at + channel);
-          if (was - now > 40) dimmedContent++;
-          final tooLight = now > expected + 2;
-          final tooDark = !shadow.contains(spot) && now < expected - 2;
-          if (tooLight || tooDark) {
-            wrong++;
-            first ??= '($x, $y): $was became $now, not ${expected.round()}';
-          }
-        }
-      }
-    }
-    expect(wrong, 0, reason: 'first wrong pixel $first');
-    expect(dimmedContent, greaterThan(0), reason: 'nothing bright was dimmed');
+    final result = compare(
+      tester,
+      closed,
+      open,
+      glass,
+      layer: scrim,
+      tolerance: 2,
+    );
+    expect(result.wrong, 0, reason: 'first wrong pixel ${result.first}');
+    expect(result.dimmed, greaterThan(0), reason: 'nothing bright was dimmed');
   }
 
   /// One layer, over the whole window.
@@ -374,17 +406,15 @@ void main() {
         final open = await screenshot(tester);
 
         expect(scrims, findsNothing);
-        final shadow = shadowOf(glassOf(tester, find.byType(CurrencyPanel)));
-        final width = size.width.toInt();
-        // The button that opened the panel shows that it was pressed.
-        final button = tester.getRect(currencyButton);
-        var changed = 0;
-        for (var i = 0; i < closed.lengthInBytes ~/ 4; i++) {
-          final spot = Offset(i % width + 0.5, i ~/ width + 0.5);
-          if (shadow.contains(spot) || button.contains(spot)) continue;
-          if (closed.getUint32(i * 4) != open.getUint32(i * 4)) changed++;
-        }
-        expect(changed, 0);
+        final result = compare(
+          tester,
+          closed,
+          open,
+          glassOf(tester, find.byType(CurrencyPanel)),
+          // The button that opened the panel shows that it was pressed.
+          except: tester.getRect(currencyButton),
+        );
+        expect(result.wrong, 0, reason: 'first wrong pixel ${result.first}');
       }, variant: windows);
     }
   });
@@ -415,6 +445,27 @@ void main() {
           );
         }
       }, variant: windows);
+
+      for (final size in sizes) {
+        testWidgets('$name lies above the layer, its chosen level unfaded, at '
+            '${size.width.toInt()}x${size.height.toInt()}', (tester) async {
+          await openApp(tester, size: size);
+          await panel.open(tester);
+          await settle(tester);
+          final image = await screenshot(tester);
+
+          // Left of the word, on the solid fill of the segment.
+          final segment = tester.getRect(levelSegment('Info'));
+          final x = segment.left.ceil() + 4;
+          final y = segment.center.dy.floor();
+          final at = (y * size.width.toInt() + x) * 4;
+          expect(
+            image.getUint32(at).toRadixString(16),
+            'bd93f9ff',
+            reason: 'the pixel at ($x, $y)',
+          );
+        }, variant: windows);
+      }
 
       for (final size in sizes) {
         testWidgets('$name keeps every text at 4.5:1 or more at '
@@ -448,21 +499,5 @@ void main() {
         }, variant: windows);
       }
     }
-
-    test('keeps 4.5:1 with the lightest color of the app behind', () {
-      final glass = Color.alphaBlend(
-        const Color(0xFF21222C).withValues(alpha: 0.78),
-        Color.alphaBlend(scrim, foreground),
-      );
-      expect(contrast(muted, glass), greaterThanOrEqualTo(7.9));
-      // A segment, and one under the mouse.
-      for (final tint in [0.08, 0.12]) {
-        final fill = Color.alphaBlend(
-          foreground.withValues(alpha: tint),
-          glass,
-        );
-        expect(contrast(foreground, fill), greaterThanOrEqualTo(4.5));
-      }
-    });
   });
 }

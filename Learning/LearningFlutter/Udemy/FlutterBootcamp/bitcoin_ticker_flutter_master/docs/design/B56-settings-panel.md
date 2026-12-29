@@ -23,7 +23,7 @@ Theo [mockup F16](mockups/F16-settings.html), trừ phần `Theme` (F14 làm sau
 - Nút **ghim** ở góc cửa sổ, nền đặc. Nội dung cao hơn cửa sổ (chỉ gặp khi chữ lớn) thì cuộn dưới nút, khoảng 76 hoặc 64 phía trên cuộn theo thẻ. Không giữ thành dải cố định: ở 350 × 470, chữ 225%, có lỗi, dải đó chỉ chừa 5 px để đọc thẻ; ghim nổi thì còn 69.
 - 350 × 470, chữ 100%: nút 12–56, thẻ cao 102 (có lỗi: 80,7), thẻ cuối cách thông báo lỗi hoặc thanh đáy 8, không cuộn. 540 × 470 và 1160 × 470 có lỗi cũng không cuộn. Cỡ mở app: hình ký hiệu còn 253 (trước là 297).
 
-**Bảng `Settings`**: kính (`GlassPanel`), bo góc 28, đúng giữa cửa sổ, đè lên mọi thứ kể cả thanh đáy và nút bánh răng. Phần còn lại của cửa sổ không tối đi. Rộng 524, hoặc bề rộng cửa sổ trừ 24 nếu nhỏ hơn; cao theo nội dung, tối đa bằng cửa sổ trừ 24, quá thì cả bảng cuộn, kể cả dòng tiêu đề. Kéo cửa sổ thì bảng vẫn mở, vẫn ở giữa, giữ focus.
+**Bảng `Settings`**: kính (`GlassPanel`), bo góc 28, đúng giữa cửa sổ, đè lên mọi thứ kể cả thanh đáy và nút bánh răng. Phần còn lại của cửa sổ không tối đi (đổi ngày 2026-12-29, xem [B60](B60-dim-behind-panels.md)). Rộng 524, hoặc bề rộng cửa sổ trừ 24 nếu nhỏ hơn; cao theo nội dung, tối đa bằng cửa sổ trừ 24, quá thì cả bảng cuộn, kể cả dòng tiêu đề. Kéo cửa sổ thì bảng vẫn mở, vẫn ở giữa, giữ focus.
 
 ```
 350 × 470, lỗi tải giá, không ghi được log     chữ lớn: hai ngăn một hàng,
@@ -104,7 +104,7 @@ Chỉ dùng màu đã có. "Xấu nhất" là khi phía sau kính là `#F8F8F2` 
 | Phần tử | Màu trên nền | Tương phản |
 | --- | --- | --- |
 | Bánh răng | `#F8F8F2` trên `#2B2C32` đặc (`#F8F8F2` 8% trên nền màn hình) | 13,10:1 |
-| Tiêu đề, câu mô tả, giá trị; hình ✕ trên nền `#F8F8F2` 8% | `#F8F8F2` | xấu nhất 7,41:1; 6,02:1 |
+| Tiêu đề, câu mô tả (màu và tương phản đổi ngày 2026-12-29, xem [B60](B60-dim-behind-panels.md)), giá trị; hình ✕ trên nền `#F8F8F2` 8% | `#F8F8F2` | xấu nhất 7,41:1; 6,02:1 |
 | Nhãn `Log level`, `Version`, `Log file`, `Folder`, `Size` | `#CECFCC` | xấu nhất 5,04:1 |
 | Ngăn chưa chọn, nền `#F8F8F2` 8%; rê chuột 12% | `#F8F8F2` | xấu nhất 6,02:1; 5,45:1 |
 | Ngăn đang chọn, nền đặc `#BD93F9`, cả lúc rê chuột | `#21222C` | 6,55:1 |

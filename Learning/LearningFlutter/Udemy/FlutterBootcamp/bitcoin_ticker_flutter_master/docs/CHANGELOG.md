@@ -15,11 +15,10 @@ Quy tắc:
 
 - Ứng dụng ghi file log chẩn đoán trong `%LOCALAPPDATA%\bitcoin_ticker\logs`: lần mở ứng dụng, từng lần tải giá kèm nguyên nhân kỹ thuật khi lỗi, lỗi đọc ghi dữ liệu đã lưu và những lỗi không lường trước; chỉ nằm trên máy, giữ 5 ngày có log, tối đa 50 MB (F15).
 - Mỗi sự kiện trong file log ghi kèm tên file mã nguồn, số dòng và hàm đã sinh ra nó, để tìm nguyên nhân lỗi nhanh hơn (F17).
-- Nút bánh răng ở góc trên bên phải mở bảng `Settings`: chọn mức ghi log (`Off` tới `Debug`, được nhớ cho lần mở sau), xem phiên bản, tên, thư mục và dung lượng file log, và nút **Open log folder** để mở thư mục đó (F16).
+- Nút bánh răng ở góc trên bên phải mở bảng `Settings`: chọn mức ghi log (`Off` tới `Debug`, được nhớ cho lần mở sau), xem phiên bản, tên, thư mục và dung lượng file log, và nút **Open log folder** để mở thư mục đó. Khi bảng mở, phần còn lại của cửa sổ tối đi và sáng lại khi đóng bảng (F16, F18).
 
 ### Đổi
 
-- Khi bảng `Settings` mở, phần còn lại của cửa sổ tối đi ngay và sáng lại khi đóng bảng; câu mô tả mức log chuyển sang màu xám nhạt như nhãn `Log level` để dễ tách khỏi các giá trị bên dưới (F18).
 - Ổ đĩa không trả lời quá 5 giây lúc mở ứng dụng thì ứng dụng mở bằng `USD` thay vì chờ tiếp; loại tiền đã chọn vẫn còn, mở lại khi ổ đĩa bình thường là có lại (F6, F16).
 
 ## 1.3.0 — 2026-12-27
