@@ -125,11 +125,11 @@ void main() {
     return result.isRight();
   }
 
-  /// The theme the app has to use: what was read, or the default when reading
-  /// reports a failure, as every caller of a saved setting does.
+  /// The theme the app has to use. `GetThemeChoice` never returns `Left`, not
+  /// even when the file cannot be read, so a failure here fails the test.
   Future<ThemeChoice> readTheme(WidgetTester tester) async {
     final result = await run(tester, sl<GetThemeChoice>()(const NoParams()));
-    return result.getOrElse((_) => defaultThemeChoice);
+    return result.getOrElse((failure) => fail('theme: ${failure.message}'));
   }
 
   Future<(LogThreshold, LogThreshold)> readLevels(WidgetTester tester) async {
@@ -285,8 +285,10 @@ void main() {
       });
     }
 
-    testWidgets('when the settings folder cannot be read', (tester) async {
-      // A file where the app's folder should be.
+    testWidgets('when a file stands where the settings folder should be', (
+      tester,
+    ) async {
+      // The saved file then counts as absent: nothing is saved yet.
       disk.file(appFolder).createSync(recursive: true);
       await openApp(tester);
 
