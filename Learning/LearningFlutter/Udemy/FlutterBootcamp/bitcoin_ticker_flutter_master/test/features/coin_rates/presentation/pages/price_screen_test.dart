@@ -127,7 +127,6 @@ void main() {
       ),
     );
     when(() => settings.version).thenReturn('1.4.0+5');
-    when(() => settings.hasConsole).thenReturn(true);
     when(() => settings.readLogSize()).thenAnswer((_) async {});
   });
 
@@ -146,7 +145,7 @@ void main() {
             BlocProvider<CoinRatesCubit>.value(value: cubit),
             BlocProvider<SettingsCubit>.value(value: settings),
           ],
-          child: screen ?? PriceScreen(gmtOffsetAt: gmtPlus7),
+          child: screen ?? PriceScreen(gmtOffsetAt: gmtPlus7, hasConsole: true),
         ),
       ),
     );
@@ -739,7 +738,9 @@ void main() {
           : state;
       when(() => cubit.state).thenReturn(initial);
       whenListen(cubit, Stream.value(state), initialState: initial);
-      await tester.pumpWidget(const MyApp(startCurrency: 'EUR'));
+      await tester.pumpWidget(
+        const MyApp(startCurrency: 'EUR', hasConsole: false),
+      );
       await tester.pump(); // deliver the state
       // The progress bar never settles.
       await tester.pump(const Duration(seconds: 1));
@@ -1047,7 +1048,9 @@ void main() {
       sl.registerFactory<CoinRatesCubit>(() => cubit);
       addTearDown(sl.reset);
       when(() => cubit.state).thenReturn(state);
-      return tester.pumpWidget(MyApp(startCurrency: state.currency));
+      return tester.pumpWidget(
+        MyApp(startCurrency: state.currency, hasConsole: false),
+      );
     }
 
     Finder inCard(int i, String text) => find.descendant(
@@ -2715,6 +2718,7 @@ void main() {
       double width = 540,
       double height = 470,
       double textScale = 1,
+      PriceScreen? screen,
     }) async {
       tester.view
         ..physicalSize = Size(width, height)
@@ -2725,7 +2729,7 @@ void main() {
       whenListen(cubit, states.stream, initialState: state);
       // A screen built afresh, with no panel left open.
       await tester.pumpWidget(const SizedBox());
-      await pumpScreen(tester, state, theme: ThemeData());
+      await pumpScreen(tester, state, theme: ThemeData(), screen: screen);
     }
 
     Future<void> emit(WidgetTester tester, CoinRatesState state) async {
@@ -2954,6 +2958,75 @@ void main() {
       expect(_focusedControl(), 'gear');
     }, variant: windows);
 
+    testWidgets('gives the focus back to the currency button after Tab in its '
+        'panel and a close during a load', (tester) async {
+      await pumpAt(tester, loaded);
+      await press(tester, LogicalKeyboardKey.tab);
+      await press(tester, LogicalKeyboardKey.tab);
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(find.byType(CurrencyPanel), findsOneWidget);
+
+      await emit(tester, const CoinRatesLoading('EUR'));
+      await press(tester, LogicalKeyboardKey.tab);
+      await press(tester, LogicalKeyboardKey.escape);
+      await emit(tester, loaded);
+
+      expect(_focusedControl(), 'currency');
+    }, variant: windows);
+
+    for (final arrow in [
+      LogicalKeyboardKey.arrowUp,
+      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.arrowLeft,
+      LogicalKeyboardKey.arrowRight,
+    ]) {
+      testWidgets('leaves the focus where ${arrow.debugName} took it during a '
+          'load', (tester) async {
+        await pumpAt(tester, loaded);
+        for (var i = 0; i < 3; i++) {
+          await press(tester, LogicalKeyboardKey.tab);
+        }
+        expect(_focusedControl(), 'Refresh');
+        await press(tester, LogicalKeyboardKey.enter);
+
+        await emit(tester, const CoinRatesLoading('EUR'));
+        await press(tester, arrow);
+        expect(_focusedControl(), 'gear');
+        await emit(tester, loaded);
+
+        expect(_focusedControl(), 'gear');
+      }, variant: windows);
+    }
+
+    for (final (panel, open) in [
+      ('the settings', openSettings),
+      ('the console panel', pressConsoleShortcut),
+    ]) {
+      for (final key in [
+        LogicalKeyboardKey.tab,
+        LogicalKeyboardKey.arrowDown,
+      ]) {
+        testWidgets('keeps the focus on the gear after ${key.debugName} in '
+            '$panel and a close during a load', (tester) async {
+          await pumpAt(tester, loaded);
+          for (var i = 0; i < 3; i++) {
+            await press(tester, LogicalKeyboardKey.tab);
+          }
+          await emit(tester, const CoinRatesLoading('EUR'));
+
+          await open(tester);
+          await press(tester, key);
+          await press(tester, LogicalKeyboardKey.escape);
+          expect(_focusedControl(), 'gear');
+          // The saved prices arrive, then the new ones.
+          await emit(tester, CoinRatesLoading('EUR', snapshot: eurRates));
+          await emit(tester, loaded);
+
+          expect(_focusedControl(), 'gear');
+        }, variant: windows);
+      }
+    }
+
     testWidgets('opens and closes the console panel with Ctrl+Shift+L', (
       tester,
     ) async {
@@ -2988,13 +3061,71 @@ void main() {
     testWidgets('does nothing on Ctrl+Shift+L without a console', (
       tester,
     ) async {
-      when(() => settings.hasConsole).thenReturn(false);
-      await pumpAt(tester, loaded);
+      await pumpAt(tester, loaded, screen: const PriceScreen());
 
       await pressConsoleShortcut(tester);
 
       expect(anyPanel, findsNothing);
     }, variant: windows);
+
+    testWidgets('does nothing on Ctrl+Alt+Shift+L, which AltGr sends', (
+      tester,
+    ) async {
+      await pumpAt(tester, loaded);
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+      await pressConsoleShortcut(tester);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+
+      expect(anyPanel, findsNothing);
+    }, variant: windows);
+
+    for (final key in [
+      LogicalKeyboardKey.pageDown,
+      LogicalKeyboardKey.pageUp,
+    ]) {
+      testWidgets(
+        'scrolls the panel with ${key.debugName} and shows the ring',
+        (tester) async {
+          await pumpAt(tester, loaded, width: 350, textScale: 2.25);
+          // With the mouse, so no ring yet.
+          final mouse = await tester.startGesture(
+            tester.getCenter(settingsButton),
+            kind: PointerDeviceKind.mouse,
+          );
+          await mouse.up();
+          await tester.pumpAndSettle();
+          final position = tester
+              .state<ScrollableState>(
+                find.descendant(
+                  of: settingsPanel,
+                  matching: find.byType(Scrollable),
+                ),
+              )
+              .position;
+          final isDown = key == LogicalKeyboardKey.pageDown;
+          if (!isDown) {
+            position.jumpTo(position.maxScrollExtent);
+            await tester.pump();
+          }
+          final before = position.pixels;
+          BorderSide closeSide() =>
+              _sideOf(tester, find.widgetWithIcon(IconButton, Icons.close));
+          const ring = Color(0xFF8BE9FD);
+          expect(closeSide().color, isNot(ring));
+
+          await tester.sendKeyEvent(key);
+          await tester.pumpAndSettle();
+
+          expect(
+            position.pixels,
+            isDown ? greaterThan(before) : lessThan(before),
+          );
+          expect(closeSide().color, ring);
+        },
+        variant: windows,
+      );
+    }
 
     testWidgets('replaces the currency panel with the console panel', (
       tester,

@@ -452,3 +452,11 @@ Tiêu chí chấp nhận của F6–F8, F12, F13, F14, F15, F16 và F17: xem b�
     - Cả hai trường hợp hiện `Unexpected response from CoinGecko`: unit test ở data source, và một bài integration thấy câu đó trên màn hình. Unit test `keeps the message of a 200 whose … cannot be decoded` đang giữ hành vi cũ, sửa theo hành vi mới.
     - Log vẫn có đúng một dòng lỗi cho mỗi lần tải, kèm lỗi gốc, status, loại nội dung, độ dài và đoạn đầu như F15.
     - ARCHITECTURE mục 5 (bảng lỗi, đoạn phân biệt lỗi gốc của `Failed to load coin rates`) và CHANGELOG đã cập nhật; cổng xanh.
+- [ ] **B59 — F16: `Open log folder` khi đĩa treo, và focus của bảng `Settings` khi cửa sổ ở phía sau** · thiết kế + cài đặt
+  - Hai phát hiện Low khi review B56, hiếm gặp, chỉ suy ra từ code, chưa tái hiện.
+    - `prepareFolder()` không có hạn chờ: đĩa treo lúc bấm `Open log folder` thì các lần bấm sau không có phản ứng gì tới khi đĩa trả lời, và File Explorer có thể bật lên rất muộn.
+    - Bấm `Open log folder` bằng bàn phím, File Explorer lên trước, rồi một lần ghi log hỏng: bảng chuyển focus về ✕ và có thể kéo cửa sổ app lên trước. Chưa rõ Windows có làm vậy thật không. Không chỉ thêm điều kiện `hasFocus`: khi quay lại, nút đã khoá không nhận focus nên Esc có thể không chạy.
+  - Xong khi:
+    - Đĩa treo thì `Open log folder` ngừng chờ sau một hạn đã chốt ở bản thiết kế, bảng thành trạng thái không ghi được log, kết quả về muộn không mở File Explorer, và đĩa chạy lại thì bấm được; có test.
+    - Log hỏng lúc cửa sổ app ở phía sau thì app không xin focus; quay lại app thì Tab và Esc chạy đúng trong bảng; có test.
+    - ARCHITECTURE đã cập nhật; cổng xanh.

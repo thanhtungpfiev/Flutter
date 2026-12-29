@@ -58,13 +58,20 @@ Future<MyApp> createApp() async {
     // On every way out: until now the events are only held in memory.
     logger.start(levels);
   }
-  return MyApp(startCurrency: currency);
+  return MyApp(startCurrency: currency, hasConsole: logger.hasConsole);
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key, required this.startCurrency});
+  const MyApp({
+    super.key,
+    required this.startCurrency,
+    required this.hasConsole,
+  });
 
   final String startCurrency;
+
+  /// Whether the console panel can be opened (F16).
+  final bool hasConsole;
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +86,7 @@ class MyApp extends StatelessWidget {
           // writes no line about its state.
           BlocProvider(create: (_) => sl<SettingsCubit>()),
         ],
-        child: const PriceScreen(),
+        child: PriceScreen(hasConsole: hasConsole),
       ),
     );
   }

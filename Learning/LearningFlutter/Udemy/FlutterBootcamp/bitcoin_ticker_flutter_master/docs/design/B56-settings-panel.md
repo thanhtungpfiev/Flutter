@@ -201,7 +201,6 @@ class SettingsCubit extends Cubit<SettingsState> {
   SettingsCubit({required AppLogger logger, required SaveFileLogLevel saveFileLogLevel,
       required SaveConsoleLogLevel saveConsoleLogLevel, required FolderOpener openFolder, required this.version});
   final String version;      // nguyên appVersion; SettingsPanel gọi formatVersion lúc vẽ
-  bool get hasConsole;
   void selectFileLevel(LogThreshold level);
   void selectConsoleLevel(LogThreshold level);
   Future<void> readLogSize();
@@ -229,8 +228,8 @@ String formatVersion(String appVersion);     // '1.4.0+5' -> '1.4.0', 'unknown' 
 3. **Chọn mức**: trùng mức cũ thì thôi; khác thì **đúng thứ tự** đổi `AppLogger`, `emit`, rồi lưu không đợi. `AppLogger` là nguồn duy nhất của mức đang dùng.
 4. **`cannotWrite` đổi lúc bảng mở**: Cubit nghe stream và `emit`; từ hỏng thành hết hỏng thì đo lại `Size`. Bảng đọc câu cảnh báo bằng `SemanticsService.sendAnnouncement`, như lỗi tải giá.
 5. **`Open log folder`**: `prepareFolder()` rồi `FolderOpener`; đang chạy thì lần bấm sau bỏ qua. Không tạo được thư mục: thành trạng thái hỏng. Explorer không chạy được: bắt lỗi, ghi một dòng `WARNING` `Could not open the log folder` kèm lỗi gốc, bảng không đổi. Không xét mã thoát: `explorer.exe` trả 1 cả khi mở được.
-6. **`Ctrl + Shift + L`**: xử lý trong handler `HardwareKeyboard` sẵn có của `PriceScreen`, bỏ lần lặp khi giữ phím, tính là thao tác bàn phím. `hasConsole` là `false` thì không làm gì. Đang mở bảng console thì đóng; bảng khác thì đóng nó rồi mở.
-7. **Dựng bảng**: `Stack` bọc ngoài `Scaffold`: `Scaffold`, bánh răng, `ModalBarrier(onDismiss)`, bảng. Một biến enum giữ bảng nào đang mở; bảng loại tiền vẫn dùng `_panel`; một hàm mở duy nhất đóng những bảng còn lại. Không dùng `OverlayPortal` (LESSONS, `ModalBarrier`) hay `showDialog` (route riêng, phải tự đồng bộ focus và phím tắt).
+6. **`Ctrl + Shift + L`**: xử lý trong handler `HardwareKeyboard` sẵn có của `PriceScreen`, bỏ lần lặp khi giữ phím, tính là thao tác bàn phím. `PriceScreen.hasConsole` là `false` thì không làm gì; `createApp()` đọc `AppLogger.hasConsole` và `MyApp` truyền vào, không đọc qua `SettingsCubit` để phím này không tạo Cubit ở bản release. Đang mở bảng console thì đóng; bảng khác thì đóng nó rồi mở.
+7. **Dựng bảng**: `Stack` bọc ngoài `Scaffold`: `Scaffold`, bánh răng, `ModalBarrier(onDismiss)`, bảng. Một biến enum giữ bảng nào đang mở; bảng loại tiền vẫn dùng `_panel`; mở một bảng thì đóng bảng loại tiền. Không dùng `OverlayPortal` (LESSONS, `ModalBarrier`) hay `showDialog` (route riêng, phải tự đồng bộ focus và phím tắt).
 8. **Bẫy đã gặp khi dựng thử**:
    - Phím Enter, Space **lặp** phải bị nuốt quanh nút và bảng, không thì giữ phím là đóng bảng ngay.
    - Đổi `skipTraversal` của ngăn trong `build`, không trong listener của `FocusNode` (`ConcurrentModificationError`).

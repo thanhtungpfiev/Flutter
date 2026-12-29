@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'dart:io' as io;
 
 import 'package:bitcoin_ticker/core/logging/app_logger.dart';
+import 'package:bitcoin_ticker/core/utils/typedefs.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
 import 'package:bitcoin_ticker/features/settings/domain/repositories/settings_repository.dart';
 import 'package:bitcoin_ticker/injection_container.dart';
@@ -11,10 +12,14 @@ import 'package:file/file.dart';
 import 'package:file/memory.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' show Right;
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'helpers/faulty_file_system.dart';
 import 'helpers/log_disk.dart';
+import 'helpers/settings_panel.dart';
 
 class MockSettingsRepository extends Mock implements SettingsRepository {}
 
@@ -128,6 +133,57 @@ void main() {
         ..releaseHung();
       await settle(tester);
     });
+  });
+
+  testWidgets('F16 Ctrl+Shift+L without a console leaves no trace in the log', (
+    tester,
+  ) async {
+    final disk = MemoryFileSystem(style: FileSystemStyle.windows);
+    var now = DateTime(2026, 12, 29, 10);
+    await init();
+    await sl.unregister<FileSystem>();
+    await sl.unregister<Clock>();
+    await sl.unregister<http.Client>();
+    sl
+      ..registerLazySingleton<FileSystem>(() => disk)
+      ..registerLazySingleton<Clock>(
+        () =>
+            () => now,
+      )
+      ..registerLazySingleton<http.Client>(
+        () => MockClient((_) async => http.Response('', 500)),
+      );
+    addTearDown(sl.reset);
+    MyApp? app;
+    unawaited(createApp().then((value) => app = value));
+    await settle(tester);
+    await tester.pumpWidget(app!);
+    await settle(tester);
+
+    await pressConsoleShortcut(tester);
+    await settle(tester);
+    // A new day: the next lines go to a new file, which changes what the log
+    // says about its writing.
+    now = now.add(const Duration(days: 1));
+    await tester.tap(find.widgetWithIcon(IconButton, Icons.refresh));
+    await settle(tester);
+    await settle(tester);
+
+    final files = disk
+        .directory(
+          disk.path.join(
+            Platform.environment['LOCALAPPDATA']!,
+            'bitcoin_ticker',
+            'logs',
+          ),
+        )
+        .listSync()
+        .whereType<File>()
+        .toList();
+    final log = [for (final file in files) file.readAsStringSync()].join();
+    expect(files, hasLength(2));
+    expect(log, contains('State changed to CoinRatesError'));
+    expect(log, isNot(contains('State changed to SettingsState')));
   });
 
   test('main sends uncaught errors to the log before the app runs', () {

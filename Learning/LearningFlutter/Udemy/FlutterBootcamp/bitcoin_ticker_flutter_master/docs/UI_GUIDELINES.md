@@ -22,7 +22,7 @@ Mọi màu lấy từ bảng Dracula hoặc pha từ bảng đó (F13). Mã màu
 | Nút bị khoá lúc đang tải | cả nút mờ 45% | không tính | `bottom_bar.dart` |
 | Thanh tiến trình: phần chạy; không có rãnh | `#50FA7B` | — | `main.dart` |
 | Chấm của thông báo lỗi (trang trí) | `#FF5555` | — | `error_notice.dart` |
-| Vòng focus của nút: 2 px, cách nút 2 px; trên nút loại tiền, nút bánh răng và mọi thứ trong hai bảng chỉ hiện khi thao tác cuối là bàn phím (Tab, Enter, Space, Esc, mũi tên) | `#8BE9FD` | — | `glass_panel.dart` |
+| Vòng focus của nút: 2 px, cách nút 2 px; trên nút loại tiền, nút bánh răng và mọi thứ trong hai bảng chỉ hiện khi thao tác cuối là bàn phím (Tab, Enter, Space, Esc, mũi tên, Page Up, Page Down) | `#8BE9FD` | — | `glass_panel.dart` |
 | Bảng chọn: mã trên kính; mã đang dùng trên nền đặc | `#F8F8F2`; `#21222C` trên `#BD93F9` | 7,41:1 khi phía sau là `#F8F8F2`; 6,55:1 | `currency_panel.dart` |
 | Bảng chọn: vòng focus của ô, 2 px, vẽ trong mép ô | `#8BE9FD` | — | `currency_panel.dart` |
 | Nút bánh răng: hình; nền đặc (`#F8F8F2` 8% trên nền màn hình) | `#F8F8F2`; `#2B2C32` | 13,10:1 | `settings_button.dart` |

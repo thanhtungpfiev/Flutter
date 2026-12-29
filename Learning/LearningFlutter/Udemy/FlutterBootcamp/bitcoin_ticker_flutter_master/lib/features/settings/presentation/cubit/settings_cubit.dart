@@ -50,8 +50,6 @@ class SettingsCubit extends Cubit<SettingsState> {
   int _sizeRead = 0;
   bool _isOpeningFolder = false;
 
-  bool get hasConsole => _logger.hasConsole;
-
   void selectFileLevel(LogThreshold level) {
     if (level == state.fileLevel) return;
     // The log first: it writes the change at the old level.

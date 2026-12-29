@@ -21,10 +21,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PriceScreen extends StatefulWidget {
-  const PriceScreen({super.key, this.gmtOffsetAt = machineGmtOffsetAt});
+  const PriceScreen({
+    super.key,
+    this.gmtOffsetAt = machineGmtOffsetAt,
+    this.hasConsole = false,
+  });
 
   /// The machine's time zone, injected so tests can fix it.
   final Duration Function(DateTime time) gmtOffsetAt;
+
+  /// Whether the log has a console, which a release build has not (F16). Not
+  /// read from [SettingsCubit]: that would create it on a key that does
+  /// nothing, and it would write lines about its state from then on.
+  final bool hasConsole;
 
   @override
   State<PriceScreen> createState() => _PriceScreenState();
@@ -45,9 +54,9 @@ class _PriceScreenState extends State<PriceScreen> {
   /// The control that lost the focus to the load running now.
   FocusNode? _focusAfterLoad;
 
-  /// Whether Tab was pressed since a load took the focus: only then is a focus
-  /// on the gear the user's doing.
-  bool _tabbedSinceLock = false;
+  /// Whether the user moved the focus of the screen since a load took it:
+  /// only then is a focus on the gear their doing.
+  bool _movedSinceLock = false;
 
   /// Whether the currency panel is open is what this says, nothing else.
   final _panel = OverlayPortalController();
@@ -68,6 +77,14 @@ class _PriceScreenState extends State<PriceScreen> {
     LogicalKeyboardKey.arrowRight,
     LogicalKeyboardKey.pageUp,
     LogicalKeyboardKey.pageDown,
+  };
+
+  static final _traversalKeys = {
+    LogicalKeyboardKey.tab,
+    LogicalKeyboardKey.arrowUp,
+    LogicalKeyboardKey.arrowDown,
+    LogicalKeyboardKey.arrowLeft,
+    LogicalKeyboardKey.arrowRight,
   };
 
   @override
@@ -93,7 +110,10 @@ class _PriceScreenState extends State<PriceScreen> {
   /// Never claims the key: it only watches.
   bool _onKey(KeyEvent event) {
     if (_screenKeys.contains(event.logicalKey)) _setLastInputWasKey(true);
-    if (event.logicalKey == LogicalKeyboardKey.tab) _tabbedSinceLock = true;
+    // Under the currency panel these keys move inside it.
+    if (!_panel.isShowing && _traversalKeys.contains(event.logicalKey)) {
+      _movedSinceLock = true;
+    }
     final keyboard = HardwareKeyboard.instance;
     // A `KeyDownEvent` only: a held key repeats and would make the panel
     // flicker. Without Alt: AltGr arrives as Ctrl+Alt.
@@ -109,7 +129,7 @@ class _PriceScreenState extends State<PriceScreen> {
 
   /// Ctrl+Shift+L, which does nothing in a release build (F16).
   void _toggleConsolePanel() {
-    if (!context.read<SettingsCubit>().hasConsole) return;
+    if (!widget.hasConsole) return;
     _setLastInputWasKey(true);
     if (_sheet == _SettingsSheet.consoleLevel) {
       _closeSheet();
@@ -147,10 +167,7 @@ class _PriceScreenState extends State<PriceScreen> {
   void _openPanel() {
     // F8: no auto refresh while the user is choosing.
     context.read<CoinRatesCubit>().restartAutoRefresh();
-    setState(() {
-      _sheet = null;
-      _panel.show();
-    });
+    setState(_panel.show);
   }
 
   void _closePanel() {
@@ -402,7 +419,7 @@ class _PriceScreenState extends State<PriceScreen> {
       // Not `hasFocus`, which is false for every control while the window is
       // in the background.
       final focused = FocusScope.of(this.context).focusedChild;
-      if (_focusAfterLoad == null) _tabbedSinceLock = false;
+      if (_focusAfterLoad == null) _movedSinceLock = false;
       // `??=`: a load emits Loading again when the saved prices arrive.
       _focusAfterLoad ??= _panel.isShowing || focused == _currencyFocus
           ? _currencyFocus
@@ -428,7 +445,7 @@ class _PriceScreenState extends State<PriceScreen> {
         final focused = FocusScope.of(this.context).focusedChild;
         // The gear is never locked, so Flutter hands it the focus of a locked
         // button when it cannot drop it, as in a window in the background.
-        if (focused == null || (focused == _gearFocus && !_tabbedSinceLock)) {
+        if (focused == null || (focused == _gearFocus && !_movedSinceLock)) {
           node.requestFocus();
         }
       });

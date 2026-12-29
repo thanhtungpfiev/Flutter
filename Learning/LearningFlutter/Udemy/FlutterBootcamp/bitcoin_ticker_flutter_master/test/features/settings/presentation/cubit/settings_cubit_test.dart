@@ -54,8 +54,7 @@ void main() {
     test('starts with what the log is using', () {
       logger
         ..fileLevel = LogThreshold.warning
-        ..consoleLevel = LogThreshold.off
-        ..hasConsole = true;
+        ..consoleLevel = LogThreshold.off;
 
       final cubit = build();
 
@@ -64,7 +63,6 @@ void main() {
       expect(cubit.state.fileStatus, written);
       expect(cubit.state.size, isNull);
       expect(cubit.state.isReadingSize, isFalse);
-      expect(cubit.hasConsole, isTrue);
       expect(cubit.version, '1.4.0+5');
     });
 
