@@ -306,7 +306,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - Ý "Câu mô tả mức log" của F18 có test xanh ở cả hai bảng và cả năm mức, kể cả màu đổi ngay khi đổi mức và ngăn, nhãn, giá trị giữ màu cũ; câu của cả năm mức từ 4,5:1 trở lên. Mọi tiêu chí khác của F13, F16 và F18 vẫn có test xanh.
     - ST-F18-02 chuyển sang `Áp dụng` và được dời lên mục 6; ST-F18-01 thao tác 2 (đang ghi câu mô tả xám ở cả năm mức) bỏ đi hoặc sửa theo.
     - UI_GUIDELINES (màu theo mức, tương phản), CHANGELOG, ARCHITECTURE và USER_MANUAL nếu có chỗ lệch đã cập nhật; cổng xanh.
-  - [ ] **người dùng** — Sanity: ST-F16-05, ST-F18-01, ST-F18-02
+  - [x] **người dùng** — Sanity: ST-F16-05, ST-F18-01, ST-F18-02 — đạt cả 3 (2026-12-29)
 - [ ] **B48 — F14: Lưu và đọc giao diện đã chọn** · thiết kế + cài đặt · cần architect
   - Phần không nhìn thấy: lưu, đọc một trong ba lựa chọn và quy tắc mặc định. Dùng lại chỗ lưu thiết lập đã tách ở B55.
   - Xong khi:
