@@ -299,7 +299,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - Dòng "Bản Tối" của F14 đã sửa theo bảng của F18.
     - ST-F18-01 chuyển sang `Áp dụng` và được dời lên mục 6; ST-F16-05 thao tác 2 nói thêm nền tối đi khi bảng hiện và sáng lại khi bảng ẩn.
     - UI_GUIDELINES (lớp phủ, màu câu mô tả, tương phản đo lại) và CHANGELOG đã cập nhật, ARCHITECTURE và USER_MANUAL nếu có chỗ lệch; cổng xanh.
-  - [ ] **người dùng** — Sanity: ST-F16-01, ST-F16-05, ST-F18-01
+  - [x] **người dùng** — Sanity: ST-F16-01, ST-F16-05, ST-F18-01 — đạt cả 3 (2026-12-29)
 - [x] **B61 — F18: Câu mô tả mức log có màu theo mức** · cài đặt
   - Làm trước B49 để bộ màu Sáng tính luôn các màu này. `ui-designer` đo và chốt mã đỏ của `Error`; các màu khác đã chốt trong F18.
   - Xong khi:
