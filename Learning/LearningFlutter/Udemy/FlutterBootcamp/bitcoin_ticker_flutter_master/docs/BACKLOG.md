@@ -291,6 +291,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - Các dòng F11 và F13 (Kính) trong REQUIREMENTS đã sửa theo bảng của F16.
     - ST-F16-01 tới ST-F16-05 chuyển sang `Áp dụng` và được dời lên mục 6. Các ca cũ lệch với giao diện mới được sửa, ít nhất ST-F11-01, ST-F13-01 và ST-F13-02 (chưa kể nút cài đặt).
     - UI_GUIDELINES, ARCHITECTURE, USER_MANUAL (cách bật `Debug` và lấy file log khi báo lỗi; không nhắc tới `Ctrl + Shift + L`) và CHANGELOG đã cập nhật; phím tắt cho dev được ghi ở ARCHITECTURE; cổng xanh.
+  - [ ] **người dùng** — Sanity: ST-F16-01, ST-F16-02, ST-F16-03, ST-F16-04, ST-F16-05
 - [ ] **B48 — F14: Lưu và đọc giao diện đã chọn** · thiết kế + cài đặt · cần architect
   - Phần không nhìn thấy: lưu, đọc một trong ba lựa chọn và quy tắc mặc định. Dùng lại chỗ lưu thiết lập đã tách ở B55.
   - Xong khi:
