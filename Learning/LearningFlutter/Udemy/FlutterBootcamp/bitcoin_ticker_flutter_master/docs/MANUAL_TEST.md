@@ -104,6 +104,7 @@ Bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, k
 | ST-F16-04 | Bảng Settings ở cửa sổ nhỏ nhất và khi không ghi được log | F16 | Trung bình | có | Áp dụng |
 | ST-F16-05 | Mức log của console chỉ dành cho dev | F16 | Trung bình | có | Áp dụng |
 | ST-F18-01 | Nền tối đi khi mở bảng Settings | F18 | Trung bình | có | Áp dụng |
+| ST-F18-02 | Câu mô tả có màu theo mức log | F18 | Trung bình | có | Chờ B61 |
 | ST-F14-01 | Đổi giao diện bằng công tắc | F14 | Cao | có | Chờ B51 |
 | ST-F14-02 | Nhớ giao diện đã chọn | F14 | Cao | có | Chờ B51 |
 | ST-F14-03 | Theo chế độ của Windows | F14 | Cao | có | Chờ B51 |
@@ -748,7 +749,22 @@ Sau ca này: chọn lại `USD`, đóng app, xoá file `logs`, đổi `logs.bak`
 
 ## 7. Các ca chờ tính năng
 
-Các ca của F14, viết cùng lúc với yêu cầu. Mục làm xong tính năng thì chuyển ca sang `Áp dụng` và dời lên mục 6.
+Các ca của F18 và F14, viết cùng lúc với yêu cầu. Mục làm xong tính năng thì chuyển ca sang `Áp dụng` và dời lên mục 6.
+
+### ST-F18-02 — Câu mô tả có màu theo mức log
+
+| | |
+| --- | --- |
+| Mục tiêu | Đổi mức log thì thấy ngay câu mô tả đổi màu, không lẫn với thông tin phiên bản ở dưới |
+| Yêu cầu | F18 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang mở ở cỡ lúc mới mở (1280 × 720), giao diện tối, đang hiện giá, mức log là `Info`, máy có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Bấm nút bánh răng, nhìn câu ngay dưới năm mức log | Cả câu màu xanh lá. Số phiên bản và thông tin file log ở dưới vẫn trắng, các nhãn vẫn xám nhạt |
+| 2 | Bấm lần lượt `Warning`, `Error`, `Off`, `Debug` | Câu đổi màu ngay khi bấm: cam, đỏ, xám nhạt, xám nhạt. Chữ đỏ đọc rõ. Ngăn đang chọn luôn có nền tím |
+| 3 | Bấm lại `Info`, nhấn Esc, rồi mở lại bảng | Câu lại màu xanh lá, kể cả sau khi mở lại |
 
 ### ST-F14-01 — Đổi giao diện bằng công tắc
 

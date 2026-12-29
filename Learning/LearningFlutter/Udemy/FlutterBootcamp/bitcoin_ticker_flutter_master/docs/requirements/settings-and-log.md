@@ -162,9 +162,12 @@ Vì sao: khi bảng mở, giá và ký hiệu coin phía sau vẫn sáng, bị c
   - Như nhau ở mọi trạng thái (bình thường, đang tải, lỗi, chưa có dữ liệu, dữ liệu cũ) và ở mọi cỡ cửa sổ từ 350 × 470; đổi cỡ cửa sổ lúc bảng mở thì lớp phủ vẫn kín cửa sổ.
   - Tối đi và sáng lại tức thì, cùng lúc bảng hiện và mất, không có hiệu ứng.
   - Từ bảng này chuyển sang bảng kia thì vẫn chỉ một lớp phủ, không đậm hơn.
-- **Câu mô tả mức log**: màu `#CECFCC`, cùng màu với các nhãn `Log level`, `Version`, ở cả hai bảng và ở cả năm mức. Các giá trị bên dưới giữ `#F8F8F2`.
+- **Câu mô tả mức log** có màu theo mức đang chọn, gần giống màu trên console của F17. Người dùng chốt ngày 2026-12-29 sau khi thử bản cả năm mức cùng màu `#CECFCC` (B60) và không thấy khác; B61 đổi.
+  - `Info` xanh lá `#50FA7B`, `Warning` cam `#FFB86C`, `Error` đỏ pha sáng từ `#FF5555`, `Debug` và `Off` xám nhạt `#CECFCC` như các nhãn. Đỏ gốc chỉ đạt 3,94:1 nên mã đỏ do `ui-designer` đo và chốt ở B61.
+  - Tô cả câu, ở cả hai bảng. Đổi mức thì màu đổi tức thì cùng lúc với câu.
+  - Chỉ câu mô tả có màu: năm ngăn, các nhãn và các giá trị bên dưới (`#F8F8F2`) giữ nguyên. Cảnh báo không ghi được log vẫn màu cam kèm hình, nên phân biệt được với câu của `Warning`.
 - **Tương phản**: mọi chữ trong hai bảng vẫn từ 4,5:1 trở lên như F13. Chữ bị lớp phủ che ở phía sau không tính, vì lúc đó không dùng được.
-- **Bản Sáng của F14**: nền phía sau cũng tối đi và câu mô tả cũng dùng màu của nhãn. Màu và độ đậm lớp phủ do `ui-designer` đo và chốt ở B49, sao cho mọi chữ trong bảng vẫn từ 4,5:1 trở lên.
+- **Bản Sáng của F14**: nền phía sau cũng tối đi; câu mô tả cũng có màu theo mức, `Debug` và `Off` dùng màu của nhãn. Màu câu mô tả, màu và độ đậm lớp phủ do `ui-designer` đo và chốt ở B49, sao cho mọi chữ trong bảng vẫn từ 4,5:1 trở lên.
 - Mọi tiêu chí khác của F16 giữ nguyên, gồm cách mở, đóng, bấm ra ngoài, bàn phím, trình đọc màn hình và việc bảng nằm trọn trong cửa sổ 350 × 470.
 
 F18 đổi các dòng đã duyệt sau. Mục backlog nào đổi hành vi thì sửa dòng tương ứng ở cùng commit:
@@ -178,4 +181,6 @@ Cố ý không làm:
 
 - Tối nền khi mở bảng chọn loại tiền: bảng đó gắn với thanh đáy, và nút loại tiền trên thanh vẫn bấm được để đóng.
 - Hiệu ứng mờ dần.
+- Đổi màu trên console cho trùng hẳn: console giữ vàng cho `WARNING` như F17.
+- Tô màu ngăn đang chọn theo mức: ngăn giữ màu tím như mọi thứ đang chọn trong app.
 - Đổi cỡ chữ, đệm hay khe của hai bảng: chỗ trống đang dành cho phần `Theme` của F14.
