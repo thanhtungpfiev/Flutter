@@ -5,7 +5,17 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 ## 1. Cấu trúc và đặt tên
 
 - Feature-first: `lib/features/<feature>/{domain,data,presentation}`. Thứ dùng chung cho nhiều feature mới đưa vào `lib/core/`.
-- Feature này dùng feature khác chỉ qua `domain` của nó, và chỉ một chiều: `coin_rates` → `settings`. `core/` không import feature nào. Thêm một chiều mới là quyết định kiến trúc.
+- Giữa các feature chỉ có một chiều: `coin_rates` → `settings`. Feature này dùng `domain` của feature kia; riêng màn hình (`pages/`) là chỗ ghép nên dùng thêm được widget và Cubit ở `presentation` của nó. Không bao giờ import `data` của feature khác. `core/` không import feature nào. Thêm một chiều hay một loại import mới là quyết định kiến trúc.
+- `core/` chia thư mục theo ai được import. `main.dart` và `injection_container.dart` import được mọi thứ:
+
+  | Thư mục | Chứa | Ai import |
+  | --- | --- | --- |
+  | `error/`, `usecase/`, `utils/` | Dart thuần: không Flutter, không `dart:io` | mọi lớp |
+  | `logging/` | Biết tới file | `data`, `presentation`, `core/storage/` |
+  | `storage/` | Biết tới file | `data` |
+  | `platform/` | Gọi chương trình của Windows | `presentation` |
+  | `ui/` | Widget và màu mà nhiều feature cùng dùng | `presentation` |
+
 - Thư mục con cố định:
 
   | Lớp | Thư mục |
@@ -34,7 +44,7 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 
 ### domain
 
-- Dart thuần. Chỉ được import `equatable`, `fpdart`, `domain` của feature khác theo chiều ở mục 1, và `core/`, trừ `core/logging/` và `core/storage/` (hai phần đó biết tới file).
+- Dart thuần. Chỉ được import `equatable`, `fpdart`, `domain` của feature khác theo chiều ở mục 1, và `core/error/`, `core/usecase/`, `core/utils/`.
 - Entity bất biến, `const` constructor, `Equatable`.
 - Repository là `abstract interface class`, mọi hàm trả `ResultFuture<T>` (`Either<Failure, T>`).
 - Use case có đúng một hàm `call`. Từ hai tham số trở lên thì gom vào một lớp `Params` (`Equatable`); không có tham số thì dùng `NoParams`; đúng một tham số mà kiểu có sẵn đã so sánh theo giá trị (`String`, `int`, `bool`, enum) thì nhận thẳng giá trị đó: `UseCase<Unit, String>`. Không bao giờ `dynamic` hay nullable. Lý do: ARCHITECTURE mục 7.
@@ -56,8 +66,8 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 
 ### presentation
 
-- Cubit chỉ gọi use case. Không gọi repository, data source, `http`, hay kho lưu trữ. Ngoài use case, Cubit chỉ nhận thêm `AppLogger` và `Clock` của `core/`.
-- State là `sealed class`, bất biến, `Equatable`. Mọi state đều mang đủ dữ liệu để vẽ lại cả màn hình (ví dụ `currency` đang chọn). Dữ liệu mà nhiều state có thể có (giá đang hiện) là một trường nullable ở lớp cha; state nào chắc chắn có thì bắt buộc trong constructor của nó.
+- Cubit chỉ gọi use case. Không gọi repository, data source, `http`, hay kho lưu trữ. Ngoài use case, Cubit chỉ nhận thêm `AppLogger`, `Clock` và `FolderOpener` của `core/`: ba thứ không có luật nghiệp vụ và không có `Failure` để đổi. Lý do: ARCHITECTURE mục 7.
+- State bất biến, `Equatable`. Cubit lúc nào cũng ở đúng một giai đoạn (đang tải, xong, lỗi) thì state là `sealed class`; Cubit chỉ giữ vài giá trị đổi độc lập với nhau (`SettingsCubit`) thì state là một lớp. Mọi state đều mang đủ dữ liệu để vẽ lại cả màn hình (ví dụ `currency` đang chọn). Dữ liệu mà nhiều state có thể có (giá đang hiện) là một trường nullable ở lớp cha; state nào chắc chắn có thì bắt buộc trong constructor của nó.
 - Sau mỗi `await` trong Cubit: kiểm tra `isClosed` và kết quả có còn ứng với lựa chọn hiện tại không, rồi mới `emit`.
 - Việc phụ không được làm chậm luồng chính (ví dụ lưu loại tiền đã chọn) thì gọi use case bằng `unawaited(...)` và bỏ qua kết quả, không `emit` theo nó. Chỉ làm vậy khi repository bắt hết exception, để future không đợi đó không bao giờ ném.
 - Widget không chứa logic nghiệp vụ. Định dạng hiển thị đặt trong `formatters/` dưới dạng hàm thuần để test được.
@@ -70,9 +80,11 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 - Ghi bằng `AppLogger` nhận qua constructor. Không gọi static, không gọi `sl()` để lấy nó ngoài `injection_container.dart` và `main.dart`. Nơi khác chỉ dùng `app_logger.dart`; `log_entry.dart`, `log_file_writer.dart` và `source_location.dart` là phần bên trong.
 - `log()` không ném và không có gì để đợi: không bọc `try`/`catch`, không để kết quả hiển thị phụ thuộc vào nó.
 - Nội dung bằng tiếng Anh, mức theo phần "Ghi những gì" của F15. Không ghi giá của các coin.
-- Ai ghi gì: Cubit ghi kết quả của việc nó gọi (một lần tải, một dòng) và tên state mới; lớp giữ một file ghi lỗi đọc, ghi file đó, và mỗi lần đọc, ghi thành công ở mức `DEBUG`; data source remote ghi request và phản hồi dùng được ở mức `DEBUG`, còn lỗi thì gắn `origin` (mục 3). Repository và use case không ghi.
+- Ai ghi gì: Cubit ghi kết quả của việc nó gọi (một lần tải, một dòng) và tên state mới, trong `onChange`, Cubit nào cũng vậy; lớp giữ một file ghi lỗi đọc, ghi file đó, và mỗi lần đọc, ghi thành công ở mức `DEBUG`; data source remote ghi request và phản hồi dùng được ở mức `DEBUG`, còn lỗi thì gắn `origin` (mục 3). Repository và use case không ghi.
 - Vị trí trong mã nguồn do `AppLogger` tự lấy (F17): không gõ tên file, hàm hay số dòng vào nội dung.
 - Hàm chỉ ghi hộ hàm khác (`onChange`, `_logLoad`, `_logDone`, `_warn`) truyền `forCaller: true`, để dòng log trỏ vào hàm đã gọi nó. Hàm ghi hộ không `async`, và được gọi thẳng từ hàm làm việc hoặc closure của hàm đó: ghi sau một `await` thì hàm gọi có thể không còn trong stack trace và dòng log mất vị trí. Mỗi hàm ghi hộ có test kiểm vị trí bằng `AppLogger` thật, vì quên `forCaller` thì app vẫn chạy và dòng log trỏ sai hàm. Lý do: ARCHITECTURE mục 7.
+- Dòng đổi state trỏ vào hàm đã gọi `emit`. Vì vậy hàm quyết định state mới thì tự gọi `emit`, không gom vào một hàm phụ chỉ để `emit`; và nghe `Stream` bằng hàm có tên (`listen(_onFileStatus)`), không bằng closure viết trong constructor, nếu không vị trí thành `SettingsCubit.new`.
+- Tín hiệu do chính việc ghi log phát ra (`fileStatusChanges`) chỉ được phát khi giá trị đổi, và không mang thứ đổi theo từng lần ghi. Nó làm Cubit đổi state, đổi state là một dòng log mới, nên sai quy tắc này thì log tự nuôi chính nó. Lý do: ARCHITECTURE mục 7.
 - Nơi ghi không hỏi mức đang chọn: gọi `log()` với mức của sự kiện, `AppLogger` lọc. Mức của sự kiện là `LogLevel`, mức người dùng chọn là `LogThreshold`.
 - `AppLogger` chỉ phát sự kiện sau `start()`. Test dựng riêng nó phải gọi `start()`; `createApp()` gọi `start()` trên mọi đường ra. Lý do: ARCHITECTURE mục 7.
 - Không ghi `toString()` của state, entity, model: ở bản debug Equatable in cả giá. Cần tên thì dùng `runtimeType`.
@@ -82,7 +94,7 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 ### DI
 
 - Đăng ký trong `injection_container.dart`, mỗi feature một hàm `_init<Feature>()`, theo thứ tự presentation → domain → data → external.
-- Cubit: `registerFactory`. Use case, repository, data source, client, kho lưu trữ: `registerLazySingleton`. `LocalStore` và `AppLogger` giữ state (hàng đợi) nên không bao giờ `registerFactory`; cả hai đăng ký riêng, ngoài các hàm `_init<Feature>()`. Biên ngoài (`http.Client`, `FileSystem`, `Clock`) bắt buộc lazy: `init()` không được dựng chúng, để test thay bằng bản giả trước lần dùng đầu. Giá trị lấy từ môi trường (`Platform.environment`) chỉ đọc trong `injection_container.dart` rồi truyền qua constructor.
+- Cubit: `registerFactory`. Use case, repository, data source, client, kho lưu trữ: `registerLazySingleton`. `LocalStore` và `AppLogger` giữ state (hàng đợi) nên không bao giờ `registerFactory`; cả hai đăng ký riêng, ngoài các hàm `_init<Feature>()`. Biên ngoài (`http.Client`, `FileSystem`, `Clock`, `FolderOpener`) bắt buộc lazy: `init()` không được dựng chúng, để test thay bằng bản giả trước lần dùng đầu. Giá trị lấy từ môi trường (`Platform.environment`) chỉ đọc trong `injection_container.dart` rồi truyền qua constructor.
 - `sl()` chỉ được gọi trong `injection_container.dart` và `main.dart`.
 - `kDebugMode` chỉ được đọc trong `main()`; lớp khác nhận khác biệt giữa bản debug và bản release qua tham số, để test thử được cả hai.
 
@@ -94,7 +106,7 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 - `origin` chỉ để ghi log: không đưa vào `props`, state hay UI. Vì `==` không thấy nó, mỗi chỗ gắn hoặc chép nó cần một test đọc thẳng `origin`. Lý do: ARCHITECTURE mục 5, mục 7.
 - Không dùng status code giả. `statusCode` chỉ có giá trị khi server thật sự trả về.
 - Lỗi lập trình (cấu hình sai, hai danh sách lệch nhau) phải bị một test bắt trước khi chạy app, không chỉ dựa vào xử lý lúc chạy.
-- Khối `catch` chung chỉ đặt ở ranh giới với bên ngoài (data source remote, `LocalStore`), để UI không kẹt ở trạng thái đang tải.
+- Khối `catch` chung chỉ đặt ở ranh giới với bên ngoài (data source remote, `LocalStore`, chỗ `SettingsCubit` gọi `FolderOpener`), để UI không kẹt ở trạng thái đang tải hay đang mở.
 
 ## 4. Comment và tài liệu
 

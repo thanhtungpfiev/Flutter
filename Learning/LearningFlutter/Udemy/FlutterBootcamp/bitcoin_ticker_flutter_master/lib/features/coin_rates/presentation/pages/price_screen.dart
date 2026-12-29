@@ -10,6 +10,10 @@ import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/bottom_b
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/currency_panel.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/error_notice.dart';
+import 'package:bitcoin_ticker/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:bitcoin_ticker/features/settings/presentation/widgets/console_level_panel.dart';
+import 'package:bitcoin_ticker/features/settings/presentation/widgets/settings_button.dart';
+import 'package:bitcoin_ticker/features/settings/presentation/widgets/settings_panel.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -26,13 +30,24 @@ class PriceScreen extends StatefulWidget {
   State<PriceScreen> createState() => _PriceScreenState();
 }
 
+/// The panels that lie in the middle of the window.
+enum _SettingsSheet { settings, consoleLevel }
+
 class _PriceScreenState extends State<PriceScreen> {
   final _currencyFocus = FocusNode();
   final _refreshFocus = FocusNode();
   final _retryFocus = FocusNode();
+  final _gearFocus = FocusNode();
+
+  /// The one of the two settings panels that is open.
+  _SettingsSheet? _sheet;
 
   /// The control that lost the focus to the load running now.
   FocusNode? _focusAfterLoad;
+
+  /// Whether Tab was pressed since a load took the focus: only then is a focus
+  /// on the gear the user's doing.
+  bool _tabbedSinceLock = false;
 
   /// Whether the currency panel is open is what this says, nothing else.
   final _panel = OverlayPortalController();
@@ -51,6 +66,8 @@ class _PriceScreenState extends State<PriceScreen> {
     LogicalKeyboardKey.arrowDown,
     LogicalKeyboardKey.arrowLeft,
     LogicalKeyboardKey.arrowRight,
+    LogicalKeyboardKey.pageUp,
+    LogicalKeyboardKey.pageDown,
   };
 
   @override
@@ -69,13 +86,54 @@ class _PriceScreenState extends State<PriceScreen> {
     _currencyFocus.dispose();
     _refreshFocus.dispose();
     _retryFocus.dispose();
+    _gearFocus.dispose();
     super.dispose();
   }
 
   /// Never claims the key: it only watches.
   bool _onKey(KeyEvent event) {
     if (_screenKeys.contains(event.logicalKey)) _setLastInputWasKey(true);
+    if (event.logicalKey == LogicalKeyboardKey.tab) _tabbedSinceLock = true;
+    final keyboard = HardwareKeyboard.instance;
+    // A `KeyDownEvent` only: a held key repeats and would make the panel
+    // flicker. Without Alt: AltGr arrives as Ctrl+Alt.
+    if (event is KeyDownEvent &&
+        event.logicalKey == LogicalKeyboardKey.keyL &&
+        keyboard.isControlPressed &&
+        keyboard.isShiftPressed &&
+        !keyboard.isAltPressed) {
+      _toggleConsolePanel();
+    }
     return false;
+  }
+
+  /// Ctrl+Shift+L, which does nothing in a release build (F16).
+  void _toggleConsolePanel() {
+    if (!context.read<SettingsCubit>().hasConsole) return;
+    _setLastInputWasKey(true);
+    if (_sheet == _SettingsSheet.consoleLevel) {
+      _closeSheet();
+    } else {
+      _openSheet(_SettingsSheet.consoleLevel);
+    }
+  }
+
+  /// One panel at a time. Opening one restarts no auto refresh and hides no
+  /// error (F16).
+  void _openSheet(_SettingsSheet sheet) {
+    if (_panel.isShowing) _panel.hide();
+    // The user went elsewhere: a load that ends must not take them back.
+    _focusAfterLoad = null;
+    // Before the panel is built, so it never shows the size of last time.
+    if (sheet == _SettingsSheet.settings) {
+      unawaited(context.read<SettingsCubit>().readLogSize());
+    }
+    setState(() => _sheet = sheet);
+  }
+
+  void _closeSheet() {
+    setState(() => _sheet = null);
+    _gearFocus.requestFocus();
   }
 
   void _onPointer(PointerEvent event) {
@@ -89,7 +147,10 @@ class _PriceScreenState extends State<PriceScreen> {
   void _openPanel() {
     // F8: no auto refresh while the user is choosing.
     context.read<CoinRatesCubit>().restartAutoRefresh();
-    setState(_panel.show);
+    setState(() {
+      _sheet = null;
+      _panel.show();
+    });
   }
 
   void _closePanel() {
@@ -122,7 +183,8 @@ class _PriceScreenState extends State<PriceScreen> {
         final isSmall =
             layout == CryptoCardLayout.small ||
             layout == CryptoCardLayout.stacked;
-        return Scaffold(
+        final margin = isWide ? 20.0 : 12.0;
+        final screen = Scaffold(
           // The body reaches under the bar, and the Scaffold tells it, as
           // bottom padding, how much of it the bar and the error cover.
           extendBody: true,
@@ -246,9 +308,10 @@ class _PriceScreenState extends State<PriceScreen> {
                     // No LayoutBuilder below here: the sliver asks for the
                     // natural height of its child, which it cannot give.
                     child: Padding(
+                      // The top clears the gear: 12 or 8 below it.
                       padding: isWide
-                          ? const EdgeInsets.all(20)
-                          : EdgeInsets.fromLTRB(12, 12, 12, glass),
+                          ? const EdgeInsets.fromLTRB(20, 76, 20, 20)
+                          : EdgeInsets.fromLTRB(12, 64, 12, glass),
                       child: Flex(
                         direction: isWide ? Axis.horizontal : Axis.vertical,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -292,6 +355,42 @@ class _PriceScreenState extends State<PriceScreen> {
             },
           ),
         );
+        // A Stack of its own, not an overlay or a route: the panels share the
+        // focus and the shortcuts of this screen.
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            screen,
+            // Pinned: the cards scroll under it when the window is too low.
+            Positioned(
+              top: margin,
+              right: margin,
+              child: SettingsButton(
+                focusNode: _gearFocus,
+                showsRing: _lastInputWasKey,
+                onPressed: () => _openSheet(_SettingsSheet.settings),
+              ),
+            ),
+            if (_sheet case final sheet?) ...[
+              // Every click outside, of any mouse button, only closes.
+              ModalBarrier(onDismiss: _closeSheet),
+              Center(
+                child: switch (sheet) {
+                  _SettingsSheet.settings => SettingsPanel(
+                    isSmall: isSmall,
+                    showsRing: _lastInputWasKey,
+                    onClosed: _closeSheet,
+                  ),
+                  _SettingsSheet.consoleLevel => ConsoleLevelPanel(
+                    isSmall: isSmall,
+                    showsRing: _lastInputWasKey,
+                    onClosed: _closeSheet,
+                  ),
+                },
+              ),
+            ],
+          ],
+        );
       },
     );
   }
@@ -303,6 +402,7 @@ class _PriceScreenState extends State<PriceScreen> {
       // Not `hasFocus`, which is false for every control while the window is
       // in the background.
       final focused = FocusScope.of(this.context).focusedChild;
+      if (_focusAfterLoad == null) _tabbedSinceLock = false;
       // `??=`: a load emits Loading again when the saved prices arrive.
       _focusAfterLoad ??= _panel.isShowing || focused == _currencyFocus
           ? _currencyFocus
@@ -324,7 +424,11 @@ class _PriceScreenState extends State<PriceScreen> {
     _focusAfterLoad = null;
     if (node != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && FocusScope.of(this.context).focusedChild == null) {
+        if (!mounted) return;
+        final focused = FocusScope.of(this.context).focusedChild;
+        // The gear is never locked, so Flutter hands it the focus of a locked
+        // button when it cannot drop it, as in a window in the background.
+        if (focused == null || (focused == _gearFocus && !_tabbedSinceLock)) {
           node.requestFocus();
         }
       });

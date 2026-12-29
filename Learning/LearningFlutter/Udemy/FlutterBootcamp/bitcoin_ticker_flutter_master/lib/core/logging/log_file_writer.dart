@@ -8,6 +8,11 @@ import 'package:bitcoin_ticker/core/logging/log_entry.dart';
 import 'package:file/file.dart';
 import 'package:file/local.dart';
 
+/// How the writing goes: the name of the file written last, and whether the
+/// latest write or the creation of the folder failed (F16). Without a folder to
+/// write to, it cannot write.
+typedef LogFileStatus = ({String? fileName, bool cannotWrite});
+
 /// Writes queued events to the log files (F15): one turn at a time, each
 /// opening, appending and closing the file.
 ///
@@ -32,12 +37,13 @@ class LogFileWriter {
   final LogTime Function() _now;
   final Duration _stuckAfter;
 
+  static const maxTotalBytes = 50 * 1024 * 1024;
   static const _maxFileBytes = 10 * 1024 * 1024;
-  static const _maxTotalBytes = 50 * 1024 * 1024;
   static const _maxQueuedBytes = 10 * 1024 * 1024;
   static const _keptEarlierDays = 4;
   // Each hung turn holds an IO thread, which `local_store.json` needs too.
   static const _maxHungTurns = 3;
+  static const _measureDeadline = Duration(seconds: 5);
 
   static final _fileName = RegExp(
     r'^(\d{4})-(\d{2})-(\d{2})_(\d{2})(\d{2})(\d{2})(?:-([1-9]\d*))?\.log$',
@@ -64,6 +70,56 @@ class LogFileWriter {
 
   /// Set while the clean up of a run that writes nothing waits for its turn.
   LogTime? _cleanUpAt;
+
+  LogFileStatus _status = (fileName: null, cannotWrite: false);
+  final _statusChanges = StreamController<LogFileStatus>.broadcast();
+
+  /// The measuring that has not returned yet.
+  Future<int?>? _measuring;
+
+  LogFileStatus get fileStatus => _status;
+
+  /// Only the changes: a line written makes the state of the settings panel
+  /// change, which is a line of its own, so a repeat here would feed itself.
+  Stream<LogFileStatus> get fileStatusChanges => _statusChanges.stream;
+
+  /// The bytes of all log files; `null` when they cannot be read, or not
+  /// within 5 seconds. While a read hangs no other is started.
+  Future<int?> measureFiles() {
+    final running = _measuring ??= _measure().whenComplete(
+      () => _measuring = null,
+    );
+    return running.timeout(_measureDeadline, onTimeout: () => null);
+  }
+
+  Future<int?> _measure() async {
+    try {
+      // A missing folder holds nothing; a file in its place cannot be listed.
+      final type = await _fileSystem.type(_folderPath);
+      if (type == FileSystemEntityType.notFound) return 0;
+      final logs = await _listLogs(_Turn());
+      return logs.fold<int>(0, (sum, log) => sum + log.length);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// The folder of the logs, created when missing; `null` when it cannot be.
+  Future<String?> prepareFolder() async {
+    try {
+      await _fileSystem.directory(_folderPath).create(recursive: true);
+      return _folderPath;
+    } catch (_) {
+      _report((fileName: null, cannotWrite: true));
+      return null;
+    }
+  }
+
+  void _report(LogFileStatus status) {
+    if (status == _status) return;
+    _status = status;
+    _statusChanges.add(status);
+  }
 
   /// Queues the first line of the run; does nothing the second time.
   void start(LogTime at) {
@@ -125,12 +181,17 @@ class LogFileWriter {
       try {
         await done.timeout(_stuckAfter);
         _lastTurnFailed = false;
+        if (cleanUpAt == null) {
+          _report((fileName: _file?.name, cannotWrite: false));
+        }
       } on TimeoutException {
         _abandon(turn, done);
+        if (cleanUpAt == null) _report((fileName: null, cannotWrite: true));
         // The events that came meanwhile have not been tried yet.
         if (cleanUpAt == null) break;
       } catch (_) {
         _putBack(turn);
+        _report((fileName: null, cannotWrite: true));
         break;
       }
     }
@@ -168,7 +229,7 @@ class LogFileWriter {
       _hungTurns--;
       // Its write may have landed after all, unaccounted for: list the files
       // again before the next write.
-      _totalBytes = _maxTotalBytes;
+      _totalBytes = maxTotalBytes;
     }
 
     unawaited(
@@ -208,10 +269,10 @@ class LogFileWriter {
     }
     final bytes = _takeBatch(turn, file);
     if (bytes.isEmpty) return;
-    if (_totalBytes + bytes.length > _maxTotalBytes) {
+    if (_totalBytes + bytes.length > maxTotalBytes) {
       await _makeRoom(turn, bytes.length, keep: file.name);
       if (turn.abandoned) return;
-      if (_totalBytes + bytes.length > _maxTotalBytes) {
+      if (_totalBytes + bytes.length > maxTotalBytes) {
         throw FileSystemException('The log folder is full', _folderPath);
       }
     }
@@ -424,7 +485,7 @@ class LogFileWriter {
     if (turn.abandoned) return;
     var total = logs.fold(0, (sum, log) => sum + log.length);
     for (final log in logs) {
-      if (total + bytes <= _maxTotalBytes) break;
+      if (total + bytes <= maxTotalBytes) break;
       if (log.file.basename == keep) continue;
       if (await _delete(log)) total -= log.length;
       if (turn.abandoned) return;

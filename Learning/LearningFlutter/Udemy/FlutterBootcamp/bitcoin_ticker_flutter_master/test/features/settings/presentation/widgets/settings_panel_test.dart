@@ -1,0 +1,509 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:bitcoin_ticker/core/logging/app_logger.dart';
+import 'package:bitcoin_ticker/core/ui/glass_panel.dart';
+import 'package:bitcoin_ticker/core/utils/log_threshold.dart';
+import 'package:bitcoin_ticker/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:bitcoin_ticker/features/settings/presentation/widgets/settings_panel.dart';
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../../helpers/segoe_ui.dart';
+import '../../../../helpers/settings_panel.dart';
+
+class MockSettingsCubit extends MockCubit<SettingsState>
+    implements SettingsCubit {}
+
+const written = (fileName: '2026-12-28_140532.log', cannotWrite: false);
+const failed = (fileName: null, cannotWrite: true);
+
+SettingsState stateWith({
+  LogThreshold level = LogThreshold.info,
+  LogFileStatus status = written,
+  int? size = 3355443,
+  bool isReadingSize = false,
+}) => SettingsState(
+  fileLevel: level,
+  consoleLevel: LogThreshold.info,
+  fileStatus: status,
+  size: size,
+  isReadingSize: isReadingSize,
+);
+
+const descriptions = {
+  'Debug': 'Everything, including requests and file access',
+  'Info': 'App start, price loads and all problems',
+  'Warning': 'Problems the app recovered from, and errors',
+  'Error': 'Only failures',
+  'Off': 'Nothing is written to the log',
+};
+
+void main() {
+  final windows = TargetPlatformVariant.only(TargetPlatform.windows);
+  late MockSettingsCubit cubit;
+  late StreamController<SettingsState> states;
+  late int closed;
+
+  setUpAll(() async {
+    registerFallbackValue(LogThreshold.info);
+    await loadSegoeUi();
+  });
+
+  setUp(() {
+    cubit = MockSettingsCubit();
+    states = StreamController<SettingsState>();
+    closed = 0;
+    when(() => cubit.version).thenReturn('1.4.0+5');
+    when(() => cubit.openLogFolder()).thenAnswer((_) async {});
+  });
+
+  Future<void> pumpPanel(
+    WidgetTester tester, {
+    SettingsState? state,
+    double width = 540,
+    double height = 470,
+    double textScale = 1,
+    bool isSmall = false,
+  }) async {
+    tester.view
+      ..physicalSize = Size(width, height)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    whenListen(cubit, states.stream, initialState: state ?? stateWith());
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(),
+        home: BlocProvider<SettingsCubit>.value(
+          value: cubit,
+          child: Scaffold(
+            body: Center(
+              child: SettingsPanel(
+                isSmall: isSmall,
+                showsRing: true,
+                onClosed: () => closed++,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  Future<void> emit(WidgetTester tester, SettingsState state) async {
+    states.add(state);
+    await tester.pump();
+    await tester.pump();
+  }
+
+  Future<void> press(WidgetTester tester, LogicalKeyboardKey key) async {
+    await tester.sendKeyEvent(key);
+    await tester.pump();
+  }
+
+  Finder infoLine(String text) => find.bySemanticsLabel(text);
+
+  bool isEnabled(WidgetTester tester) =>
+      tester.widget<TextButton>(openFolderButton).onPressed != null;
+
+  group('F16 what the panel says', () {
+    testWidgets('shows the title, the levels, the version, the file, the '
+        'folder and the size', (tester) async {
+      await pumpPanel(tester);
+
+      for (final text in [
+        'Settings',
+        'Log level',
+        ...descriptions.keys,
+        'Version',
+        '1.4.0',
+        'Log file',
+        '2026-12-28_140532.log',
+        'Folder',
+        r'%LOCALAPPDATA%\bitcoin_ticker\logs',
+        'Size',
+        '3.2 MB of 50 MB',
+        'Open log folder',
+      ]) {
+        expect(find.text(text), findsOneWidget, reason: text);
+      }
+      expect(find.text('Cannot write to the log folder'), findsNothing);
+      expect(find.byType(GlassPanel), findsOneWidget);
+      expect(isEnabled(tester), isTrue);
+    }, variant: windows);
+
+    for (final MapEntry(key: name, value: description)
+        in descriptions.entries) {
+      testWidgets('fills $name and describes it', (tester) async {
+        final level = LogThreshold.values.byName(name.toLowerCase());
+        await pumpPanel(tester, state: stateWith(level: level));
+
+        expect(find.text(description), findsOneWidget);
+        for (final other in descriptions.keys) {
+          final material = tester.widget<Material>(
+            find
+                .ancestor(
+                  of: levelSegment(other),
+                  matching: find.byType(Material),
+                )
+                .first,
+          );
+          expect(
+            material.color == const Color(0xFFBD93F9),
+            other == name,
+            reason: other,
+          );
+        }
+      }, variant: windows);
+    }
+
+    testWidgets('picks the pressed level for the file', (tester) async {
+      await pumpPanel(tester);
+
+      await pickLogLevel(tester, 'Debug');
+
+      verify(() => cubit.selectFileLevel(LogThreshold.debug)).called(1);
+      verifyNever(() => cubit.selectConsoleLevel(any()));
+      expect(closed, 0);
+    }, variant: windows);
+
+    testWidgets('says None at Off, and keeps the size', (tester) async {
+      await pumpPanel(tester, state: stateWith(level: LogThreshold.off));
+
+      expect(find.text('None'), findsOneWidget);
+      expect(find.text('3.2 MB of 50 MB'), findsOneWidget);
+      expect(isEnabled(tester), isTrue);
+    }, variant: windows);
+
+    testWidgets('leaves the size empty while it is measured, and says Unknown '
+        'when it cannot be', (tester) async {
+      await pumpPanel(
+        tester,
+        state: stateWith(size: null, isReadingSize: true),
+      );
+      expect(find.text('Unknown'), findsNothing);
+      expect(infoLine('Size, '), findsOneWidget);
+
+      await emit(tester, stateWith(size: null));
+
+      expect(find.text('Unknown'), findsOneWidget);
+      expect(find.text('Cannot write to the log folder'), findsNothing);
+    }, variant: windows);
+
+    testWidgets(
+      'warns, and locks the button, while the log cannot be written',
+      (tester) async {
+        await pumpPanel(tester);
+
+        await emit(tester, stateWith(status: failed));
+
+        expect(find.text('Cannot write to the log folder'), findsOneWidget);
+        expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
+        expect(find.text('None'), findsOneWidget);
+        expect(find.text('Unknown'), findsOneWidget);
+        expect(isEnabled(tester), isFalse);
+        expect(tester.takeAnnouncements().map((a) => a.message), [
+          'Cannot write to the log folder',
+        ]);
+        await tester.tap(openFolderButton);
+        verifyNever(() => cubit.openLogFolder());
+
+        await emit(tester, stateWith());
+
+        expect(find.text('Cannot write to the log folder'), findsNothing);
+        expect(find.text('3.2 MB of 50 MB'), findsOneWidget);
+        expect(isEnabled(tester), isTrue);
+        expect(tester.takeAnnouncements(), isEmpty);
+      },
+      variant: windows,
+    );
+
+    testWidgets('opens the log folder from its button', (tester) async {
+      await pumpPanel(tester);
+
+      await tester.tap(openFolderButton);
+
+      verify(() => cubit.openLogFolder()).called(1);
+    }, variant: windows);
+  });
+
+  group('F16 keyboard', () {
+    testWidgets('opens on the close button, and Tab goes round the close '
+        'button, the levels and the folder button', (tester) async {
+      await pumpPanel(tester);
+      final close = find.byTooltip('Close');
+      expect(holdsFocus(tester, close), isTrue);
+
+      for (final target in [levelSegment('Info'), openFolderButton, close]) {
+        await press(tester, LogicalKeyboardKey.tab);
+        expect(holdsFocus(tester, target), isTrue, reason: '$target');
+      }
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      for (final target in [openFolderButton, levelSegment('Info'), close]) {
+        await press(tester, LogicalKeyboardKey.tab);
+        expect(holdsFocus(tester, target), isTrue, reason: '$target');
+      }
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    }, variant: windows);
+
+    testWidgets('moves between levels with the arrows without picking, and '
+        'stops at both ends', (tester) async {
+      await pumpPanel(tester);
+      await tabTo(tester, levelSegment('Info'));
+
+      for (final (key, name) in [
+        (LogicalKeyboardKey.arrowLeft, 'Debug'),
+        (LogicalKeyboardKey.arrowUp, 'Debug'),
+        (LogicalKeyboardKey.arrowRight, 'Info'),
+        (LogicalKeyboardKey.arrowDown, 'Warning'),
+        (LogicalKeyboardKey.arrowRight, 'Error'),
+        (LogicalKeyboardKey.arrowRight, 'Off'),
+        (LogicalKeyboardKey.arrowDown, 'Off'),
+      ]) {
+        await press(tester, key);
+        expect(holdsFocus(tester, levelSegment(name)), isTrue, reason: name);
+      }
+      verifyNever(() => cubit.selectFileLevel(any()));
+
+      // The levels are one stop, wherever the arrows went.
+      await press(tester, LogicalKeyboardKey.tab);
+      expect(holdsFocus(tester, openFolderButton), isTrue);
+    }, variant: windows);
+
+    for (final key in [
+      LogicalKeyboardKey.enter,
+      LogicalKeyboardKey.numpadEnter,
+      LogicalKeyboardKey.space,
+    ]) {
+      testWidgets('picks the focused level with ${key.debugName}', (
+        tester,
+      ) async {
+        await pumpPanel(tester);
+        await tabTo(tester, levelSegment('Info'));
+        await press(tester, LogicalKeyboardKey.arrowRight);
+
+        // The test simulator has no Windows code for the keypad Enter.
+        await tester.sendKeyEvent(key, platform: 'linux');
+        await tester.pump();
+
+        verify(() => cubit.selectFileLevel(LogThreshold.warning)).called(1);
+        expect(holdsFocus(tester, levelSegment('Warning')), isTrue);
+      }, variant: windows);
+    }
+
+    testWidgets('does not press anything for a key still held', (tester) async {
+      await pumpPanel(tester);
+
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.space);
+      await tester.pump();
+
+      expect(closed, 0);
+    }, variant: windows);
+
+    testWidgets('closes from the close button and with Esc', (tester) async {
+      await pumpPanel(tester);
+
+      await tester.tap(find.byTooltip('Close'));
+      expect(closed, 1);
+
+      await press(tester, LogicalKeyboardKey.escape);
+      expect(closed, 2);
+    }, variant: windows);
+
+    testWidgets('moves the focus to the close button when the focused folder '
+        'button is locked, and Esc still closes', (tester) async {
+      await pumpPanel(tester);
+      await tabTo(tester, openFolderButton);
+
+      await emit(tester, stateWith(status: failed));
+
+      expect(holdsFocus(tester, find.byTooltip('Close')), isTrue);
+      await press(tester, LogicalKeyboardKey.escape);
+      expect(closed, 1);
+      // A locked button is no stop.
+      await press(tester, LogicalKeyboardKey.tab);
+      await press(tester, LogicalKeyboardKey.tab);
+      expect(holdsFocus(tester, find.byTooltip('Close')), isTrue);
+    }, variant: windows);
+
+    testWidgets('rings the focused control', (tester) async {
+      await pumpPanel(tester);
+      await tabTo(tester, levelSegment('Info'));
+
+      final ring = find.ancestor(
+        of: levelSegment('Info'),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is DecoratedBox &&
+              w.decoration is BoxDecoration &&
+              (w.decoration as BoxDecoration).border?.top.color ==
+                  const Color(0xFF8BE9FD),
+        ),
+      );
+      expect(ring, findsOneWidget);
+    }, variant: windows);
+  });
+
+  group('F16 screen reader', () {
+    testWidgets('names the dialog, the group and each level with whether it is '
+        'selected, and each line as one', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpPanel(tester);
+
+      final dialog = find.bySemanticsLabel('Settings').first;
+      expect(tester.getSemantics(dialog).role, SemanticsRole.dialog);
+      expect(find.bySemanticsLabel('Log level'), findsWidgets);
+      for (final name in descriptions.keys) {
+        expect(
+          tester.getSemantics(levelSegment(name)),
+          isSemantics(
+            label: name,
+            isInMutuallyExclusiveGroup: true,
+            hasCheckedState: true,
+            isChecked: name == 'Info',
+            isButton: false,
+          ),
+          reason: name,
+        );
+      }
+      for (final line in [
+        'Version, 1.4.0',
+        'Log file, 2026-12-28_140532.log',
+        r'Folder, %LOCALAPPDATA%\bitcoin_ticker\logs',
+        'Size, 3.2 MB of 50 MB',
+      ]) {
+        expect(infoLine(line), findsOneWidget, reason: line);
+      }
+      expect(find.bySemanticsLabel('Close'), findsOneWidget);
+      handle.dispose();
+    }, variant: windows);
+  });
+
+  group('F16 text size', () {
+    testWidgets('puts two levels in a row, and labels above values, when the '
+        'text is large', (tester) async {
+      await pumpPanel(tester, width: 350, isSmall: true);
+      double top(String name) => tester.getRect(levelSegment(name)).top;
+      expect({for (final name in descriptions.keys) top(name)}, hasLength(1));
+      expect(tester.getSize(levelSegment('Info')).height, 44);
+      expect(
+        tester.getRect(find.text('Version')).top,
+        tester.getRect(find.text('1.4.0')).top,
+      );
+
+      await pumpPanel(tester, width: 350, isSmall: true, textScale: 1.5);
+
+      expect(top('Debug'), top('Info'));
+      expect(top('Warning'), top('Error'));
+      expect(top('Warning'), greaterThan(top('Debug')));
+      expect(
+        tester.getSize(levelSegment('Off')).width,
+        tester.getSize(levelSegment('Debug')).width,
+      );
+      expect(
+        tester.getRect(find.text('1.4.0')).top,
+        greaterThan(tester.getRect(find.text('Version')).top),
+      );
+    }, variant: windows);
+
+    for (final textScale in [1.0, 1.5, 2.25]) {
+      testWidgets('keeps every text whole at $textScale, scrolling to the last '
+          'control', (tester) async {
+        await pumpPanel(
+          tester,
+          width: 350,
+          state: stateWith(status: failed),
+          textScale: textScale,
+          isSmall: true,
+        );
+
+        for (final element in find.byType(RichText).evaluate()) {
+          final paragraph = element.renderObject! as RenderParagraph;
+          final painter = TextPainter(
+            text: paragraph.text,
+            textDirection: TextDirection.ltr,
+            textScaler: paragraph.textScaler,
+          )..layout(maxWidth: paragraph.size.width);
+          expect(
+            paragraph.size.height,
+            greaterThanOrEqualTo(painter.height - 0.5),
+            reason: paragraph.text.toPlainText(),
+          );
+          painter.dispose();
+        }
+        await tester.ensureVisible(openFolderButton);
+        await tester.pump();
+        expect(openFolderButton.hitTestable(), findsOneWidget);
+        final panel = tester.getRect(find.byType(GlassPanel));
+        expect(panel.width, 326);
+        expect(panel.height, lessThanOrEqualTo(446));
+      }, variant: windows);
+    }
+
+    testWidgets('brings the close button into view when Tab wraps to it', (
+      tester,
+    ) async {
+      await pumpPanel(tester, width: 350, textScale: 2.25, isSmall: true);
+      await tabTo(tester, openFolderButton);
+      await tester.pumpAndSettle();
+
+      await press(tester, LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+
+      expect(find.byTooltip('Close').hitTestable(), findsOneWidget);
+    }, variant: windows);
+  });
+
+  group('F13 glass', () {
+    // Behind glass lies, at worst, the lightest colour of the app.
+    const lightest = Color(0xFFF8F8F2);
+    final glass = Color.alphaBlend(
+      const Color(0xFF21222C).withValues(alpha: 0.78),
+      lightest,
+    );
+
+    double contrast(Color text, Color background) {
+      final a = text.computeLuminance();
+      final b = background.computeLuminance();
+      return (max(a, b) + 0.05) / (min(a, b) + 0.05);
+    }
+
+    testWidgets('keeps every text at 4.5:1 or more', (tester) async {
+      await pumpPanel(tester, state: stateWith(status: failed));
+
+      for (final element in find.byType(RichText).evaluate()) {
+        final text = element.widget as RichText;
+        // Icons are RichText too, and the locked button is faded on purpose.
+        final plain = text.text.toPlainText();
+        if (plain.codeUnitAt(0) > 0x7f || plain == 'Open log folder') {
+          continue;
+        }
+        var background = glass;
+        element.visitAncestorElements((ancestor) {
+          final widget = ancestor.widget;
+          if (widget is GlassPanel) return false;
+          if (widget case Material(:final color?) when color.a > 0) {
+            background = Color.alphaBlend(color, glass);
+            return false;
+          }
+          return true;
+        });
+        expect(
+          contrast(text.text.style!.color!, background),
+          greaterThanOrEqualTo(4.5),
+          reason: plain,
+        );
+      }
+    }, variant: windows);
+  });
+}

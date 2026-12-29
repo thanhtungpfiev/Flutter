@@ -1,6 +1,6 @@
+import 'package:bitcoin_ticker/core/ui/dracula_colors.dart';
+import 'package:bitcoin_ticker/core/ui/glass_panel.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
-import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/dracula_colors.dart';
-import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/glass_panel.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The glass bar at the bottom of the screen: the currency button, the time of

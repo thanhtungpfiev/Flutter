@@ -98,11 +98,11 @@ Bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, k
 | ST-F15-02 | Log ghi lỗi gốc khi mất mạng | F15 | Trung bình | có | Áp dụng |
 | ST-F17-01 | Log ghi vị trí trong mã nguồn | F17 | Trung bình | có | Áp dụng |
 | ST-F17-02 | Màu theo mức trên console | F17 | Thấp | có | Áp dụng |
-| ST-F16-01 | Mở và đóng bảng Settings | F16 | Cao | có | Chờ B56 |
-| ST-F16-02 | Đổi mức log có hiệu lực ngay | F16 | Cao | có | Chờ B56 |
-| ST-F16-03 | Nhớ mức log đã chọn | F16 | Trung bình | có | Chờ B56 |
-| ST-F16-04 | Bảng Settings ở cửa sổ nhỏ nhất và khi không ghi được log | F16 | Trung bình | có | Chờ B56 |
-| ST-F16-05 | Mức log của console chỉ dành cho dev | F16 | Trung bình | có | Chờ B56 |
+| ST-F16-01 | Mở và đóng bảng Settings | F16 | Cao | có | Áp dụng |
+| ST-F16-02 | Đổi mức log có hiệu lực ngay | F16 | Cao | có | Áp dụng |
+| ST-F16-03 | Nhớ mức log đã chọn | F16 | Trung bình | có | Áp dụng |
+| ST-F16-04 | Bảng Settings ở cửa sổ nhỏ nhất và khi không ghi được log | F16 | Trung bình | có | Áp dụng |
+| ST-F16-05 | Mức log của console chỉ dành cho dev | F16 | Trung bình | có | Áp dụng |
 | ST-F14-01 | Đổi giao diện bằng công tắc | F14 | Cao | có | Chờ B51 |
 | ST-F14-02 | Nhớ giao diện đã chọn | F14 | Cao | có | Chờ B51 |
 | ST-F14-03 | Theo chế độ của Windows | F14 | Cao | có | Chờ B51 |
@@ -421,7 +421,7 @@ Sau ca này: bật mạng lại.
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Ngắt mạng, bấm Refresh, đợi tối đa 35 giây | Ngay trên thanh đáy hiện thông báo `No internet connection` hoặc `Request timed out`, có nút `Retry`. Cả ba giá và thanh đáy vẫn thấy đủ, không bị che. Nhãn giờ đổi màu và có thêm dấu hiệu khác lúc bình thường, không chỉ là màu |
+| 1 | Ngắt mạng, bấm Refresh, đợi tối đa 35 giây | Ngay trên thanh đáy hiện thông báo `No internet connection` hoặc `Request timed out`, có nút `Retry`. Nút bánh răng, cả ba giá và thanh đáy vẫn thấy đủ, không bị che. Nhãn giờ đổi màu và có thêm dấu hiệu khác lúc bình thường, không chỉ là màu |
 | 2 | Phóng to toàn màn hình | Thông báo vẫn ngay trên thanh đáy, không che giá |
 | 3 | Bật mạng lại, đợi Windows báo đã kết nối, bấm `Retry` | Thông báo biến mất ngay; thanh tiến trình chạy; tải xong thì nhãn đổi sang giờ mới và trở về màu bình thường |
 
@@ -439,7 +439,7 @@ Nếu thông báo biến mất trước thao tác 3 vì app tự làm mới: t�
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
 | 1 | Kéo góc cửa sổ cho nhỏ hết mức Windows cho phép, theo cả hai chiều | Không có dải sọc vàng đen báo tràn ở bất kỳ cạnh nào |
-| 2 | Không cuộn, bấm nút loại tiền trên thanh đáy và chọn một loại tiền | Thanh đáy nằm trọn trong cửa sổ; màn hình không có thanh cuộn. Bảng chọn mở ra, không có thanh cuộn, và chọn được |
+| 2 | Không cuộn, bấm nút loại tiền trên thanh đáy và chọn một loại tiền | Nút bánh răng và thanh đáy nằm trọn trong cửa sổ; màn hình không có thanh cuộn. Bảng chọn mở ra, không có thanh cuộn, và chọn được |
 | 3 | Phóng to cửa sổ toàn màn hình | Ba thẻ xếp ba cột đều nhau, kín cửa sổ và chạy xuống dưới thanh đáy; thanh đáy nổi sát đáy cửa sổ; không có sọc báo tràn |
 
 ### ST-F11-01 — Kích thước cửa sổ tối thiểu
@@ -454,7 +454,7 @@ Nếu thông báo biến mất trước thao tác 3 vì app tự làm mới: t�
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
 | 1 | Kéo góc dưới bên phải của cửa sổ vào trong hết mức có thể, theo cả hai chiều | Cửa sổ dừng ở kích thước tối thiểu, không nhỏ hơn |
-| 2 | Nhìn toàn bộ cửa sổ | Thấy trọn ba thẻ giá và thanh đáy; không có thanh cuộn, không có dải sọc vàng đen; không chuỗi giá nào bị cắt hay xuống dòng |
+| 2 | Nhìn toàn bộ cửa sổ | Thấy trọn nút bánh răng, ba thẻ giá và thanh đáy, không phần nào che phần nào; không có thanh cuộn, không có dải sọc vàng đen; không chuỗi giá nào bị cắt hay xuống dòng |
 | 3 | Bấm nút loại tiền, chọn `RUB`, đợi tối đa 35 giây | Ba thẻ hiện giá theo `RUB`, mỗi chuỗi nằm trọn trên một dòng |
 | 4 | Kéo cạnh trái, rồi cạnh trên của cửa sổ vào trong hết mức | Cửa sổ cũng dừng ở đúng chiều rộng và chiều cao tối thiểu |
 | 5 | Phóng to cửa sổ toàn màn hình | Ba thẻ xếp ba cột đều nhau, kín cửa sổ và chạy xuống dưới thanh đáy; thanh đáy nổi sát đáy cửa sổ |
@@ -470,7 +470,7 @@ Nếu thông báo biến mất trước thao tác 3 vì app tự làm mới: t�
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Nhìn toàn bộ cửa sổ | Nền tối. Ba thẻ xếp ba cột: Bitcoin tím, Ethereum hồng, Litecoin xanh cyan. Trên mỗi thẻ có tên coin, mã, giá và `USD`; giá là chữ lớn nhất. Không còn dòng `Coin Ticker` bên trong cửa sổ |
+| 1 | Nhìn toàn bộ cửa sổ | Nền tối. Ba thẻ xếp ba cột: Bitcoin tím, Ethereum hồng, Litecoin xanh cyan. Trên mỗi thẻ có tên coin, mã, giá và `USD`; giá là chữ lớn nhất. Góc trên bên phải, phía trên các thẻ, có nút tròn hình bánh răng. Không còn dòng `Coin Ticker` bên trong cửa sổ |
 | 2 | Nhìn đáy cửa sổ | Một thanh nổi có nút `USD`, nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>` (trước nhãn là hình đồng hồ) và nút Refresh. Nền thanh mờ, có viền sáng; ba thẻ chạy xuống dưới thanh |
 | 3 | Bấm Refresh | Thanh tiến trình chạy trên thanh đáy, tối đa 35 giây; nút `USD` và Refresh mờ đi trong lúc đó. Giá vẫn hiện trên thẻ. Tải xong thì nhãn đổi sang giờ mới |
 
@@ -486,7 +486,7 @@ Nếu thông báo biến mất trước thao tác 3 vì app tự làm mới: t�
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
 | 1 | Kéo hẹp cửa sổ từ từ, từ cỡ lúc mới mở tới nhỏ nhất | Tới một lúc ba cột chuyển thành ba hàng. Ở mọi cỡ, mỗi giá nằm trọn trên một dòng, không bị cắt; không có sọc vàng đen báo tràn |
-| 2 | Ở cỡ nhỏ nhất, nhìn toàn bộ cửa sổ | Thấy trọn ba thẻ và thanh đáy, không cần cuộn, không phần nào che phần nào |
+| 2 | Ở cỡ nhỏ nhất, nhìn toàn bộ cửa sổ | Thấy trọn nút bánh răng, ba thẻ và thanh đáy, không cần cuộn, không phần nào che phần nào |
 | 3 | Phóng to toàn màn hình | Ba thẻ trở lại ba cột; thanh đáy vẫn sát đáy cửa sổ |
 
 Sau ca này: chọn lại `USD`.
@@ -538,7 +538,7 @@ Sau ca này: chọn lại `USD`, để lần mở app sau (kể cả ST-F1-01 c�
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Mở app, đợi giá hiện, ghi lại giờ trên thanh đáy | Giao diện như trước, không có nút hay thông báo nào về log |
+| 1 | Mở app, đợi giá hiện, ghi lại giờ trên thanh đáy | Ngoài nút bánh răng, màn hình không có thông báo nào về log |
 | 2 | Giữ app mở. Dán `%LOCALAPPDATA%\bitcoin_ticker\logs` vào thanh địa chỉ của File Explorer, nhấn Enter | File mới nhất có tên là ngày giờ lúc mở app, dạng `2026-12-28_140532.log` |
 | 3 | Mở file đó bằng Notepad | Mở được dù app đang chạy. Dòng đầu là `INFO`, ghi phiên bản app. Bên dưới có dòng `INFO` ghi lần tải thành công kèm loại tiền và số mili giây; giờ của dòng này lệch giờ trên thanh đáy không quá 1 giây |
 | 4 | Trong Notepad, tìm (Ctrl+F) giá Bitcoin đang hiện trên thẻ, bỏ dấu phẩy và phần sau dấu chấm | Không tìm thấy |
@@ -596,57 +596,6 @@ Sau ca này: bật mạng lại.
 | 4 | Không bấm gì, đợi tối đa 95 giây | Có dòng `WARNING` vàng (app tự làm mới bị lỗi), stack trace ngay dưới cũng vàng |
 
 Sau ca này: bật mạng lại.
-
-### ST-F15-03 — Chỉ giữ log của 5 ngày
-
-| | |
-| --- | --- |
-| Mục tiêu | Log cũ tự bị xoá, file khác thì không |
-| Yêu cầu | F15 |
-| Ưu tiên | Trung bình |
-| Điều kiện trước | App đang đóng. Trong `%LOCALAPPDATA%\bitcoin_ticker`, thư mục `logs` (nếu có) đã được đổi tên thành `logs.bak` |
-
-| # | Thao tác | Kết quả mong đợi |
-| --- | --- | --- |
-| 1 | Mở PowerShell, chạy `foreach ($d in 1..6) { New-Item -Force "$env:LOCALAPPDATA\bitcoin_ticker\logs\2026-01-0${d}_080000.log", "$env:LOCALAPPDATA\bitcoin_ticker\logs\2026-01-0${d}_090000.log" }`, rồi chạy `New-Item "$env:LOCALAPPDATA\bitcoin_ticker\logs\note.txt"` | Thư mục `logs` có 12 file log, mỗi ngày từ `2026-01-01` tới `2026-01-06` hai file, và file `note.txt` |
-| 2 | Mở app, đợi giá hiện, rồi xem lại thư mục `logs` | Còn đúng 9 file log: 8 file của các ngày `2026-01-03` tới `2026-01-06` và một file của hôm nay. `note.txt` vẫn còn |
-
-Sau ca này: đóng app, xoá thư mục `logs`, đổi `logs.bak` (nếu có) về tên `logs`.
-
-### ST-F15-04 — Không ghi được log thì app vẫn chạy
-
-| | |
-| --- | --- |
-| Mục tiêu | Lỗi của phần ghi log không ảnh hưởng tới việc xem giá |
-| Yêu cầu | F15 |
-| Ưu tiên | Cao |
-| Điều kiện trước | App đang đóng, máy có mạng. Trong `%LOCALAPPDATA%\bitcoin_ticker`, thư mục `logs` (nếu có) đã được đổi tên thành `logs.bak` |
-
-| # | Thao tác | Kết quả mong đợi |
-| --- | --- | --- |
-| 1 | Mở PowerShell, chạy `New-Item -Force "$env:LOCALAPPDATA\bitcoin_ticker\logs" -ItemType File` | Có một file (không phải thư mục) tên `logs`, nên app không tạo được thư mục log |
-| 2 | Mở app, đợi tối đa 35 giây | Ba thẻ hiện giá, không có thông báo lỗi nào |
-| 3 | Chọn `EUR`, đợi giá hiện, rồi bấm Refresh | Cả hai lần đều tải được giá, dưới giá là `EUR`; không có thông báo lỗi nào |
-
-Sau ca này: chọn lại `USD`, đóng app, xoá file `logs`, đổi `logs.bak` (nếu có) về tên `logs`.
-
-### ST-NF-02 — Đóng app
-
-| | |
-| --- | --- |
-| Mục tiêu | App thoát sạch, không để lại tiến trình |
-| Yêu cầu | REQUIREMENTS mục 1 |
-| Ưu tiên | Trung bình |
-| Điều kiện trước | App đang mở |
-
-| # | Thao tác | Kết quả mong đợi |
-| --- | --- | --- |
-| 1 | Bấm nút X của cửa sổ | Cửa sổ đóng ngay |
-| 2 | Mở Task Manager, tab Details, tìm `bitcoin_ticker.exe` | Không còn tiến trình nào tên đó |
-
-## 7. Các ca chờ tính năng
-
-Các ca của F16 và F14, viết cùng lúc với yêu cầu. Mục làm xong tính năng thì chuyển ca sang `Áp dụng` và dời lên mục 6.
 
 ### ST-F16-01 — Mở và đóng bảng Settings
 
@@ -731,6 +680,57 @@ Sau ca này: đóng app, xoá file `logs`, đổi `logs.bak` (nếu có) về t�
 | 4 | Bấm nút bánh răng, xem mức log | Mức log của file không đổi theo |
 
 Sau ca này: nhấn `Ctrl + Shift + L`, chọn lại `Info`.
+
+### ST-F15-03 — Chỉ giữ log của 5 ngày
+
+| | |
+| --- | --- |
+| Mục tiêu | Log cũ tự bị xoá, file khác thì không |
+| Yêu cầu | F15 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang đóng. Trong `%LOCALAPPDATA%\bitcoin_ticker`, thư mục `logs` (nếu có) đã được đổi tên thành `logs.bak` |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Mở PowerShell, chạy `foreach ($d in 1..6) { New-Item -Force "$env:LOCALAPPDATA\bitcoin_ticker\logs\2026-01-0${d}_080000.log", "$env:LOCALAPPDATA\bitcoin_ticker\logs\2026-01-0${d}_090000.log" }`, rồi chạy `New-Item "$env:LOCALAPPDATA\bitcoin_ticker\logs\note.txt"` | Thư mục `logs` có 12 file log, mỗi ngày từ `2026-01-01` tới `2026-01-06` hai file, và file `note.txt` |
+| 2 | Mở app, đợi giá hiện, rồi xem lại thư mục `logs` | Còn đúng 9 file log: 8 file của các ngày `2026-01-03` tới `2026-01-06` và một file của hôm nay. `note.txt` vẫn còn |
+
+Sau ca này: đóng app, xoá thư mục `logs`, đổi `logs.bak` (nếu có) về tên `logs`.
+
+### ST-F15-04 — Không ghi được log thì app vẫn chạy
+
+| | |
+| --- | --- |
+| Mục tiêu | Lỗi của phần ghi log không ảnh hưởng tới việc xem giá |
+| Yêu cầu | F15 |
+| Ưu tiên | Cao |
+| Điều kiện trước | App đang đóng, máy có mạng. Trong `%LOCALAPPDATA%\bitcoin_ticker`, thư mục `logs` (nếu có) đã được đổi tên thành `logs.bak` |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Mở PowerShell, chạy `New-Item -Force "$env:LOCALAPPDATA\bitcoin_ticker\logs" -ItemType File` | Có một file (không phải thư mục) tên `logs`, nên app không tạo được thư mục log |
+| 2 | Mở app, đợi tối đa 35 giây | Ba thẻ hiện giá, không có thông báo lỗi nào |
+| 3 | Chọn `EUR`, đợi giá hiện, rồi bấm Refresh | Cả hai lần đều tải được giá, dưới giá là `EUR`; không có thông báo lỗi nào |
+
+Sau ca này: chọn lại `USD`, đóng app, xoá file `logs`, đổi `logs.bak` (nếu có) về tên `logs`.
+
+### ST-NF-02 — Đóng app
+
+| | |
+| --- | --- |
+| Mục tiêu | App thoát sạch, không để lại tiến trình |
+| Yêu cầu | REQUIREMENTS mục 1 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang mở |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Bấm nút X của cửa sổ | Cửa sổ đóng ngay |
+| 2 | Mở Task Manager, tab Details, tìm `bitcoin_ticker.exe` | Không còn tiến trình nào tên đó |
+
+## 7. Các ca chờ tính năng
+
+Các ca của F14, viết cùng lúc với yêu cầu. Mục làm xong tính năng thì chuyển ca sang `Áp dụng` và dời lên mục 6.
 
 ### ST-F14-01 — Đổi giao diện bằng công tắc
 

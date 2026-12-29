@@ -1,9 +1,9 @@
 import 'dart:math';
 
+import 'package:bitcoin_ticker/core/ui/dracula_colors.dart';
+import 'package:bitcoin_ticker/core/ui/glass_panel.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
-import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/dracula_colors.dart';
-import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/glass_panel.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 

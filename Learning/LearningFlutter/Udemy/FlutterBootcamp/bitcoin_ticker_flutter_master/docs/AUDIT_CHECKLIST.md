@@ -90,7 +90,7 @@ Cả ba đã được sửa, xem [AUDIT_REPORT.md](AUDIT_REPORT.md).
 
 ## 5. State management (Cubit)
 
-- [ ] **5.1** Đủ state: initial / loading / success / failure; state sealed + immutable + `Equatable`.
+- [ ] **5.1** Đủ state: initial / loading / success / failure; state sealed + immutable + `Equatable`. Ngoại lệ: Cubit giữ vài giá trị đổi độc lập (`SettingsCubit`) dùng một class state (CONVENTIONS mục 2).
 - [ ] **5.2** Response lỗi thời: đã chặn bằng so sánh `state.currency` — còn lọt trường hợp đổi A → B → A nhanh (hai request A đều được nhận)? Có đáng xử lý không?
 - [ ] **5.3** Không `emit` sau khi Cubit đã `close`.
 - [ ] **5.4** Tác vụ định kỳ (F8): timer bị huỷ khi Cubit `close` và không được tạo lại sau đó; không có request thứ hai khi một request đang chạy; đếm lại đúng lúc theo REQUIREMENTS; lần tự chạy bị lỗi thì im lặng.

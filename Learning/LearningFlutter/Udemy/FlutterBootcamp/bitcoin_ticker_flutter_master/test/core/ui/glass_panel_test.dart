@@ -2,7 +2,7 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/glass_panel.dart';
+import 'package:bitcoin_ticker/core/ui/glass_panel.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

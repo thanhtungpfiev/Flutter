@@ -7,7 +7,7 @@ Cỡ cửa sổ, phong cách, Sáng và Tối. Trạng thái của từng yêu c
 - Windows không cho kéo cửa sổ nhỏ hơn một kích thước tối thiểu.
 - `architect` đo con số (rộng × cao) trên app thật và ghi vào ARCHITECTURE.md.
 - Ở đúng kích thước đó:
-  - Ba thẻ giá và thanh đáy nằm trọn trong cửa sổ, không cần cuộn.
+  - Nút cài đặt, ba thẻ giá và thanh đáy nằm trọn trong cửa sổ, không cần cuộn.
   - Chuỗi giá dài nhất trong 21 loại tiền (ví dụ BTC theo `RUB`) không bị cắt và không xuống dòng.
   - Bảng chọn loại tiền mở được và chọn được.
 - Kích thước lúc mở app (1280 × 720) không đổi.
@@ -42,7 +42,7 @@ Mockup người dùng đã chọn ngày 2026-12-25: [hướng A](../design/mocku
   - Bàn phím: Tab tới nút, Enter mở, phím mũi tên di chuyển giữa các mã, Enter chọn; luôn thấy rõ đang đứng ở mã nào.
   - Khóa khi đang tải như F9; mở bảng thì đếm lại 60 giây như F8.
 - **Thông báo lỗi**: một thanh kính ngay trên thanh đáy, có câu lỗi và nút `Retry`; không che giá trên thẻ nào và không che thanh đáy, ở mọi cỡ cửa sổ từ 350 × 470. Câu chữ như F5, lúc hiện và lúc ẩn như F8 và F10.
-- **Kính**: chỉ thanh đáy, bảng chọn và thông báo lỗi là kính (nền mờ nhìn xuyên thấy màu phía sau, có viền sáng), làm bằng `BackdropFilter` của Flutter. Không thêm package, không mô phỏng khúc xạ.
+- **Kính**: chỉ thanh đáy, bảng chọn, thông báo lỗi, bảng `Settings` và bảng `Console log level` (F16) là kính (nền mờ nhìn xuyên thấy màu phía sau, có viền sáng), làm bằng `BackdropFilter` của Flutter. Không thêm package, không mô phỏng khúc xạ.
 
 Cố ý không làm:
 

@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/dracula_colors.dart';
+import 'package:bitcoin_ticker/core/ui/dracula_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The one glass recipe (F13): what lies behind is blurred and more saturated,

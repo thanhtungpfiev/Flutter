@@ -2,14 +2,15 @@ import 'dart:async';
 
 import 'package:bitcoin_ticker/core/logging/app_logger.dart';
 import 'package:bitcoin_ticker/core/logging/uncaught_errors.dart';
+import 'package:bitcoin_ticker/core/ui/dracula_colors.dart';
 import 'package:bitcoin_ticker/core/usecase/usecase.dart';
 import 'package:bitcoin_ticker/core/utils/log_threshold.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/usecases/get_selected_currency.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/cubit/coin_rates_cubit.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/pages/price_screen.dart';
-import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/dracula_colors.dart';
 import 'package:bitcoin_ticker/features/settings/domain/usecases/get_log_levels.dart';
+import 'package:bitcoin_ticker/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:bitcoin_ticker/injection_container.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -69,8 +70,15 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       theme: _draculaTheme(),
-      home: BlocProvider(
-        create: (_) => sl<CoinRatesCubit>()..fetchRates(startCurrency),
+      home: MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (_) => sl<CoinRatesCubit>()..fetchRates(startCurrency),
+          ),
+          // Lazy: built only when a panel is opened, so a run without one
+          // writes no line about its state.
+          BlocProvider(create: (_) => sl<SettingsCubit>()),
+        ],
         child: const PriceScreen(),
       ),
     );

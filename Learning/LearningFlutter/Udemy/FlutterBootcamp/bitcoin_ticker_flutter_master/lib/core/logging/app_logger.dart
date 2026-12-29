@@ -9,6 +9,7 @@ import 'package:bitcoin_ticker/core/utils/typedefs.dart';
 import 'package:file/file.dart';
 
 export 'log_entry.dart' show LogLevel;
+export 'log_file_writer.dart' show LogFileStatus;
 
 /// The diagnostic log (F15, F16). Its calls only queue: they never throw and
 /// give nothing to wait for, so the app behaves the same whatever the disk
@@ -45,6 +46,8 @@ class AppLogger {
     );
   }
 
+  static const maxTotalBytes = LogFileWriter.maxTotalBytes;
+
   final String _appVersion;
   final Clock _now;
   final Duration Function(DateTime time) _gmtOffsetAt;
@@ -57,6 +60,22 @@ class AppLogger {
 
   /// The events from before [start]; `null` once started.
   List<({LogEntry entry, bool toConsole})>? _held = [];
+
+  LogThreshold get fileLevel => _fileLevel;
+  LogThreshold get consoleLevel => _consoleLevel;
+
+  /// Whether the app was built with a console, as from source code (F16).
+  bool get hasConsole => _console != null;
+
+  LogFileStatus get fileStatus =>
+      _writer?.fileStatus ?? (fileName: null, cannotWrite: true);
+
+  Stream<LogFileStatus> get fileStatusChanges =>
+      _writer?.fileStatusChanges ?? const Stream.empty(broadcast: true);
+
+  Future<int?> measureFiles() async => _writer?.measureFiles();
+
+  Future<String?> prepareFolder() async => _writer?.prepareFolder();
 
   /// Says that the app has just been opened, and at which levels it logs;
   /// does nothing the second time.

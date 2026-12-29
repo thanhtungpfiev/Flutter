@@ -1,6 +1,7 @@
 import 'dart:io' show Platform;
 
 import 'package:bitcoin_ticker/core/logging/app_logger.dart';
+import 'package:bitcoin_ticker/core/platform/folder_opener.dart';
 import 'package:bitcoin_ticker/core/storage/local_store.dart';
 import 'package:bitcoin_ticker/core/utils/typedefs.dart';
 import 'package:bitcoin_ticker/features/coin_rates/data/datasources/coin_rate_local_data_source.dart';
@@ -18,6 +19,7 @@ import 'package:bitcoin_ticker/features/settings/domain/repositories/settings_re
 import 'package:bitcoin_ticker/features/settings/domain/usecases/get_log_levels.dart';
 import 'package:bitcoin_ticker/features/settings/domain/usecases/save_console_log_level.dart';
 import 'package:bitcoin_ticker/features/settings/domain/usecases/save_file_log_level.dart';
+import 'package:bitcoin_ticker/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:file/file.dart';
 import 'package:file/local.dart';
 import 'package:flutter/services.dart' show appBuildName, appBuildNumber;
@@ -38,7 +40,11 @@ Future<void> init({void Function(String event)? console}) async {
   sl
     ..registerLazySingleton<http.Client>(http.Client.new)
     ..registerLazySingleton<FileSystem>(() => const LocalFileSystem())
-    ..registerLazySingleton<Clock>(() => DateTime.now);
+    ..registerLazySingleton<Clock>(() => DateTime.now)
+    ..registerLazySingleton<FolderOpener>(() {
+      final windows = Platform.environment['SystemRoot'] ?? r'C:\Windows';
+      return (path) => openFolderInExplorer(path, windowsFolder: windows);
+    });
   _initLogging(console);
   _initStorage();
   _initSettings();
@@ -77,6 +83,16 @@ void _initStorage() {
 
 void _initSettings() {
   sl
+    // presentation
+    ..registerFactory(
+      () => SettingsCubit(
+        logger: sl(),
+        saveFileLogLevel: sl(),
+        saveConsoleLogLevel: sl(),
+        openFolder: sl(),
+        version: appVersion,
+      ),
+    )
     // domain
     ..registerLazySingleton(() => GetLogLevels(sl()))
     ..registerLazySingleton(() => SaveFileLogLevel(sl()))

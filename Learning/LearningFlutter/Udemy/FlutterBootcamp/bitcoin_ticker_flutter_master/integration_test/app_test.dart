@@ -1,6 +1,8 @@
 import 'dart:io';
 
+import 'package:bitcoin_ticker/core/logging/app_logger.dart';
 import 'package:bitcoin_ticker/core/utils/gmt_offset.dart';
+import 'package:bitcoin_ticker/core/utils/log_threshold.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/formatters/load_time_formatter.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
@@ -16,6 +18,14 @@ import '../test/helpers/currency_panel.dart';
 /// F15: the newest file of the real log folder is the one of this run, can be
 /// read while the app is running, and its first line carries the app version.
 void expectThisRunsLog(DateTime start) {
+  // F16: at `Off` there is no file to check, and that is not a fault.
+  expect(
+    sl<AppLogger>().fileLevel,
+    isNot(LogThreshold.off),
+    reason:
+        'this machine has saved the log level Off; pick another level in '
+        'Settings and run again',
+  );
   final folder = Directory(
     '${Platform.environment['LOCALAPPDATA']}\\bitcoin_ticker\\logs',
   );

@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:io' as io;
 import 'dart:isolate';
 
 import 'package:bitcoin_ticker/core/logging/app_logger.dart';
+import 'package:bitcoin_ticker/core/utils/log_threshold.dart';
 import 'package:file/file.dart';
 import 'package:file/local.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -403,6 +405,190 @@ void main() {
         [for (final line in bareLines(disk, first)) line.substring(36)],
         [startedLine, 'early', 'after'],
       );
+    });
+  });
+
+  group('F16 state of the writing', () {
+    const unknown = (fileName: null, cannotWrite: false);
+    const written = (fileName: first, cannotWrite: false);
+    const failed = (fileName: null, cannotWrite: true);
+
+    /// A started logger on a disk that can be broken, and what it reported.
+    Future<(AppLogger, FaultyFileSystem, List<LogFileStatus>)> open(
+      WidgetTester tester, {
+      DiskFault fault = DiskFault.none,
+    }) async {
+      final disk = FaultyFileSystem(memoryDisk(), folder: logFolder)
+        ..fault = fault;
+      final logger = buildLogger(disk, TestClock());
+      expect(logger.fileStatus, unknown);
+      final seen = <LogFileStatus>[];
+      logger.fileStatusChanges.listen(seen.add);
+      logger.start();
+      await settle(tester);
+      return (logger, disk, seen);
+    }
+
+    testWidgets('names the file after a write that worked, and reports it '
+        'once however many lines follow', (tester) async {
+      final (logger, _, seen) = await open(tester);
+
+      logger.log(LogLevel.info, 'one');
+      await settle(tester);
+      logger.log(LogLevel.info, 'two');
+      await settle(tester);
+
+      expect(logger.fileStatus, written);
+      expect(seen, [written]);
+    });
+
+    testWidgets('says it cannot write after a failed write, once however many '
+        'fail, and names the file again once one works', (tester) async {
+      final (logger, disk, seen) = await open(tester);
+      disk.fault = DiskFault.writeFails;
+
+      logger.log(LogLevel.info, 'one');
+      await settle(tester);
+      logger.log(LogLevel.info, 'two');
+      await settle(tester);
+
+      expect(logger.fileStatus, failed);
+      expect(seen, [written, failed]);
+
+      disk.fault = DiskFault.none;
+      logger.log(LogLevel.info, 'three');
+      await settle(tester);
+
+      expect(logger.fileStatus, written);
+      expect(seen, [written, failed, written]);
+    });
+
+    testWidgets('says it cannot write when a write hangs for 30 seconds', (
+      tester,
+    ) async {
+      final (logger, disk, _) = await open(tester);
+      disk.fault = DiskFault.hangs;
+
+      logger.log(LogLevel.info, 'one');
+      await tester.pump(const Duration(seconds: 29));
+      expect(logger.fileStatus, written);
+      await tester.pump(const Duration(seconds: 2));
+
+      expect(logger.fileStatus, failed);
+    });
+
+    testWidgets('says it cannot write when the folder cannot be created', (
+      tester,
+    ) async {
+      final (logger, _, _) = await open(tester, fault: DiskFault.writeFails);
+
+      expect(logger.fileStatus, failed);
+    });
+
+    testWidgets('is always unable to write without a folder', (tester) async {
+      final logger = buildLogger(memoryDisk(), TestClock(), folderPath: null)
+        ..start();
+
+      expect(logger.fileStatus, failed);
+      expect(await logger.measureFiles(), isNull);
+      expect(await logger.prepareFolder(), isNull);
+    });
+
+    testWidgets('does not change when a run switched off only cleans up', (
+      tester,
+    ) async {
+      final disk = memoryDisk();
+      seedLog(disk, '2026-12-28_140532.log');
+      final logger = buildLogger(disk, TestClock());
+      final seen = <LogFileStatus>[];
+      logger.fileStatusChanges.listen(seen.add);
+
+      logger.start((file: LogThreshold.off, console: LogThreshold.info));
+      await settle(tester);
+
+      expect(logger.fileStatus, unknown);
+      expect(seen, isEmpty);
+    });
+  });
+
+  group('F16 size of the logs', () {
+    testWidgets('adds up the files named like a log, and nothing else', (
+      tester,
+    ) async {
+      final disk = memoryDisk();
+      seedLog(disk, '2026-12-27_100000.log', 300);
+      seedLog(disk, '2026-12-28_100000-2.log', 45);
+      seedLog(disk, 'notes.txt', 1000);
+      seedLog(disk, '2026-12-28_100000-1.log', 1000);
+
+      expect(await buildLogger(disk, TestClock()).measureFiles(), 345);
+    });
+
+    testWidgets('is 0 before there is a folder', (tester) async {
+      expect(await buildLogger(memoryDisk(), TestClock()).measureFiles(), 0);
+    });
+
+    testWidgets('is unknown when the folder cannot be listed', (tester) async {
+      // A file where the folder should be.
+      final disk = memoryDisk();
+      disk.file(logFolder).createSync(recursive: true);
+
+      expect(await buildLogger(disk, TestClock()).measureFiles(), isNull);
+    });
+
+    testWidgets('is unknown after 5 seconds, and a second call waits for the '
+        'same read', (tester) async {
+      final memory = memoryDisk();
+      seedLog(memory, '2026-12-28_100000.log', 7);
+      final disk = FaultyFileSystem(memory, folder: logFolder)
+        ..fault = DiskFault.hangs;
+      final logger = buildLogger(disk, TestClock());
+      final sizes = <int?>[];
+
+      unawaited(logger.measureFiles().then(sizes.add));
+      await tester.pump(const Duration(seconds: 4));
+      expect(sizes, isEmpty);
+      await tester.pump(const Duration(seconds: 2));
+      expect(sizes, [null]);
+
+      unawaited(logger.measureFiles().then(sizes.add));
+      disk.fault = DiskFault.none;
+      // Only the first read hangs: a second one would have answered by now.
+      await tester.pump(const Duration(seconds: 1));
+      expect(sizes, [null]);
+      disk.releaseHung();
+      await settle(tester);
+      expect(sizes, [null, 7]);
+
+      // The read has returned, so the next call reads again.
+      seedLog(memory, '2026-12-28_110000.log', 3);
+      expect(await logger.measureFiles(), 10);
+    });
+  });
+
+  group('F16 the log folder', () {
+    testWidgets('is created when missing, and its real path returned', (
+      tester,
+    ) async {
+      final disk = memoryDisk();
+
+      expect(await buildLogger(disk, TestClock()).prepareFolder(), logFolder);
+      expect(disk.directory(logFolder).existsSync(), isTrue);
+    });
+
+    testWidgets('that cannot be created counts as unable to write', (
+      tester,
+    ) async {
+      final disk = FaultyFileSystem(memoryDisk(), folder: logFolder)
+        ..fault = DiskFault.writeFails;
+      final logger = buildLogger(disk, TestClock());
+      final seen = <LogFileStatus>[];
+      logger.fileStatusChanges.listen(seen.add);
+
+      expect(await logger.prepareFolder(), isNull);
+      await tester.pump();
+
+      expect(seen, [(fileName: null, cannotWrite: true)]);
     });
   });
 }

@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/dracula_colors.dart';
+import 'package:bitcoin_ticker/core/ui/dracula_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// How a card arranges its texts; the screen picks one from the window width

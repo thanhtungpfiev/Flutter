@@ -284,7 +284,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - ST-F17-01, ST-F17-02 chuyển sang `Áp dụng` và được dời lên mục 6.
     - ARCHITECTURE, CONVENTIONS nếu cách gọi log đổi, USER_MANUAL (log ghi những gì) và CHANGELOG đã cập nhật; cổng xanh.
   - [x] **người dùng** — Sanity: ST-F15-01, ST-F15-02, ST-F17-01, ST-F17-02, ST-F15-04 — đạt cả 5 (2026-12-29)
-- [ ] **B56 — F16: Nút cài đặt, bảng `Settings` và bảng mức log của console** · thiết kế + cài đặt · cần architect
+- [x] **B56 — F16: Nút cài đặt, bảng `Settings` và bảng mức log của console** · thiết kế + cài đặt · cần architect
   - Mở File Explorer từ app là loại hạ tầng mới: `architect` quyết cách làm, không thêm plugin native khi chưa hỏi người dùng.
   - Xong khi:
     - Các tiêu chí còn lại của F16 có test xanh ở cả ba cỡ bố cục, kể cả 350 × 470 có thông báo lỗi; mọi tiêu chí của F8, F10, F11, F13 vẫn có test xanh.

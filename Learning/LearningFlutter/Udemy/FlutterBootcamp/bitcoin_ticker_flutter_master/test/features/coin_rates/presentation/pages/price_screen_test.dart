@@ -3,6 +3,8 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:ui' as ui;
 
+import 'package:bitcoin_ticker/core/ui/glass_panel.dart';
+import 'package:bitcoin_ticker/core/utils/log_threshold.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/entities/coin_rate.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/entities/coin_rates_snapshot.dart';
@@ -13,7 +15,10 @@ import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/bottom_b
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/currency_panel.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/error_notice.dart';
-import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/glass_panel.dart';
+import 'package:bitcoin_ticker/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:bitcoin_ticker/features/settings/presentation/widgets/console_level_panel.dart';
+import 'package:bitcoin_ticker/features/settings/presentation/widgets/settings_button.dart';
+import 'package:bitcoin_ticker/features/settings/presentation/widgets/settings_panel.dart';
 import 'package:bitcoin_ticker/injection_container.dart';
 import 'package:bitcoin_ticker/main.dart';
 import 'package:bloc_test/bloc_test.dart';
@@ -28,9 +33,13 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../helpers/currency_panel.dart';
 import '../../../../helpers/price_card.dart';
 import '../../../../helpers/segoe_ui.dart';
+import '../../../../helpers/settings_panel.dart';
 
 class MockCoinRatesCubit extends MockCubit<CoinRatesState>
     implements CoinRatesCubit {}
+
+class MockSettingsCubit extends MockCubit<SettingsState>
+    implements SettingsCubit {}
 
 /// Where the strokes of each coin symbol are, as parts of the font size from
 /// the left and top of its text box: Segoe UI Bold, line height 1. The box is
@@ -87,6 +96,7 @@ List<String> _reachableLabels(WidgetTester tester) {
 
 void main() {
   late MockCoinRatesCubit cubit;
+  late MockSettingsCubit settings;
 
   // The screen gets a fixed zone, so the label holds on any machine.
   final loadedAt = DateTime.utc(2026, 12, 24, 7, 5, 32);
@@ -106,6 +116,19 @@ void main() {
   setUp(() {
     cubit = MockCoinRatesCubit();
     when(() => cubit.fetchRates(any())).thenAnswer((_) async {});
+    settings = MockSettingsCubit();
+    whenListen(
+      settings,
+      const Stream<SettingsState>.empty(),
+      initialState: const SettingsState(
+        fileLevel: LogThreshold.info,
+        consoleLevel: LogThreshold.info,
+        fileStatus: (fileName: null, cannotWrite: true),
+      ),
+    );
+    when(() => settings.version).thenReturn('1.4.0+5');
+    when(() => settings.hasConsole).thenReturn(true);
+    when(() => settings.readLogSize()).thenAnswer((_) async {});
   });
 
   Future<void> pumpScreen(
@@ -118,8 +141,11 @@ void main() {
     return tester.pumpWidget(
       MaterialApp(
         theme: theme,
-        home: BlocProvider<CoinRatesCubit>.value(
-          value: cubit,
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider<CoinRatesCubit>.value(value: cubit),
+            BlocProvider<SettingsCubit>.value(value: settings),
+          ],
           child: screen ?? PriceScreen(gmtOffsetAt: gmtPlus7),
         ),
       ),
@@ -533,7 +559,9 @@ void main() {
         final bar = tester.getRect(find.byType(BottomBar));
         final labelRect = tester.getRect(anyLabel);
         expect(bar.expandToInclude(labelRect), bar);
-        final button = tester.getRect(find.byType(IconButton));
+        final button = tester.getRect(
+          find.widgetWithIcon(IconButton, Icons.refresh),
+        );
         expect(labelRect.overlaps(button), isFalse);
         expect(button.right, lessThanOrEqualTo(width));
       }
@@ -658,7 +686,8 @@ void main() {
 
   group('F13 colours', () {
     // Written here, not read from the app: the palette of the requirement and
-    // the one mix of it, the foreground at 80% on the card.
+    // its two mixes, the foreground at 80% on the card and at 8% on the screen
+    // (the ground of the gear).
     const allowed = [
       Color(0xFF282A36),
       Color(0xFF21222C),
@@ -672,6 +701,7 @@ void main() {
       Color(0xFFFFB86C),
       Color(0xFFFF5555),
       Color(0xFFCECFCC),
+      Color(0xFF2B2C32),
     ];
     const overlay = Color(0xFF21222C);
     const lightest = Color(0xFFF8F8F2);
@@ -1162,11 +1192,11 @@ void main() {
     // The sizes of the design: the font size, the height of the bitcoin
     // strokes, and what is left under them.
     for (final (width, height, fontSize, inkHeight, below) in [
-      (1160.0, 470.0, 131.0, 117.0, 112.0),
-      (1264.0, 681.0, 297.0, 264.0, 112.0),
+      (1160.0, 470.0, 87.0, 78.0, 105.0),
+      (1264.0, 681.0, 253.0, 225.0, 112.0),
       (1920.0, 1010.0, 320.0, 285.0, 112.0),
-      (350.0, 470.0, 94.0, 84.0, 18.0),
-      (540.0, 470.0, 94.0, 84.0, 18.0),
+      (350.0, 470.0, 80.0, 71.0, 15.0),
+      (540.0, 470.0, 80.0, 71.0, 15.0),
     ]) {
       testWidgets('keeps the whole symbol inside each card, as large as its '
           'height allows, ${width.toInt()}x${height.toInt()}', (tester) async {
@@ -1255,9 +1285,9 @@ void main() {
     }
 
     for (final (width, height, gap) in [
-      (1160.0, 470.0, 26.0),
-      (1264.0, 681.0, 90.0),
-      (1920.0, 1010.0, 398.0),
+      (1160.0, 470.0, 17.0),
+      (1264.0, 681.0, 73.0),
+      (1920.0, 1010.0, 342.0),
     ]) {
       testWidgets('never draws the symbol behind text in three columns, '
           '${width.toInt()}x${height.toInt()}', (tester) async {
@@ -1280,7 +1310,7 @@ void main() {
 
     // Under 35 of height the symbol would be only a dot. Only larger text in
     // a low window leaves that little.
-    for (final (height, drawn) in [(477.0, true), (476.0, false)]) {
+    for (final (height, drawn) in [(533.0, true), (532.0, false)]) {
       testWidgets('${drawn ? 'draws' : 'leaves out'} the symbol of three '
           'columns, ${height.toInt()} high, text at 2.25', (tester) async {
         await pumpApp(
@@ -1635,7 +1665,10 @@ void main() {
 
       expect(barRect(tester).width, 350 - 24);
       expect(tester.getRect(currencyButton).left, lessThan(60));
-      expect(tester.getRect(find.byType(IconButton)).right, greaterThan(290));
+      expect(
+        tester.getRect(find.widgetWithIcon(IconButton, Icons.refresh)).right,
+        greaterThan(290),
+      );
     }, variant: windows);
 
     for (final (width, height, gap) in [
@@ -1760,8 +1793,11 @@ void main() {
         expect(notice.overlaps(barRect(tester)), isFalse);
         expectNoScrolling(tester);
         if (width == 350) {
-          expect(before, moreOrLessEquals(119, epsilon: 1));
-          expect(cardRect(tester, 0).height, moreOrLessEquals(98, epsilon: 1));
+          expect(before, moreOrLessEquals(102, epsilon: 1));
+          expect(
+            cardRect(tester, 0).height,
+            moreOrLessEquals(80.7, epsilon: 1),
+          );
         }
       }, variant: windows);
     }
@@ -1770,6 +1806,18 @@ void main() {
       testWidgets('keeps the currency clear of the bar in three columns, $name '
           'an error', (tester) async {
         await pumpAt(tester, state, 1634, 470, textScale: 1.5);
+        final position = tester
+            .state<ScrollableState>(find.byType(Scrollable))
+            .position;
+        if (state == failed) {
+          // Under the gear's strip the cards no longer fit: scrolled to the
+          // end, everything on them is read.
+          expect(position.maxScrollExtent, greaterThan(0));
+          position.jumpTo(position.maxScrollExtent);
+          await tester.pump();
+        } else {
+          expectNoScrolling(tester);
+        }
 
         final glassTop = state == failed
             ? noticeRect(tester).top
@@ -1780,7 +1828,6 @@ void main() {
             greaterThanOrEqualTo(8),
           );
         }
-        expectNoScrolling(tester);
       }, variant: windows);
     }
 
@@ -1852,7 +1899,9 @@ void main() {
         final bar = barRect(tester);
         final labelRect = tester.getRect(label);
         final currency = tester.getRect(currencyButton);
-        final refresh = tester.getRect(find.byType(IconButton));
+        final refresh = tester.getRect(
+          find.widgetWithIcon(IconButton, Icons.refresh),
+        );
         for (final rect in [labelRect, currency, refresh]) {
           expect(bar.expandToInclude(rect), bar);
         }
@@ -1904,11 +1953,11 @@ void main() {
     /// Which control of the screen has the focus, `null` for none.
     String? focused() => _focusedControl();
 
-    /// Tab presses that reach each control when an error is shown.
-    const tabs = {'Retry': 1, 'currency': 2, 'Refresh': 3};
+    /// The controls in the order Tab reaches them when an error is shown.
+    const tabs = ['gear', 'Retry', 'currency', 'Refresh'];
 
     Future<void> tabTo(WidgetTester tester, String control) async {
-      for (var i = 0; i < 4 && focused() != control; i++) {
+      for (var i = 0; i < tabs.length && focused() != control; i++) {
         await press(tester, LogicalKeyboardKey.tab);
       }
       expect(focused(), control);
@@ -1919,11 +1968,13 @@ void main() {
     BorderSide currencyRing(WidgetTester tester) =>
         _sideOf(tester, currencyButton);
 
-    testWidgets('tabs from Retry to the currency to Refresh', (tester) async {
+    testWidgets('tabs from the gear to Retry to the currency to Refresh', (
+      tester,
+    ) async {
       await pumpWith(tester, error);
       expect(focused(), isNull);
 
-      for (final control in tabs.keys) {
+      for (final control in tabs) {
         await press(tester, LogicalKeyboardKey.tab);
         expect(focused(), control);
       }
@@ -1995,7 +2046,7 @@ void main() {
           matching: find.byType(TextButton),
         ),
       ),
-      ('Refresh', find.byType(IconButton)),
+      ('Refresh', find.widgetWithIcon(IconButton, Icons.refresh)),
     ]) {
       testWidgets('draws the focus ring on $control', (tester) async {
         await pumpWith(tester, error);
@@ -2359,7 +2410,9 @@ void main() {
       ),
       (
         'a click on Refresh',
-        (t) => t.tapAt(t.getCenter(find.byType(IconButton))),
+        (t) => t.tapAt(
+          t.getCenter(find.widgetWithIcon(IconButton, Icons.refresh)),
+        ),
       ),
       (
         'a click on the time label',
@@ -2642,12 +2695,418 @@ void main() {
       }
     }, variant: windows);
   });
+  group('F16 settings on the price screen', () {
+    final windows = TargetPlatformVariant.only(TargetPlatform.windows);
+    const message = 'Too many requests, try again in a minute';
+    final loaded = CoinRatesLoaded('EUR', eurRates);
+    final failed = CoinRatesError('EUR', message, snapshot: eurRates);
+    late StreamController<CoinRatesState> states;
+
+    setUpAll(loadSegoeUi);
+
+    setUp(() {
+      states = StreamController<CoinRatesState>();
+      addTearDown(states.close);
+    });
+
+    Future<void> pumpAt(
+      WidgetTester tester,
+      CoinRatesState state, {
+      double width = 540,
+      double height = 470,
+      double textScale = 1,
+    }) async {
+      tester.view
+        ..physicalSize = Size(width, height)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = textScale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      whenListen(cubit, states.stream, initialState: state);
+      // A screen built afresh, with no panel left open.
+      await tester.pumpWidget(const SizedBox());
+      await pumpScreen(tester, state, theme: ThemeData());
+    }
+
+    Future<void> emit(WidgetTester tester, CoinRatesState state) async {
+      states.add(state);
+      await tester.pump();
+      await tester.pump();
+    }
+
+    Future<void> press(WidgetTester tester, LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await tester.pump();
+    }
+
+    final anyPanel = find.byWidgetPredicate(
+      (w) => w is SettingsPanel || w is ConsoleLevelPanel,
+    );
+
+    void expectNoScrolling(WidgetTester tester) {
+      for (final state in tester.stateList<ScrollableState>(
+        find.byType(Scrollable),
+      )) {
+        expect(state.position.maxScrollExtent, 0);
+      }
+    }
+
+    for (final (width, height, margin, cardsTop) in const [
+      (350.0, 470.0, 12.0, 64.0),
+      (540.0, 470.0, 12.0, 64.0),
+      (1280.0, 720.0, 20.0, 76.0),
+    ]) {
+      final size = '${width.toInt()}x${height.toInt()}';
+
+      for (final (what, state) in [('prices', loaded), ('an error', failed)]) {
+        testWidgets('keeps the gear, the cards, the bar and the error apart '
+            'and in the window, $size with $what', (tester) async {
+          await pumpAt(tester, state, width: width, height: height);
+
+          final gear = tester.getRect(settingsButton);
+          expect(gear.size, const Size.square(44));
+          expect(gear.top, margin);
+          expect(gear.right, width - margin);
+          expect(tester.getRect(find.byType(CryptoCard).first).top, cardsTop);
+          final rects = [
+            gear,
+            for (var i = 0; i < 3; i++)
+              tester.getRect(find.byType(CryptoCard).at(i)),
+            tester.getRect(find.byType(BottomBar)),
+            if (state == failed) tester.getRect(find.byType(ErrorNotice)),
+          ];
+          final window = Offset.zero & Size(width, height);
+          for (final rect in rects) {
+            expect(window.intersect(rect), rect);
+          }
+          // In three columns the cards run under the bar on purpose.
+          final apart = width < 1280 ? rects : rects.take(4).toList();
+          for (var i = 0; i < apart.length; i++) {
+            for (var j = i + 1; j < apart.length; j++) {
+              expect(apart[i].overlaps(apart[j]), isFalse, reason: '$i, $j');
+            }
+          }
+          expectNoScrolling(tester);
+        }, variant: windows);
+
+        testWidgets('opens both panels whole in the middle of the window, '
+            '$size with $what', (tester) async {
+          await pumpAt(tester, state, width: width, height: height);
+
+          for (final open in [openSettings, pressConsoleShortcut]) {
+            await open(tester);
+
+            final glass = tester.getRect(
+              find.descendant(of: anyPanel, matching: find.byType(GlassPanel)),
+            );
+            expect(glass.center, Offset(width / 2, height / 2));
+            expect(glass.width, min(524, width - 24));
+            expect(glass.height, lessThanOrEqualTo(height - 24));
+            expectNoScrolling(tester);
+          }
+          // The console panel replaced the settings.
+          expect(anyPanel, findsOneWidget);
+          expect(consoleLevelPanel, findsOneWidget);
+        }, variant: windows);
+      }
+    }
+
+    for (final textScale in [1.5, 2.25]) {
+      testWidgets('keeps the panel within the window at $textScale, scrolling '
+          'to its end', (tester) async {
+        await pumpAt(tester, failed, width: 350, textScale: textScale);
+
+        await openSettings(tester);
+        await tester.ensureVisible(openFolderButton);
+        await tester.pump();
+
+        expect(openFolderButton.hitTestable(), findsOneWidget);
+        final glass = tester.getRect(
+          find.descendant(of: settingsPanel, matching: find.byType(GlassPanel)),
+        );
+        expect(glass.top, greaterThanOrEqualTo(12));
+        expect(glass.bottom, lessThanOrEqualTo(470 - 12));
+      }, variant: windows);
+    }
+
+    for (final (what, state) in const [
+      ('loading', CoinRatesLoading('EUR')),
+      ('failed with no prices', CoinRatesError('EUR', message)),
+    ]) {
+      testWidgets('opens the settings while $what', (tester) async {
+        await pumpAt(tester, state);
+
+        await openSettings(tester);
+
+        expect(settingsPanel, findsOneWidget);
+        verify(() => settings.readLogSize()).called(1);
+        verifyNever(() => cubit.restartAutoRefresh());
+        verifyNever(() => cubit.fetchRates(any()));
+      }, variant: windows);
+    }
+
+    testWidgets('keeps the gear pinned over content that scrolls', (
+      tester,
+    ) async {
+      await pumpAt(tester, failed, width: 350, textScale: 2.25);
+      final before = tester.getRect(settingsButton);
+      final position = tester
+          .stateList<ScrollableState>(find.byType(Scrollable))
+          .first
+          .position;
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pump();
+
+      expect(position.pixels, greaterThan(0));
+      expect(tester.getRect(settingsButton), before);
+      await openSettings(tester);
+      expect(settingsPanel, findsOneWidget);
+    }, variant: windows);
+
+    for (final (how, close) in <(String, Future<void> Function(WidgetTester))>[
+      ('the close button', (t) => t.tap(find.byTooltip('Close'))),
+      ('Esc', (t) => t.sendKeyEvent(LogicalKeyboardKey.escape)),
+      ('a click outside', (t) => t.tapAt(const Offset(2, 300))),
+      (
+        'a right click outside',
+        (t) => t.tapAt(const Offset(2, 300), buttons: kSecondaryButton),
+      ),
+      (
+        'a middle click outside',
+        (t) => t.tapAt(const Offset(2, 300), buttons: kTertiaryButton),
+      ),
+      (
+        'a click on Refresh',
+        (t) => t.tapAt(
+          t.getCenter(find.widgetWithIcon(IconButton, Icons.refresh)),
+        ),
+      ),
+      ('a click on Retry', (t) => t.tapAt(t.getCenter(find.text('Retry')))),
+      ('a click on the gear', (t) => t.tapAt(t.getCenter(settingsButton))),
+    ]) {
+      testWidgets('only closes on $how, and focuses the gear', (tester) async {
+        // Wide enough for the panel to leave the buttons of the screen free.
+        await pumpAt(tester, failed, width: 1280, height: 720);
+
+        for (final open in [openSettings, pressConsoleShortcut]) {
+          await open(tester);
+          await close(tester);
+          await tester.pump();
+
+          expect(anyPanel, findsNothing);
+          expect(_focusedControl(), 'gear');
+        }
+        verifyNever(() => cubit.fetchRates(any()));
+      }, variant: windows);
+    }
+
+    testWidgets('keeps the panel and its focus through a load, its error and '
+        'its prices', (tester) async {
+      await pumpAt(tester, failed);
+      for (var i = 0; i < 4; i++) {
+        await press(tester, LogicalKeyboardKey.tab);
+        if (_focusedControl() == 'Refresh') break;
+      }
+      await openSettings(tester);
+      await tabTo(tester, levelSegment('Info'));
+
+      for (final state in [
+        const CoinRatesLoading('EUR'),
+        const CoinRatesError('EUR', message),
+        const CoinRatesLoading('EUR'),
+        loaded,
+      ]) {
+        await emit(tester, state);
+
+        expect(settingsPanel, findsOneWidget);
+        expect(holdsFocus(tester, levelSegment('Info')), isTrue);
+      }
+    }, variant: windows);
+
+    testWidgets('leaves the focus on the gear when the user tabs to it during '
+        'a load', (tester) async {
+      await pumpAt(tester, loaded);
+      await press(tester, LogicalKeyboardKey.tab);
+      await press(tester, LogicalKeyboardKey.tab);
+      expect(_focusedControl(), 'currency');
+
+      await emit(tester, const CoinRatesLoading('EUR'));
+      await press(tester, LogicalKeyboardKey.tab);
+      expect(_focusedControl(), 'gear');
+      await emit(tester, loaded);
+
+      expect(_focusedControl(), 'gear');
+    }, variant: windows);
+
+    testWidgets('leaves the focus on the gear when a panel is closed after the '
+        'load that took it from Refresh', (tester) async {
+      await pumpAt(tester, loaded);
+      for (var i = 0; i < 3; i++) {
+        await press(tester, LogicalKeyboardKey.tab);
+      }
+      expect(_focusedControl(), 'Refresh');
+
+      await emit(tester, const CoinRatesLoading('EUR'));
+      await openSettings(tester);
+      await press(tester, LogicalKeyboardKey.escape);
+      await emit(tester, loaded);
+
+      expect(_focusedControl(), 'gear');
+    }, variant: windows);
+
+    testWidgets('opens and closes the console panel with Ctrl+Shift+L', (
+      tester,
+    ) async {
+      await pumpAt(tester, loaded);
+
+      await pressConsoleShortcut(tester);
+      expect(consoleLevelPanel, findsOneWidget);
+      expect(holdsFocus(tester, find.byTooltip('Close')), isTrue);
+
+      await pressConsoleShortcut(tester);
+      expect(consoleLevelPanel, findsNothing);
+      expect(_focusedControl(), 'gear');
+      verifyNever(() => cubit.restartAutoRefresh());
+    }, variant: windows);
+
+    testWidgets('does not flicker while Ctrl+Shift+L is held', (tester) async {
+      await pumpAt(tester, loaded);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.keyL);
+      await tester.pump();
+
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.keyL);
+      await tester.pump();
+
+      expect(consoleLevelPanel, findsOneWidget);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.keyL);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    }, variant: windows);
+
+    testWidgets('does nothing on Ctrl+Shift+L without a console', (
+      tester,
+    ) async {
+      when(() => settings.hasConsole).thenReturn(false);
+      await pumpAt(tester, loaded);
+
+      await pressConsoleShortcut(tester);
+
+      expect(anyPanel, findsNothing);
+    }, variant: windows);
+
+    testWidgets('replaces the currency panel with the console panel', (
+      tester,
+    ) async {
+      await pumpAt(tester, loaded);
+      await tester.tap(currencyButton);
+      await tester.pump();
+
+      await pressConsoleShortcut(tester);
+
+      expect(find.byType(CurrencyPanel), findsNothing);
+      expect(consoleLevelPanel, findsOneWidget);
+      expect(holdsFocus(tester, find.byTooltip('Close')), isTrue);
+    }, variant: windows);
+
+    for (final key in [LogicalKeyboardKey.enter, LogicalKeyboardKey.space]) {
+      testWidgets('opens from the gear with ${key.debugName}, stays open '
+          'while the key is held, and gives the focus back', (tester) async {
+        await pumpAt(tester, loaded);
+        await press(tester, LogicalKeyboardKey.tab);
+        expect(_focusedControl(), 'gear');
+
+        await tester.sendKeyDownEvent(key);
+        await tester.pump();
+        await tester.sendKeyRepeatEvent(key);
+        await tester.pump();
+        expect(settingsPanel, findsOneWidget);
+        await tester.sendKeyUpEvent(key);
+
+        await tester.sendKeyDownEvent(key);
+        await tester.pump();
+        await tester.sendKeyRepeatEvent(key);
+        await tester.pump();
+        await tester.sendKeyUpEvent(key);
+
+        expect(settingsPanel, findsNothing);
+        expect(_focusedControl(), 'gear');
+      }, variant: windows);
+    }
+
+    Iterable<Border> rings(WidgetTester tester) => [
+      for (final box in tester.widgetList<DecoratedBox>(
+        find.descendant(of: anyPanel, matching: find.byType(DecoratedBox)),
+      ))
+        if (box.decoration case BoxDecoration(
+          border: final Border border,
+        ) when border.top.color == const Color(0xFF8BE9FD))
+          border,
+    ];
+
+    testWidgets('draws the ring in a panel after the keyboard, not after the '
+        'mouse', (tester) async {
+      await pumpAt(tester, loaded);
+      final mouse = await tester.startGesture(
+        tester.getCenter(settingsButton),
+        kind: PointerDeviceKind.mouse,
+      );
+      await mouse.up();
+      await tester.pumpAndSettle();
+      BorderSide closeSide() =>
+          _sideOf(tester, find.widgetWithIcon(IconButton, Icons.close));
+      const ring = Color(0xFF8BE9FD);
+      expect(closeSide().color, isNot(ring));
+      await press(tester, LogicalKeyboardKey.escape);
+      await press(tester, LogicalKeyboardKey.tab);
+
+      await pressConsoleShortcut(tester);
+      await tester.pumpAndSettle();
+      expect(closeSide().color, ring);
+
+      await tabTo(tester, levelSegment('Info'));
+      await tester.pumpAndSettle();
+      expect(rings(tester), hasLength(1));
+    }, variant: windows);
+
+    testWidgets('puts the panel out of reach of nothing but itself for a '
+        'screen reader', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpAt(tester, failed);
+      expect(_reachableLabels(tester), contains(message));
+
+      await openSettings(tester);
+
+      final labels = _reachableLabels(tester);
+      expect(labels, containsAll(['Settings', 'Log level', 'Debug', 'Close']));
+      expect(labels, isNot(contains(message)));
+      expect(labels, isNot(contains('Retry')));
+      expect(labels.join(' '), isNot(contains('Bitcoin')));
+      handle.dispose();
+    }, variant: windows);
+
+    testWidgets('names the gear for a screen reader', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpAt(tester, loaded);
+
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Settings')),
+        isSemantics(label: 'Settings', isButton: true),
+      );
+      expect(find.byTooltip('Settings'), findsOneWidget);
+      handle.dispose();
+    }, variant: windows);
+  });
 }
 
 /// Which control of the screen has the focus, `null` for none.
 String? _focusedControl() {
   final context = FocusManager.instance.primaryFocus?.context;
   if (context == null) return null;
+  if (context.findAncestorWidgetOfExactType<SettingsButton>() != null) {
+    return 'gear';
+  }
   if (context.findAncestorWidgetOfExactType<IconButton>() != null) {
     return 'Refresh';
   }

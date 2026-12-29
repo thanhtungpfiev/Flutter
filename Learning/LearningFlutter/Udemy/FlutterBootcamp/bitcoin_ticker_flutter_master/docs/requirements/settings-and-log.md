@@ -28,7 +28,7 @@ Vì sao: bản release không có console và app bỏ mất lỗi gốc, nên k
   - Tải lỗi: loại và nội dung của lỗi gốc kèm stack trace; có phản hồi HTTP thì thêm status code. Phản hồi không dùng được (status khác 200, hoặc 200 nhưng nội dung sai dạng) thì thêm loại nội dung, độ dài, và 200 ký tự đầu của nội dung, viết gọn trên một dòng.
   - `WARNING`, lỗi đọc, ghi `local_store.json`: lỗi gốc kèm stack trace. Chưa có file thì không phải lỗi.
   - `ERROR`, lỗi không ai bắt, gồm lỗi khi dựng giao diện và lỗi bất đồng bộ: lỗi gốc kèm stack trace.
-  - `INFO`, mỗi lần Cubit đổi state: chỉ tên state.
+  - `INFO`, mỗi lần Cubit đổi state, gồm cả Cubit của bảng `Settings` ở F16 (người dùng chốt 2026-12-29): chỉ tên state.
   - `DEBUG`, chỉ có khi chọn mức `Debug` của F16: URL của mỗi request, status code và độ dài của phản hồi thành công, mỗi lần đọc và ghi `local_store.json`.
 - **Không ghi**: giá của các coin (trừ khi nằm trong 200 ký tự đầu của phản hồi không dùng được). Đường dẫn thật của `%LOCALAPPDATA%` được thay bằng chính chữ `%LOCALAPPDATA%`, vì nó chứa tên đăng nhập Windows.
 - **Giữ 5 ngày**
@@ -88,12 +88,12 @@ Mockup người dùng đã chọn ngày 2026-12-28: [HTML](../design/mockups/F16
 - **Bảng mức log của console, chỉ ở bản chạy từ mã nguồn**
   - `Ctrl + Shift + L` mở một bảng kính nhỏ tên `Console log level`, có năm ngăn và câu mô tả như phần mức log của `Settings`; nhấn lại `Ctrl + Shift + L`, nút ✕, Esc hoặc bấm ra ngoài thì đóng.
   - Phím tắt chạy được ở mọi trạng thái của app; đang mở bảng khác thì bảng đó đóng lại, mỗi lúc chỉ có một bảng.
-  - Chọn là có hiệu lực ngay, không ghi dòng đổi mức vào file.
+  - Chọn là có hiệu lực ngay, không ghi dòng đổi mức vào file; dòng đổi state của F15 thì vẫn có.
   - Quy tắc nhớ mức và mức mặc định `Info` như của file, lưu riêng.
   - Ở bản release, phím tắt không làm gì.
   - Trong giao diện không có gì nhắc tới bảng này.
 - **Thông tin**: `Version` (phiên bản app), `Log file` (tên file đang ghi; `None` khi ở `Off` hoặc không ghi được), `Folder` (viết `%LOCALAPPDATA%\bitcoin_ticker\logs`, không viết đường dẫn thật), `Size` (tổng dung lượng các file log trên mức tối đa, dạng `3.2 MB of 50 MB`, tính lúc mở bảng).
-- **Nút `Open log folder`**: mở thư mục log bằng File Explorer; thư mục chưa có thì tạo rồi mở.
+- **Nút `Open log folder`**: mở thư mục log bằng File Explorer; thư mục chưa có thì tạo rồi mở. File Explorer không chạy được thì màn hình không báo gì, chỉ ghi một dòng `WARNING` vào log (người dùng chốt 2026-12-29).
 - **Không ghi được log**: lần ghi gần nhất bị lỗi hoặc không tạo được thư mục thì bảng hiện `Cannot write to the log folder` kèm hình tam giác, `Size` là `Unknown`, nút `Open log folder` bị khóa. Ngoài bảng này không chỗ nào khác báo.
 - **Bàn phím và trình đọc màn hình**
   - Tab tới nút bánh răng, Enter hoặc Space mở.

@@ -930,4 +930,29 @@ void main() {
       expect(events(bareLines(disk, name)), ['held', 'later', 'Debug']);
     });
   });
+
+  group('F16 what the settings panel reads', () {
+    testWidgets('tells the two levels in use', (tester) async {
+      final logger = buildLogger(memoryDisk(), TestClock())
+        ..start((file: LogThreshold.warning, console: LogThreshold.off));
+
+      expect(logger.fileLevel, LogThreshold.warning);
+      expect(logger.consoleLevel, LogThreshold.off);
+
+      logger
+        ..setFileLevel(LogThreshold.debug)
+        ..setConsoleLevel(LogThreshold.error);
+
+      expect(logger.fileLevel, LogThreshold.debug);
+      expect(logger.consoleLevel, LogThreshold.error);
+    });
+
+    test('has a console only when built with one', () {
+      expect(buildLogger(memoryDisk(), TestClock()).hasConsole, isFalse);
+      expect(
+        buildLogger(memoryDisk(), TestClock(), console: (_) {}).hasConsole,
+        isTrue,
+      );
+    });
+  });
 }

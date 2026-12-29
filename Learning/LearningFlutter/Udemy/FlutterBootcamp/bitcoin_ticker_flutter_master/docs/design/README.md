@@ -79,7 +79,7 @@ Cột "Bản thiết kế" của yêu cầu mới ghi `chưa có`; `ui-designer`
 | --- | --- | --- |
 | F13 | [HTML](mockups/F13-dracula-glass.html) · [ảnh](mockups/F13-dracula-glass.png) | [B41](B41-dracula-glass-ui.md) |
 | F14 | [HTML](mockups/F14-theme.html) · [ảnh](mockups/F14-theme.png); chỗ đặt công tắc theo mockup F16 | chưa có |
-| F16 | [HTML](mockups/F16-settings.html) · [ảnh](mockups/F16-settings.png) | chưa có |
+| F16 | [HTML](mockups/F16-settings.html) · [ảnh](mockups/F16-settings.png) | [B56](B56-settings-panel.md) |
 
 ## Danh sách
 
@@ -102,3 +102,4 @@ Cột "Bản thiết kế" của yêu cầu mới ghi `chưa có`; `ui-designer`
 | B54 | [B54-log-price-loads.md](B54-log-price-loads.md) | đã cài đặt |
 | B55 | [B55-log-levels.md](B55-log-levels.md) | đã cài đặt |
 | B58 | [B58-log-source-location.md](B58-log-source-location.md) | đã cài đặt |
+| B56 | [B56-settings-panel.md](B56-settings-panel.md) | đã cài đặt |
