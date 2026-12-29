@@ -29,6 +29,7 @@ void main() {
     WidgetTester tester,
     LogThreshold level, {
     Stream<SettingsState> states = const Stream<SettingsState>.empty(),
+    bool firstFrameOnly = false,
   }) async {
     cubit = MockSettingsCubit();
     whenListen(cubit, states, initialState: stateWith(level));
@@ -48,7 +49,7 @@ void main() {
         ),
       ),
     );
-    await tester.pump();
+    if (!firstFrameOnly) await tester.pump();
   }
 
   testWidgets('shows only its title, the levels of the console and the '
@@ -95,7 +96,7 @@ void main() {
       in sentences.entries) {
     testWidgets('writes the sentence of the console level ${level.name} in its '
         'color from the first frame, at 4.5:1 or more', (tester) async {
-      await pumpPanel(tester, level);
+      await pumpPanel(tester, level, firstFrameOnly: true);
 
       expect(colorOf(tester, sentence), color);
       // Behind a panel lies, at worst, #F8F8F2 under the dim layer and glass.
@@ -103,6 +104,33 @@ void main() {
       final b = const Color(0xFF33343C).computeLuminance();
       expect((max(a, b) + 0.05) / (min(a, b) + 0.05), greaterThan(4.5));
     });
+  }
+
+  /// The five segments keep their colors.
+  void expectSegmentsUnchanged(WidgetTester tester, LogThreshold chosen) {
+    for (final level in LogThreshold.values) {
+      final name = '${level.name[0].toUpperCase()}${level.name.substring(1)}';
+      final word = tester.widget<Text>(
+        find.descendant(of: levelSegment(name), matching: find.text(name)),
+      );
+      expect(
+        word.style!.color,
+        level == chosen ? const Color(0xFF21222C) : const Color(0xFFF8F8F2),
+        reason: name,
+      );
+      final fill = tester.widget<Material>(
+        find
+            .ancestor(of: levelSegment(name), matching: find.byType(Material))
+            .first,
+      );
+      expect(
+        fill.color,
+        level == chosen
+            ? const Color(0xFFBD93F9)
+            : const Color(0xFFF8F8F2).withValues(alpha: 0.08),
+        reason: name,
+      );
+    }
   }
 
   testWidgets('changes the color together with the sentence of the console', (
@@ -118,6 +146,7 @@ void main() {
       await tester.pump();
 
       expect(colorOf(tester, sentence), color, reason: level.name);
+      expectSegmentsUnchanged(tester, level);
     }
   });
 

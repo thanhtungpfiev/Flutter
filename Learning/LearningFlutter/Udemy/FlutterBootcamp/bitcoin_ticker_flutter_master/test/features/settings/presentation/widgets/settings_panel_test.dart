@@ -79,6 +79,7 @@ void main() {
     double height = 470,
     double textScale = 1,
     bool isSmall = false,
+    bool firstFrameOnly = false,
   }) async {
     tester.view
       ..physicalSize = Size(width, height)
@@ -104,7 +105,7 @@ void main() {
         ),
       ),
     );
-    await tester.pump();
+    if (!firstFrameOnly) await tester.pump();
   }
 
   Future<void> emit(WidgetTester tester, SettingsState state) async {
@@ -519,7 +520,11 @@ void main() {
 
       testWidgets('writes the sentence of $name in its color from the first '
           'frame, and nothing else in it', (tester) async {
-        await pumpPanel(tester, state: stateWith(level: level));
+        await pumpPanel(
+          tester,
+          state: stateWith(level: level),
+          firstFrameOnly: true,
+        );
 
         expect(colorOfSentence(tester, name), color);
         expectTheRestUnchanged(tester, name);
@@ -534,6 +539,29 @@ void main() {
         final b = worst.computeLuminance();
         expect((max(a, b) + 0.05) / (min(a, b) + 0.05), greaterThan(4.5));
       }, variant: windows);
+    }
+
+    for (final name in const ['Warning', 'Error']) {
+      testWidgets(
+        'keeps the warning orange, with its sign, when the log cannot '
+        'be written at $name',
+        (tester) async {
+          const orange = Color(0xFFFFB86C);
+          final level = LogThreshold.values.byName(name.toLowerCase());
+          await pumpPanel(
+            tester,
+            state: stateWith(level: level, status: failed),
+          );
+
+          expect(colorOfSentence(tester, name), sentenceColors[name]);
+          expect(colorOf(tester, 'Cannot write to the log folder'), orange);
+          final sign = tester.widget<Icon>(
+            find.byIcon(Icons.warning_amber_rounded),
+          );
+          expect(sign.color, orange);
+        },
+        variant: windows,
+      );
     }
 
     testWidgets('changes the color together with the sentence', (tester) async {

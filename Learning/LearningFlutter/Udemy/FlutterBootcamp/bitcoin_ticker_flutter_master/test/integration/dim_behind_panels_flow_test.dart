@@ -480,29 +480,36 @@ void main() {
           await openApp(tester, size: size);
           await panel.open(tester);
           await settle(tester);
-          final image = await screenshot(tester);
+          for (final level in levels) {
+            await pickLogLevel(tester, level);
+            await settle(tester);
+            final image = await screenshot(tester);
 
-          var texts = 0;
-          for (final element
-              in find
-                  .descendant(of: panel.finder, matching: find.byType(RichText))
-                  .evaluate()) {
-            final paragraph = element.renderObject! as RenderParagraph;
-            final text = paragraph.text.toPlainText();
-            // Icons are RichText too.
-            if (text.codeUnitAt(0) > 0x7f) continue;
-            final color = paragraph.text.style!.color!;
-            final rect = tester.getRect(
-              find.byElementPredicate((e) => e == element),
-            );
-            expect(
-              contrast(color, fillOf(tester, image, rect, color)),
-              greaterThanOrEqualTo(4.5),
-              reason: text,
-            );
-            texts++;
+            var texts = 0;
+            for (final element
+                in find
+                    .descendant(
+                      of: panel.finder,
+                      matching: find.byType(RichText),
+                    )
+                    .evaluate()) {
+              final paragraph = element.renderObject! as RenderParagraph;
+              final text = paragraph.text.toPlainText();
+              // Icons are RichText too.
+              if (text.codeUnitAt(0) > 0x7f) continue;
+              final color = paragraph.text.style!.color!;
+              final rect = tester.getRect(
+                find.byElementPredicate((e) => e == element),
+              );
+              expect(
+                contrast(color, fillOf(tester, image, rect, color)),
+                greaterThanOrEqualTo(4.5),
+                reason: '$text at $level',
+              );
+              texts++;
+            }
+            expect(texts, greaterThan(5));
           }
-          expect(texts, greaterThan(5));
         }, variant: windows);
       }
     }
