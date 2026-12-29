@@ -292,7 +292,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - ST-F16-01 tới ST-F16-05 chuyển sang `Áp dụng` và được dời lên mục 6. Các ca cũ lệch với giao diện mới được sửa, ít nhất ST-F11-01, ST-F13-01 và ST-F13-02 (chưa kể nút cài đặt).
     - UI_GUIDELINES, ARCHITECTURE, USER_MANUAL (cách bật `Debug` và lấy file log khi báo lỗi; không nhắc tới `Ctrl + Shift + L`) và CHANGELOG đã cập nhật; phím tắt cho dev được ghi ở ARCHITECTURE; cổng xanh.
   - [x] **người dùng** — Sanity: ST-F16-01, ST-F16-02, ST-F16-03, ST-F16-04, ST-F16-05 — đạt cả 5 (2026-12-29)
-- [ ] **B60 — F18: Tối nền phía sau bảng `Settings` và `Console log level`, đổi màu câu mô tả mức log** · cài đặt
+- [x] **B60 — F18: Tối nền phía sau bảng `Settings` và `Console log level`, đổi màu câu mô tả mức log** · cài đặt
   - Làm trước B49 để bộ màu Sáng tính luôn lớp phủ. Đổi một quyết định của bản thiết kế B56 (phần còn lại của cửa sổ không tối đi).
   - Xong khi:
     - Mọi tiêu chí của F18, trừ ý "Bản Sáng" (thuộc B49), có test xanh ở cả hai bảng và cả ba cỡ bố cục, kể cả 350 × 470 có thông báo lỗi; có test giữ việc bảng chọn loại tiền không làm tối nền. Mọi tiêu chí của F13 và F16 vẫn có test xanh.

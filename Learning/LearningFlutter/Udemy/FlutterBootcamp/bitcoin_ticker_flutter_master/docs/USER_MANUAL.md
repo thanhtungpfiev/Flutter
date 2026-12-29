@@ -59,7 +59,7 @@ Trong lúc đang tải, dù là tự tải hay do bạn bấm, thanh tiến trì
 
 ### Cài đặt
 
-Bấm nút bánh răng ở góc trên bên phải thì bảng `Settings` mở ra giữa cửa sổ. Đóng bằng nút **✕**, phím **Esc** hoặc bấm ra ngoài bảng. Dùng bàn phím: nhấn **Tab** tới nút bánh răng rồi **Enter** hoặc **Space**; trong bảng, **Tab** đi giữa các nhóm, phím mũi tên đi giữa các mức, **Enter** hoặc **Space** để chọn.
+Bấm nút bánh răng ở góc trên bên phải thì bảng `Settings` mở ra giữa cửa sổ, phần còn lại của cửa sổ tối đi cho tới khi đóng bảng. Đóng bằng nút **✕**, phím **Esc** hoặc bấm ra ngoài bảng. Dùng bàn phím: nhấn **Tab** tới nút bánh răng rồi **Enter** hoặc **Space**; trong bảng, **Tab** đi giữa các nhóm, phím mũi tên đi giữa các mức, **Enter** hoặc **Space** để chọn.
 
 **Log level** quyết định file log (mục 4) ghi nhiều hay ít. Mức mới có hiệu lực ngay và được nhớ cho lần mở sau.
 

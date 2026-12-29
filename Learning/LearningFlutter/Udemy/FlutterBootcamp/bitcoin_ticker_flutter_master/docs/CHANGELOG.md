@@ -19,6 +19,7 @@ Quy tắc:
 
 ### Đổi
 
+- Khi bảng `Settings` mở, phần còn lại của cửa sổ tối đi ngay và sáng lại khi đóng bảng; câu mô tả mức log chuyển sang màu xám nhạt như nhãn `Log level` để dễ tách khỏi các giá trị bên dưới (F18).
 - Ổ đĩa không trả lời quá 5 giây lúc mở ứng dụng thì ứng dụng mở bằng `USD` thay vì chờ tiếp; loại tiền đã chọn vẫn còn, mở lại khi ổ đĩa bình thường là có lại (F6, F16).
 
 ## 1.3.0 — 2026-12-27

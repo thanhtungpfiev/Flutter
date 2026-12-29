@@ -103,3 +103,4 @@ Cột "Bản thiết kế" của yêu cầu mới ghi `chưa có`; `ui-designer`
 | B55 | [B55-log-levels.md](B55-log-levels.md) | đã cài đặt |
 | B58 | [B58-log-source-location.md](B58-log-source-location.md) | đã cài đặt |
 | B56 | [B56-settings-panel.md](B56-settings-panel.md) | đã cài đặt |
+| B60 | [B60-dim-behind-panels.md](B60-dim-behind-panels.md) | đã cài đặt |

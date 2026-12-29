@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:bitcoin_ticker/core/ui/dracula_colors.dart';
 import 'package:bitcoin_ticker/core/utils/gmt_offset.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/cubit/coin_rates_cubit.dart';
@@ -392,8 +393,13 @@ class _PriceScreenState extends State<PriceScreen> {
               ),
             ),
             if (_sheet case final sheet?) ...[
-              // Every click outside, of any mouse button, only closes.
-              ModalBarrier(onDismiss: _closeSheet),
+              // Every click outside, of any mouse button, only closes. It also
+              // dims all that is under the panel, the gear too (F18): one
+              // layer for both panels, with no animation.
+              ModalBarrier(
+                color: DraculaColors.backgroundDarker.withValues(alpha: 0.6),
+                onDismiss: _closeSheet,
+              ),
               Center(
                 child: switch (sheet) {
                   _SettingsSheet.settings => SettingsPanel(

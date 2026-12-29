@@ -2,7 +2,7 @@
 
 File này ghi giao diện **đang có** của app; agent `ui-designer` làm chủ. Đổi một giá trị trong code thì sửa ở đây trong cùng commit.
 
-Cột Nguồn: `main.dart` là `lib/main.dart`; `price_screen.dart`, `crypto_card.dart`, `bottom_bar.dart`, `currency_panel.dart`, `error_notice.dart`, `coin_rate_remote_data_source.dart` nằm trong `lib/features/coin_rates/`; `settings_button.dart`, `settings_panel.dart`, `panel_frame.dart`, `log_level_picker.dart` nằm trong `lib/features/settings/presentation/widgets/`; `glass_panel.dart`, `dracula_colors.dart` nằm trong `lib/core/ui/`. "theme" là giá trị mặc định của `ThemeData` dựng trong `main.dart`, không viết trong code app; đo ngày 2026-12-25 với `material_ui` 1.14.0, nâng package thì đo lại. Số đầy đủ của nút bánh răng và hai bảng `Settings`, `Console log level` ở [bản thiết kế B56](design/B56-settings-panel.md).
+Cột Nguồn: `main.dart` là `lib/main.dart`; `price_screen.dart`, `crypto_card.dart`, `bottom_bar.dart`, `currency_panel.dart`, `error_notice.dart`, `coin_rate_remote_data_source.dart` nằm trong `lib/features/coin_rates/`; `settings_button.dart`, `settings_panel.dart`, `panel_frame.dart`, `log_level_picker.dart` nằm trong `lib/features/settings/presentation/widgets/`; `glass_panel.dart`, `dracula_colors.dart` nằm trong `lib/core/ui/`. "theme" là giá trị mặc định của `ThemeData` dựng trong `main.dart`, không viết trong code app; đo ngày 2026-12-25 với `material_ui` 1.14.0, nâng package thì đo lại. Số đầy đủ của nút bánh răng và hai bảng `Settings`, `Console log level` ở [bản thiết kế B56](design/B56-settings-panel.md); lớp phủ phía sau hai bảng và tương phản trong bảng ở [B60](design/B60-dim-behind-panels.md).
 
 ## Màu
 
@@ -22,13 +22,14 @@ Mọi màu lấy từ bảng Dracula hoặc pha từ bảng đó (F13). Mã màu
 | Nút bị khoá lúc đang tải | cả nút mờ 45% | không tính | `bottom_bar.dart` |
 | Thanh tiến trình: phần chạy; không có rãnh | `#50FA7B` | — | `main.dart` |
 | Chấm của thông báo lỗi (trang trí) | `#FF5555` | — | `error_notice.dart` |
-| Vòng focus của nút: 2 px, cách nút 2 px; trên nút loại tiền, nút bánh răng và mọi thứ trong hai bảng chỉ hiện khi thao tác cuối là bàn phím (Tab, Enter, Space, Esc, mũi tên, Page Up, Page Down) | `#8BE9FD` | — | `glass_panel.dart` |
+| Vòng focus của nút: 2 px, cách nút 2 px; trên nút loại tiền, nút bánh răng và mọi thứ trong hai bảng chỉ hiện khi thao tác cuối là bàn phím (Tab, Enter, Space, Esc, mũi tên, Page Up, Page Down) | `#8BE9FD` | trong hai bảng, so với kính: 8,94:1 | `glass_panel.dart` |
 | Bảng chọn: mã trên kính; mã đang dùng trên nền đặc | `#F8F8F2`; `#21222C` trên `#BD93F9` | 7,41:1 khi phía sau là `#F8F8F2`; 6,55:1 | `currency_panel.dart` |
 | Bảng chọn: vòng focus của ô, 2 px, vẽ trong mép ô | `#8BE9FD` | — | `currency_panel.dart` |
 | Nút bánh răng: hình; nền đặc (`#F8F8F2` 8% trên nền màn hình) | `#F8F8F2`; `#2B2C32` | 13,10:1 | `settings_button.dart` |
-| Trên kính: nhãn phụ (`Log level`, `Version`…) | `#CECFCC` | 5,04:1 khi phía sau là `#F8F8F2` | `settings_panel.dart`, `log_level_picker.dart` |
-| Ngăn chọn: chưa chọn trên nền `#F8F8F2` 8%, rê chuột 12%; đang chọn trên nền đặc `#BD93F9` | `#F8F8F2`; `#21222C` | 6,02:1, 5,45:1 khi phía sau là `#F8F8F2`; 6,55:1 | `log_level_picker.dart` |
-| Dòng cảnh báo trong bảng; nút chữ trong bảng | như nhãn giờ cảnh báo; như `Retry` | 4,64:1; 4,67:1 | `settings_panel.dart` |
+| Lớp phủ phía sau bảng `Settings`, `Console log level`: kín cửa sổ, trên mọi thứ kể cả nút bánh răng, dưới bóng và kính của bảng; hiện, mất tức thì. Bảng chọn loại tiền không có | `#191A21` 60% | nền hai bảng thành `#33343C` khi phía sau là `#F8F8F2`; các dòng dưới về hai bảng tính trên nền này | `price_screen.dart` |
+| Trong hai bảng: tiêu đề và giá trị; nhãn phụ (`Log level`, `Version`…) và câu mô tả mức log | `#F8F8F2`; `#CECFCC` | 11,61:1; 7,91:1 | `panel_frame.dart`, `settings_panel.dart`, `log_level_picker.dart` |
+| Ngăn chọn: chưa chọn (và hình ✕) trên nền `#F8F8F2` 8%, rê chuột 12%; đang chọn trên nền đặc `#BD93F9` | `#F8F8F2`; `#21222C` | 9,09:1, 8,03:1; 6,55:1 | `log_level_picker.dart` |
+| Dòng cảnh báo trong bảng; nút chữ trong bảng | như nhãn giờ cảnh báo; như `Retry` | 7,26:1; 7,00:1, rê chuột 8,03:1 | `settings_panel.dart` |
 | Chú thích `Refresh`, `Settings`, `Close` khi rê chuột: nền; chữ | `#44475A`; `#F8F8F2` | 8,59:1 | `main.dart` |
 
 ## Cỡ chữ

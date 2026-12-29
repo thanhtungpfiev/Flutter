@@ -70,7 +70,7 @@ Mockup người dùng đã chọn ngày 2026-12-27: [hướng B](../design/mocku
   - Chưa từng chọn (cài mới hoặc nâng từ 1.3.0), hoặc giá trị đã lưu không đọc được hay không phải một trong ba lựa chọn, thì dùng `System`.
   - Lưu thất bại thì giao diện vẫn đổi cho tới khi đóng app, không hiện lỗi.
   - Loại tiền và giá đã lưu từ bản trước còn nguyên.
-- **Bản Tối**: mọi màu giữ nguyên như F13 ở 1.3.0; chỉ thêm công tắc trong bảng `Settings`.
+- **Bản Tối**: mọi màu giữ nguyên như F13 ở 1.3.0; chỉ thêm công tắc trong bảng `Settings` và lớp phủ phía sau hai bảng, theo F18.
 - **Bản Sáng**
   - Mọi màu lấy từ Alucard Classic, bảng màu sáng chính thức của Dracula ([đặc tả](https://draculatheme.com/spec)): `#FFFBEB`, `#EFEDDC`, `#ECE9DF`, `#DEDCCF`, `#CECCC0`, `#BCBAB3`, `#CFCFDE`, `#1F1F1F`, `#6C664B`, `#644AC9`, `#A3144D`, `#036A96`, `#14710A`, `#A34D14`, `#846E15`, `#CB3A2A`, hoặc pha từ các màu đó.
   - Nền cửa sổ sáng hơn nền thẻ.

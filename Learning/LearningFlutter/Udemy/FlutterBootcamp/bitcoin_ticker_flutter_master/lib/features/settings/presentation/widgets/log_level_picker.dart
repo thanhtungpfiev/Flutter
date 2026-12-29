@@ -110,7 +110,10 @@ class _LogLevelPickerState extends State<LogLevelPicker> {
         ),
         Text(
           _description,
-          style: _style(widget.isSmall ? 13 : 14, DraculaColors.foreground),
+          style: _style(
+            widget.isSmall ? 13 : 14,
+            DraculaColors.mutedForeground,
+          ),
         ),
       ],
     );
