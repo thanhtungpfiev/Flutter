@@ -299,6 +299,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - Dòng "Bản Tối" của F14 đã sửa theo bảng của F18.
     - ST-F18-01 chuyển sang `Áp dụng` và được dời lên mục 6; ST-F16-05 thao tác 2 nói thêm nền tối đi khi bảng hiện và sáng lại khi bảng ẩn.
     - UI_GUIDELINES (lớp phủ, màu câu mô tả, tương phản đo lại) và CHANGELOG đã cập nhật, ARCHITECTURE và USER_MANUAL nếu có chỗ lệch; cổng xanh.
+  - [ ] **người dùng** — Sanity: ST-F16-01, ST-F16-05, ST-F18-01
 - [ ] **B48 — F14: Lưu và đọc giao diện đã chọn** · thiết kế + cài đặt · cần architect
   - Phần không nhìn thấy: lưu, đọc một trong ba lựa chọn và quy tắc mặc định. Dùng lại chỗ lưu thiết lập đã tách ở B55.
   - Xong khi:
