@@ -300,7 +300,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - ST-F18-01 chuyển sang `Áp dụng` và được dời lên mục 6; ST-F16-05 thao tác 2 nói thêm nền tối đi khi bảng hiện và sáng lại khi bảng ẩn.
     - UI_GUIDELINES (lớp phủ, màu câu mô tả, tương phản đo lại) và CHANGELOG đã cập nhật, ARCHITECTURE và USER_MANUAL nếu có chỗ lệch; cổng xanh.
   - [ ] **người dùng** — Sanity: ST-F16-01, ST-F16-05, ST-F18-01
-- [ ] **B61 — F18: Câu mô tả mức log có màu theo mức** · cài đặt
+- [x] **B61 — F18: Câu mô tả mức log có màu theo mức** · cài đặt
   - Làm trước B49 để bộ màu Sáng tính luôn các màu này. `ui-designer` đo và chốt mã đỏ của `Error`; các màu khác đã chốt trong F18.
   - Xong khi:
     - Ý "Câu mô tả mức log" của F18 có test xanh ở cả hai bảng và cả năm mức, kể cả màu đổi ngay khi đổi mức và ngăn, nhãn, giá trị giữ màu cũ; câu của cả năm mức từ 4,5:1 trở lên. Mọi tiêu chí khác của F13, F16 và F18 vẫn có test xanh.

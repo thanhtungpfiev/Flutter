@@ -16,6 +16,7 @@ Quy tắc:
 - Ứng dụng ghi file log chẩn đoán trong `%LOCALAPPDATA%\bitcoin_ticker\logs`: lần mở ứng dụng, từng lần tải giá kèm nguyên nhân kỹ thuật khi lỗi, lỗi đọc ghi dữ liệu đã lưu và những lỗi không lường trước; chỉ nằm trên máy, giữ 5 ngày có log, tối đa 50 MB (F15).
 - Mỗi sự kiện trong file log ghi kèm tên file mã nguồn, số dòng và hàm đã sinh ra nó, để tìm nguyên nhân lỗi nhanh hơn (F17).
 - Nút bánh răng ở góc trên bên phải mở bảng `Settings`: chọn mức ghi log (`Off` tới `Debug`, được nhớ cho lần mở sau), xem phiên bản, tên, thư mục và dung lượng file log, và nút **Open log folder** để mở thư mục đó. Khi bảng mở, phần còn lại của cửa sổ tối đi và sáng lại khi đóng bảng (F16, F18).
+- Câu mô tả dưới năm mức log có màu theo mức đang chọn, đổi ngay khi đổi mức: `Info` xanh lá, `Warning` cam, `Error` đỏ, `Debug` và `Off` xám nhạt (F18).
 
 ### Đổi
 

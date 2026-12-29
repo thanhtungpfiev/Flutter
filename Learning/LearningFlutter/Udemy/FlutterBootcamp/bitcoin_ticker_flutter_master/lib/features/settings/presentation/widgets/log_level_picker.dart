@@ -64,6 +64,14 @@ class _LogLevelPickerState extends State<LogLevelPicker> {
     LogThreshold.off => widget.offDescription,
   };
 
+  /// Close to the console colors of F17; `Debug` and `Off` look like labels.
+  Color get _descriptionColor => switch (widget.selected) {
+    LogThreshold.debug || LogThreshold.off => DraculaColors.mutedForeground,
+    LogThreshold.info => DraculaColors.green,
+    LogThreshold.warning => DraculaColors.orange,
+    LogThreshold.error => DraculaColors.lightRed,
+  };
+
   KeyEventResult _onArrow(FocusNode _, KeyEvent event) {
     final step = switch (event.logicalKey) {
       LogicalKeyboardKey.arrowLeft || LogicalKeyboardKey.arrowUp => -1,
@@ -110,10 +118,7 @@ class _LogLevelPickerState extends State<LogLevelPicker> {
         ),
         Text(
           _description,
-          style: _style(
-            widget.isSmall ? 13 : 14,
-            DraculaColors.mutedForeground,
-          ),
+          style: _style(widget.isSmall ? 13 : 14, _descriptionColor),
         ),
       ],
     );

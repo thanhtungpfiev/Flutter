@@ -36,6 +36,15 @@ SettingsState stateWith({
   isReadingSize: isReadingSize,
 );
 
+// Written here, not read from the app: the colors of F18.
+const sentenceColors = {
+  'Debug': Color(0xFFCECFCC),
+  'Info': Color(0xFF50FA7B),
+  'Warning': Color(0xFFFFB86C),
+  'Error': Color(0xFFFE7674),
+  'Off': Color(0xFFCECFCC),
+};
+
 const descriptions = {
   'Debug': 'Everything, including requests and file access',
   'Info': 'App start, price loads and all problems',
@@ -462,6 +471,96 @@ void main() {
 
       expect(find.byTooltip('Close').hitTestable(), findsOneWidget);
     }, variant: windows);
+  });
+
+  group('F18 color of the level sentence', () {
+    const labelColor = Color(0xFFCECFCC);
+    const valueColor = Color(0xFFF8F8F2);
+    // Behind a panel lies, at worst, #F8F8F2 under the dim layer and the glass.
+    const worst = Color(0xFF33343C);
+
+    Color colorOf(WidgetTester tester, String text) =>
+        tester.widget<Text>(find.text(text)).style!.color!;
+
+    Color colorOfSentence(WidgetTester tester, String name) =>
+        colorOf(tester, descriptions[name]!);
+
+    /// The five segments, the labels and a value keep their colors.
+    void expectTheRestUnchanged(WidgetTester tester, String chosen) {
+      for (final name in descriptions.keys) {
+        final word = tester.widget<Text>(
+          find.descendant(of: levelSegment(name), matching: find.text(name)),
+        );
+        expect(
+          word.style!.color,
+          name == chosen ? const Color(0xFF21222C) : valueColor,
+          reason: name,
+        );
+        final fill = tester.widget<Material>(
+          find
+              .ancestor(of: levelSegment(name), matching: find.byType(Material))
+              .first,
+        );
+        expect(
+          fill.color,
+          name == chosen
+              ? const Color(0xFFBD93F9)
+              : valueColor.withValues(alpha: 0.08),
+          reason: name,
+        );
+      }
+      expect(colorOf(tester, 'Log level'), labelColor);
+      expect(colorOf(tester, 'Version'), labelColor);
+      expect(colorOf(tester, '1.4.0'), valueColor);
+    }
+
+    for (final MapEntry(key: name, value: color) in sentenceColors.entries) {
+      final level = LogThreshold.values.byName(name.toLowerCase());
+
+      testWidgets('writes the sentence of $name in its color from the first '
+          'frame, and nothing else in it', (tester) async {
+        await pumpPanel(tester, state: stateWith(level: level));
+
+        expect(colorOfSentence(tester, name), color);
+        expectTheRestUnchanged(tester, name);
+      }, variant: windows);
+
+      testWidgets('keeps the sentence of $name at 4.5:1 or more', (
+        tester,
+      ) async {
+        await pumpPanel(tester, state: stateWith(level: level));
+
+        final a = colorOfSentence(tester, name).computeLuminance();
+        final b = worst.computeLuminance();
+        expect((max(a, b) + 0.05) / (min(a, b) + 0.05), greaterThan(4.5));
+      }, variant: windows);
+    }
+
+    testWidgets('changes the color together with the sentence', (tester) async {
+      await pumpPanel(tester);
+
+      for (final name in const ['Warning', 'Error', 'Off', 'Debug', 'Info']) {
+        final level = LogThreshold.values.byName(name.toLowerCase());
+        await emit(tester, stateWith(level: level));
+
+        expect(colorOfSentence(tester, name), sentenceColors[name]);
+        expectTheRestUnchanged(tester, name);
+      }
+    }, variant: windows);
+
+    testWidgets(
+      'keeps the color of the chosen level while another is focused',
+      (tester) async {
+        await pumpPanel(tester);
+        await tabTo(tester, levelSegment('Info'));
+
+        await press(tester, LogicalKeyboardKey.arrowRight);
+
+        expect(holdsFocus(tester, levelSegment('Warning')), isTrue);
+        expect(colorOfSentence(tester, 'Info'), sentenceColors['Info']);
+      },
+      variant: windows,
+    );
   });
 
   group('F13 glass', () {

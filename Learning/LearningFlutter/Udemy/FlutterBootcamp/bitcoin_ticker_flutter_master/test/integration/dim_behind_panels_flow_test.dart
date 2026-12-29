@@ -422,7 +422,14 @@ void main() {
   group('F18 inside the panels', () {
     for (final MapEntry(key: name, value: panel) in panels.entries) {
       testWidgets('$name writes the sentence of every level in the color of '
-          'the labels', (tester) async {
+          'that level', (tester) async {
+        const colors = {
+          'Debug': muted,
+          'Info': Color(0xFF50FA7B),
+          'Warning': Color(0xFFFFB86C),
+          'Error': Color(0xFFFE7674),
+          'Off': muted,
+        };
         await openApp(tester);
         await panel.open(tester);
         await settle(tester);
@@ -433,7 +440,7 @@ void main() {
           final sentence = level == 'Off'
               ? panel.offSentence
               : sentences[level]!;
-          expect(colorOf(tester, sentence), muted, reason: level);
+          expect(colorOf(tester, sentence), colors[level], reason: level);
         }
         if (name == 'Settings') {
           expect(colorOf(tester, 'Log level'), muted);

@@ -61,7 +61,7 @@ Trong lúc đang tải, dù là tự tải hay do bạn bấm, thanh tiến trì
 
 Bấm nút bánh răng ở góc trên bên phải thì bảng `Settings` mở ra giữa cửa sổ, phần còn lại của cửa sổ tối đi cho tới khi đóng bảng. Đóng bằng nút **✕**, phím **Esc** hoặc bấm ra ngoài bảng. Dùng bàn phím: nhấn **Tab** tới nút bánh răng rồi **Enter** hoặc **Space**; trong bảng, **Tab** đi giữa các nhóm, phím mũi tên đi giữa các mức, **Enter** hoặc **Space** để chọn.
 
-**Log level** quyết định file log (mục 4) ghi nhiều hay ít. Mức mới có hiệu lực ngay và được nhớ cho lần mở sau.
+**Log level** quyết định file log (mục 4) ghi nhiều hay ít. Mức mới có hiệu lực ngay và được nhớ cho lần mở sau. Ngay dưới năm mức là một câu nói mức đang chọn ghi những gì; cả câu có màu theo mức: `Info` xanh lá, `Warning` cam, `Error` đỏ, `Debug` và `Off` xám nhạt.
 
 | Mức | File log ghi |
 | --- | --- |

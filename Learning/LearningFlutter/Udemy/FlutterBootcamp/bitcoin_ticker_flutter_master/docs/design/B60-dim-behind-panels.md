@@ -41,7 +41,7 @@ Không đổi.
 
 ### Màu
 
-Không thêm mã màu: lớp phủ là màu nền màn hình `#191A21` ở 60%. Câu mô tả mức log đổi từ `#F8F8F2` sang `#CECFCC`, ở cả hai bảng và cả năm mức; giá trị bên dưới giữ `#F8F8F2`.
+Không thêm mã màu: lớp phủ là màu nền màn hình `#191A21` ở 60%. Câu mô tả mức log đổi từ `#F8F8F2` sang `#CECFCC`, ở cả hai bảng và cả năm mức (đổi ở B61 ngày 2026-12-29: câu có màu theo mức, xem [B61](B61-log-level-colors.md)); giá trị bên dưới giữ `#F8F8F2`.
 
 "Xấu nhất" là khi phía sau là `#F8F8F2` nguyên chất: qua lớp phủ và kính, nền bảng thành `#33343C` (không có lớp phủ: `#505158`). Đã thử cả 12 màu của app làm nền phía sau, không màu nào cho tỉ lệ thấp hơn. Cột cuối tính trên chỗ sáng nhất của nền bảng đo được trong app thật, `#24252F`.
 

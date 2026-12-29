@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math';
+
 import 'package:bitcoin_ticker/core/ui/glass_panel.dart';
 import 'package:bitcoin_ticker/core/utils/log_threshold.dart';
 import 'package:bitcoin_ticker/features/settings/presentation/cubit/settings_cubit.dart';
@@ -16,17 +19,19 @@ class MockSettingsCubit extends MockCubit<SettingsState>
 void main() {
   late MockSettingsCubit cubit;
 
-  Future<void> pumpPanel(WidgetTester tester, LogThreshold level) async {
+  SettingsState stateWith(LogThreshold level) => SettingsState(
+    fileLevel: LogThreshold.debug,
+    consoleLevel: level,
+    fileStatus: (fileName: null, cannotWrite: false),
+  );
+
+  Future<void> pumpPanel(
+    WidgetTester tester,
+    LogThreshold level, {
+    Stream<SettingsState> states = const Stream<SettingsState>.empty(),
+  }) async {
     cubit = MockSettingsCubit();
-    whenListen(
-      cubit,
-      const Stream<SettingsState>.empty(),
-      initialState: SettingsState(
-        fileLevel: LogThreshold.debug,
-        consoleLevel: level,
-        fileStatus: (fileName: null, cannotWrite: false),
-      ),
-    );
+    whenListen(cubit, states, initialState: stateWith(level));
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider<SettingsCubit>.value(
@@ -62,6 +67,58 @@ void main() {
     await pumpPanel(tester, LogThreshold.error);
 
     expect(find.text('Only failures'), findsOneWidget);
+  });
+
+  // Written here, not read from the app: the sentences and colors of F18. The
+  // level of the file is Debug throughout.
+  const sentences = {
+    LogThreshold.debug: (
+      'Everything, including requests and file access',
+      Color(0xFFCECFCC),
+    ),
+    LogThreshold.info: (
+      'App start, price loads and all problems',
+      Color(0xFF50FA7B),
+    ),
+    LogThreshold.warning: (
+      'Problems the app recovered from, and errors',
+      Color(0xFFFFB86C),
+    ),
+    LogThreshold.error: ('Only failures', Color(0xFFFE7674)),
+    LogThreshold.off: ('Nothing is printed to the console', Color(0xFFCECFCC)),
+  };
+
+  Color colorOf(WidgetTester tester, String text) =>
+      tester.widget<Text>(find.text(text)).style!.color!;
+
+  for (final MapEntry(key: level, value: (sentence, color))
+      in sentences.entries) {
+    testWidgets('writes the sentence of the console level ${level.name} in its '
+        'color from the first frame, at 4.5:1 or more', (tester) async {
+      await pumpPanel(tester, level);
+
+      expect(colorOf(tester, sentence), color);
+      // Behind a panel lies, at worst, #F8F8F2 under the dim layer and glass.
+      final a = colorOf(tester, sentence).computeLuminance();
+      final b = const Color(0xFF33343C).computeLuminance();
+      expect((max(a, b) + 0.05) / (min(a, b) + 0.05), greaterThan(4.5));
+    });
+  }
+
+  testWidgets('changes the color together with the sentence of the console', (
+    tester,
+  ) async {
+    final states = StreamController<SettingsState>();
+    await pumpPanel(tester, LogThreshold.off, states: states.stream);
+
+    for (final MapEntry(key: level, value: (sentence, color))
+        in sentences.entries) {
+      states.add(stateWith(level));
+      await tester.pump();
+      await tester.pump();
+
+      expect(colorOf(tester, sentence), color, reason: level.name);
+    }
   });
 
   testWidgets('picks the pressed level for the console only', (tester) async {

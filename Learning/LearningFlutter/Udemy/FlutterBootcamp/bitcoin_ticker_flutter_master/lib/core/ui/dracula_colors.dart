@@ -14,6 +14,10 @@ abstract final class DraculaColors {
   static const orange = Color(0xFFFFB86C);
   static const red = Color(0xFFFF5555);
 
+  /// [red] at 80% on [foreground]: [red] itself, as text on glass, is below
+  /// 4.5:1.
+  static const lightRed = Color(0xFFFE7674);
+
   /// [foreground] at 8% on [backgroundDarker].
   static const raised = Color(0xFF2B2C32);
 
