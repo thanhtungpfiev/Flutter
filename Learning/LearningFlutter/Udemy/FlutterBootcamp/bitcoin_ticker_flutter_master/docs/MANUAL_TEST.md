@@ -103,6 +103,7 @@ Bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, k
 | ST-F16-03 | Nhớ mức log đã chọn | F16 | Trung bình | có | Áp dụng |
 | ST-F16-04 | Bảng Settings ở cửa sổ nhỏ nhất và khi không ghi được log | F16 | Trung bình | có | Áp dụng |
 | ST-F16-05 | Mức log của console chỉ dành cho dev | F16 | Trung bình | có | Áp dụng |
+| ST-F18-01 | Nền tối đi khi mở bảng Settings | F18 | Trung bình | có | Chờ B60 |
 | ST-F14-01 | Đổi giao diện bằng công tắc | F14 | Cao | có | Chờ B51 |
 | ST-F14-02 | Nhớ giao diện đã chọn | F14 | Cao | có | Chờ B51 |
 | ST-F14-03 | Theo chế độ của Windows | F14 | Cao | có | Chờ B51 |
@@ -730,7 +731,24 @@ Sau ca này: chọn lại `USD`, đóng app, xoá file `logs`, đổi `logs.bak`
 
 ## 7. Các ca chờ tính năng
 
-Các ca của F14, viết cùng lúc với yêu cầu. Mục làm xong tính năng thì chuyển ca sang `Áp dụng` và dời lên mục 6.
+Các ca của F18 và F14, viết cùng lúc với yêu cầu. Mục làm xong tính năng thì chuyển ca sang `Áp dụng` và dời lên mục 6.
+
+### ST-F18-01 — Nền tối đi khi mở bảng Settings
+
+| | |
+| --- | --- |
+| Mục tiêu | Mở bảng thì mắt chỉ còn để ý tới bảng, đóng bảng thì giá sáng lại ngay |
+| Yêu cầu | F18 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang mở ở cỡ lúc mới mở (1280 × 720), giao diện tối, đang hiện giá, mức log là `Info`, máy có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Bấm nút bánh răng, nhìn phần ngoài bảng | Ba thẻ, nút bánh răng và thanh đáy đều tối đi ngay, không mờ dần; giá chuyển từ trắng sang xám nhưng vẫn đọc được. Thanh tiêu đề Windows không đổi. Bảng không bị tối |
+| 2 | Nhìn câu mô tả ngay dưới năm mức log, rồi bấm lần lượt cả năm mức, cuối cùng bấm lại `Info` | Ở mức nào câu mô tả cũng màu xám nhạt như chữ `Log level` và `Version`, tối hơn số phiên bản ở bên dưới |
+| 3 | Kéo cửa sổ về nhỏ nhất, rồi phóng to toàn màn hình | Ở cả hai cỡ, phần ngoài bảng tối đều tới sát mép cửa sổ, không có dải sáng |
+| 4 | Nhấn Esc | Bảng mất, mọi thứ sáng lại ngay như trước khi mở |
+| 5 | Bấm nút loại tiền ở thanh đáy, nhìn các thẻ, rồi nhấn Esc | Bảng chọn loại tiền mở ra, các thẻ và thanh đáy không tối đi |
 
 ### ST-F14-01 — Đổi giao diện bằng công tắc
 

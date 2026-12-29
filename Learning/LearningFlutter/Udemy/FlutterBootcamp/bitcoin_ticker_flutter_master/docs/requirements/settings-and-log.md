@@ -57,7 +57,7 @@ Cố ý không làm:
 
 ## F16 — Bảng cài đặt và chọn mức log
 
-Mockup người dùng đã chọn ngày 2026-12-28: [HTML](../design/mockups/F16-settings.html), mở bằng trình duyệt để bấm thử, không cần mạng; xem nhanh thì có [ảnh chụp](../design/mockups/F16-settings.png). Mockup chỉ minh họa; chỗ nào lệch thì các tiêu chí dưới là chuẩn. Phần `Theme` trong mockup thuộc F14.
+Mockup người dùng đã chọn ngày 2026-12-28: [HTML](../design/mockups/F16-settings.html), mở bằng trình duyệt để bấm thử, không cần mạng; xem nhanh thì có [ảnh chụp](../design/mockups/F16-settings.png). Mockup chỉ minh họa; chỗ nào lệch thì các tiêu chí dưới là chuẩn. Phần `Theme` trong mockup thuộc F14. Nền phía sau bảng và màu câu mô tả mức log theo F18, mockup chưa có.
 
 - **Nút cài đặt**
   - Nút tròn hình bánh răng ở góc trên bên phải, phía trên các thẻ, chú thích `Settings` khi rê chuột.
@@ -151,3 +151,31 @@ Cố ý không làm:
 - Tô màu lỗi không ai bắt trên console: Flutter tự in lỗi đó, như F16.
 - Tắt màu hoặc đổi màu. Chuyển output của `flutter run` vào một file thì file đó có mã màu.
 - Bấm vào vị trí để mở file trong editor.
+
+## F18 — Tối nền phía sau bảng `Settings` và `Console log level`
+
+Vì sao: khi bảng mở, giá và ký hiệu coin phía sau vẫn sáng, bị cắt ngang ở mép bảng nên rối mắt, và trông như vẫn bấm được dù đang bị chặn. Câu mô tả mức log cùng màu với các giá trị ngay dưới nên khó tách. Người dùng chốt ngày 2026-12-29.
+
+- **Nền phía sau**
+  - Khi một trong hai bảng mở, mọi thứ ngoài bảng trong cửa sổ được phủ màu `#191A21` 60%: các thẻ, nút bánh răng, thanh đáy, và cả thanh tiến trình, thông báo lỗi khi có. Thanh tiêu đề Windows không đổi.
+  - Bảng nằm trên lớp phủ: chữ, nút và ngăn chọn trong bảng không bị phủ.
+  - Như nhau ở mọi trạng thái (bình thường, đang tải, lỗi, chưa có dữ liệu, dữ liệu cũ) và ở mọi cỡ cửa sổ từ 350 × 470; đổi cỡ cửa sổ lúc bảng mở thì lớp phủ vẫn kín cửa sổ.
+  - Tối đi và sáng lại tức thì, cùng lúc bảng hiện và mất, không có hiệu ứng.
+  - Từ bảng này chuyển sang bảng kia thì vẫn chỉ một lớp phủ, không đậm hơn.
+- **Câu mô tả mức log**: màu `#CECFCC`, cùng màu với các nhãn `Log level`, `Version`, ở cả hai bảng và ở cả năm mức. Các giá trị bên dưới giữ `#F8F8F2`.
+- **Tương phản**: mọi chữ trong hai bảng vẫn từ 4,5:1 trở lên như F13. Chữ bị lớp phủ che ở phía sau không tính, vì lúc đó không dùng được.
+- **Bản Sáng của F14**: nền phía sau cũng tối đi và câu mô tả cũng dùng màu của nhãn. Màu và độ đậm lớp phủ do `ui-designer` đo và chốt ở B49, sao cho mọi chữ trong bảng vẫn từ 4,5:1 trở lên.
+- Mọi tiêu chí khác của F16 giữ nguyên, gồm cách mở, đóng, bấm ra ngoài, bàn phím, trình đọc màn hình và việc bảng nằm trọn trong cửa sổ 350 × 470.
+
+F18 đổi các dòng đã duyệt sau. Mục backlog nào đổi hành vi thì sửa dòng tương ứng ở cùng commit:
+
+| Chỗ | Đang ghi | Thành |
+| --- | --- | --- |
+| F14, Bản Tối | Mọi màu giữ nguyên như F13 ở 1.3.0; chỉ thêm công tắc trong bảng `Settings` | Thêm lớp phủ phía sau hai bảng, theo F18 |
+| F14, Bản Sáng | Chưa nói tới nền phía sau bảng | Nền phía sau hai bảng cũng tối đi, theo F18 |
+
+Cố ý không làm:
+
+- Tối nền khi mở bảng chọn loại tiền: bảng đó gắn với thanh đáy, và nút loại tiền trên thanh vẫn bấm được để đóng.
+- Hiệu ứng mờ dần.
+- Đổi cỡ chữ, đệm hay khe của hai bảng: chỗ trống đang dành cho phần `Theme` của F14.

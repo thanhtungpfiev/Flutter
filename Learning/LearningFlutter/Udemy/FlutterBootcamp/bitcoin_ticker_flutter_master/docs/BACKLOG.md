@@ -26,7 +26,7 @@ Dòng có nhãn **người dùng** là việc chỉ người dùng làm được
 | 1.1.0 | F9 → B17 · F10 → B18 · F11 → B19 | B20 |
 | 1.2.0 | F6 → B08 · F7 → B09 · F8 → B10 · F12 → B38 | B11 |
 | 1.3.0 | F13 → B41, B42, B43 | B44 |
-| 1.4.0 | F15 → B53, B54 · F16 → B55, B56 · F17 → B58 · F14 → B48, B49, B50, B51 | B52 |
+| 1.4.0 | F15 → B53, B54 · F16 → B55, B56 · F17 → B58 · F18 → B60 · F14 → B48, B49, B50, B51 | B52 |
 
 Quy tắc trình bày: mục đang mở luôn nằm ngoài khối gập. Phát hành xong thì chuyển các mục đã tick vào khối "Đã xong" của phần đó và thêm mã vào dòng `<summary>`. Thêm yêu cầu `F..` thì thêm vào bảng trên.
 
@@ -292,6 +292,13 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - ST-F16-01 tới ST-F16-05 chuyển sang `Áp dụng` và được dời lên mục 6. Các ca cũ lệch với giao diện mới được sửa, ít nhất ST-F11-01, ST-F13-01 và ST-F13-02 (chưa kể nút cài đặt).
     - UI_GUIDELINES, ARCHITECTURE, USER_MANUAL (cách bật `Debug` và lấy file log khi báo lỗi; không nhắc tới `Ctrl + Shift + L`) và CHANGELOG đã cập nhật; phím tắt cho dev được ghi ở ARCHITECTURE; cổng xanh.
   - [x] **người dùng** — Sanity: ST-F16-01, ST-F16-02, ST-F16-03, ST-F16-04, ST-F16-05 — đạt cả 5 (2026-12-29)
+- [ ] **B60 — F18: Tối nền phía sau bảng `Settings` và `Console log level`, đổi màu câu mô tả mức log** · cài đặt
+  - Làm trước B49 để bộ màu Sáng tính luôn lớp phủ. Đổi một quyết định của bản thiết kế B56 (phần còn lại của cửa sổ không tối đi).
+  - Xong khi:
+    - Mọi tiêu chí của F18, trừ ý "Bản Sáng" (thuộc B49), có test xanh ở cả hai bảng và cả ba cỡ bố cục, kể cả 350 × 470 có thông báo lỗi; có test giữ việc bảng chọn loại tiền không làm tối nền. Mọi tiêu chí của F13 và F16 vẫn có test xanh.
+    - Dòng "Bản Tối" của F14 đã sửa theo bảng của F18.
+    - ST-F18-01 chuyển sang `Áp dụng` và được dời lên mục 6; ST-F16-05 thao tác 2 nói thêm nền tối đi khi bảng hiện và sáng lại khi bảng ẩn.
+    - UI_GUIDELINES (lớp phủ, màu câu mô tả, tương phản đo lại) và CHANGELOG đã cập nhật, ARCHITECTURE và USER_MANUAL nếu có chỗ lệch; cổng xanh.
 - [ ] **B48 — F14: Lưu và đọc giao diện đã chọn** · thiết kế + cài đặt · cần architect
   - Phần không nhìn thấy: lưu, đọc một trong ba lựa chọn và quy tắc mặc định. Dùng lại chỗ lưu thiết lập đã tách ở B55.
   - Xong khi:
@@ -303,6 +310,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
   - Mọi widget lấy màu theo giao diện đang dùng thay vì ghi cứng màu Dracula; thêm bộ màu Alucard. App vẫn luôn chạy bản Tối tới B50; bản Sáng chỉ dựng trong test. `ui-designer` chốt và đo từng màu.
   - Xong khi:
     - Tiêu chí "Bản Sáng" của F14 có test xanh ở cả ba cỡ bố cục, kể cả tương phản trên kính với chỗ tối nhất phía sau, ở các trạng thái bình thường, đang tải, lỗi, chưa có dữ liệu, dữ liệu cũ và bảng chọn đang mở.
+    - Ý "Bản Sáng" của F18 có test xanh ở cả hai bảng; dòng "Bản Sáng" của F14 đã sửa theo bảng của F18.
     - Mọi màu của bản Tối không đổi, có test; app chạy y như 1.3.0.
     - Các dòng F12 và F13 (Màu) trong REQUIREMENTS đã sửa theo bảng của F14; UI_GUIDELINES có cả hai bộ màu; ARCHITECTURE đã cập nhật; cổng xanh.
 - [ ] **B50 — F14: Công tắc giao diện, nhớ và theo hệ thống** · thiết kế + cài đặt · cần architect
@@ -320,7 +328,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - UI_GUIDELINES, ARCHITECTURE, USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
 - [ ] **B52 — Phát hành 1.4.0** · `/release 1.4.0`
   - [ ] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
-  - [ ] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F14-*`, `ST-F15-*`, `ST-F16-*` và `ST-F17-*`) trên bản giải nén từ file zip.
+  - [ ] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F14-*`, `ST-F15-*`, `ST-F16-*`, `ST-F17-*` và `ST-F18-*`) trên bản giải nén từ file zip.
   - [ ] Smoke đạt: `/release tag`.
 - [ ] **B12 — Rút template cho các app khác vào `docs/` ở gốc repo (song ngữ)** · thiết kế
   - Gồm bộ tài liệu trong `docs/`, `CLAUDE.md`, `tool/check*`, và `.claude/` (agent, skill, hook) đã được dùng thật qua ít nhất một bản phát hành.
