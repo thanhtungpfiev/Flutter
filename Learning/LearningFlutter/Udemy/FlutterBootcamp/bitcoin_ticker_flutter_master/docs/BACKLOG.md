@@ -307,7 +307,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - ST-F18-02 chuyển sang `Áp dụng` và được dời lên mục 6; ST-F18-01 thao tác 2 (đang ghi câu mô tả xám ở cả năm mức) bỏ đi hoặc sửa theo.
     - UI_GUIDELINES (màu theo mức, tương phản), CHANGELOG, ARCHITECTURE và USER_MANUAL nếu có chỗ lệch đã cập nhật; cổng xanh.
   - [x] **người dùng** — Sanity: ST-F16-05, ST-F18-01, ST-F18-02 — đạt cả 3 (2026-12-29)
-- [ ] **B48 — F14: Lưu và đọc giao diện đã chọn** · thiết kế + cài đặt · cần architect
+- [x] **B48 — F14: Lưu và đọc giao diện đã chọn** · thiết kế + cài đặt · cần architect
   - Phần không nhìn thấy: lưu, đọc một trong ba lựa chọn và quy tắc mặc định. Dùng lại chỗ lưu thiết lập đã tách ở B55.
   - Xong khi:
     - Lưu rồi đọc lại ra đúng lựa chọn. Chưa lưu, giá trị lạ, sai kiểu hoặc đọc lỗi đều ra `System`; lưu lỗi không ném ra ngoài. Mỗi nhánh một test.

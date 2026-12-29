@@ -1,6 +1,7 @@
 import 'package:bitcoin_ticker/core/error/exceptions.dart';
 import 'package:bitcoin_ticker/core/error/failures.dart';
 import 'package:bitcoin_ticker/core/utils/log_threshold.dart';
+import 'package:bitcoin_ticker/core/utils/theme_choice.dart';
 import 'package:bitcoin_ticker/features/settings/data/datasources/settings_local_data_source.dart';
 import 'package:bitcoin_ticker/features/settings/data/repositories/settings_repository_impl.dart';
 import 'package:bitcoin_ticker/features/settings/domain/repositories/settings_repository.dart';
@@ -126,5 +127,44 @@ void main() {
         expect(result, const Left<Failure, Unit>(saveFailure));
       },
     );
+  });
+
+  group('theme', () {
+    test('returns the saved choice', () async {
+      when(
+        () => local.getThemeChoice(),
+      ).thenAnswer((_) async => ThemeChoice.light);
+
+      final result = await repository.getThemeChoice();
+
+      expect(result, const Right<Failure, ThemeChoice?>(ThemeChoice.light));
+    });
+
+    test('saves the choice', () async {
+      when(
+        () => local.saveThemeChoice(ThemeChoice.dark),
+      ).thenAnswer((_) async {});
+
+      final result = await repository.saveThemeChoice(ThemeChoice.dark);
+
+      expect(result, const Right<Failure, Unit>(unit));
+      verify(() => local.saveThemeChoice(ThemeChoice.dark)).called(1);
+    });
+
+    test('turns CacheException into CacheFailure when reading', () async {
+      when(() => local.getThemeChoice()).thenThrow(readFailed);
+
+      final result = await repository.getThemeChoice();
+
+      expect(result, const Left<Failure, ThemeChoice?>(readFailure));
+    });
+
+    test('turns CacheException into CacheFailure when saving', () async {
+      when(() => local.saveThemeChoice(ThemeChoice.dark)).thenThrow(saveFailed);
+
+      final result = await repository.saveThemeChoice(ThemeChoice.dark);
+
+      expect(result, const Left<Failure, Unit>(saveFailure));
+    });
   });
 }

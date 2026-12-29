@@ -17,8 +17,10 @@ import 'package:bitcoin_ticker/features/settings/data/datasources/settings_local
 import 'package:bitcoin_ticker/features/settings/data/repositories/settings_repository_impl.dart';
 import 'package:bitcoin_ticker/features/settings/domain/repositories/settings_repository.dart';
 import 'package:bitcoin_ticker/features/settings/domain/usecases/get_log_levels.dart';
+import 'package:bitcoin_ticker/features/settings/domain/usecases/get_theme_choice.dart';
 import 'package:bitcoin_ticker/features/settings/domain/usecases/save_console_log_level.dart';
 import 'package:bitcoin_ticker/features/settings/domain/usecases/save_file_log_level.dart';
+import 'package:bitcoin_ticker/features/settings/domain/usecases/save_theme_choice.dart';
 import 'package:bitcoin_ticker/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:file/file.dart';
 import 'package:file/local.dart';
@@ -97,6 +99,8 @@ void _initSettings() {
     ..registerLazySingleton(() => GetLogLevels(sl()))
     ..registerLazySingleton(() => SaveFileLogLevel(sl()))
     ..registerLazySingleton(() => SaveConsoleLogLevel(sl()))
+    ..registerLazySingleton(() => GetThemeChoice(sl()))
+    ..registerLazySingleton(() => SaveThemeChoice(sl()))
     // data
     ..registerLazySingleton<SettingsRepository>(
       () => SettingsRepositoryImpl(sl()),

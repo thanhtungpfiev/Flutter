@@ -4,7 +4,7 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 
 ## 1. Cấu trúc và đặt tên
 
-- Feature-first: `lib/features/<feature>/{domain,data,presentation}`. Thứ dùng chung cho nhiều feature mới đưa vào `lib/core/`.
+- Feature-first: `lib/features/<feature>/{domain,data,presentation}`. Thứ dùng chung cho nhiều feature mới đưa vào `lib/core/`. Ngoại lệ: file chỉ có `enum` mà `domain` cần (`ThemeChoice`) nằm ở `core/utils/`, vì cổng độ phủ coi file như vậy trong `domain` là chưa có test. Lý do: ARCHITECTURE mục 7.
 - Giữa các feature chỉ có một chiều: `coin_rates` → `settings`. Feature này dùng `domain` của feature kia; riêng màn hình (`pages/`) là chỗ ghép nên dùng thêm được widget và Cubit ở `presentation` của nó. Không bao giờ import `data` của feature khác. `core/` không import feature nào. Thêm một chiều hay một loại import mới là quyết định kiến trúc.
 - `core/` chia thư mục theo ai được import. `main.dart` và `injection_container.dart` import được mọi thứ:
 

@@ -1,5 +1,6 @@
 import 'package:bitcoin_ticker/core/storage/local_store.dart';
 import 'package:bitcoin_ticker/core/utils/log_threshold.dart';
+import 'package:bitcoin_ticker/core/utils/theme_choice.dart';
 import 'package:bitcoin_ticker/features/settings/domain/repositories/settings_repository.dart';
 
 /// The settings saved on this machine. Every failure is thrown as
@@ -15,6 +16,11 @@ abstract interface class SettingsLocalDataSource {
   Future<void> saveFileLogLevel(LogThreshold level);
 
   Future<void> saveConsoleLogLevel(LogThreshold level);
+
+  /// `null` when nothing usable is saved.
+  Future<ThemeChoice?> getThemeChoice();
+
+  Future<void> saveThemeChoice(ThemeChoice choice);
 }
 
 class SettingsLocalDataSourceImpl implements SettingsLocalDataSource {
@@ -25,6 +31,7 @@ class SettingsLocalDataSourceImpl implements SettingsLocalDataSource {
   static const _selectedCurrencyKey = 'selected_currency';
   static const _fileLevelKey = 'log_level';
   static const _consoleLevelKey = 'console_log_level';
+  static const _themeKey = 'theme';
 
   @override
   Future<String?> getSelectedCurrency() async =>
@@ -40,9 +47,11 @@ class SettingsLocalDataSourceImpl implements SettingsLocalDataSource {
   @override
   Future<SavedLogLevels> getLogLevels() async {
     final json = await _store.read();
+    // Only the exact name of a level is one; anything else is not found.
+    final levels = LogThreshold.values.asNameMap();
     return (
-      file: _levelNamed(json[_fileLevelKey]),
-      console: _levelNamed(json[_consoleLevelKey]),
+      file: levels[json[_fileLevelKey]],
+      console: levels[json[_consoleLevelKey]],
     );
   }
 
@@ -54,11 +63,11 @@ class SettingsLocalDataSourceImpl implements SettingsLocalDataSource {
   Future<void> saveConsoleLogLevel(LogThreshold level) =>
       _store.update((json) => json[_consoleLevelKey] = level.name);
 
-  /// `null` unless [value] is exactly the name of a level.
-  static LogThreshold? _levelNamed(Object? value) {
-    for (final level in LogThreshold.values) {
-      if (level.name == value) return level;
-    }
-    return null;
-  }
+  @override
+  Future<ThemeChoice?> getThemeChoice() async =>
+      ThemeChoice.values.asNameMap()[(await _store.read())[_themeKey]];
+
+  @override
+  Future<void> saveThemeChoice(ThemeChoice choice) =>
+      _store.update((json) => json[_themeKey] = choice.name);
 }
