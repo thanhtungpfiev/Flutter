@@ -327,6 +327,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - Dòng F13 (Cố ý không làm) trong REQUIREMENTS đã sửa theo bảng của F14.
     - ST-F14-04 chuyển sang `Áp dụng` và được dời lên mục 6. Các ca cũ lệch với giao diện mới được sửa, ít nhất ST-F13-01 (ghi "Nền tối") và ST-F16-01 (chưa kể phần `Theme`).
     - UI_GUIDELINES, ARCHITECTURE, USER_MANUAL (đang ghi "chỉ có nền tối") và CHANGELOG đã cập nhật; cổng xanh.
+  - [ ] **người dùng** — Sanity: ST-F13-01, ST-F16-01, ST-F16-04, ST-F14-04, ST-F6-01
 - [ ] **B51 — F14: Thanh tiêu đề Windows** · thiết kế + cài đặt · cần architect
   - Thanh tiêu đề hiện chỉ theo chế độ của Windows (`UpdateTheme` trong `windows/runner/win32_window.cpp`). Sửa `windows/` phải hỏi người dùng (CLAUDE.md).
   - Xong khi:
