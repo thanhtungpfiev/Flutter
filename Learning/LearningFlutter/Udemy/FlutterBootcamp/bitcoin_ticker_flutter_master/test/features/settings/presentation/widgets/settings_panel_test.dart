@@ -2,11 +2,13 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:bitcoin_ticker/core/logging/app_logger.dart';
+import 'package:bitcoin_ticker/core/ui/app_theme.dart';
 import 'package:bitcoin_ticker/core/ui/glass_panel.dart';
 import 'package:bitcoin_ticker/core/utils/log_threshold.dart';
 import 'package:bitcoin_ticker/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:bitcoin_ticker/features/settings/presentation/widgets/settings_panel.dart';
 import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -36,14 +38,38 @@ SettingsState stateWith({
   isReadingSize: isReadingSize,
 );
 
-// Written here, not read from the app: the colors of F18.
-const sentenceColors = {
-  'Debug': Color(0xFFCECFCC),
-  'Info': Color(0xFF50FA7B),
-  'Warning': Color(0xFFFFB86C),
-  'Error': Color(0xFFFE7674),
-  'Off': Color(0xFFCECFCC),
-};
+// Written here, not read from the app: the colors of F18 and, in the light
+// theme, of F14.
+const schemes = [
+  (
+    brightness: Brightness.dark,
+    label: Color(0xFFCECFCC),
+    value: Color(0xFFF8F8F2),
+    accent: Color(0xFFBD93F9),
+    onAccent: Color(0xFF21222C),
+    info: Color(0xFF50FA7B),
+    warning: Color(0xFFFFB86C),
+    error: Color(0xFFFE7674),
+    tint: Color(0xFF21222C),
+    // Behind glass lies, at worst, the lightest colour of the app, and behind
+    // a panel also the dim layer.
+    behind: Color(0xFFF8F8F2),
+    worst: Color(0xFF33343C),
+  ),
+  (
+    brightness: Brightness.light,
+    label: Color(0xFF595440),
+    value: Color(0xFF1F1F1F),
+    accent: Color(0xFF644AC9),
+    onAccent: Color(0xFFFFFBEB),
+    info: Color(0xFF175D0F),
+    warning: Color(0xFF7B3F17),
+    error: Color(0xFF992536),
+    tint: Color(0xFFFFFBEB),
+    behind: Color(0xFF1F1F1F),
+    worst: Color(0xFFCECBBE),
+  ),
+];
 
 const descriptions = {
   'Debug': 'Everything, including requests and file access',
@@ -80,6 +106,7 @@ void main() {
     double textScale = 1,
     bool isSmall = false,
     bool firstFrameOnly = false,
+    Brightness brightness = Brightness.dark,
   }) async {
     tester.view
       ..physicalSize = Size(width, height)
@@ -90,7 +117,7 @@ void main() {
     whenListen(cubit, states.stream, initialState: state ?? stateWith());
     await tester.pumpWidget(
       MaterialApp(
-        theme: ThemeData(),
+        theme: appTheme(brightness),
         home: BlocProvider<SettingsCubit>.value(
           value: cubit,
           child: Scaffold(
@@ -474,163 +501,220 @@ void main() {
     }, variant: windows);
   });
 
-  group('F18 color of the level sentence', () {
-    const labelColor = Color(0xFFCECFCC);
-    const valueColor = Color(0xFFF8F8F2);
-    // Behind a panel lies, at worst, #F8F8F2 under the dim layer and the glass.
-    const worst = Color(0xFF33343C);
+  for (final scheme in schemes) {
+    group('F18 color of the level sentence, ${scheme.brightness.name}', () {
+      final labelColor = scheme.label;
+      final valueColor = scheme.value;
+      final worst = scheme.worst;
+      final sentenceColors = {
+        'Debug': scheme.label,
+        'Info': scheme.info,
+        'Warning': scheme.warning,
+        'Error': scheme.error,
+        'Off': scheme.label,
+      };
 
-    Color colorOf(WidgetTester tester, String text) =>
-        tester.widget<Text>(find.text(text)).style!.color!;
+      Color colorOf(WidgetTester tester, String text) =>
+          tester.widget<Text>(find.text(text)).style!.color!;
 
-    Color colorOfSentence(WidgetTester tester, String name) =>
-        colorOf(tester, descriptions[name]!);
+      Color colorOfSentence(WidgetTester tester, String name) =>
+          colorOf(tester, descriptions[name]!);
 
-    /// The five segments, the labels and a value keep their colors.
-    void expectTheRestUnchanged(WidgetTester tester, String chosen) {
-      for (final name in descriptions.keys) {
-        final word = tester.widget<Text>(
-          find.descendant(of: levelSegment(name), matching: find.text(name)),
-        );
-        expect(
-          word.style!.color,
-          name == chosen ? const Color(0xFF21222C) : valueColor,
-          reason: name,
-        );
-        final fill = tester.widget<Material>(
-          find
-              .ancestor(of: levelSegment(name), matching: find.byType(Material))
-              .first,
-        );
-        expect(
-          fill.color,
-          name == chosen
-              ? const Color(0xFFBD93F9)
-              : valueColor.withValues(alpha: 0.08),
-          reason: name,
-        );
+      /// The five segments, the labels and a value keep their colors.
+      void expectTheRestUnchanged(WidgetTester tester, String chosen) {
+        for (final name in descriptions.keys) {
+          final word = tester.widget<Text>(
+            find.descendant(of: levelSegment(name), matching: find.text(name)),
+          );
+          expect(
+            word.style!.color,
+            name == chosen ? scheme.onAccent : valueColor,
+            reason: name,
+          );
+          final fill = tester.widget<Material>(
+            find
+                .ancestor(
+                  of: levelSegment(name),
+                  matching: find.byType(Material),
+                )
+                .first,
+          );
+          expect(
+            fill.color,
+            name == chosen ? scheme.accent : valueColor.withValues(alpha: 0.08),
+            reason: name,
+          );
+        }
+        expect(colorOf(tester, 'Log level'), labelColor);
+        expect(colorOf(tester, 'Version'), labelColor);
+        expect(colorOf(tester, '1.4.0'), valueColor);
       }
-      expect(colorOf(tester, 'Log level'), labelColor);
-      expect(colorOf(tester, 'Version'), labelColor);
-      expect(colorOf(tester, '1.4.0'), valueColor);
-    }
 
-    for (final MapEntry(key: name, value: color) in sentenceColors.entries) {
-      final level = LogThreshold.values.byName(name.toLowerCase());
+      for (final MapEntry(key: name, value: color) in sentenceColors.entries) {
+        final level = LogThreshold.values.byName(name.toLowerCase());
 
-      testWidgets('writes the sentence of $name in its color from the first '
-          'frame, and nothing else in it', (tester) async {
-        await pumpPanel(
-          tester,
-          state: stateWith(level: level),
-          firstFrameOnly: true,
-        );
-
-        expect(colorOfSentence(tester, name), color);
-        expectTheRestUnchanged(tester, name);
-      }, variant: windows);
-
-      testWidgets('keeps the sentence of $name at 4.5:1 or more', (
-        tester,
-      ) async {
-        await pumpPanel(tester, state: stateWith(level: level));
-
-        final a = colorOfSentence(tester, name).computeLuminance();
-        final b = worst.computeLuminance();
-        expect((max(a, b) + 0.05) / (min(a, b) + 0.05), greaterThan(4.5));
-      }, variant: windows);
-    }
-
-    for (final name in const ['Warning', 'Error']) {
-      testWidgets(
-        'keeps the warning orange, with its sign, when the log cannot '
-        'be written at $name',
-        (tester) async {
-          const orange = Color(0xFFFFB86C);
-          final level = LogThreshold.values.byName(name.toLowerCase());
+        testWidgets('writes the sentence of $name in its color from the first '
+            'frame, and nothing else in it', (tester) async {
           await pumpPanel(
             tester,
-            state: stateWith(level: level, status: failed),
+            state: stateWith(level: level),
+            firstFrameOnly: true,
+            brightness: scheme.brightness,
           );
 
-          expect(colorOfSentence(tester, name), sentenceColors[name]);
-          expect(colorOf(tester, 'Cannot write to the log folder'), orange);
-          final sign = tester.widget<Icon>(
-            find.byIcon(Icons.warning_amber_rounded),
+          expect(colorOfSentence(tester, name), color);
+          expectTheRestUnchanged(tester, name);
+        }, variant: windows);
+
+        testWidgets('keeps the sentence of $name at 4.5:1 or more', (
+          tester,
+        ) async {
+          await pumpPanel(
+            tester,
+            state: stateWith(level: level),
+            brightness: scheme.brightness,
           );
-          expect(sign.color, orange);
+
+          final a = colorOfSentence(tester, name).computeLuminance();
+          final b = worst.computeLuminance();
+          expect((max(a, b) + 0.05) / (min(a, b) + 0.05), greaterThan(4.5));
+        }, variant: windows);
+      }
+
+      for (final name in const ['Warning', 'Error']) {
+        testWidgets(
+          'keeps the warning orange, with its sign, when the log cannot '
+          'be written at $name',
+          (tester) async {
+            final orange = scheme.warning;
+            final level = LogThreshold.values.byName(name.toLowerCase());
+            await pumpPanel(
+              tester,
+              state: stateWith(level: level, status: failed),
+              brightness: scheme.brightness,
+            );
+
+            expect(colorOfSentence(tester, name), sentenceColors[name]);
+            expect(colorOf(tester, 'Cannot write to the log folder'), orange);
+            final sign = tester.widget<Icon>(
+              find.byIcon(Icons.warning_amber_rounded),
+            );
+            expect(sign.color, orange);
+          },
+          variant: windows,
+        );
+      }
+
+      testWidgets('changes the color together with the sentence', (
+        tester,
+      ) async {
+        await pumpPanel(tester, brightness: scheme.brightness);
+
+        for (final name in const ['Warning', 'Error', 'Off', 'Debug', 'Info']) {
+          final level = LogThreshold.values.byName(name.toLowerCase());
+          await emit(tester, stateWith(level: level));
+
+          expect(colorOfSentence(tester, name), sentenceColors[name]);
+          expectTheRestUnchanged(tester, name);
+        }
+      }, variant: windows);
+
+      testWidgets(
+        'keeps the color of the chosen level while another is focused',
+        (tester) async {
+          await pumpPanel(tester, brightness: scheme.brightness);
+          await tabTo(tester, levelSegment('Info'));
+
+          await press(tester, LogicalKeyboardKey.arrowRight);
+
+          expect(holdsFocus(tester, levelSegment('Warning')), isTrue);
+          expect(colorOfSentence(tester, 'Info'), sentenceColors['Info']);
         },
         variant: windows,
       );
-    }
+    });
 
-    testWidgets('changes the color together with the sentence', (tester) async {
-      await pumpPanel(tester);
+    group('F13 glass, ${scheme.brightness.name}', () {
+      final glass = Color.alphaBlend(
+        scheme.tint.withValues(alpha: 0.78),
+        scheme.behind,
+      );
 
-      for (final name in const ['Warning', 'Error', 'Off', 'Debug', 'Info']) {
-        final level = LogThreshold.values.byName(name.toLowerCase());
-        await emit(tester, stateWith(level: level));
-
-        expect(colorOfSentence(tester, name), sentenceColors[name]);
-        expectTheRestUnchanged(tester, name);
+      double contrast(Color text, Color background) {
+        final a = text.computeLuminance();
+        final b = background.computeLuminance();
+        return (max(a, b) + 0.05) / (min(a, b) + 0.05);
       }
-    }, variant: windows);
 
-    testWidgets(
-      'keeps the color of the chosen level while another is focused',
-      (tester) async {
-        await pumpPanel(tester);
-        await tabTo(tester, levelSegment('Info'));
-
-        await press(tester, LogicalKeyboardKey.arrowRight);
-
-        expect(holdsFocus(tester, levelSegment('Warning')), isTrue);
-        expect(colorOfSentence(tester, 'Info'), sentenceColors['Info']);
-      },
-      variant: windows,
-    );
-  });
-
-  group('F13 glass', () {
-    // Behind glass lies, at worst, the lightest colour of the app.
-    const lightest = Color(0xFFF8F8F2);
-    final glass = Color.alphaBlend(
-      const Color(0xFF21222C).withValues(alpha: 0.78),
-      lightest,
-    );
-
-    double contrast(Color text, Color background) {
-      final a = text.computeLuminance();
-      final b = background.computeLuminance();
-      return (max(a, b) + 0.05) / (min(a, b) + 0.05);
-    }
-
-    testWidgets('keeps every text at 4.5:1 or more', (tester) async {
-      await pumpPanel(tester, state: stateWith(status: failed));
-
-      for (final element in find.byType(RichText).evaluate()) {
-        final text = element.widget as RichText;
-        // Icons are RichText too, and the locked button is faded on purpose.
-        final plain = text.text.toPlainText();
-        if (plain.codeUnitAt(0) > 0x7f || plain == 'Open log folder') {
-          continue;
-        }
-        var background = glass;
-        element.visitAncestorElements((ancestor) {
-          final widget = ancestor.widget;
-          if (widget is GlassPanel) return false;
-          if (widget case Material(:final color?) when color.a > 0) {
-            background = Color.alphaBlend(color, glass);
-            return false;
-          }
-          return true;
-        });
-        expect(
-          contrast(text.text.style!.color!, background),
-          greaterThanOrEqualTo(4.5),
-          reason: plain,
+      testWidgets('keeps every text at 4.5:1 or more', (tester) async {
+        await pumpPanel(
+          tester,
+          state: stateWith(status: failed),
+          brightness: scheme.brightness,
         );
-      }
-    }, variant: windows);
-  });
+
+        for (final element in find.byType(RichText).evaluate()) {
+          final text = element.widget as RichText;
+          // Icons are RichText too, and the locked button is faded on purpose.
+          final plain = text.text.toPlainText();
+          if (plain.codeUnitAt(0) > 0x7f || plain == 'Open log folder') {
+            continue;
+          }
+          var background = glass;
+          element.visitAncestorElements((ancestor) {
+            final widget = ancestor.widget;
+            if (widget is GlassPanel) return false;
+            if (widget case Material(:final color?) when color.a > 0) {
+              background = Color.alphaBlend(color, glass);
+              return false;
+            }
+            return true;
+          });
+          expect(
+            contrast(text.text.style!.color!, background),
+            greaterThanOrEqualTo(4.5),
+            reason: plain,
+          );
+        }
+      }, variant: windows);
+
+      testWidgets(
+        'keeps Open log folder at 4.5:1 or more, also under the mouse',
+        (tester) async {
+          await pumpPanel(tester, brightness: scheme.brightness);
+
+          void expectReadable(double fill) {
+            final text = tester
+                .renderObject<RenderParagraph>(find.text('Open log folder'))
+                .text
+                .style!
+                .color!;
+            final background = tester.widget<Material>(
+              find.descendant(
+                of: openFolderButton,
+                matching: find.byType(Material),
+              ),
+            );
+            expect(background.color, scheme.value.withValues(alpha: fill));
+            expect(
+              contrast(text, Color.alphaBlend(background.color!, glass)),
+              greaterThanOrEqualTo(4.5),
+            );
+          }
+
+          expectReadable(0.08);
+          final mouse = await tester.createGesture(
+            kind: PointerDeviceKind.mouse,
+          );
+          await mouse.addPointer(location: Offset.zero);
+          addTearDown(mouse.removePointer);
+          await mouse.moveTo(tester.getCenter(openFolderButton));
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+          expectReadable(0.12);
+        },
+        variant: windows,
+      );
+    });
+  }
 }

@@ -18,7 +18,7 @@ Cỡ cửa sổ, phong cách, Sáng và Tối. Trạng thái của từng yêu c
 
 Mockup người dùng đã chọn ngày 2026-12-25: [hướng A](../design/mockups/F13-dracula-glass.html), mở bằng trình duyệt để bấm thử, không cần mạng; xem nhanh thì có [ảnh chụp](../design/mockups/F13-dracula-glass.png). Mockup minh họa phong cách; chỗ nào lệch thì các tiêu chí dưới là chuẩn.
 
-- **Màu**
+- **Màu** (bản Tối; bản Sáng theo F14)
   - Mọi màu lấy từ bảng Dracula (`#282A36`, `#21222C`, `#191A21`, `#44475A`, `#F8F8F2`, `#BD93F9`, `#FF79C6`, `#8BE9FD`, `#50FA7B`, `#FFB86C`, `#FF5555`) hoặc pha từ các màu đó.
   - BTC, ETH, LTC mỗi coin một màu nhận diện: tím, hồng, xanh cyan.
   - Mọi chữ có tương phản từ 4,5:1 trở lên, kể cả chữ trên kính khi phía sau là chỗ sáng nhất có thể; phần tử đang bị khóa không tính.
@@ -42,7 +42,7 @@ Mockup người dùng đã chọn ngày 2026-12-25: [hướng A](../design/mocku
   - Bàn phím: Tab tới nút, Enter mở, phím mũi tên di chuyển giữa các mã, Enter chọn; luôn thấy rõ đang đứng ở mã nào.
   - Khóa khi đang tải như F9; mở bảng thì đếm lại 60 giây như F8.
 - **Thông báo lỗi**: một thanh kính ngay trên thanh đáy, có câu lỗi và nút `Retry`; không che giá trên thẻ nào và không che thanh đáy, ở mọi cỡ cửa sổ từ 350 × 470. Câu chữ như F5, lúc hiện và lúc ẩn như F8 và F10.
-- **Kính**: chỉ thanh đáy, bảng chọn, thông báo lỗi, bảng `Settings` và bảng `Console log level` (F16) là kính (nền mờ nhìn xuyên thấy màu phía sau, có viền sáng), làm bằng `BackdropFilter` của Flutter. Không thêm package, không mô phỏng khúc xạ.
+- **Kính**: chỉ thanh đáy, bảng chọn, thông báo lỗi, bảng `Settings` và bảng `Console log level` (F16) là kính (nền mờ nhìn xuyên thấy màu phía sau, có viền: sáng ở bản Tối, sẫm ở bản Sáng), làm bằng `BackdropFilter` của Flutter. Không thêm package, không mô phỏng khúc xạ.
 
 Cố ý không làm:
 
@@ -77,6 +77,7 @@ Mockup người dùng đã chọn ngày 2026-12-27: [hướng B](../design/mocku
   - BTC, ETH, LTC giữ ba màu nhận diện tím, hồng, xanh cyan của bảng này.
   - Mọi chữ có tương phản từ 4,5:1 trở lên, kể cả chữ trên kính khi phía sau là chỗ tối nhất có thể; phần tử đang bị khóa không tính.
   - Bố cục, cỡ chữ và chất kính như bản Tối.
+  - Nền phía sau bảng `Settings` và `Console log level` cũng tối đi, theo F18.
 - **Chuyển màu**
   - Đổi giao diện, do bấm công tắc hay do Windows đổi, thì màu trong cửa sổ chuyển dần trong 200 mili giây.
   - Windows tắt hiệu ứng động (Animation effects) thì đổi ngay, không chuyển dần.

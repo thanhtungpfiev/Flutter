@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// The Dracula palette (F13). No other file holds a colour code.
+/// The Dracula palette, of the dark theme (F13).
 abstract final class DraculaColors {
   static const background = Color(0xFF282A36);
   static const backgroundDark = Color(0xFF21222C);

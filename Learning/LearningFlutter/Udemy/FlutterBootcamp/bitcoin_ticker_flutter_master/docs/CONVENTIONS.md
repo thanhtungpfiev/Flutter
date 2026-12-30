@@ -14,7 +14,7 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
   | `logging/` | Biết tới file | `data`, `presentation`, `core/storage/` |
   | `storage/` | Biết tới file | `data` |
   | `platform/` | Gọi chương trình của Windows | `presentation` |
-  | `ui/` | Widget và màu mà nhiều feature cùng dùng | `presentation` |
+  | `ui/` | Theme, màu, và widget mà nhiều feature cùng dùng | `presentation` |
 
 - Thư mục con cố định:
 
@@ -71,6 +71,7 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 - Sau mỗi `await` trong Cubit: kiểm tra `isClosed` và kết quả có còn ứng với lựa chọn hiện tại không, rồi mới `emit`.
 - Việc phụ không được làm chậm luồng chính (ví dụ lưu loại tiền đã chọn) thì gọi use case bằng `unawaited(...)` và bỏ qua kết quả, không `emit` theo nó. Chỉ làm vậy khi repository bắt hết exception, để future không đợi đó không bao giờ ném.
 - Widget không chứa logic nghiệp vụ. Định dạng hiển thị đặt trong `formatters/` dưới dạng hàm thuần để test được.
+- Màu lấy theo vai trò, bằng `AppColors.of(context)` gọi trong `build`. Không viết mã màu và không import `DraculaColors`, `AlucardColors` ngoài `core/ui/app_colors.dart`; `Colors.transparent` thì được. Chưa có vai trò hợp thì thêm một vai trò với màu ở cả hai bộ, đừng mượn vai trò khác chỉ vì đang trùng mã: hai bộ tách màu khác nhau. Lý do: ARCHITECTURE mục 7.
 - Tài nguyên có vòng đời (`Timer`, `StreamSubscription`) phải huỷ trong `close()`.
 - Tác vụ định kỳ: `Timer` nằm trong Cubit, chu kỳ nhận qua constructor và có giá trị mặc định. Đến hạn thì gọi đúng hàm tải mà thao tác của người dùng gọi, để chỉ có một câu chặn. Test bằng thời gian giả của `testWidgets` với chu kỳ thật, không rút ngắn chu kỳ. Lý do: ARCHITECTURE mục 7.
 - Chuỗi trên UI bằng tiếng Anh.

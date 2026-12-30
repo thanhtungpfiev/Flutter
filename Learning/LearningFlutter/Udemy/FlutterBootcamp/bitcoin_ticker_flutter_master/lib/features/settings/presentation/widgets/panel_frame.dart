@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'dart:ui';
 
-import 'package:bitcoin_ticker/core/ui/dracula_colors.dart';
+import 'package:bitcoin_ticker/core/ui/app_colors.dart';
 import 'package:bitcoin_ticker/core/ui/glass_panel.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -92,6 +92,7 @@ class _PanelFrameState extends State<PanelFrame> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return SizedBox(
       width: panelWidth(context),
       child: ConstrainedBox(
@@ -125,7 +126,7 @@ class _PanelFrameState extends State<PanelFrame> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         spacing: widget.isSmall ? 9 : 12,
-                        children: [_titleRow(), ...widget.children],
+                        children: [_titleRow(colors), ...widget.children],
                       ),
                     ),
                   ),
@@ -138,7 +139,7 @@ class _PanelFrameState extends State<PanelFrame> {
     );
   }
 
-  Widget _titleRow() {
+  Widget _titleRow(AppColors colors) {
     return Row(
       children: [
         Expanded(
@@ -146,8 +147,8 @@ class _PanelFrameState extends State<PanelFrame> {
           child: ExcludeSemantics(
             child: Text(
               widget.title,
-              style: const TextStyle(
-                color: DraculaColors.foreground,
+              style: TextStyle(
+                color: colors.text,
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0,
@@ -165,13 +166,9 @@ class _PanelFrameState extends State<PanelFrame> {
             fixedSize: const WidgetStatePropertyAll(Size.square(40)),
             minimumSize: const WidgetStatePropertyAll(Size.square(40)),
             padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-            foregroundColor: const WidgetStatePropertyAll(
-              DraculaColors.foreground,
-            ),
-            backgroundColor: WidgetStatePropertyAll(
-              DraculaColors.foreground.withValues(alpha: 0.08),
-            ),
-            side: widget.showsRing ? focusRing : null,
+            foregroundColor: WidgetStatePropertyAll(colors.text),
+            backgroundColor: WidgetStatePropertyAll(colors.controlFill),
+            side: widget.showsRing ? focusRing(colors) : null,
             visualDensity: VisualDensity.standard,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),

@@ -2,15 +2,19 @@
 
 File này ghi giao diện **đang có** của app; agent `ui-designer` làm chủ. Đổi một giá trị trong code thì sửa ở đây trong cùng commit.
 
-Cột Nguồn: `main.dart` là `lib/main.dart`; `price_screen.dart`, `crypto_card.dart`, `bottom_bar.dart`, `currency_panel.dart`, `error_notice.dart`, `coin_rate_remote_data_source.dart` nằm trong `lib/features/coin_rates/`; `settings_button.dart`, `settings_panel.dart`, `panel_frame.dart`, `log_level_picker.dart` nằm trong `lib/features/settings/presentation/widgets/`; `glass_panel.dart`, `dracula_colors.dart` nằm trong `lib/core/ui/`. "theme" là giá trị mặc định của `ThemeData` dựng trong `main.dart`, không viết trong code app; đo ngày 2026-12-25 với `material_ui` 1.14.0, nâng package thì đo lại. Số đầy đủ của nút bánh răng và hai bảng `Settings`, `Console log level` ở [bản thiết kế B56](design/B56-settings-panel.md); lớp phủ phía sau hai bảng và tương phản trong bảng ở [B60](design/B60-dim-behind-panels.md); màu câu mô tả mức log và cách tính tương phản ở [B61](design/B61-log-level-colors.md).
+Cột Nguồn: `price_screen.dart`, `crypto_card.dart`, `bottom_bar.dart`, `currency_panel.dart`, `error_notice.dart`, `coin_rate_remote_data_source.dart` nằm trong `lib/features/coin_rates/`; `settings_button.dart`, `settings_panel.dart`, `panel_frame.dart`, `log_level_picker.dart` nằm trong `lib/features/settings/presentation/widgets/`; `app_theme.dart`, `app_colors.dart`, `glass_panel.dart`, `dracula_colors.dart`, `alucard_colors.dart` nằm trong `lib/core/ui/`. "theme" là giá trị mặc định của `ThemeData` dựng trong `app_theme.dart`, không viết trong code app; đo ngày 2026-12-25 với `material_ui` 1.14.0, nâng package thì đo lại. Số đầy đủ của nút bánh răng và hai bảng `Settings`, `Console log level` ở [bản thiết kế B56](design/B56-settings-panel.md); lớp phủ phía sau hai bảng và tương phản trong bảng ở [B60](design/B60-dim-behind-panels.md); màu câu mô tả mức log và cách tính tương phản ở [B61](design/B61-log-level-colors.md).
 
 ## Màu
 
-Mọi màu lấy từ bảng Dracula hoặc pha từ bảng đó (F13). Mã màu chỉ nằm ở `dracula_colors.dart` (`DraculaColors`); file ở cột Nguồn dùng tên lấy từ đó.
+Hai bộ màu, cùng bố cục, cỡ chữ và chất kính. Tới B50 app luôn chạy bản Tối; bản Sáng chỉ dựng trong test. Đổi màu ở một bộ thì xét luôn bộ kia.
+
+### Bản Tối
+
+Mọi màu lấy từ bảng Dracula hoặc pha từ bảng đó (F13). Mã màu chỉ nằm ở `dracula_colors.dart` (`DraculaColors`), bản Sáng ở `alucard_colors.dart` (`AlucardColors`); vai trò của từng màu ở `app_colors.dart` (`AppColors`), và file ở cột Nguồn lấy màu theo vai trò từ đó.
 
 | Thành phần | Giá trị | Tương phản | Nguồn |
 | --- | --- | --- | --- |
-| Nền màn hình | `#191A21` | — | `main.dart` |
+| Nền màn hình | `#191A21` | — | `app_theme.dart` |
 | Thẻ: nền; tên coin, giá và `?`; mã loại tiền | `#282A36`; `#F8F8F2`; `#CECFCC` (`#F8F8F2` 80% trên nền thẻ) | 13,36:1; 9,10:1 | `crypto_card.dart` |
 | Màu nhận diện, dùng cho mã coin: BTC; ETH; LTC | `#BD93F9`; `#FF79C6`; `#8BE9FD` | 5,90:1; 5,97:1; 10,29:1 | `crypto_card.dart` |
 | Hình ký hiệu coin: ba cột; ba hàng và xếp dọc | màu nhận diện mờ 50%, không có chữ đè lên; mờ 25%, chỉ tên coin và giá được đè lên | tên và giá trên hình 25%, BTC; ETH; LTC: 8,40:1; 8,55:1; 6,85:1 | `crypto_card.dart` |
@@ -20,7 +24,7 @@ Mọi màu lấy từ bảng Dracula hoặc pha từ bảng đó (F13). Mã màu
 | Nút loại tiền: nền đặc; chữ và mũi tên | `#BD93F9`; `#21222C` | 6,55:1 | `bottom_bar.dart` |
 | Nút Refresh: hình; nền nút | `#F8F8F2`; `#F8F8F2` 8% | — | `bottom_bar.dart` |
 | Nút bị khoá lúc đang tải | cả nút mờ 45% | không tính | `bottom_bar.dart` |
-| Thanh tiến trình: phần chạy; không có rãnh | `#50FA7B` | — | `main.dart` |
+| Thanh tiến trình: phần chạy; không có rãnh | `#50FA7B` | — | `app_theme.dart` |
 | Chấm của thông báo lỗi (trang trí; làm màu chữ trên kính thì `#FF5555` không đủ tương phản, xem dòng câu mô tả mức log) | `#FF5555` | — | `error_notice.dart` |
 | Vòng focus của nút: 2 px, cách nút 2 px; trên nút loại tiền, nút bánh răng và mọi thứ trong hai bảng chỉ hiện khi thao tác cuối là bàn phím (Tab, Enter, Space, Esc, mũi tên, Page Up, Page Down) | `#8BE9FD` | trong hai bảng, so với kính: 8,94:1 | `glass_panel.dart` |
 | Bảng chọn: mã trên kính; mã đang dùng trên nền đặc | `#F8F8F2`; `#21222C` trên `#BD93F9` | 7,41:1 khi phía sau là `#F8F8F2`; 6,55:1 | `currency_panel.dart` |
@@ -31,7 +35,31 @@ Mọi màu lấy từ bảng Dracula hoặc pha từ bảng đó (F13). Mã màu
 | Câu mô tả mức log, cả câu, theo mức đang chọn, đổi tức thì: `Debug` và `Off`; `Info`; `Warning`; `Error` | `#CECFCC`; `#50FA7B`; `#FFB86C`; `#FE7674` (`#FF5555` 80% pha `#F8F8F2`) | 7,91:1; 9,02:1; 7,26:1; 4,75:1 | `log_level_picker.dart` |
 | Ngăn chọn: chưa chọn trên nền `#F8F8F2` 8%, ngăn đang rê chuột 12%; đang chọn trên nền đặc `#BD93F9`. Hình ✕ trên nền `#F8F8F2` 8% | `#F8F8F2`; `#21222C` | 9,09:1, 8,03:1; 6,55:1 | `log_level_picker.dart`, `panel_frame.dart` |
 | Dòng cảnh báo trong bảng; nút chữ trong bảng | như nhãn giờ cảnh báo; như `Retry` | 7,26:1; 7,00:1, rê chuột 8,03:1 | `settings_panel.dart` |
-| Chú thích `Refresh`, `Settings`, `Close` khi rê chuột: nền; chữ | `#44475A`; `#F8F8F2` | 8,59:1 | `main.dart` |
+| Chú thích `Refresh`, `Settings`, `Close` khi rê chuột: nền; chữ | `#44475A`; `#F8F8F2` | 8,59:1 | `app_theme.dart` |
+
+### Bản Sáng
+
+Mọi màu lấy từ bảng Alucard Classic hoặc pha từ bảng đó (F14). Nguồn của từng thành phần như bản Tối. Cách pha, bảng đối chiếu từng vai trò và số đo trong app thật: [B49](design/B49-light-palette.md). Tương phản trên kính tính với chỗ tối nhất phía sau, `#1F1F1F`: nền kính thành `#CECBBE`, dùng chung cho thanh đáy, thông báo lỗi và cả ba bảng.
+
+| Thành phần | Giá trị | Tương phản |
+| --- | --- | --- |
+| Nền màn hình | `#FFFBEB` | — |
+| Thẻ: nền; tên coin, giá và `?`; mã loại tiền | `#EFEDDC`; `#1F1F1F`; `#595440` | 13,98:1; 6,44:1 |
+| Mã coin: BTC; ETH; LTC | `#644AC9`; `#A3144D`; `#036A96` | 5,30:1; 6,44:1; 5,08:1 |
+| Hình ký hiệu coin | màu nhận diện, độ mờ như bản Tối | tên và giá trên hình 25%: 9,77:1; 9,03:1; 9,76:1 |
+| Kính: lớp phủ; viền; bóng. Làm mờ, độ đậm màu, cỡ bóng như bản Tối | `#FFFBEB` 78%; `#1F1F1F` 18%; `#1F1F1F` 16% | — |
+| Trên kính: chữ chính; cảnh báo | `#1F1F1F`; `#7B3F17` | 10,13:1; 5,03:1 |
+| `Retry`, `Open log folder` trên nền `#1F1F1F` 8%; khi rê chuột, nền 12% | `#0E4C66`; `#1F1F1F` | 4,97:1; 8,12:1 |
+| Nền tím (nút loại tiền, mã đang dùng, ngăn đang chọn); chữ trên đó | `#644AC9`; `#FFFBEB` | 6,02:1 |
+| Nút Refresh, ✕, ngăn chưa chọn: hình hoặc chữ; nền | `#1F1F1F`; `#1F1F1F` 8% | 8,76:1; ngăn rê chuột 8,20:1 |
+| Nút bánh răng: hình; nền đặc (`#1F1F1F` 8% trên nền màn hình) | `#1F1F1F`; `#EDE9DB` | 13,56:1 |
+| Vòng focus | `#036A96` | trên kính 3,68:1 |
+| Thanh tiến trình; chấm của thông báo lỗi | `#14710A`; `#CB3A2A` | trên kính 3,80:1; 3,09:1 |
+| Lớp phủ phía sau bảng `Settings`, `Console log level` | `#1F1F1F` 50% | — |
+| Trong hai bảng: nhãn phụ | `#595440` | 4,67:1 |
+| Câu mô tả mức log: `Debug` và `Off`; `Info`; `Warning`; `Error` | `#595440`; `#175D0F`; `#7B3F17`; `#992536` | 4,67:1; 4,95:1; 5,03:1; 4,83:1 |
+| Chú thích khi rê chuột: nền; chữ | `#CFCFDE`; `#1F1F1F` | 10,70:1 |
+| Nút bị khoá lúc đang tải | cả nút mờ 45% | không tính |
 
 ## Cỡ chữ
 

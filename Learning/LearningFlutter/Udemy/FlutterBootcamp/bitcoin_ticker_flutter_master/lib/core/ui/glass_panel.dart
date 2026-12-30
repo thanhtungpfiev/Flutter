@@ -1,10 +1,10 @@
 import 'dart:ui';
 
-import 'package:bitcoin_ticker/core/ui/dracula_colors.dart';
+import 'package:bitcoin_ticker/core/ui/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The one glass recipe (F13): what lies behind is blurred and more saturated,
-/// under a dark layer with a light edge and a shadow.
+/// under a layer of the window's tone with an edge and a shadow.
 class GlassPanel extends StatelessWidget {
   const GlassPanel({super.key, required this.radius, required this.child});
 
@@ -22,12 +22,13 @@ class GlassPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final borderRadius = BorderRadius.circular(radius);
+    final colors = AppColors.of(context);
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: borderRadius,
         boxShadow: [
           BoxShadow(
-            color: DraculaColors.shadow.withValues(alpha: 0.45),
+            color: colors.glassShadow,
             offset: const Offset(0, 18),
             blurRadius: 40,
           ),
@@ -41,12 +42,10 @@ class GlassPanel extends StatelessWidget {
             outer: _saturate,
           ),
           child: DecoratedBox(
-            // Under 78% the warning time label drops below 4.5:1.
+            // The tint is 78% in both themes; contrast depends on it.
             decoration: BoxDecoration(
-              color: DraculaColors.backgroundDark.withValues(alpha: 0.78),
-              border: Border.all(
-                color: DraculaColors.foreground.withValues(alpha: 0.2),
-              ),
+              color: colors.glassTint,
+              border: Border.all(color: colors.glassEdge),
               borderRadius: borderRadius,
             ),
             child: Material(type: MaterialType.transparency, child: child),
@@ -58,14 +57,12 @@ class GlassPanel extends StatelessWidget {
 }
 
 /// The ring of the control that has the focus, 2 px away from it.
-const BorderSide focusRingSide = BorderSide(
-  color: DraculaColors.cyan,
-  width: 2,
-  strokeAlign: 3,
-);
+BorderSide focusRingSide(AppColors colors) =>
+    BorderSide(color: colors.focusRing, width: 2, strokeAlign: 3);
 
 /// [focusRingSide] for `ButtonStyle.side`.
-final WidgetStateProperty<BorderSide?> focusRing =
+WidgetStateProperty<BorderSide?> focusRing(AppColors colors) =>
     WidgetStateProperty.resolveWith(
-      (states) => states.contains(WidgetState.focused) ? focusRingSide : null,
+      (states) =>
+          states.contains(WidgetState.focused) ? focusRingSide(colors) : null,
     );

@@ -1,3 +1,4 @@
+import 'package:bitcoin_ticker/core/ui/app_theme.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/bottom_bar.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
 import 'package:flutter/rendering.dart';
@@ -18,6 +19,7 @@ void main() {
     addTearDown(refreshFocus.dispose);
     return tester.pumpWidget(
       MaterialApp(
+        theme: appTheme(Brightness.dark),
         home: Scaffold(
           body: Center(
             child: BottomBar(

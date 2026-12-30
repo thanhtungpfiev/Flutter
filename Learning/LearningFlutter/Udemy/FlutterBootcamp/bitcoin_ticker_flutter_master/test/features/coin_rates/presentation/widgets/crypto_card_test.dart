@@ -1,3 +1,4 @@
+import 'package:bitcoin_ticker/core/ui/app_theme.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
 import 'package:flutter/rendering.dart';
@@ -10,9 +11,11 @@ void main() {
     String coin = 'BTC',
     String price = '46,942.50',
     CryptoCardLayout layout = CryptoCardLayout.wide,
+    Brightness brightness = Brightness.dark,
   }) {
     return tester.pumpWidget(
       MaterialApp(
+        theme: appTheme(brightness),
         home: Scaffold(
           body: Center(
             child: SizedBox(
@@ -93,6 +96,7 @@ void main() {
     Future<Rect> symbolBox({double barOverlap = 0}) async {
       await tester.pumpWidget(
         MaterialApp(
+          theme: appTheme(Brightness.dark),
           home: Center(
             child: SizedBox(
               width: 362,
@@ -151,4 +155,38 @@ void main() {
       expect(styleOf(tester, symbol).color!.withValues(alpha: 1), colour);
     }
   });
+
+  for (final (layout, opacity) in const [
+    (CryptoCardLayout.wide, 0.5),
+    (CryptoCardLayout.medium, 0.25),
+    (CryptoCardLayout.small, 0.25),
+    (CryptoCardLayout.stacked, 0.25),
+  ]) {
+    testWidgets('gives each coin its Alucard colour and a faded symbol in the '
+        'light theme, ${layout.name}', (tester) async {
+      const expected = {
+        'BTC': ('₿', Color(0xFF644AC9)),
+        'ETH': ('Ξ', Color(0xFFA3144D)),
+        'LTC': ('Ł', Color(0xFF036A96)),
+      };
+
+      for (final coin in cryptoList) {
+        await pumpCard(
+          tester,
+          coin: coin,
+          layout: layout,
+          brightness: Brightness.light,
+        );
+        // The theme of the pump before fades into this one.
+        await tester.pumpAndSettle();
+
+        final (symbol, colour) = expected[coin]!;
+        expect(styleOf(tester, coin).color, colour);
+        expect(
+          styleOf(tester, symbol).color,
+          colour.withValues(alpha: opacity),
+        );
+      }
+    });
+  }
 }

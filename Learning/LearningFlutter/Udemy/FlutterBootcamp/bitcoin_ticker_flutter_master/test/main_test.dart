@@ -5,6 +5,7 @@ import 'dart:io' as io;
 import 'package:bitcoin_ticker/core/logging/app_logger.dart';
 import 'package:bitcoin_ticker/core/utils/typedefs.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
+import 'package:bitcoin_ticker/features/coin_rates/presentation/pages/price_screen.dart';
 import 'package:bitcoin_ticker/features/settings/domain/repositories/settings_repository.dart';
 import 'package:bitcoin_ticker/injection_container.dart';
 import 'package:bitcoin_ticker/main.dart';
@@ -133,6 +134,41 @@ void main() {
         ..releaseHung();
       await settle(tester);
     });
+  });
+
+  testWidgets('F14 opens dark when Windows is light and the saved theme is '
+      'light', (tester) async {
+    final disk = MemoryFileSystem(style: FileSystemStyle.windows);
+    disk.file(
+        disk.path.join(
+          Platform.environment['LOCALAPPDATA']!,
+          'bitcoin_ticker',
+          'local_store.json',
+        ),
+      )
+      ..createSync(recursive: true)
+      ..writeAsStringSync('{"theme":"light"}');
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await init();
+    await sl.unregister<FileSystem>();
+    await sl.unregister<http.Client>();
+    sl
+      ..registerLazySingleton<FileSystem>(() => disk)
+      ..registerLazySingleton<http.Client>(
+        () => MockClient((_) async => http.Response('', 500)),
+      );
+    addTearDown(sl.reset);
+    MyApp? app;
+    unawaited(createApp().then((value) => app = value));
+    await settle(tester);
+    await tester.pumpWidget(app!);
+    await settle(tester);
+
+    expect(
+      Theme.of(tester.element(find.byType(PriceScreen))).brightness,
+      Brightness.dark,
+    );
   });
 
   testWidgets('F16 Ctrl+Shift+L without a console leaves no trace in the log', (

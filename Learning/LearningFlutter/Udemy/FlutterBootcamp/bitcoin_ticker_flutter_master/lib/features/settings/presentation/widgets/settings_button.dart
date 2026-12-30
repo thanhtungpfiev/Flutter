@@ -1,4 +1,4 @@
-import 'package:bitcoin_ticker/core/ui/dracula_colors.dart';
+import 'package:bitcoin_ticker/core/ui/app_colors.dart';
 import 'package:bitcoin_ticker/core/ui/glass_panel.dart';
 import 'package:bitcoin_ticker/features/settings/presentation/widgets/panel_frame.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,6 +22,7 @@ class SettingsButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Focus(
       canRequestFocus: false,
       skipTraversal: true,
@@ -37,11 +38,9 @@ class SettingsButton extends StatelessWidget {
           style: ButtonStyle(
             fixedSize: const WidgetStatePropertyAll(Size.square(44)),
             padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-            foregroundColor: const WidgetStatePropertyAll(
-              DraculaColors.foreground,
-            ),
-            backgroundColor: const WidgetStatePropertyAll(DraculaColors.raised),
-            side: showsRing ? focusRing : null,
+            foregroundColor: WidgetStatePropertyAll(colors.text),
+            backgroundColor: WidgetStatePropertyAll(colors.gearFill),
+            side: showsRing ? focusRing(colors) : null,
             visualDensity: VisualDensity.standard,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),

@@ -1,4 +1,4 @@
-import 'package:bitcoin_ticker/core/ui/dracula_colors.dart';
+import 'package:bitcoin_ticker/core/ui/app_colors.dart';
 import 'package:bitcoin_ticker/core/ui/glass_panel.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
 import 'package:material_ui/material_ui.dart';
@@ -51,7 +51,8 @@ class BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = priceTime == null ? null : _label(priceTime!);
+    final colors = AppColors.of(context);
+    final label = priceTime == null ? null : _label(colors, priceTime!);
     return GlassPanel(
       radius: 32,
       child: Stack(
@@ -67,7 +68,10 @@ class BottomBar extends StatelessWidget {
                       Center(child: label),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [_currencyButton(), _refreshButton()],
+                        children: [
+                          _currencyButton(colors),
+                          _refreshButton(colors),
+                        ],
                       ),
                     ],
                   )
@@ -80,7 +84,7 @@ class BottomBar extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     spacing: _isSmall ? 8 : 12,
                     children: [
-                      _currencyButton(),
+                      _currencyButton(colors),
                       if (label != null)
                         Flexible(
                           child: Padding(
@@ -90,7 +94,7 @@ class BottomBar extends StatelessWidget {
                             child: label,
                           ),
                         ),
-                      _refreshButton(),
+                      _refreshButton(colors),
                     ],
                   ),
           ),
@@ -108,8 +112,8 @@ class BottomBar extends StatelessWidget {
   }
 
   /// The shape of the icon, not only the colour, tells old prices apart.
-  Widget _label(String text) {
-    final color = isFresh ? DraculaColors.foreground : DraculaColors.orange;
+  Widget _label(AppColors colors, String text) {
+    final color = isFresh ? colors.text : colors.warning;
     return Row(
       mainAxisSize: MainAxisSize.min,
       spacing: 8,
@@ -135,22 +139,20 @@ class BottomBar extends StatelessWidget {
     );
   }
 
-  Widget _currencyButton() {
+  Widget _currencyButton(AppColors colors) {
     return Opacity(
       opacity: isLoading ? 0.45 : 1,
       child: TextButton(
         focusNode: currencyFocus,
         style: ButtonStyle(
-          foregroundColor: const WidgetStatePropertyAll(
-            DraculaColors.backgroundDark,
-          ),
-          iconColor: const WidgetStatePropertyAll(DraculaColors.backgroundDark),
-          backgroundColor: const WidgetStatePropertyAll(DraculaColors.purple),
+          foregroundColor: WidgetStatePropertyAll(colors.onAccent),
+          iconColor: WidgetStatePropertyAll(colors.onAccent),
+          backgroundColor: WidgetStatePropertyAll(colors.accent),
           minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
           padding: WidgetStatePropertyAll(
             EdgeInsets.symmetric(horizontal: _isSmall ? 14 : 20),
           ),
-          side: showsCurrencyRing ? focusRing : null,
+          side: showsCurrencyRing ? focusRing(colors) : null,
           visualDensity: VisualDensity.standard,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
@@ -180,7 +182,7 @@ class BottomBar extends StatelessWidget {
     );
   }
 
-  Widget _refreshButton() {
+  Widget _refreshButton(AppColors colors) {
     return Opacity(
       opacity: isLoading ? 0.45 : 1,
       child: IconButton(
@@ -190,13 +192,9 @@ class BottomBar extends StatelessWidget {
         iconSize: 22,
         style: ButtonStyle(
           fixedSize: const WidgetStatePropertyAll(Size.square(48)),
-          foregroundColor: const WidgetStatePropertyAll(
-            DraculaColors.foreground,
-          ),
-          backgroundColor: WidgetStatePropertyAll(
-            DraculaColors.foreground.withValues(alpha: 0.08),
-          ),
-          side: focusRing,
+          foregroundColor: WidgetStatePropertyAll(colors.text),
+          backgroundColor: WidgetStatePropertyAll(colors.controlFill),
+          side: focusRing(colors),
           visualDensity: VisualDensity.standard,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),

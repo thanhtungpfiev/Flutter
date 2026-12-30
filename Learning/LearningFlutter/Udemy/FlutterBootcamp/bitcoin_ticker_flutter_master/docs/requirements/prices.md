@@ -62,7 +62,7 @@ Xem giá, tải, tự làm mới, báo lỗi, nhãn giờ. Trạng thái của t
 - **Màu**
   - Nhãn có màu bình thường khi giá đến từ lần tải gần nhất; có màu cảnh báo khi giá lấy từ bản lưu hoặc lần tải gần nhất bị lỗi.
   - Trong lúc tải lại cùng loại tiền, giờ và màu của nhãn giữ nguyên tới khi có kết quả.
-  - Cả hai màu có độ tương phản với nền kính, kể cả khi phía sau là chỗ sáng nhất, từ 4,5:1 trở lên.
+  - Cả hai màu có độ tương phản với nền kính từ 4,5:1 trở lên, kể cả khi phía sau là chỗ sáng nhất ở bản Tối, chỗ tối nhất ở bản Sáng (F14).
   - Màu cảnh báo đi kèm hình tam giác.
 - **Cửa sổ tối thiểu**
   - Nhãn và nút Refresh không bị cắt ở kích thước cửa sổ tối thiểu.

@@ -314,7 +314,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - File `local_store.json` do 1.3.0 ghi ra vẫn đọc được loại tiền và giá; lưu giao diện không làm mất chúng và mức log, và ngược lại, có test.
     - Tiêu chí của F6, F7 vẫn có test xanh; app chạy y như trước. Dòng Bảo mật ở REQUIREMENTS mục 3 đã sửa theo bảng của F14.
     - ARCHITECTURE đã cập nhật; cổng xanh.
-- [ ] **B49 — F14: Bộ màu Sáng** · thiết kế + cài đặt
+- [x] **B49 — F14: Bộ màu Sáng** · thiết kế + cài đặt
   - Mọi widget lấy màu theo giao diện đang dùng thay vì ghi cứng màu Dracula; thêm bộ màu Alucard. App vẫn luôn chạy bản Tối tới B50; bản Sáng chỉ dựng trong test. `ui-designer` chốt và đo từng màu.
   - Xong khi:
     - Tiêu chí "Bản Sáng" của F14 có test xanh ở cả ba cỡ bố cục, kể cả tương phản trên kính với chỗ tối nhất phía sau, ở các trạng thái bình thường, đang tải, lỗi, chưa có dữ liệu, dữ liệu cũ và bảng chọn đang mở.

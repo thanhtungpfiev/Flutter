@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:bitcoin_ticker/core/logging/app_logger.dart';
 import 'package:bitcoin_ticker/core/logging/uncaught_errors.dart';
-import 'package:bitcoin_ticker/core/ui/dracula_colors.dart';
+import 'package:bitcoin_ticker/core/ui/app_theme.dart';
 import 'package:bitcoin_ticker/core/usecase/usecase.dart';
 import 'package:bitcoin_ticker/core/utils/log_threshold.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
@@ -66,6 +66,7 @@ class MyApp extends StatelessWidget {
     super.key,
     required this.startCurrency,
     required this.hasConsole,
+    this.themeMode = ThemeMode.dark,
   });
 
   final String startCurrency;
@@ -73,10 +74,16 @@ class MyApp extends StatelessWidget {
   /// Whether the console panel can be opened (F16).
   final bool hasConsole;
 
+  /// Which of the two themes is shown. Always dark in the running app until the
+  /// choice of F14 is wired up (B50).
+  final ThemeMode themeMode;
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      theme: _draculaTheme(),
+      theme: appTheme(Brightness.light),
+      darkTheme: appTheme(Brightness.dark),
+      themeMode: themeMode,
       home: MultiBlocProvider(
         providers: [
           BlocProvider(
@@ -90,41 +97,4 @@ class MyApp extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Built on every call, not kept in a top-level variable: the theme picks its
-/// font for the platform at the time it is made.
-ThemeData _draculaTheme() {
-  const foreground = DraculaColors.foreground;
-  const onAccent = DraculaColors.backgroundDark;
-  final overlay = foreground.withValues(alpha: 0.12);
-  return ThemeData(
-    colorScheme: const ColorScheme.dark(
-      surface: DraculaColors.backgroundDarker,
-      onSurface: foreground,
-      primary: DraculaColors.purple,
-      onPrimary: onAccent,
-      secondary: DraculaColors.pink,
-      onSecondary: onAccent,
-      error: DraculaColors.red,
-      onError: onAccent,
-    ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(
-      color: DraculaColors.green,
-      // No track: the line lies on the glass of the bottom bar.
-      linearTrackColor: Colors.transparent,
-    ),
-    tooltipTheme: const TooltipThemeData(
-      decoration: BoxDecoration(
-        color: DraculaColors.currentLine,
-        borderRadius: BorderRadius.all(Radius.circular(4)),
-      ),
-      textStyle: TextStyle(color: foreground, fontSize: 12),
-    ),
-    disabledColor: foreground.withValues(alpha: 0.38),
-    hoverColor: foreground.withValues(alpha: 0.04),
-    focusColor: overlay,
-    highlightColor: overlay,
-    splashColor: overlay,
-  );
 }

@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:bitcoin_ticker/core/ui/dracula_colors.dart';
+import 'package:bitcoin_ticker/core/ui/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// How a card arranges its texts; the screen picks one from the window width
@@ -19,10 +19,12 @@ enum CryptoCardLayout {
   stacked,
 }
 
-const Map<String, ({String name, String symbol, Color color})> _coins = {
-  'BTC': (name: 'Bitcoin', symbol: '₿', color: DraculaColors.purple),
-  'ETH': (name: 'Ethereum', symbol: 'Ξ', color: DraculaColors.pink),
-  'LTC': (name: 'Litecoin', symbol: 'Ł', color: DraculaColors.cyan),
+typedef _Coin = ({String name, String symbol, Color Function(AppColors) color});
+
+final Map<String, _Coin> _coins = {
+  'BTC': (name: 'Bitcoin', symbol: '₿', color: (c) => c.coinBtc),
+  'ETH': (name: 'Ethereum', symbol: 'Ξ', color: (c) => c.coinEth),
+  'LTC': (name: 'Litecoin', symbol: 'Ł', color: (c) => c.coinLtc),
 };
 
 /// The price of one coin. It fills the space it is given.
@@ -58,6 +60,8 @@ class CryptoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final coin = _coins[cryptoCurrency]!;
+    final colors = AppColors.of(context);
+    final coinColor = coin.color(colors);
     // The delegate sets the height, and with it the font size. The screen
     // asks this card for its natural height, which rules out LayoutBuilder.
     final symbol = CustomSingleChildLayout(
@@ -68,7 +72,7 @@ class CryptoCard extends StatelessWidget {
           // Decoration, so it does not grow with the Windows text size.
           textScaler: TextScaler.noScaling,
           style: TextStyle(
-            color: coin.color.withValues(alpha: _isWide ? 0.5 : 0.25),
+            color: coinColor.withValues(alpha: _isWide ? 0.5 : 0.25),
             // The largest size of any card; FittedBox only scales down.
             fontSize: _SymbolLayout.maxWideFontSize,
             fontWeight: FontWeight.w700,
@@ -82,7 +86,7 @@ class CryptoCard extends StatelessWidget {
       label: '${coin.name}, $cryptoCurrency, $price, $currency',
       child: ExcludeSemantics(
         child: Material(
-          color: DraculaColors.background,
+          color: colors.card,
           borderRadius: BorderRadius.circular(_isWide ? 28 : 22),
           clipBehavior: Clip.antiAlias,
           // The theme's line height would make the rows 3 px taller than the
@@ -91,7 +95,9 @@ class CryptoCard extends StatelessWidget {
             style: const TextStyle(height: kTextHeightNone, letterSpacing: 0),
             maxLines: 1,
             softWrap: false,
-            child: _isWide ? _column(coin, symbol) : _row(coin, symbol),
+            child: _isWide
+                ? _column(colors, coin, symbol)
+                : _row(colors, coin, symbol),
           ),
         ),
       ),
@@ -100,10 +106,7 @@ class CryptoCard extends StatelessWidget {
 
   /// The symbol gets only what is left under the currency, so it is never
   /// behind a text: at 50% opacity it would make them unreadable.
-  Widget _column(
-    ({String name, String symbol, Color color}) coin,
-    Widget symbol,
-  ) {
+  Widget _column(AppColors colors, _Coin coin, Widget symbol) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(30, 32, 30, 0),
       child: Column(
@@ -113,12 +116,12 @@ class CryptoCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
-            children: [_name(coin.name), _code(coin.color)],
+            children: [_name(colors, coin.name), _code(coin.color(colors))],
           ),
           const SizedBox(height: 28),
-          _price(Alignment.centerLeft),
+          _price(colors, Alignment.centerLeft),
           const SizedBox(height: 4),
-          _currency(),
+          _currency(colors),
           // The minimum changes only the natural height the screen asks for,
           // not the layout of a card that has room.
           Expanded(
@@ -133,7 +136,7 @@ class CryptoCard extends StatelessWidget {
     );
   }
 
-  Widget _row(({String name, String symbol, Color color}) coin, Widget symbol) {
+  Widget _row(AppColors colors, _Coin coin, Widget symbol) {
     return Stack(
       fit: StackFit.passthrough,
       children: [
@@ -150,10 +153,13 @@ class CryptoCard extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       crossAxisAlignment: CrossAxisAlignment.baseline,
                       textBaseline: TextBaseline.alphabetic,
-                      children: [_name(coin.name), _code(coin.color)],
+                      children: [
+                        _name(colors, coin.name),
+                        _code(coin.color(colors)),
+                      ],
                     ),
-                    _price(Alignment.centerLeft),
-                    _currency(),
+                    _price(colors, Alignment.centerLeft),
+                    _currency(colors),
                   ],
                 )
               : Row(
@@ -163,14 +169,20 @@ class CryptoCard extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: 2,
-                      children: [_name(coin.name), _code(coin.color)],
+                      children: [
+                        _name(colors, coin.name),
+                        _code(coin.color(colors)),
+                      ],
                     ),
                     Expanded(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.end,
                         spacing: 2,
-                        children: [_price(Alignment.centerRight), _currency()],
+                        children: [
+                          _price(colors, Alignment.centerRight),
+                          _currency(colors),
+                        ],
                       ),
                     ),
                   ],
@@ -180,10 +192,10 @@ class CryptoCard extends StatelessWidget {
     );
   }
 
-  Widget _name(String name) => Text(
+  Widget _name(AppColors colors, String name) => Text(
     name,
     style: TextStyle(
-      color: DraculaColors.foreground,
+      color: colors.text,
       fontSize: _isWide ? 24 : 17,
       fontWeight: FontWeight.w600,
     ),
@@ -199,13 +211,13 @@ class CryptoCard extends StatelessWidget {
   );
 
   /// One line, scaled down when it is longer than the card has room for.
-  Widget _price(Alignment alignment) => FittedBox(
+  Widget _price(AppColors colors, Alignment alignment) => FittedBox(
     fit: BoxFit.scaleDown,
     alignment: alignment,
     child: Text(
       price,
       style: TextStyle(
-        color: DraculaColors.foreground,
+        color: colors.text,
         fontSize: switch (layout) {
           CryptoCardLayout.wide => 50,
           CryptoCardLayout.medium => 36,
@@ -218,12 +230,9 @@ class CryptoCard extends StatelessWidget {
     ),
   );
 
-  Widget _currency() => Text(
+  Widget _currency(AppColors colors) => Text(
     currency,
-    style: TextStyle(
-      color: DraculaColors.mutedForeground,
-      fontSize: _isWide ? 18 : 13,
-    ),
+    style: TextStyle(color: colors.mutedText, fontSize: _isWide ? 18 : 13),
   );
 }
 

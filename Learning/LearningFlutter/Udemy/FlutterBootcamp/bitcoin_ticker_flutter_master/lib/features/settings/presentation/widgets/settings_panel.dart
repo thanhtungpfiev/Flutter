@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:bitcoin_ticker/core/ui/dracula_colors.dart';
+import 'package:bitcoin_ticker/core/ui/app_colors.dart';
 import 'package:bitcoin_ticker/core/ui/glass_panel.dart';
 import 'package:bitcoin_ticker/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:bitcoin_ticker/features/settings/presentation/formatters/settings_formatter.dart';
@@ -97,6 +97,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
   );
 
   Widget _info(BuildContext context, SettingsState state) {
+    final colors = AppColors.of(context);
     final size = state.size;
     final lines = [
       ('Version', formatVersion(context.read<SettingsCubit>().version)),
@@ -117,13 +118,13 @@ class _SettingsPanelState extends State<SettingsPanel> {
     final isStacked = stacksSegments(context, isSmall: widget.isSmall);
     final labelWidth = isStacked
         ? null
-        : _widestOf(context, [for (final (label, _) in lines) label]);
+        : _widestOf(context, colors, [for (final (label, _) in lines) label]);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 6,
       children: [
-        if (state.cannotWrite) _warning(),
+        if (state.cannotWrite) _warning(colors),
         Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -134,17 +135,21 @@ class _SettingsPanelState extends State<SettingsPanel> {
               : 5,
           children: [
             for (final (label, value) in lines)
-              _line(label, value, labelWidth: labelWidth),
+              _line(colors, label, value, labelWidth: labelWidth),
           ],
         ),
       ],
     );
   }
 
-  double _widestOf(BuildContext context, List<String> labels) {
+  double _widestOf(
+    BuildContext context,
+    AppColors colors,
+    List<String> labels,
+  ) {
     final style = DefaultTextStyle.of(
       context,
-    ).style.merge(_style(DraculaColors.mutedForeground));
+    ).style.merge(_style(colors.mutedText));
     var widest = 0.0;
     for (final label in labels) {
       final painter = TextPainter(
@@ -160,9 +165,14 @@ class _SettingsPanelState extends State<SettingsPanel> {
 
   /// Read as one by a screen reader. With no [labelWidth] the label lies above
   /// the value.
-  Widget _line(String label, String value, {required double? labelWidth}) {
-    final name = Text(label, style: _style(DraculaColors.mutedForeground));
-    final text = Text(value, style: _style(DraculaColors.foreground));
+  Widget _line(
+    AppColors colors,
+    String label,
+    String value, {
+    required double? labelWidth,
+  }) {
+    final name = Text(label, style: _style(colors.mutedText));
+    final text = Text(value, style: _style(colors.text));
     return Semantics(
       container: true,
       excludeSemantics: true,
@@ -184,19 +194,15 @@ class _SettingsPanelState extends State<SettingsPanel> {
     );
   }
 
-  Widget _warning() {
+  Widget _warning(AppColors colors) {
     return Row(
       spacing: 8,
       children: [
-        const Icon(
-          Icons.warning_amber_rounded,
-          size: 16,
-          color: DraculaColors.orange,
-        ),
+        Icon(Icons.warning_amber_rounded, size: 16, color: colors.warning),
         Expanded(
           child: Text(
             _cannotWrite,
-            style: _style(DraculaColors.orange).copyWith(fontSize: 14),
+            style: _style(colors.warning).copyWith(fontSize: 14),
           ),
         ),
       ],
@@ -204,10 +210,10 @@ class _SettingsPanelState extends State<SettingsPanel> {
   }
 
   Widget _openButton(BuildContext context, {required bool isLocked}) {
+    final colors = AppColors.of(context);
     final color = WidgetStateProperty.resolveWith(
-      (states) => states.contains(WidgetState.hovered)
-          ? DraculaColors.foreground
-          : DraculaColors.cyan,
+      (states) =>
+          states.contains(WidgetState.hovered) ? colors.text : colors.action,
     );
     return Opacity(
       opacity: isLocked ? 0.45 : 1,
@@ -217,16 +223,16 @@ class _SettingsPanelState extends State<SettingsPanel> {
           foregroundColor: color,
           iconColor: color,
           backgroundColor: WidgetStateProperty.resolveWith(
-            (states) => DraculaColors.foreground.withValues(
-              alpha: states.contains(WidgetState.hovered) ? 0.12 : 0.08,
-            ),
+            (states) => states.contains(WidgetState.hovered)
+                ? colors.controlFillHovered
+                : colors.controlFill,
           ),
           overlayColor: const WidgetStatePropertyAll(Colors.transparent),
           minimumSize: const WidgetStatePropertyAll(Size(0, 44)),
           padding: const WidgetStatePropertyAll(
             EdgeInsets.symmetric(horizontal: 18),
           ),
-          side: widget.showsRing ? focusRing : null,
+          side: widget.showsRing ? focusRing(colors) : null,
           visualDensity: VisualDensity.standard,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),

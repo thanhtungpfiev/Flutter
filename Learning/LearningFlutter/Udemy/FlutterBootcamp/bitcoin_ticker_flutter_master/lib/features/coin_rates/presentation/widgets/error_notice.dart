@@ -1,4 +1,4 @@
-import 'package:bitcoin_ticker/core/ui/dracula_colors.dart';
+import 'package:bitcoin_ticker/core/ui/app_colors.dart';
 import 'package:bitcoin_ticker/core/ui/glass_panel.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,6 +24,7 @@ class ErrorNotice extends StatelessWidget {
     final isSmall =
         layout == CryptoCardLayout.small || layout == CryptoCardLayout.stacked;
     final fontSize = isSmall ? 14.0 : 16.0;
+    final colors = AppColors.of(context);
     return GlassPanel(
       radius: 28,
       child: ConstrainedBox(
@@ -35,11 +36,11 @@ class ErrorNotice extends StatelessWidget {
             spacing: 16,
             children: [
               // Decoration: the message says it all.
-              const SizedBox.square(
+              SizedBox.square(
                 dimension: 10,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: DraculaColors.red,
+                    color: colors.errorDot,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -48,10 +49,7 @@ class ErrorNotice extends StatelessWidget {
                 fit: isSmall ? FlexFit.tight : FlexFit.loose,
                 child: Text(
                   message,
-                  style: TextStyle(
-                    color: DraculaColors.foreground,
-                    fontSize: fontSize,
-                  ),
+                  style: TextStyle(color: colors.text, fontSize: fontSize),
                 ),
               ),
               TextButton(
@@ -59,13 +57,13 @@ class ErrorNotice extends StatelessWidget {
                 style: ButtonStyle(
                   foregroundColor: WidgetStateProperty.resolveWith(
                     (states) => states.contains(WidgetState.hovered)
-                        ? DraculaColors.foreground
-                        : DraculaColors.cyan,
+                        ? colors.text
+                        : colors.action,
                   ),
                   backgroundColor: WidgetStateProperty.resolveWith(
-                    (states) => DraculaColors.foreground.withValues(
-                      alpha: states.contains(WidgetState.hovered) ? 0.12 : 0.08,
-                    ),
+                    (states) => states.contains(WidgetState.hovered)
+                        ? colors.controlFillHovered
+                        : colors.controlFill,
                   ),
                   overlayColor: const WidgetStatePropertyAll(
                     Colors.transparent,
@@ -74,7 +72,7 @@ class ErrorNotice extends StatelessWidget {
                   padding: const WidgetStatePropertyAll(
                     EdgeInsets.symmetric(horizontal: 18),
                   ),
-                  side: focusRing,
+                  side: focusRing(colors),
                   // The default on Windows squeezes the button under 44.
                   visualDensity: VisualDensity.standard,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,

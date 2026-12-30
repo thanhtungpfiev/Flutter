@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:bitcoin_ticker/core/ui/dracula_colors.dart';
+import 'package:bitcoin_ticker/core/ui/app_colors.dart';
 import 'package:bitcoin_ticker/core/ui/glass_panel.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
@@ -139,6 +139,7 @@ class _CurrencyPanelState extends State<CurrencyPanel> {
   }
 
   Widget _tile(int index) {
+    final colors = AppColors.of(context);
     final code = currenciesList[index];
     final node = _nodes[index];
     final isCurrent = code == widget.currency;
@@ -148,9 +149,7 @@ class _CurrencyPanelState extends State<CurrencyPanel> {
         child: Text(
           code,
           style: TextStyle(
-            color: isCurrent
-                ? DraculaColors.backgroundDark
-                : DraculaColors.foreground,
+            color: isCurrent ? colors.onAccent : colors.text,
             fontSize: 15,
             fontWeight: FontWeight.w600,
             letterSpacing: 0,
@@ -165,7 +164,7 @@ class _CurrencyPanelState extends State<CurrencyPanel> {
         padding: const EdgeInsets.all(4),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: DraculaColors.purple,
+            color: colors.accent,
             borderRadius: BorderRadius.circular(12),
           ),
           child: text,
@@ -189,7 +188,7 @@ class _CurrencyPanelState extends State<CurrencyPanel> {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
                 border: node.hasFocus
-                    ? Border.all(color: DraculaColors.cyan, width: 2)
+                    ? Border.all(color: colors.focusRing, width: 2)
                     : null,
               ),
               child: child,

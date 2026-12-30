@@ -1,3 +1,4 @@
+import 'package:bitcoin_ticker/core/ui/app_theme.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/currency_panel.dart';
@@ -39,7 +40,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pumpWidget(
       MaterialApp(
-        theme: ThemeData(),
+        theme: appTheme(Brightness.dark),
         home: Scaffold(
           body: Center(
             child: CurrencyPanel(

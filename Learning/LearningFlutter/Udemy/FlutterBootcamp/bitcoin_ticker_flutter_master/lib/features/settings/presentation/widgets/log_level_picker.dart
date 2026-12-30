@@ -1,4 +1,4 @@
-import 'package:bitcoin_ticker/core/ui/dracula_colors.dart';
+import 'package:bitcoin_ticker/core/ui/app_colors.dart';
 import 'package:bitcoin_ticker/core/ui/glass_panel.dart';
 import 'package:bitcoin_ticker/core/utils/log_threshold.dart';
 import 'package:bitcoin_ticker/features/settings/presentation/widgets/panel_frame.dart';
@@ -65,11 +65,11 @@ class _LogLevelPickerState extends State<LogLevelPicker> {
   };
 
   /// Close to the console colors of F17; `Debug` and `Off` look like labels.
-  Color get _descriptionColor => switch (widget.selected) {
-    LogThreshold.debug || LogThreshold.off => DraculaColors.mutedForeground,
-    LogThreshold.info => DraculaColors.green,
-    LogThreshold.warning => DraculaColors.orange,
-    LogThreshold.error => DraculaColors.lightRed,
+  Color _descriptionColor(AppColors colors) => switch (widget.selected) {
+    LogThreshold.debug || LogThreshold.off => colors.mutedText,
+    LogThreshold.info => colors.levelInfo,
+    LogThreshold.warning => colors.warning,
+    LogThreshold.error => colors.levelError,
   };
 
   KeyEventResult _onArrow(FocusNode _, KeyEvent event) {
@@ -89,6 +89,7 @@ class _LogLevelPickerState extends State<LogLevelPicker> {
   @override
   Widget build(BuildContext context) {
     final gap = widget.isSmall ? 4.0 : 6.0;
+    final colors = AppColors.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -99,7 +100,7 @@ class _LogLevelPickerState extends State<LogLevelPicker> {
           ExcludeSemantics(
             child: Text(
               widget.name,
-              style: _style(13, DraculaColors.mutedForeground, FontWeight.w600),
+              style: _style(13, colors.mutedText, FontWeight.w600),
             ),
           ),
         Semantics(
@@ -118,7 +119,7 @@ class _LogLevelPickerState extends State<LogLevelPicker> {
         ),
         Text(
           _description,
-          style: _style(widget.isSmall ? 13 : 14, _descriptionColor),
+          style: _style(widget.isSmall ? 13 : 14, _descriptionColor(colors)),
         ),
       ],
     );
@@ -157,6 +158,7 @@ class _LogLevelPickerState extends State<LogLevelPicker> {
 
   /// Not a button to a screen reader: it is one choice of a group.
   Widget _segment(LogThreshold level) {
+    final colors = AppColors.of(context);
     final isSelected = level == widget.selected;
     final node = _nodes[level.index];
     final radius = BorderRadius.circular(14);
@@ -171,13 +173,11 @@ class _LogLevelPickerState extends State<LogLevelPicker> {
         decoration: BoxDecoration(
           borderRadius: radius,
           border: widget.showsRing && node.hasFocus
-              ? const Border.fromBorderSide(focusRingSide)
+              ? Border.fromBorderSide(focusRingSide(colors))
               : null,
         ),
         child: Material(
-          color: isSelected
-              ? DraculaColors.purple
-              : DraculaColors.foreground.withValues(alpha: 0.08),
+          color: isSelected ? colors.accent : colors.controlFill,
           borderRadius: radius,
           child: InkWell(
             focusNode: node,
@@ -196,9 +196,7 @@ class _LogLevelPickerState extends State<LogLevelPicker> {
                   '${name[0].toUpperCase()}${name.substring(1)}',
                   style: _style(
                     widget.isSmall ? 13 : 15,
-                    isSelected
-                        ? DraculaColors.backgroundDark
-                        : DraculaColors.foreground,
+                    isSelected ? colors.onAccent : colors.text,
                     FontWeight.w600,
                   ),
                 ),
