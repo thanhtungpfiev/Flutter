@@ -18,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 import '../helpers/currency_panel.dart';
 import '../helpers/price_card.dart';
 import '../helpers/segoe_ui.dart';
+import '../helpers/windows_theme.dart';
 
 /// F12 from the user's side: real DI graph from `init()`, only `http.Client`,
 /// `FileSystem` and `Clock` are replaced. The expected label is written here
@@ -161,6 +162,7 @@ void main() {
   }
 
   Future<void> openApp(WidgetTester tester) async {
+    setWindowsTheme(tester, Brightness.dark);
     await tester.pumpWidget(await createApp());
     await settle(tester);
   }

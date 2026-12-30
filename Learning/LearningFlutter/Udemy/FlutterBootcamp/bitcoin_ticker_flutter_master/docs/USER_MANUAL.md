@@ -14,7 +14,7 @@ Gỡ bỏ: đóng ứng dụng rồi xoá thư mục đã giải nén. Muốn xo
 
 ## 2. Màn hình
 
-Thanh tiêu đề Windows ghi `Coin Ticker`. Giao diện bằng tiếng Anh, chỉ có nền tối (bảng màu Dracula), không theo chế độ sáng của Windows. Từ trên xuống:
+Thanh tiêu đề Windows ghi `Coin Ticker`. Giao diện bằng tiếng Anh, có bản Sáng (bảng màu Alucard Classic) và bản Tối (bảng màu Dracula); mặc định ứng dụng theo chế độ sáng, tối của Windows, và đổi được trong `Settings` (mục 3). Từ trên xuống:
 
 | Vùng | Nội dung |
 | --- | --- |
@@ -32,8 +32,8 @@ Nhãn `Prices from 24 Dec, 14:05:32 GMT+7` cho biết giá trên thẻ được 
 
 Màu của nhãn:
 
-- **Trắng ngà**, trước nhãn là hình đồng hồ: giá đến từ lần tải gần nhất.
-- **Cam nhạt**, trước nhãn là hình tam giác: giá lấy từ bản đã lưu, hoặc lần tải gần nhất bị lỗi.
+- **Trắng ngà** (bản Sáng: gần đen), trước nhãn là hình đồng hồ: giá đến từ lần tải gần nhất.
+- **Cam nhạt** (bản Sáng: nâu cam), trước nhãn là hình tam giác; dưới đây gọi là màu cảnh báo: giá lấy từ bản đã lưu, hoặc lần tải gần nhất bị lỗi.
 
 Trong lúc tải lại cùng loại tiền, giờ và màu giữ nguyên cho tới khi có kết quả.
 
@@ -41,7 +41,7 @@ Cách đọc giá: thẻ Bitcoin ghi `46,942.50` và `USD` nghĩa là một Bitc
 
 ### Đổi loại tiền
 
-Bấm nút loại tiền ở thanh đáy thì một bảng mở ngay trên thanh, hiện đủ 21 mã; mã đang dùng được tô tím. Bấm vào một mã để chọn. Giá được tải lại theo loại tiền đó, kể cả khi bạn chọn lại đúng mã đang dùng; trong lúc chờ, thẻ hiện giá đã lưu của loại tiền đó (kèm nhãn giờ màu cam nhạt) hoặc `?`. Lần mở sau, ứng dụng dùng lại loại tiền bạn chọn.
+Bấm nút loại tiền ở thanh đáy thì một bảng mở ngay trên thanh, hiện đủ 21 mã; mã đang dùng được tô tím. Bấm vào một mã để chọn. Giá được tải lại theo loại tiền đó, kể cả khi bạn chọn lại đúng mã đang dùng; trong lúc chờ, thẻ hiện giá đã lưu của loại tiền đó (kèm nhãn giờ màu cảnh báo) hoặc `?`. Lần mở sau, ứng dụng dùng lại loại tiền bạn chọn.
 
 Đóng bảng mà không đổi loại tiền: bấm ra ngoài bảng, bấm lại nút loại tiền, hoặc nhấn **Esc**. Cú bấm ra ngoài chỉ đóng bảng, kể cả khi bấm lên nút **Refresh**.
 
@@ -55,13 +55,15 @@ Các loại tiền: AUD, BRL, CAD, CNY, EUR, GBP, HKD, IDR, ILS, INR, JPY, MXN, 
 
 Khi đang mở, kể cả lúc thu nhỏ, ứng dụng tự tải lại giá mỗi 60 giây. Muốn có giá mới ngay thì bấm nút **Refresh**. Mở ứng dụng, bấm **Refresh** hay **Retry**, đổi loại tiền hoặc mở bảng chọn loại tiền đều đếm lại 60 giây từ đầu.
 
-Trong lúc đang tải, dù là tự tải hay do bạn bấm, thanh tiến trình chạy, nút **Refresh** và nút loại tiền mờ đi. Giá đang hiện ở nguyên trên thẻ cho tới khi có giá mới. Nếu lần tải đó lỗi, nhãn `Prices from …` giữ giờ của lần tải trước và đổi sang màu cam nhạt. Lần tự tải bị lỗi thì không có thông báo; ứng dụng thử lại sau 60 giây.
+Trong lúc đang tải, dù là tự tải hay do bạn bấm, thanh tiến trình chạy, nút **Refresh** và nút loại tiền mờ đi. Giá đang hiện ở nguyên trên thẻ cho tới khi có giá mới. Nếu lần tải đó lỗi, nhãn `Prices from …` giữ giờ của lần tải trước và đổi sang màu cảnh báo. Lần tự tải bị lỗi thì không có thông báo; ứng dụng thử lại sau 60 giây.
 
 ### Cài đặt
 
-Bấm nút bánh răng ở góc trên bên phải thì bảng `Settings` mở ra giữa cửa sổ, phần còn lại của cửa sổ tối đi cho tới khi đóng bảng. Đóng bằng nút **✕**, phím **Esc** hoặc bấm ra ngoài bảng. Dùng bàn phím: nhấn **Tab** tới nút bánh răng rồi **Enter** hoặc **Space**; trong bảng, **Tab** đi giữa các nhóm, phím mũi tên đi giữa các mức, **Enter** hoặc **Space** để chọn.
+Bấm nút bánh răng ở góc trên bên phải thì bảng `Settings` mở ra giữa cửa sổ, phần còn lại của cửa sổ tối đi cho tới khi đóng bảng. Đóng bằng nút **✕**, phím **Esc** hoặc bấm ra ngoài bảng. Dùng bàn phím: nhấn **Tab** tới nút bánh răng rồi **Enter** hoặc **Space**; trong bảng, **Tab** đi giữa các nhóm, phím mũi tên đi giữa các ngăn, **Enter** hoặc **Space** để chọn.
 
-**Log level** quyết định file log (mục 4) ghi nhiều hay ít. Mức mới có hiệu lực ngay và được nhớ cho lần mở sau. Ngay dưới năm mức là một câu nói mức đang chọn ghi những gì; cả câu có màu theo mức: `Info` xanh lá, `Warning` cam, `Error` đỏ, `Debug` và `Off` xám nhạt.
+**Theme** chọn giao diện: `System` (theo chế độ sáng, tối của Windows, kể cả khi Windows đổi lúc ứng dụng đang mở), `Light` hoặc `Dark`. Bấm là đổi ngay, bảng vẫn mở, và lựa chọn được nhớ cho lần mở sau. Chưa chọn lần nào, hoặc không đọc được lựa chọn đã lưu, thì là `System`.
+
+**Log level** quyết định file log (mục 4) ghi nhiều hay ít. Mức mới có hiệu lực ngay và được nhớ cho lần mở sau. Ngay dưới năm mức là một câu nói mức đang chọn ghi những gì; cả câu có màu theo mức: `Info` xanh lá, `Warning` cam (bản Sáng: nâu cam), `Error` đỏ (bản Sáng: đỏ sẫm), `Debug` và `Off` xám nhạt (bản Sáng: xám nâu).
 
 | Mức | File log ghi |
 | --- | --- |
@@ -86,7 +88,7 @@ Cửa sổ kéo to tuỳ ý. Kéo nhỏ thì cửa sổ dừng ở một kích t
 
 ## 4. Khi có lỗi
 
-Lần tải lúc mở ứng dụng hoặc do bạn yêu cầu (Refresh, Retry, đổi loại tiền) mà lỗi thì có một thanh thông báo ngay trên thanh đáy, kèm nút **Retry** để thử lại; thanh này không che giá trên thẻ, và câu lỗi được gửi tới trình đọc màn hình của Windows. Thanh thông báo biến mất ngay khi một lần tải mới bắt đầu: khi bạn bấm Retry, Refresh, đổi loại tiền, hoặc khi ứng dụng tự tải lại (thường trong vòng một phút). Giá đã có vẫn ở trên thẻ, kèm nhãn `Prices from …` màu cam nhạt cho biết thời điểm tải; loại tiền chưa từng tải được thì thẻ hiện `?`.
+Lần tải lúc mở ứng dụng hoặc do bạn yêu cầu (Refresh, Retry, đổi loại tiền) mà lỗi thì có một thanh thông báo ngay trên thanh đáy, kèm nút **Retry** để thử lại; thanh này không che giá trên thẻ, và câu lỗi được gửi tới trình đọc màn hình của Windows. Thanh thông báo biến mất ngay khi một lần tải mới bắt đầu: khi bạn bấm Retry, Refresh, đổi loại tiền, hoặc khi ứng dụng tự tải lại (thường trong vòng một phút). Giá đã có vẫn ở trên thẻ, kèm nhãn `Prices from …` màu cảnh báo cho biết thời điểm tải; loại tiền chưa từng tải được thì thẻ hiện `?`.
 
 | Thông báo | Ý nghĩa | Nên làm gì |
 | --- | --- | --- |
@@ -127,11 +129,11 @@ Không ghi được log (ví dụ ổ đĩa đầy hay không có quyền) thì 
 
 **Giá lệch so với sàn tôi đang dùng?** Giá là mức tổng hợp của CoinGecko từ nhiều sàn, nên lệch nhẹ so với từng sàn là bình thường.
 
-**Mở lại ứng dụng thì loại tiền quay về USD?** Bình thường thì không: ứng dụng nhớ loại tiền bạn chọn lần cuối. Nó quay về USD, không báo lỗi, khi không đọc được lựa chọn đã lưu: file `%LOCALAPPDATA%\bitcoin_ticker\local_store.json` bị xoá, bị sửa hỏng, hoặc không ghi được. Chọn lại loại tiền là file được ghi lại. Đóng ứng dụng ngay sau khi chọn thì lựa chọn đó có thể chưa kịp lưu. Ứng dụng cũng mở bằng USD khi ổ đĩa không trả lời quá 5 giây lúc mở; lần này lựa chọn cũ vẫn còn nguyên trong file, đóng rồi mở lại khi ổ đĩa đã bình thường là có lại.
+**Mở lại ứng dụng thì loại tiền quay về USD?** Bình thường thì không: ứng dụng nhớ loại tiền bạn chọn lần cuối. Nó quay về USD, không báo lỗi, khi không đọc được lựa chọn đã lưu: file `%LOCALAPPDATA%\bitcoin_ticker\local_store.json` bị xoá, bị sửa hỏng, hoặc không ghi được. Chọn lại loại tiền là file được ghi lại. Đóng ứng dụng ngay sau khi chọn thì lựa chọn đó có thể chưa kịp lưu. Ứng dụng cũng mở bằng USD, giao diện theo `System`, khi ổ đĩa không trả lời quá 5 giây lúc mở; lần này lựa chọn cũ vẫn còn nguyên trong file, đóng rồi mở lại khi ổ đĩa đã bình thường là có lại.
 
-**Không có mạng thì có xem được giá cũ không?** Có. Ứng dụng lưu giá tải được gần nhất của từng loại tiền. Mở ứng dụng hoặc chọn loại tiền đó là thấy giá, kèm nhãn `Prices from <ngày>, <giờ> GMT<độ lệch>` màu cam nhạt. Loại tiền chưa từng tải được trên máy này thì hiện `?`. Nếu file lưu bị xoá hoặc bị sửa hỏng thì coi như chưa lưu gì, không báo lỗi.
+**Không có mạng thì có xem được giá cũ không?** Có. Ứng dụng lưu giá tải được gần nhất của từng loại tiền. Mở ứng dụng hoặc chọn loại tiền đó là thấy giá, kèm nhãn `Prices from <ngày>, <giờ> GMT<độ lệch>` màu cảnh báo. Loại tiền chưa từng tải được trên máy này thì hiện `?`. Nếu file lưu bị xoá hoặc bị sửa hỏng thì coi như chưa lưu gì, không báo lỗi.
 
-**Ứng dụng có lưu hay gửi dữ liệu gì của tôi không?** Ứng dụng chỉ lưu loại tiền đã chọn, mức log đã chọn, giá tải được gần nhất của từng loại tiền và thời điểm tải, cùng các file log chẩn đoán (mục 4), trong `%LOCALAPPDATA%\bitcoin_ticker\`. Ứng dụng không tự gửi log đi đâu. Thứ duy nhất gửi đi là yêu cầu hỏi giá tới CoinGecko, gồm mã ba coin và mã loại tiền đang chọn.
+**Ứng dụng có lưu hay gửi dữ liệu gì của tôi không?** Ứng dụng chỉ lưu loại tiền đã chọn, giao diện đã chọn, mức log đã chọn, giá tải được gần nhất của từng loại tiền và thời điểm tải, cùng các file log chẩn đoán (mục 4), trong `%LOCALAPPDATA%\bitcoin_ticker\`. Ứng dụng không tự gửi log đi đâu. Thứ duy nhất gửi đi là yêu cầu hỏi giá tới CoinGecko, gồm mã ba coin và mã loại tiền đang chọn.
 
 ## 6. Giới hạn đã biết
 

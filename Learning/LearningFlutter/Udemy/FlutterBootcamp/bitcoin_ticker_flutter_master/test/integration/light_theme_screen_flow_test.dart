@@ -7,6 +7,7 @@ import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/currency
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/error_notice.dart';
 import 'package:bitcoin_ticker/features/settings/presentation/widgets/settings_button.dart';
 import 'package:bitcoin_ticker/injection_container.dart';
+import 'package:bitcoin_ticker/main.dart';
 import 'package:file/file.dart' show FileSystem;
 import 'package:file/memory.dart';
 import 'package:flutter/gestures.dart';
@@ -18,10 +19,10 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/currency_panel.dart';
-import '../helpers/light_app.dart';
 import '../helpers/price_card.dart';
 import '../helpers/segoe_ui.dart';
 import '../helpers/settings_panel.dart';
+import '../helpers/windows_theme.dart';
 
 /// The light theme of F14 on the price screen, from the user's side: every
 /// colour painted is Alucard and every text is readable, in every state, also
@@ -115,7 +116,8 @@ void main() {
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(await createLightApp());
+    setWindowsTheme(tester, Brightness.light);
+    await tester.pumpWidget(await createApp());
     await settle(tester);
   }
 

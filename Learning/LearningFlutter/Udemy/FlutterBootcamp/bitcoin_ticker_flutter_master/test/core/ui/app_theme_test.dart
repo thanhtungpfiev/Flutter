@@ -91,4 +91,18 @@ void main() {
       tooltip: const Color(0xFFCFCFDE),
     );
   });
+
+  // F14: a change of theme is one frame, also for the buttons, which otherwise
+  // fade their colours over 200 ms on their own.
+  for (final brightness in Brightness.values) {
+    test(
+      'gives no button a colour animation of its own, ${brightness.name}',
+      () {
+        final theme = appTheme(brightness);
+
+        expect(theme.iconButtonTheme.style?.animationDuration, Duration.zero);
+        expect(theme.textButtonTheme.style?.animationDuration, Duration.zero);
+      },
+    );
+  }
 }

@@ -108,7 +108,7 @@ Bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, k
 | ST-F14-01 | Đổi giao diện bằng công tắc | F14 | Cao | có | Chờ B51 |
 | ST-F14-02 | Nhớ giao diện đã chọn | F14 | Cao | có | Chờ B51 |
 | ST-F14-03 | Theo chế độ của Windows | F14 | Cao | có | Chờ B51 |
-| ST-F14-04 | Bản Sáng đọc được ở mọi trạng thái | F14 | Trung bình | có | Chờ B50 |
+| ST-F14-04 | Bản Sáng đọc được ở mọi trạng thái | F14 | Trung bình | có | Áp dụng |
 | ST-F14-05 | Hiệu ứng chuyển màu | F14 | Thấp | có | Chờ B51 |
 | ST-F6-01 | Nhớ loại tiền đã chọn | F6 | Cao | có | Áp dụng |
 | ST-F15-03 | Chỉ giữ log của 5 ngày | F15 | Trung bình | có | Áp dụng |
@@ -150,7 +150,7 @@ Quy tắc giữ danh sách:
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Chạy `bitcoin_ticker.exe` và nhìn ngay vào cửa sổ | Trong lúc tải: thanh tiến trình chạy ở mép dưới thanh nổi ở đáy cửa sổ. Chưa có giá `USD` đã lưu thì ba thẻ hiện `?` ở chỗ giá, dưới là `USD`; đã có thì ba thẻ hiện giá đó kèm nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>` cạnh nút Refresh, màu cảnh báo (cam nhạt) |
+| 1 | Chạy `bitcoin_ticker.exe` và nhìn ngay vào cửa sổ | Trong lúc tải: thanh tiến trình chạy ở mép dưới thanh nổi ở đáy cửa sổ. Chưa có giá `USD` đã lưu thì ba thẻ hiện `?` ở chỗ giá, dưới là `USD`; đã có thì ba thẻ hiện giá đó kèm nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>` cạnh nút Refresh, màu cảnh báo (cam nhạt; bản Sáng là nâu cam) |
 | 2 | Đợi tối đa 35 giây | Thanh tiến trình biến mất. Mỗi thẻ hiện tên coin, mã (`Bitcoin` `BTC`, `Ethereum` `ETH`, `Litecoin` `LTC`) và giá dạng `46,942.50`: có dấu phẩy hàng nghìn, đúng hai chữ số thập phân; dưới giá là `USD` |
 | 3 | Nhìn nút loại tiền trên thanh đáy | Đang hiện `USD` |
 | 4 | Mở coingecko.com, so giá Bitcoin theo USD | Giá trong app lệch không quá 2% |
@@ -166,7 +166,7 @@ Quy tắc giữ danh sách:
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Chạy app và nhìn ngay vào ba thẻ | Ba thẻ hiện giá (không phải `?`) kèm nhãn cạnh nút Refresh, dạng `Prices from 24 Dec, 14:05:32 GMT+7`, màu cảnh báo (cam nhạt), đúng ngày và giờ đã ghi, tới giây. Thanh tiến trình đang chạy |
+| 1 | Chạy app và nhìn ngay vào ba thẻ | Ba thẻ hiện giá (không phải `?`) kèm nhãn cạnh nút Refresh, dạng `Prices from 24 Dec, 14:05:32 GMT+7`, màu cảnh báo (cam nhạt; bản Sáng là nâu cam), đúng ngày và giờ đã ghi, tới giây. Thanh tiến trình đang chạy |
 | 2 | Đợi tải xong | Nhãn đổi sang giờ của lần tải vừa xong, màu bình thường. Giá có thể đã đổi |
 
 Nếu tải xong trước khi kịp nhìn ở thao tác 1: ghi lại ngày và giờ mới (lúc tải vừa xong), đóng app rồi làm lại. Thử ba lần vẫn không kịp thì ghi `Không chạy được` kèm lý do.
@@ -198,7 +198,7 @@ Nếu tải xong trước khi kịp nhìn ở thao tác 1: ghi lại ngày và g
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
 | 1 | Bấm nút loại tiền trên thanh đáy | Bảng chọn mở ngay trên thanh đáy, hiện đủ 21 mã loại tiền từ `AUD` đến `ZAR` cùng lúc, không phải cuộn |
-| 2 | Chọn `GBP` | Bảng đóng lại, nút hiện `GBP`. Thanh tiến trình chạy. Ba thẻ đổi sang `?`, dưới là `GBP` (đã có giá `GBP` lưu sẵn thì sang giá đó kèm nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>`, màu cảnh báo (cam nhạt)) rồi sang giá mới, dưới giá là `GBP`, nhãn mang giờ của lần tải này, màu bình thường |
+| 2 | Chọn `GBP` | Bảng đóng lại, nút hiện `GBP`. Thanh tiến trình chạy. Ba thẻ đổi sang `?`, dưới là `GBP` (đã có giá `GBP` lưu sẵn thì sang giá đó kèm nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>`, màu cảnh báo (cam nhạt; bản Sáng là nâu cam)) rồi sang giá mới, dưới giá là `GBP`, nhãn mang giờ của lần tải này, màu bình thường |
 | 3 | So con số của BTC với lúc còn là USD | Con số khác đi (giá theo bảng Anh thấp hơn theo đô la Mỹ) |
 
 ### ST-F9-01 — Nút loại tiền bị khóa khi đang tải
@@ -280,7 +280,7 @@ Nếu tải xong trước khi kịp bấm ở thao tác 2: làm lại từ thao 
 | 2 | Bấm nút Refresh | Thanh tiến trình chạy |
 | 3 | Đợi tối đa 35 giây | Thanh thông báo ngay trên thanh đáy hiện đúng một trong hai câu `No internet connection` hoặc `Request timed out`, kèm nút `Retry` |
 | 4 | Đọc kỹ thanh thông báo | Không có con số mã lỗi; không có các chữ `Exception`, `Error:`, `null`, `type`; không có địa chỉ web |
-| 5 | Nhìn ba thẻ, nút Refresh và nút loại tiền trên thanh đáy | Ba thẻ giữ nguyên giá `USD`; nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>` cạnh nút Refresh giữ nguyên giờ và đổi sang màu cảnh báo (cam nhạt), hình đồng hồ trước nhãn đổi thành hình tam giác. Nút loại tiền vẫn hiện `USD` |
+| 5 | Nhìn ba thẻ, nút Refresh và nút loại tiền trên thanh đáy | Ba thẻ giữ nguyên giá `USD`; nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>` cạnh nút Refresh giữ nguyên giờ và đổi sang màu cảnh báo (cam nhạt; bản Sáng là nâu cam), hình đồng hồ trước nhãn đổi thành hình tam giác. Nút loại tiền vẫn hiện `USD` |
 
 Sau ca này: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F9-02`); khi chạy riêng (sanity) thì bật mạng lại.
 
@@ -313,7 +313,7 @@ Phần "không có request thứ hai" của F10 không nhìn thấy được tr�
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Chạy app | Ba thẻ hiện giá lần trước kèm nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>`, màu cảnh báo (cam nhạt), đúng ngày và giờ của lần tải `USD` thành công gần nhất, tới giây |
+| 1 | Chạy app | Ba thẻ hiện giá lần trước kèm nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>`, màu cảnh báo (cam nhạt; bản Sáng là nâu cam), đúng ngày và giờ của lần tải `USD` thành công gần nhất, tới giây |
 | 2 | Đợi tối đa 35 giây | Có thanh thông báo lỗi mạng. Ba thẻ **vẫn** hiện giá và nhãn; không thẻ nào đổi thành `?` |
 
 Sau ca này: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F10-01`); khi chạy riêng (sanity) thì bật mạng lại.
@@ -379,7 +379,7 @@ Sau ca này: chọn lại `USD` và đợi thanh thông báo lỗi hiện; khi c
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
 | 1 | Ngắt mạng. Không chạm vào app trong 3 phút | **Không** có thanh thông báo lỗi nào bật lên |
-| 2 | Nhìn ba thẻ | Vẫn hiện giá cũ, kèm nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>`, màu cảnh báo (cam nhạt) |
+| 2 | Nhìn ba thẻ | Vẫn hiện giá cũ, kèm nhãn `Prices from <ngày>, <giờ:phút:giây> GMT<độ lệch>`, màu cảnh báo (cam nhạt; bản Sáng là nâu cam) |
 
 Sau ca này: khi chạy smoke thì giữ mạng tắt cho ca kế tiếp (`ST-F8-03`); khi chạy riêng (sanity) thì bật mạng lại.
 
@@ -409,7 +409,7 @@ Sau ca này: bật mạng lại.
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Ngắt mạng, bấm Refresh, đợi tối đa 35 giây | Có thanh thông báo lỗi mạng. Nhãn vẫn ghi giờ đã ghi lại, đổi sang màu cảnh báo (cam nhạt), hình đồng hồ trước nhãn đổi thành hình tam giác |
+| 1 | Ngắt mạng, bấm Refresh, đợi tối đa 35 giây | Có thanh thông báo lỗi mạng. Nhãn vẫn ghi giờ đã ghi lại, đổi sang màu cảnh báo (cam nhạt; bản Sáng là nâu cam), hình đồng hồ trước nhãn đổi thành hình tam giác |
 | 2 | Bật mạng lại, đợi Windows báo đã kết nối, bấm Refresh, đợi tải xong | Nhãn đổi sang giờ mới, trở về màu bình thường và hình đồng hồ |
 
 ### ST-F13-04 — Thông báo lỗi không che giá
@@ -468,7 +468,7 @@ Nếu thông báo biến mất trước thao tác 3 vì app tự làm mới: t�
 | Mục tiêu | Nhìn là đọc được giá ngay, và mọi nút điều khiển nằm một chỗ |
 | Yêu cầu | F13 |
 | Ưu tiên | Trung bình |
-| Điều kiện trước | App đang mở ở cỡ lúc mới mở (1280 × 720), đang chọn `USD`, đang hiện giá, máy có mạng |
+| Điều kiện trước | App đang mở ở cỡ lúc mới mở (1280 × 720), đang chọn `USD`, đang hiện giá, máy có mạng, đang chọn `Dark` ở phần `Theme` của bảng `Settings` |
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
@@ -610,11 +610,11 @@ Sau ca này: bật mạng lại.
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Ghi lại nhãn giờ trên thanh đáy, rồi bấm nút bánh răng ở góc trên bên phải | Bảng `Settings` hiện giữa cửa sổ, có năm mức `Debug`, `Info`, `Warning`, `Error`, `Off`; dưới đó là phiên bản app, tên file log, thư mục và dung lượng dạng `… MB of 50 MB` |
+| 1 | Ghi lại nhãn giờ trên thanh đáy, rồi bấm nút bánh răng ở góc trên bên phải | Bảng `Settings` hiện giữa cửa sổ, có phần `Theme` với ba ngăn `System`, `Light`, `Dark` ở trên năm mức `Debug`, `Info`, `Warning`, `Error`, `Off`; dưới đó là phiên bản app, tên file log, thư mục và dung lượng dạng `… MB of 50 MB` |
 | 2 | Bấm `Open log folder` | File Explorer mở thư mục `logs`; trong đó có file mang tên ghi ở dòng `Log file` |
 | 3 | Quay lại app, nhấn Esc | Bảng đóng. Mở, đóng bảng không làm thanh tiến trình chạy (app vẫn tự tải lại mỗi 60 giây) |
 | 4 | Mở lại bảng, rồi bấm ra ngoài bảng, đúng vào nút Refresh | Bảng đóng, giá không tải lại |
-| 5 | Không dùng chuột: nhấn Tab tới nút bánh răng, nhấn Enter, dùng Tab và phím mũi tên đi trong bảng, rồi nhấn Esc | Luôn thấy rõ đang đứng ở đâu, không đi ra khỏi bảng, mức log không đổi khi chỉ di chuyển; Esc đóng bảng và về lại nút bánh răng |
+| 5 | Không dùng chuột: nhấn Tab tới nút bánh răng, nhấn Enter, dùng Tab và phím mũi tên đi trong bảng, rồi nhấn Esc | Luôn thấy rõ đang đứng ở đâu, không đi ra khỏi bảng, giao diện và mức log không đổi khi chỉ di chuyển; Esc đóng bảng và về lại nút bánh răng |
 
 ### ST-F16-02 — Đổi mức log có hiệu lực ngay
 
@@ -690,7 +690,7 @@ Sau ca này: nhấn `Ctrl + Shift + L`, chọn lại `Info`.
 | Mục tiêu | Mở bảng thì mắt chỉ còn để ý tới bảng, đóng bảng thì giá sáng lại ngay |
 | Yêu cầu | F18 |
 | Ưu tiên | Trung bình |
-| Điều kiện trước | App đang mở ở cỡ lúc mới mở (1280 × 720), giao diện tối, đang hiện giá, mức log là `Info`, máy có mạng |
+| Điều kiện trước | App đang mở ở cỡ lúc mới mở (1280 × 720), đang chọn `Dark` ở phần `Theme` của bảng `Settings`, đang hiện giá, mức log là `Info`, máy có mạng |
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
@@ -706,13 +706,32 @@ Sau ca này: nhấn `Ctrl + Shift + L`, chọn lại `Info`.
 | Mục tiêu | Đổi mức log thì thấy ngay câu mô tả đổi màu, không lẫn với thông tin phiên bản ở dưới |
 | Yêu cầu | F18 |
 | Ưu tiên | Trung bình |
-| Điều kiện trước | App đang mở ở cỡ lúc mới mở (1280 × 720), giao diện tối, đang hiện giá, mức log là `Info`, máy có mạng |
+| Điều kiện trước | App đang mở ở cỡ lúc mới mở (1280 × 720), đang chọn `Dark` ở phần `Theme` của bảng `Settings`, đang hiện giá, mức log là `Info`, máy có mạng |
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
 | 1 | Bấm nút bánh răng, nhìn câu ngay dưới năm mức log | Cả câu màu xanh lá. Số phiên bản và thông tin file log ở dưới vẫn trắng, các nhãn vẫn xám nhạt |
 | 2 | Bấm lần lượt `Warning`, `Error`, `Off`, `Debug` | Câu đổi màu ngay khi bấm: cam, đỏ, xám nhạt, xám nhạt. Chữ đỏ đọc rõ. Ngăn đang chọn luôn có nền tím |
 | 3 | Bấm lại `Info`, nhấn Esc, rồi mở lại bảng | Câu lại màu xanh lá, kể cả sau khi mở lại |
+
+### ST-F14-04 — Bản Sáng đọc được ở mọi trạng thái
+
+| | |
+| --- | --- |
+| Mục tiêu | Bản Sáng dễ đọc như bản Tối, kể cả lúc lỗi và ở cửa sổ nhỏ nhất |
+| Yêu cầu | F14 |
+| Ưu tiên | Trung bình |
+| Điều kiện trước | App đang mở, đang chọn `Light` và `RUB`, đang hiện giá, máy có mạng |
+
+| # | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Kéo cửa sổ về nhỏ nhất, nhìn toàn bộ | Thấy trọn nút bánh răng, ba thẻ và thanh đáy, không có thanh cuộn, không phần nào che phần nào; đọc rõ mọi chữ |
+| 2 | Bấm nút `RUB` | Bảng hiện đủ 21 mã, đọc rõ từng mã; `RUB` được tô màu. Nhấn Esc thì bảng đóng |
+| 3 | Ngắt mạng, bấm Refresh, đợi tối đa 35 giây | Hiện `No internet connection` hoặc `Request timed out` cùng nút `Retry`, đọc rõ; nhãn giờ đổi màu và có hình tam giác. Vẫn thấy trọn nút bánh răng, ba giá và thanh đáy |
+| 4 | Bấm nút bánh răng ngay khi thông báo lỗi còn hiện | Thấy trọn bảng `Settings`, đọc rõ mọi chữ |
+| 5 | Bấm `Dark`, đóng bảng | Giao diện chuyển sang tối; thông báo lỗi và nhãn giờ vẫn còn, không đổi chữ |
+
+Nếu thông báo biến mất trước thao tác 5 vì app tự làm mới: chọn lại `Light` và làm lại thao tác 3. Sau ca này: bật mạng lại, chọn lại `USD`.
 
 ### ST-F15-03 — Chỉ giữ log của 5 ngày
 
@@ -814,25 +833,6 @@ Sau ca này: đóng app, xoá `local_store.json` mới sinh ra và đổi `local
 | 3 | Trong app chọn `Light`, rồi đổi Windows sang `Dark`, đợi 5 giây | App và thanh tiêu đề của app vẫn sáng |
 
 Sau ca này: chọn lại `System` và đưa Windows về chế độ ban đầu.
-
-### ST-F14-04 — Bản Sáng đọc được ở mọi trạng thái
-
-| | |
-| --- | --- |
-| Mục tiêu | Bản Sáng dễ đọc như bản Tối, kể cả lúc lỗi và ở cửa sổ nhỏ nhất |
-| Yêu cầu | F14 |
-| Ưu tiên | Trung bình |
-| Điều kiện trước | App đang mở, đang chọn `Light` và `RUB`, đang hiện giá, máy có mạng |
-
-| # | Thao tác | Kết quả mong đợi |
-| --- | --- | --- |
-| 1 | Kéo cửa sổ về nhỏ nhất, nhìn toàn bộ | Thấy trọn nút bánh răng, ba thẻ và thanh đáy, không có thanh cuộn, không phần nào che phần nào; đọc rõ mọi chữ |
-| 2 | Bấm nút `RUB` | Bảng hiện đủ 21 mã, đọc rõ từng mã; `RUB` được tô màu. Nhấn Esc thì bảng đóng |
-| 3 | Ngắt mạng, bấm Refresh, đợi tối đa 35 giây | Hiện `No internet connection` hoặc `Request timed out` cùng nút `Retry`, đọc rõ; nhãn giờ đổi màu và có hình tam giác. Vẫn thấy trọn nút bánh răng, ba giá và thanh đáy |
-| 4 | Bấm nút bánh răng ngay khi thông báo lỗi còn hiện | Thấy trọn bảng `Settings`, đọc rõ mọi chữ |
-| 5 | Bấm `Dark`, đóng bảng | Giao diện chuyển sang tối; thông báo lỗi và nhãn giờ vẫn còn, không đổi chữ |
-
-Nếu thông báo biến mất trước thao tác 5 vì app tự làm mới: chọn lại `Light` và làm lại thao tác 3. Sau ca này: bật mạng lại, chọn lại `USD`.
 
 ### ST-F14-05 — Hiệu ứng chuyển màu
 

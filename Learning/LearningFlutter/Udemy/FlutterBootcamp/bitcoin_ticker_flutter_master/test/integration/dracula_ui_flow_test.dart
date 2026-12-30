@@ -20,6 +20,7 @@ import 'package:material_ui/material_ui.dart';
 import '../helpers/currency_panel.dart';
 import '../helpers/price_card.dart';
 import '../helpers/segoe_ui.dart';
+import '../helpers/windows_theme.dart';
 
 /// F13 (colours, price cards, layout) and the parts of F1 it changed, from the
 /// user's side: real DI graph from `init()`, only `http.Client` and
@@ -110,6 +111,7 @@ void main() {
 
   Future<void> openApp(WidgetTester tester, {Size? size}) async {
     if (size != null) setWindow(tester, size);
+    setWindowsTheme(tester, Brightness.dark);
     await tester.pumpWidget(await createApp());
     await settle(tester);
   }

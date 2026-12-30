@@ -17,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../helpers/currency_panel.dart';
 import '../helpers/segoe_ui.dart';
+import '../helpers/windows_theme.dart';
 
 /// F13 (the currency panel) and F2, F6, F8, F9, F10 as used through it: real DI
 /// graph from `init()`, only `http.Client` and `FileSystem` are replaced. What
@@ -105,6 +106,7 @@ void main() {
     double textScale = 1,
   }) async {
     setWindow(tester, size, textScale: textScale);
+    setWindowsTheme(tester, Brightness.dark);
     await tester.pumpWidget(await createApp());
     await settle(tester);
   }

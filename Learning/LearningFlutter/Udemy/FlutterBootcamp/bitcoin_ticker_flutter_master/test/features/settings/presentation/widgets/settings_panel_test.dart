@@ -5,7 +5,9 @@ import 'package:bitcoin_ticker/core/logging/app_logger.dart';
 import 'package:bitcoin_ticker/core/ui/app_theme.dart';
 import 'package:bitcoin_ticker/core/ui/glass_panel.dart';
 import 'package:bitcoin_ticker/core/utils/log_threshold.dart';
+import 'package:bitcoin_ticker/core/utils/theme_choice.dart';
 import 'package:bitcoin_ticker/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:bitcoin_ticker/features/settings/presentation/cubit/theme_cubit.dart';
 import 'package:bitcoin_ticker/features/settings/presentation/widgets/settings_panel.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/gestures.dart';
@@ -21,6 +23,8 @@ import '../../../../helpers/settings_panel.dart';
 
 class MockSettingsCubit extends MockCubit<SettingsState>
     implements SettingsCubit {}
+
+class MockThemeCubit extends MockCubit<ThemeChoice> implements ThemeCubit {}
 
 const written = (fileName: '2026-12-28_140532.log', cannotWrite: false);
 const failed = (fileName: null, cannotWrite: true);
@@ -83,6 +87,7 @@ void main() {
   final windows = TargetPlatformVariant.only(TargetPlatform.windows);
   late MockSettingsCubit cubit;
   late StreamController<SettingsState> states;
+  late MockThemeCubit themes;
   late int closed;
 
   setUpAll(() async {
@@ -94,6 +99,12 @@ void main() {
     cubit = MockSettingsCubit();
     states = StreamController<SettingsState>();
     closed = 0;
+    themes = MockThemeCubit();
+    whenListen(
+      themes,
+      const Stream<ThemeChoice>.empty(),
+      initialState: ThemeChoice.system,
+    );
     when(() => cubit.version).thenReturn('1.4.0+5');
     when(() => cubit.openLogFolder()).thenAnswer((_) async {});
   });
@@ -118,8 +129,11 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: appTheme(brightness),
-        home: BlocProvider<SettingsCubit>.value(
-          value: cubit,
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider<SettingsCubit>.value(value: cubit),
+            BlocProvider<ThemeCubit>.value(value: themes),
+          ],
           child: Scaffold(
             body: Center(
               child: SettingsPanel(
@@ -202,6 +216,60 @@ void main() {
       }, variant: windows);
     }
 
+    testWidgets('shows Theme above Log level', (tester) async {
+      await pumpPanel(tester);
+
+      expect(themeSegment('System'), findsOneWidget);
+      expect(
+        tester.getRect(find.text('Theme')).top,
+        greaterThan(tester.getRect(find.text('Settings')).bottom),
+      );
+      expect(
+        tester.getRect(themeSegment('System')).bottom,
+        lessThan(tester.getRect(find.text('Log level')).top),
+      );
+    }, variant: windows);
+
+    testWidgets('picks the pressed theme', (tester) async {
+      await pumpPanel(tester);
+
+      await pickTheme(tester, 'Light');
+
+      verify(() => themes.select(ThemeChoice.light)).called(1);
+      expect(closed, 0);
+    }, variant: windows);
+
+    for (final (size, isSmall) in const [
+      (Size(350, 470), true),
+      (Size(540, 470), false),
+    ]) {
+      for (final status in [written, failed]) {
+        testWidgets('fits ${size.width.toInt()} × 470 without scrolling, '
+            '${status.cannotWrite ? 'with' : 'without'} the log warning', (
+          tester,
+        ) async {
+          await pumpPanel(
+            tester,
+            width: size.width,
+            height: size.height,
+            isSmall: isSmall,
+            state: stateWith(status: status),
+          );
+
+          final scrollable = tester.state<ScrollableState>(
+            find.descendant(
+              of: find.byType(GlassPanel),
+              matching: find.byType(Scrollable),
+            ),
+          );
+          expect(scrollable.position.maxScrollExtent, 0);
+          final height = tester.getSize(find.byType(GlassPanel)).height;
+          final expected = isSmall ? 370.0 : 420.0;
+          expect(height, closeTo(expected + (status.cannotWrite ? 25 : 0), 1));
+        }, variant: windows);
+      }
+    }
+
     testWidgets('picks the pressed level for the file', (tester) async {
       await pumpPanel(tester);
 
@@ -273,19 +341,29 @@ void main() {
   });
 
   group('F16 keyboard', () {
-    testWidgets('opens on the close button, and Tab goes round the close '
-        'button, the levels and the folder button', (tester) async {
+    testWidgets('Tab goes round close, theme, level, folder, from the close '
+        'button it opens on', (tester) async {
       await pumpPanel(tester);
       final close = find.byTooltip('Close');
       expect(holdsFocus(tester, close), isTrue);
 
-      for (final target in [levelSegment('Info'), openFolderButton, close]) {
+      for (final target in [
+        themeSegment('System'),
+        levelSegment('Info'),
+        openFolderButton,
+        close,
+      ]) {
         await press(tester, LogicalKeyboardKey.tab);
         expect(holdsFocus(tester, target), isTrue, reason: '$target');
       }
 
       await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-      for (final target in [openFolderButton, levelSegment('Info'), close]) {
+      for (final target in [
+        openFolderButton,
+        levelSegment('Info'),
+        themeSegment('System'),
+        close,
+      ]) {
         await press(tester, LogicalKeyboardKey.tab);
         expect(holdsFocus(tester, target), isTrue, reason: '$target');
       }
@@ -368,6 +446,7 @@ void main() {
       await press(tester, LogicalKeyboardKey.escape);
       expect(closed, 1);
       // A locked button is no stop.
+      await press(tester, LogicalKeyboardKey.tab);
       await press(tester, LogicalKeyboardKey.tab);
       await press(tester, LogicalKeyboardKey.tab);
       expect(holdsFocus(tester, find.byTooltip('Close')), isTrue);
@@ -486,6 +565,19 @@ void main() {
         expect(panel.height, lessThanOrEqualTo(446));
       }, variant: windows);
     }
+
+    testWidgets('scrolls the focused theme segment into view', (tester) async {
+      await pumpPanel(tester, width: 350, textScale: 2.25, isSmall: true);
+      await tabTo(tester, openFolderButton);
+      await tester.pumpAndSettle();
+
+      await press(tester, LogicalKeyboardKey.tab);
+      await press(tester, LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+
+      expect(holdsFocus(tester, themeSegment('System')), isTrue);
+      expect(themeSegment('System').hitTestable(), findsOneWidget);
+    }, variant: windows);
 
     testWidgets('brings the close button into view when Tab wraps to it', (
       tester,

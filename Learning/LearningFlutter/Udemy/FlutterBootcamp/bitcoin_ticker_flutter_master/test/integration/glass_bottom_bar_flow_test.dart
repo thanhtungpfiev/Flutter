@@ -19,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 import '../helpers/currency_panel.dart';
 import '../helpers/price_card.dart';
 import '../helpers/segoe_ui.dart';
+import '../helpers/windows_theme.dart';
 
 /// F13 (bottom bar, error notice, glass, scrolling) from the user's side: real
 /// DI graph from `init()`, only `http.Client`, `FileSystem` and `Clock` are
@@ -120,6 +121,7 @@ void main() {
     double textScale = 1,
   }) async {
     setWindow(tester, size, textScale: textScale);
+    setWindowsTheme(tester, Brightness.dark);
     await tester.pumpWidget(await createApp());
     await settle(tester);
   }

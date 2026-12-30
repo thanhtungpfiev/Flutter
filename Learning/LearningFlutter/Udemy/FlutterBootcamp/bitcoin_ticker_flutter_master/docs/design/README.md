@@ -78,7 +78,7 @@ Cột "Bản thiết kế" của yêu cầu mới ghi `chưa có`; `ui-designer`
 | Yêu cầu | Mockup | Bản thiết kế |
 | --- | --- | --- |
 | F13 | [HTML](mockups/F13-dracula-glass.html) · [ảnh](mockups/F13-dracula-glass.png) | [B41](B41-dracula-glass-ui.md) |
-| F14 | [HTML](mockups/F14-theme.html) · [ảnh](mockups/F14-theme.png); chỗ đặt công tắc theo mockup F16 | [B49](B49-light-palette.md) (bộ màu Sáng) |
+| F14 | [HTML](mockups/F14-theme.html) · [ảnh](mockups/F14-theme.png); chỗ đặt công tắc theo mockup F16 | [B49](B49-light-palette.md) (bộ màu Sáng); [B50](B50-theme-switch.md) (công tắc) |
 | F16 | [HTML](mockups/F16-settings.html) · [ảnh](mockups/F16-settings.png) | [B56](B56-settings-panel.md) |
 
 ## Danh sách
@@ -107,3 +107,4 @@ Cột "Bản thiết kế" của yêu cầu mới ghi `chưa có`; `ui-designer`
 | B61 | [B61-log-level-colors.md](B61-log-level-colors.md) | đã cài đặt |
 | B48 | [B48-save-theme.md](B48-save-theme.md) | đã cài đặt |
 | B49 | [B49-light-palette.md](B49-light-palette.md) | đã cài đặt |
+| B50 | [B50-theme-switch.md](B50-theme-switch.md) | đã cài đặt |

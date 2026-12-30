@@ -3,14 +3,20 @@ import 'dart:io' show Platform;
 import 'dart:io' as io;
 
 import 'package:bitcoin_ticker/core/logging/app_logger.dart';
+import 'package:bitcoin_ticker/core/utils/theme_choice.dart';
 import 'package:bitcoin_ticker/core/utils/typedefs.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
+import 'package:bitcoin_ticker/features/coin_rates/presentation/cubit/coin_rates_cubit.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/pages/price_screen.dart';
 import 'package:bitcoin_ticker/features/settings/domain/repositories/settings_repository.dart';
 import 'package:bitcoin_ticker/injection_container.dart';
 import 'package:bitcoin_ticker/main.dart';
 import 'package:file/file.dart';
 import 'package:file/memory.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' show Right;
 import 'package:http/http.dart' as http;
@@ -18,9 +24,11 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'helpers/currency_panel.dart';
 import 'helpers/faulty_file_system.dart';
 import 'helpers/log_disk.dart';
 import 'helpers/settings_panel.dart';
+import 'helpers/windows_theme.dart';
 
 class MockSettingsRepository extends Mock implements SettingsRepository {}
 
@@ -82,6 +90,9 @@ void main() {
         when(
           repository.getSelectedCurrency,
         ).thenAnswer((_) async => const Right(null));
+        when(
+          repository.getThemeChoice,
+        ).thenAnswer((_) async => const Right(null));
         await sl.unregister<SettingsRepository>();
         sl.registerLazySingleton<SettingsRepository>(() => repository);
         Object? thrown;
@@ -106,7 +117,8 @@ void main() {
         'bitcoin_ticker',
         'local_store.json',
       );
-      const saved = '{"selected_currency":"GBP","log_level":"debug"}';
+      const saved =
+          '{"selected_currency":"GBP","log_level":"debug","theme":"dark"}';
       disk.file(storePath)
         ..createSync(recursive: true)
         ..writeAsStringSync(saved);
@@ -122,6 +134,7 @@ void main() {
       await settle(tester);
 
       expect(app?.startCurrency, defaultCurrency);
+      expect(app?.startTheme, ThemeChoice.system);
       expect(disk.file(storePath).readAsStringSync(), saved);
       expect(
         'WARNING Could not read local_store.json: TimeoutException'.allMatches(
@@ -136,40 +149,7 @@ void main() {
     });
   });
 
-  testWidgets('F14 opens dark when Windows is light and the saved theme is '
-      'light', (tester) async {
-    final disk = MemoryFileSystem(style: FileSystemStyle.windows);
-    disk.file(
-        disk.path.join(
-          Platform.environment['LOCALAPPDATA']!,
-          'bitcoin_ticker',
-          'local_store.json',
-        ),
-      )
-      ..createSync(recursive: true)
-      ..writeAsStringSync('{"theme":"light"}');
-    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
-    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-    await init();
-    await sl.unregister<FileSystem>();
-    await sl.unregister<http.Client>();
-    sl
-      ..registerLazySingleton<FileSystem>(() => disk)
-      ..registerLazySingleton<http.Client>(
-        () => MockClient((_) async => http.Response('', 500)),
-      );
-    addTearDown(sl.reset);
-    MyApp? app;
-    unawaited(createApp().then((value) => app = value));
-    await settle(tester);
-    await tester.pumpWidget(app!);
-    await settle(tester);
-
-    expect(
-      Theme.of(tester.element(find.byType(PriceScreen))).brightness,
-      Brightness.dark,
-    );
-  });
+  group('F14 theme', f14Theme);
 
   testWidgets('F16 Ctrl+Shift+L without a console leaves no trace in the log', (
     tester,
@@ -238,5 +218,244 @@ void main() {
     final run = at('runApp(');
 
     expect(logging, inExclusiveRange(init, run));
+  });
+}
+
+/// The app as `createApp()` builds it, on a fake disk.
+void f14Theme() {
+  late MemoryFileSystem disk;
+  late bool offline;
+  late int requests;
+
+  final root = Platform.environment['LOCALAPPDATA']!;
+  String inApp(String name) => disk.path.join(root, 'bitcoin_ticker', name);
+
+  setUp(() {
+    disk = MemoryFileSystem(style: FileSystemStyle.windows);
+    offline = false;
+    requests = 0;
+  });
+  tearDown(() => sl.reset());
+
+  void save(String json) => disk.file(inApp('local_store.json'))
+    ..createSync(recursive: true)
+    ..writeAsStringSync(json);
+
+  Future<void> open(
+    WidgetTester tester, {
+    Size size = const Size(1280, 720),
+  }) async {
+    tester.view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await init();
+    await sl.unregister<FileSystem>();
+    await sl.unregister<http.Client>();
+    sl
+      ..registerLazySingleton<FileSystem>(() => disk)
+      ..registerLazySingleton<http.Client>(
+        () => MockClient((_) async {
+          requests++;
+          if (offline) throw http.ClientException('Failed host lookup');
+          return http.Response(
+            '{"bitcoin":{"usd":100},"ethereum":{"usd":10},'
+            '"litecoin":{"usd":1}}',
+            200,
+          );
+        }),
+      );
+    MyApp? app;
+    unawaited(createApp().then((value) => app = value));
+    await settle(tester);
+    await tester.pumpWidget(app!);
+  }
+
+  Brightness shown(WidgetTester tester) =>
+      Theme.of(tester.element(find.byType(PriceScreen))).brightness;
+
+  for (final (choice, windows, expected) in const [
+    (ThemeChoice.system, Brightness.light, Brightness.light),
+    (ThemeChoice.system, Brightness.dark, Brightness.dark),
+    (ThemeChoice.light, Brightness.light, Brightness.light),
+    (ThemeChoice.light, Brightness.dark, Brightness.light),
+    (ThemeChoice.dark, Brightness.light, Brightness.dark),
+    (ThemeChoice.dark, Brightness.dark, Brightness.dark),
+  ]) {
+    testWidgets('opens on the saved theme from the first frame: '
+        '${choice.name} with Windows ${windows.name}', (tester) async {
+      setWindowsTheme(tester, windows);
+      save('{"theme":"${choice.name}"}');
+
+      await open(tester);
+
+      expect(shown(tester), expected);
+      await settle(tester);
+      expect(shown(tester), expected);
+    });
+  }
+
+  for (final (what, saved) in const [
+    ('no file', null),
+    ('an unknown value', '{"theme":"blue"}'),
+  ]) {
+    testWidgets('opens on the saved theme from the first frame: System with '
+        '$what', (tester) async {
+      for (final windows in Brightness.values) {
+        setWindowsTheme(tester, windows);
+        if (saved != null) save(saved);
+        await tester.pumpWidget(const SizedBox());
+        await sl.reset();
+
+        await open(tester);
+
+        expect(shown(tester), windows);
+        await settle(tester);
+      }
+    });
+  }
+
+  Future<ByteData> pixels(WidgetTester tester) async {
+    final layer = tester.binding.renderViews.single.debugLayer! as OffsetLayer;
+    final data = await tester.runAsync(() async {
+      final image = await layer.toImage(Offset.zero & tester.view.physicalSize);
+      final bytes = await image.toByteData();
+      image.dispose();
+      return bytes;
+    });
+    return data!;
+  }
+
+  Future<void> wait(WidgetTester tester) async {
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+  }
+
+  for (final (scene, reach) in <(String, Future<void> Function(WidgetTester))>[
+    ('the panel open', (t) async => openSettings(t)),
+    (
+      'an error behind the panel',
+      (t) async {
+        offline = true;
+        await t.tap(find.widgetWithIcon(IconButton, Icons.refresh));
+        await settle(t);
+        await openSettings(t);
+      },
+    ),
+    (
+      'the currency panel open',
+      (t) async {
+        await t.tap(currencyButton);
+        await t.pump();
+      },
+    ),
+  ]) {
+    testWidgets('changes every pixel in one frame, with $scene', (
+      tester,
+    ) async {
+      setWindowsTheme(tester, Brightness.dark);
+      await open(tester);
+      await wait(tester);
+      await reach(tester);
+      await wait(tester);
+      final dark = await pixels(tester);
+
+      setWindowsTheme(tester, Brightness.light);
+      await tester.pump();
+      final first = await pixels(tester);
+      await wait(tester);
+      final later = await pixels(tester);
+
+      List<int> bytes(ByteData data) => data.buffer.asUint8List();
+      expect(listEquals(bytes(first), bytes(dark)), isFalse);
+      expect(listEquals(bytes(first), bytes(later)), isTrue);
+    });
+  }
+
+  testWidgets('keeps the screen, its cubit, the open panel, the focus and the '
+      'scroll position', (tester) async {
+    setWindowsTheme(tester, Brightness.dark);
+    await open(tester, size: const Size(350, 360));
+    await wait(tester);
+    await openSettings(tester);
+    await tabTo(tester, themeSegment('System'));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await wait(tester);
+    final screen = tester.state(find.byType(PriceScreen));
+    final cubit = tester
+        .element(find.byType(PriceScreen))
+        .read<CoinRatesCubit>();
+    final panel = tester.state(settingsPanel);
+    final position = tester
+        .state<ScrollableState>(
+          find.descendant(of: settingsPanel, matching: find.byType(Scrollable)),
+        )
+        .position;
+    position.jumpTo(10);
+    await tester.pump();
+    final sent = requests;
+
+    for (final change in <Future<void> Function()>[
+      () async => tester.sendKeyEvent(LogicalKeyboardKey.enter),
+      () async => pickTheme(tester, 'System'),
+      () async => setWindowsTheme(tester, Brightness.light),
+    ]) {
+      final focused = FocusManager.instance.primaryFocus;
+      await change();
+      await tester.pump();
+
+      expect(tester.state(find.byType(PriceScreen)), same(screen));
+      expect(
+        tester.element(find.byType(PriceScreen)).read<CoinRatesCubit>(),
+        same(cubit),
+      );
+      expect(tester.state(settingsPanel), same(panel));
+      expect(FocusManager.instance.primaryFocus, same(focused));
+      expect(position.pixels, 10);
+    }
+    expect(requests, sent);
+  });
+
+  testWidgets('follows Windows only on System', (tester) async {
+    setWindowsTheme(tester, Brightness.light);
+    await open(tester);
+    await wait(tester);
+    await openSettings(tester);
+
+    Future<List<Brightness>> switching() async {
+      final seen = <Brightness>[];
+      for (final windows in const [Brightness.dark, Brightness.light]) {
+        setWindowsTheme(tester, windows);
+        await tester.pump();
+        seen.add(shown(tester));
+      }
+      return seen;
+    }
+
+    expect(await switching(), [Brightness.dark, Brightness.light]);
+    await pickTheme(tester, 'Light');
+    expect(await switching(), [Brightness.light, Brightness.light]);
+    await pickTheme(tester, 'Dark');
+    expect(await switching(), [Brightness.dark, Brightness.dark]);
+    await pickTheme(tester, 'System');
+    expect(await switching(), [Brightness.dark, Brightness.light]);
+  });
+
+  testWidgets('opening the app writes no line about the theme', (tester) async {
+    save('{"theme":"dark"}');
+
+    await open(tester);
+    await wait(tester);
+    setWindowsTheme(tester, Brightness.dark);
+    await wait(tester);
+
+    final log = [
+      for (final file
+          in disk.directory(inApp('logs')).listSync().whereType<File>())
+        file.readAsStringSync(),
+    ].join();
+    expect(log, contains('State changed to CoinRatesLoaded'));
+    expect(log, isNot(contains('ThemeChoice')));
   });
 }

@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/currency_panel.dart';
 import 'package:bitcoin_ticker/injection_container.dart';
+import 'package:bitcoin_ticker/main.dart';
 import 'package:file/file.dart' show FileSystem;
 import 'package:file/memory.dart';
 import 'package:flutter/gestures.dart';
@@ -16,9 +17,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../helpers/currency_panel.dart';
 import '../helpers/faulty_file_system.dart';
-import '../helpers/light_app.dart';
 import '../helpers/segoe_ui.dart';
 import '../helpers/settings_panel.dart';
+import '../helpers/windows_theme.dart';
 
 /// F18 in the light theme of F14, from the user's side: the window darkens
 /// behind `Settings` and `Console log level`, the sentence of the level has
@@ -106,7 +107,8 @@ void main() {
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(await createLightApp());
+    setWindowsTheme(tester, Brightness.light);
+    await tester.pumpWidget(await createApp());
     await settle(tester);
   }
 

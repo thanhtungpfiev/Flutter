@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'package:bitcoin_ticker/core/logging/app_logger.dart';
 import 'package:bitcoin_ticker/core/platform/folder_opener.dart';
 import 'package:bitcoin_ticker/core/storage/local_store.dart';
+import 'package:bitcoin_ticker/core/utils/theme_choice.dart';
 import 'package:bitcoin_ticker/core/utils/typedefs.dart';
 import 'package:bitcoin_ticker/features/coin_rates/data/datasources/coin_rate_local_data_source.dart';
 import 'package:bitcoin_ticker/features/coin_rates/data/datasources/coin_rate_remote_data_source.dart';
@@ -22,6 +23,7 @@ import 'package:bitcoin_ticker/features/settings/domain/usecases/save_console_lo
 import 'package:bitcoin_ticker/features/settings/domain/usecases/save_file_log_level.dart';
 import 'package:bitcoin_ticker/features/settings/domain/usecases/save_theme_choice.dart';
 import 'package:bitcoin_ticker/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:bitcoin_ticker/features/settings/presentation/cubit/theme_cubit.dart';
 import 'package:file/file.dart';
 import 'package:file/local.dart';
 import 'package:flutter/services.dart' show appBuildName, appBuildNumber;
@@ -94,6 +96,10 @@ void _initSettings() {
         openFolder: sl(),
         version: appVersion,
       ),
+    )
+    // It takes the saved choice, so that its first state is already right.
+    ..registerFactoryParam<ThemeCubit, ThemeChoice, void>(
+      (choice, _) => ThemeCubit(choice, saveThemeChoice: sl(), logger: sl()),
     )
     // domain
     ..registerLazySingleton(() => GetLogLevels(sl()))

@@ -1,13 +1,8 @@
-import 'dart:async';
-import 'dart:math';
-
-import 'package:bitcoin_ticker/core/utils/theme_choice.dart';
 import 'package:bitcoin_ticker/core/utils/typedefs.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/pages/price_screen.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/bottom_bar.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_card.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/error_notice.dart';
-import 'package:bitcoin_ticker/features/settings/domain/usecases/save_theme_choice.dart';
 import 'package:bitcoin_ticker/features/settings/presentation/widgets/settings_button.dart';
 import 'package:bitcoin_ticker/injection_container.dart';
 import 'package:bitcoin_ticker/main.dart';
@@ -21,13 +16,13 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/currency_panel.dart';
-import '../helpers/light_app.dart';
 import '../helpers/segoe_ui.dart';
 import '../helpers/settings_panel.dart';
+import '../helpers/windows_theme.dart';
 
 /// What the light theme of F14 looks like next to the dark one: the window
-/// lighter than the cards, the three coin colours, the same layout and glass,
-/// and the app itself still dark. Real DI graph from `init()`, only
+/// lighter than the cards, the three coin colours, and the same layout and
+/// glass. Real DI graph from `init()`, only
 /// `http.Client` and `FileSystem` are replaced.
 void main() {
   const sizes = [Size(1280, 720), Size(700, 600), Size(350, 470)];
@@ -93,10 +88,11 @@ void main() {
   Future<void> openApp(
     WidgetTester tester,
     Size size, {
-    Future<MyApp> Function() create = createLightApp,
+    Brightness brightness = Brightness.light,
   }) async {
     setWindow(tester, size);
-    await tester.pumpWidget(await create());
+    setWindowsTheme(tester, brightness);
+    await tester.pumpWidget(await createApp());
     await settle(tester);
   }
 
@@ -243,7 +239,7 @@ void main() {
             '${size.width.toInt()}x${size.height.toInt()} $name', (
           tester,
         ) async {
-          await openApp(tester, size, create: createApp);
+          await openApp(tester, size, brightness: Brightness.dark);
           await reach(tester);
           expect(themeOf(tester), Brightness.dark);
           final dark = layoutOf(tester);
@@ -278,16 +274,16 @@ void main() {
         }(),
     ];
 
-    for (final (theme, create, darker) in [
-      ('light', createLightApp, true),
-      ('dark', createApp, false),
+    for (final (theme, brightness, darker) in [
+      ('light', Brightness.light, true),
+      ('dark', Brightness.dark, false),
     ]) {
       testWidgets('has see-through glass with a '
           '${darker ? 'dark' : 'light'} border in the $theme theme', (
         tester,
       ) async {
         offline = true;
-        await openApp(tester, const Size(1280, 720), create: create);
+        await openApp(tester, const Size(1280, 720), brightness: brightness);
 
         Future<void> check(int count) async {
           final found = panes(tester);
@@ -323,35 +319,5 @@ void main() {
         await check(3);
       }, variant: windows);
     }
-  });
-
-  group('F14 the app still opens dark', () {
-    testWidgets('even with Windows in light mode and Light saved', (
-      tester,
-    ) async {
-      tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
-      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-      var saved = false;
-      unawaited(
-        sl<SaveThemeChoice>()(ThemeChoice.light).then((_) => saved = true),
-      );
-      await settle(tester);
-      expect(saved, isTrue);
-
-      await openApp(tester, const Size(1280, 720), create: createApp);
-
-      expect(themeOf(tester), Brightness.dark);
-      final image = await screenshot(tester);
-      final colors = [
-        ...windowColors(tester, image),
-        for (var i = 0; i < 3; i++)
-          fillOf(tester, image, tester.getRect(cards.at(i))),
-      ];
-      expect(
-        colors.map((color) => color.computeLuminance()).reduce(max),
-        lessThan(0.1),
-        reason: '$colors',
-      );
-    }, variant: windows);
   });
 }

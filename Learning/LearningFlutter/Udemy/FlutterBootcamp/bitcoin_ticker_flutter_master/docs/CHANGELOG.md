@@ -17,9 +17,11 @@ Quy tắc:
 - Mỗi sự kiện trong file log ghi kèm tên file mã nguồn, số dòng và hàm đã sinh ra nó, để tìm nguyên nhân lỗi nhanh hơn (F17).
 - Nút bánh răng ở góc trên bên phải mở bảng `Settings`: chọn mức ghi log (`Off` tới `Debug`, được nhớ cho lần mở sau), xem phiên bản, tên, thư mục và dung lượng file log, và nút **Open log folder** để mở thư mục đó. Khi bảng mở, phần còn lại của cửa sổ tối đi và sáng lại khi đóng bảng (F16, F18).
 - Câu mô tả dưới năm mức log có màu theo mức đang chọn, đổi ngay khi đổi mức: `Info` xanh lá, `Warning` cam, `Error` đỏ, `Debug` và `Off` xám nhạt (F18).
+- Phần `Theme` trên cùng trong bảng `Settings` với ba lựa chọn `System`, `Light`, `Dark`: thêm bản Sáng (bảng màu Alucard Classic), đổi là đổi ngay và được nhớ cho lần mở sau (F14).
 
 ### Đổi
 
+- Ứng dụng mặc định theo chế độ sáng, tối của Windows: máy đang để chế độ sáng sẽ thấy nền sáng; muốn như bản trước thì chọn `Dark` trong bảng `Settings` (F14).
 - Ổ đĩa không trả lời quá 5 giây lúc mở ứng dụng thì ứng dụng mở bằng `USD` thay vì chờ tiếp; loại tiền đã chọn vẫn còn, mở lại khi ổ đĩa bình thường là có lại (F6, F16).
 
 ## 1.3.0 — 2026-12-27

@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 import 'package:bitcoin_ticker/core/ui/app_theme.dart';
 import 'package:bitcoin_ticker/core/ui/glass_panel.dart';
 import 'package:bitcoin_ticker/core/utils/log_threshold.dart';
+import 'package:bitcoin_ticker/core/utils/theme_choice.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/constants/coin_constants.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/entities/coin_rate.dart';
 import 'package:bitcoin_ticker/features/coin_rates/domain/entities/coin_rates_snapshot.dart';
@@ -17,6 +18,7 @@ import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/crypto_c
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/currency_panel.dart';
 import 'package:bitcoin_ticker/features/coin_rates/presentation/widgets/error_notice.dart';
 import 'package:bitcoin_ticker/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:bitcoin_ticker/features/settings/presentation/cubit/theme_cubit.dart';
 import 'package:bitcoin_ticker/features/settings/presentation/widgets/console_level_panel.dart';
 import 'package:bitcoin_ticker/features/settings/presentation/widgets/settings_button.dart';
 import 'package:bitcoin_ticker/features/settings/presentation/widgets/settings_panel.dart';
@@ -41,6 +43,20 @@ class MockCoinRatesCubit extends MockCubit<CoinRatesState>
 
 class MockSettingsCubit extends MockCubit<SettingsState>
     implements SettingsCubit {}
+
+class MockThemeCubit extends MockCubit<ThemeChoice> implements ThemeCubit {}
+
+MockThemeCubit _themeCubit(ThemeChoice choice) {
+  final themes = MockThemeCubit();
+  whenListen(themes, const Stream<ThemeChoice>.empty(), initialState: choice);
+  return themes;
+}
+
+/// For the tests of the whole app, which builds its own cubit.
+void _registerThemeCubit() =>
+    sl.registerFactoryParam<ThemeCubit, ThemeChoice, void>(
+      (choice, _) => _themeCubit(choice),
+    );
 
 /// Where the strokes of each coin symbol are, as parts of the font size from
 /// the left and top of its text box: Segoe UI Bold, line height 1. The box is
@@ -145,6 +161,9 @@ void main() {
           providers: [
             BlocProvider<CoinRatesCubit>.value(value: cubit),
             BlocProvider<SettingsCubit>.value(value: settings),
+            BlocProvider<ThemeCubit>(
+              create: (_) => _themeCubit(ThemeChoice.system),
+            ),
           ],
           child: screen ?? PriceScreen(gmtOffsetAt: gmtPlus7, hasConsole: true),
         ),
@@ -732,7 +751,7 @@ void main() {
   for (final scheme in [
     (
       group: 'F13 colours',
-      mode: ThemeMode.dark,
+      mode: ThemeChoice.dark,
       palette: 'Dracula',
       allowed: darkAllowed,
       tint: const Color(0xFF21222C).withValues(alpha: 0.78),
@@ -744,7 +763,7 @@ void main() {
     ),
     (
       group: 'F14 light colours',
-      mode: ThemeMode.light,
+      mode: ThemeChoice.light,
       palette: 'Alucard',
       allowed: lightAllowed,
       tint: const Color(0xFFFFFBEB).withValues(alpha: 0.78),
@@ -785,6 +804,7 @@ void main() {
           sl
             ..registerFactory<CoinRatesCubit>(() => cubit)
             ..registerFactory<SettingsCubit>(() => settings);
+          _registerThemeCubit();
           addTearDown(sl.reset);
         }
         // An error arrives after a load, as it does in the app.
@@ -794,7 +814,11 @@ void main() {
         when(() => cubit.state).thenReturn(initial);
         whenListen(cubit, Stream.value(state), initialState: initial);
         await tester.pumpWidget(
-          MyApp(startCurrency: 'EUR', hasConsole: true, themeMode: scheme.mode),
+          MyApp(
+            startCurrency: 'EUR',
+            hasConsole: true,
+            startTheme: scheme.mode,
+          ),
         );
         await tester.pump(); // deliver the state
         // The progress bar never settles.
@@ -1133,7 +1157,7 @@ void main() {
 
     Future<void> pumpThemed(
       WidgetTester tester,
-      ThemeMode mode,
+      ThemeChoice mode,
       Size size, {
       CoinRatesState? state,
     }) async {
@@ -1145,6 +1169,7 @@ void main() {
         sl
           ..registerFactory<CoinRatesCubit>(() => cubit)
           ..registerFactory<SettingsCubit>(() => settings);
+        _registerThemeCubit();
         addTearDown(sl.reset);
       }
       when(
@@ -1153,7 +1178,7 @@ void main() {
       // Gone first: a change of theme would fade.
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(
-        MyApp(startCurrency: 'EUR', hasConsole: true, themeMode: mode),
+        MyApp(startCurrency: 'EUR', hasConsole: true, startTheme: mode),
       );
       await tester.pump(const Duration(seconds: 1));
     }
@@ -1178,7 +1203,7 @@ void main() {
     for (final size in sizes) {
       testWidgets('the window is lighter than the cards, '
           '${size.width.toInt()} wide', (tester) async {
-        await pumpThemed(tester, ThemeMode.light, size);
+        await pumpThemed(tester, ThemeChoice.light, size);
 
         final window = Theme.of(
           tester.element(find.byType(PriceScreen)),
@@ -1200,11 +1225,11 @@ void main() {
 
       testWidgets('the light theme moves and resizes no text, '
           '${size.width.toInt()} wide', (tester) async {
-        await pumpThemed(tester, ThemeMode.dark, size);
+        await pumpThemed(tester, ThemeChoice.dark, size);
         final texts = textsOf(tester);
         final filters = filtersOf(tester);
 
-        await pumpThemed(tester, ThemeMode.light, size);
+        await pumpThemed(tester, ThemeChoice.light, size);
 
         expect(texts, isNotEmpty);
         expect(textsOf(tester), texts);
@@ -1225,7 +1250,7 @@ void main() {
       testWidgets('dims the window once behind $name in the light theme', (
         tester,
       ) async {
-        await pumpThemed(tester, ThemeMode.light, sizes.first);
+        await pumpThemed(tester, ThemeChoice.light, sizes.first);
         expect(layers, findsNothing);
 
         await open(tester);
@@ -1238,7 +1263,7 @@ void main() {
     testWidgets('does not dim the window behind the currency panel', (
       tester,
     ) async {
-      await pumpThemed(tester, ThemeMode.light, sizes.first);
+      await pumpThemed(tester, ThemeChoice.light, sizes.first);
 
       await tester.tap(currencyButton);
       await tester.pump();
@@ -1280,10 +1305,15 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = textScale;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       sl.registerFactory<CoinRatesCubit>(() => cubit);
+      _registerThemeCubit();
       addTearDown(sl.reset);
       when(() => cubit.state).thenReturn(state);
       return tester.pumpWidget(
-        MyApp(startCurrency: state.currency, hasConsole: false),
+        MyApp(
+          startCurrency: state.currency,
+          hasConsole: false,
+          startTheme: ThemeChoice.dark,
+        ),
       );
     }
 
@@ -3129,7 +3159,7 @@ void main() {
     ]) {
       testWidgets('only closes on $how, and focuses the gear', (tester) async {
         // Wide enough for the panel to leave the buttons of the screen free.
-        await pumpAt(tester, failed, width: 1280, height: 720);
+        await pumpAt(tester, failed, width: 1280, height: 900);
 
         for (final open in [openSettings, pressConsoleShortcut]) {
           await open(tester);

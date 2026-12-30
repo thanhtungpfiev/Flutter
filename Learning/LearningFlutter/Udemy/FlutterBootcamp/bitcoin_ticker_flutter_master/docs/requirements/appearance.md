@@ -46,7 +46,6 @@ Mockup người dùng đã chọn ngày 2026-12-25: [hướng A](../design/mocku
 
 Cố ý không làm:
 
-- Giao diện sáng hay chọn theme.
 - Biểu đồ.
 - % thay đổi 24 giờ.
 - Gõ chữ để nhảy tới loại tiền.
@@ -85,15 +84,6 @@ Mockup người dùng đã chọn ngày 2026-12-27: [hướng B](../design/mocku
   - Thanh tiêu đề không cần chuyển dần.
 - **Thanh tiêu đề Windows**: tối khi app đang hiện bản Tối, sáng khi app đang hiện bản Sáng, kể cả khi trái với chế độ của Windows; đúng ngay lúc cửa sổ hiện ra, và đổi trong vòng 1 giây sau khi app đổi. Màu cụ thể là màu sáng, tối chuẩn của Windows.
 - **Độc lập với việc tải giá**: đổi được ở mọi trạng thái, kể cả đang tải và đang có lỗi. Đổi giao diện không gửi request, không đếm lại 60 giây của F8, không ẩn thông báo lỗi, không đổi giá và nhãn giờ.
-
-F14 đổi các dòng đã duyệt sau, người dùng duyệt ngày 2026-12-27. Mục backlog nào đổi hành vi thì sửa dòng tương ứng ở cùng commit:
-
-| Chỗ | Đang ghi | Thành |
-| --- | --- | --- |
-| F12 | Tương phản của nhãn tính khi phía sau kính là chỗ sáng nhất | Bản Sáng tính với chỗ tối nhất |
-| F13, Màu | Mọi màu lấy từ bảng Dracula | Chỉ áp dụng cho bản Tối; bản Sáng theo F14 |
-| F13, Cố ý không làm | Giao diện sáng hay chọn theme | Bỏ khỏi danh sách |
-| REQUIREMENTS mục 3, Bảo mật | Chỉ lưu loại tiền đã chọn, giá và thời điểm tải | Thêm giao diện đã chọn |
 
 Cố ý không làm:
 

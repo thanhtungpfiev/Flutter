@@ -2,11 +2,11 @@
 
 File này ghi giao diện **đang có** của app; agent `ui-designer` làm chủ. Đổi một giá trị trong code thì sửa ở đây trong cùng commit.
 
-Cột Nguồn: `price_screen.dart`, `crypto_card.dart`, `bottom_bar.dart`, `currency_panel.dart`, `error_notice.dart`, `coin_rate_remote_data_source.dart` nằm trong `lib/features/coin_rates/`; `settings_button.dart`, `settings_panel.dart`, `panel_frame.dart`, `log_level_picker.dart` nằm trong `lib/features/settings/presentation/widgets/`; `app_theme.dart`, `app_colors.dart`, `glass_panel.dart`, `dracula_colors.dart`, `alucard_colors.dart` nằm trong `lib/core/ui/`. "theme" là giá trị mặc định của `ThemeData` dựng trong `app_theme.dart`, không viết trong code app; đo ngày 2026-12-25 với `material_ui` 1.14.0, nâng package thì đo lại. Số đầy đủ của nút bánh răng và hai bảng `Settings`, `Console log level` ở [bản thiết kế B56](design/B56-settings-panel.md); lớp phủ phía sau hai bảng và tương phản trong bảng ở [B60](design/B60-dim-behind-panels.md); màu câu mô tả mức log và cách tính tương phản ở [B61](design/B61-log-level-colors.md).
+Cột Nguồn: `price_screen.dart`, `crypto_card.dart`, `bottom_bar.dart`, `currency_panel.dart`, `error_notice.dart`, `coin_rate_remote_data_source.dart` nằm trong `lib/features/coin_rates/`; `settings_button.dart`, `settings_panel.dart`, `panel_frame.dart`, `log_level_picker.dart`, `segment_picker.dart`, `theme_picker.dart` nằm trong `lib/features/settings/presentation/widgets/`; `app_theme.dart`, `app_colors.dart`, `glass_panel.dart`, `dracula_colors.dart`, `alucard_colors.dart` nằm trong `lib/core/ui/`. "theme" là giá trị mặc định của `ThemeData` dựng trong `app_theme.dart`, không viết trong code app; đo ngày 2026-12-25 với `material_ui` 1.14.0, nâng package thì đo lại. Số đầy đủ của nút bánh răng và hai bảng `Settings`, `Console log level` ở [bản thiết kế B56](design/B56-settings-panel.md); lớp phủ phía sau hai bảng và tương phản trong bảng ở [B60](design/B60-dim-behind-panels.md); màu câu mô tả mức log và cách tính tương phản ở [B61](design/B61-log-level-colors.md); phần `Theme` ở [B50](design/B50-theme-switch.md).
 
 ## Màu
 
-Hai bộ màu, cùng bố cục, cỡ chữ và chất kính. Tới B50 app luôn chạy bản Tối; bản Sáng chỉ dựng trong test. Đổi màu ở một bộ thì xét luôn bộ kia.
+Hai bộ màu, cùng bố cục, cỡ chữ và chất kính. Người dùng chọn `System`, `Light` hoặc `Dark` trong bảng `Settings`, mặc định `System` (theo Windows); đổi tức thì. Đổi màu ở một bộ thì xét luôn bộ kia.
 
 ### Bản Tối
 
@@ -31,9 +31,9 @@ Mọi màu lấy từ bảng Dracula hoặc pha từ bảng đó (F13). Mã màu
 | Bảng chọn: vòng focus của ô, 2 px, vẽ trong mép ô | `#8BE9FD` | — | `currency_panel.dart` |
 | Nút bánh răng: hình; nền đặc (`#F8F8F2` 8% trên nền màn hình) | `#F8F8F2`; `#2B2C32` | 13,10:1 | `settings_button.dart` |
 | Lớp phủ phía sau bảng `Settings`, `Console log level`: kín cửa sổ, trên mọi thứ kể cả nút bánh răng, dưới bóng và kính của bảng; hiện, mất tức thì. Bảng chọn loại tiền không có | `#191A21` 60% | nền hai bảng thành `#33343C` khi phía sau là `#F8F8F2`; các dòng dưới về hai bảng tính trên nền này | `price_screen.dart` |
-| Trong hai bảng: tiêu đề và giá trị; nhãn phụ (`Log level`, `Version`…) | `#F8F8F2`; `#CECFCC` | 11,61:1; 7,91:1 | `panel_frame.dart`, `settings_panel.dart`, `log_level_picker.dart` |
+| Trong hai bảng: tiêu đề và giá trị; nhãn phụ (`Theme`, `Log level`, `Version`…) | `#F8F8F2`; `#CECFCC` | 11,61:1; 7,91:1 | `panel_frame.dart`, `settings_panel.dart`, `segment_picker.dart` |
 | Câu mô tả mức log, cả câu, theo mức đang chọn, đổi tức thì: `Debug` và `Off`; `Info`; `Warning`; `Error` | `#CECFCC`; `#50FA7B`; `#FFB86C`; `#FE7674` (`#FF5555` 80% pha `#F8F8F2`) | 7,91:1; 9,02:1; 7,26:1; 4,75:1 | `log_level_picker.dart` |
-| Ngăn chọn: chưa chọn trên nền `#F8F8F2` 8%, ngăn đang rê chuột 12%; đang chọn trên nền đặc `#BD93F9`. Hình ✕ trên nền `#F8F8F2` 8% | `#F8F8F2`; `#21222C` | 9,09:1, 8,03:1; 6,55:1 | `log_level_picker.dart`, `panel_frame.dart` |
+| Ngăn chọn, chữ và hình: chưa chọn trên nền `#F8F8F2` 8%, ngăn đang rê chuột 12%; đang chọn trên nền đặc `#BD93F9`. Hình ✕ trên nền `#F8F8F2` 8% | `#F8F8F2`; `#21222C` | 9,09:1, 8,03:1; 6,55:1 | `segment_picker.dart`, `panel_frame.dart` |
 | Dòng cảnh báo trong bảng; nút chữ trong bảng | như nhãn giờ cảnh báo; như `Retry` | 7,26:1; 7,00:1, rê chuột 8,03:1 | `settings_panel.dart` |
 | Chú thích `Refresh`, `Settings`, `Close` khi rê chuột: nền; chữ | `#44475A`; `#F8F8F2` | 8,59:1 | `app_theme.dart` |
 
@@ -78,8 +78,8 @@ Font Segoe UI, lấy từ theme. Ba cỡ cửa sổ (Rộng, Vừa, Nhỏ) ở m
 | Mã trên nút loại tiền, đậm 700, khoảng dòng 1,2: Rộng và Vừa; Nhỏ | 17; 15 | `bottom_bar.dart` |
 | Mã trong bảng chọn, đậm 600, khoảng dòng 1,2, giãn chữ 0; lớn theo cỡ chữ Windows tới khi đầy ô thì dừng | 15 | `currency_panel.dart` |
 | Câu lỗi và `Retry` (đậm 700): Rộng và Vừa; Nhỏ. Câu lỗi được xuống dòng | 16; 14 | `error_notice.dart` |
-| Bảng `Settings`, khoảng dòng của font, giãn chữ 0: tiêu đề đậm 700; nhãn nhóm đậm 600; cảnh báo và nút chữ (đậm 700) | 20; 13; 14 | `panel_frame.dart`, `log_level_picker.dart`, `settings_panel.dart` |
-| Bảng `Settings`, Rộng và Vừa; Nhỏ: chữ trong ngăn, đậm 600; mô tả và dòng thông tin | 15; 13 và 14; 13 | `log_level_picker.dart`, `settings_panel.dart` |
+| Bảng `Settings`, khoảng dòng của font, giãn chữ 0: tiêu đề đậm 700; nhãn nhóm đậm 600; cảnh báo và nút chữ (đậm 700) | 20; 13; 14 | `panel_frame.dart`, `segment_picker.dart`, `settings_panel.dart` |
+| Bảng `Settings`, Rộng và Vừa; Nhỏ: chữ trong ngăn, đậm 600; mô tả và dòng thông tin | 15; 13 và 14; 13 | `segment_picker.dart`, `log_level_picker.dart`, `settings_panel.dart` |
 
 Giá luôn một dòng: dài hơn chỗ có sẵn thì thu nhỏ cho vừa, không cắt.
 
@@ -99,7 +99,9 @@ Giá luôn một dòng: dài hơn chỗ có sẵn thì thu nhỏ cho vừa, khô
 | Nút loại tiền; Refresh | viên thuốc cao 48, đệm ngang 20 (Nhỏ 14), mũi tên 18 chỉ lên, chỉ xuống khi bảng mở; tròn 48, hình 22 | `bottom_bar.dart` |
 | Nút bánh răng | tròn 44, hình 22; ghim góc trên phải, cách hai mép 20 (Rộng) hoặc 12; nội dung cuộn dưới nó | `settings_button.dart` |
 | Bảng `Settings`, `Console log level` | giữa cửa sổ, được che mọi thứ; bo góc 28; rộng 524 hoặc bề rộng cửa sổ trừ 24; cao tối đa cửa sổ trừ 24, quá thì cuộn trong bảng. Đệm ngang, trên, dưới 21, 17, 21 (Nhỏ 15, 9, 13); khe giữa khối 12 (Nhỏ 9); ✕ tròn 40, hình 18 | `panel_frame.dart` |
-| Ngăn chọn trong bảng | cao ít nhất 44, bo góc 14, khe 4, chia đều một hàng; ngăn hẹp hơn chữ dài nhất cộng 4 thì hai ngăn một hàng và nhãn thông tin nằm trên giá trị | `log_level_picker.dart` |
+| Ngăn chọn trong bảng | cao ít nhất 44, bo góc 14, khe 4, chia đều một hàng; ngăn hẹp hơn nội dung dài nhất cộng 4 thì hai ngăn một hàng, mỗi nhóm tính riêng. Nhóm `Log level` xếp hai thì nhãn thông tin cũng nằm trên giá trị | `segment_picker.dart` |
+| Ngăn `Theme`: hình trước chữ | hình 18, khe 8, canh giữa; `System` `desktop_windows_outlined`, `Light` `light_mode_outlined`, `Dark` `dark_mode_outlined` | `theme_picker.dart` |
+| Bảng `Settings`: chiều cao ở chữ 100%, lúc có cảnh báo | Nhỏ 395; Vừa và Rộng 445, chỉ thấp hơn mức tối đa của cửa sổ cao 470 là 1: đừng nới đệm, khe hay cỡ chữ | `settings_panel.dart` |
 | Nút chữ trong bảng | cao ít nhất 44, bo góc 22, đệm ngang 18, hình 18, khe 8; bị khoá thì mờ 45% | `settings_panel.dart` |
 | Bảng chọn: chỗ đặt | canh giữa, trên thanh đáy 12 (Rộng) hoặc 8; chiếm chỗ của thông báo lỗi, được che thẻ, không che thanh đáy; bóng không đè lên thanh | `price_screen.dart` |
 | Bảng chọn: lưới | bo góc 28, đệm 12, khe 4. Vừa và Rộng: 7 cột × 3 hàng, ô 68 × 48, cả bảng 524 × 176. Nhỏ và xếp dọc: 5 cột × 5 hàng (`ZAR` một mình), ô cao 44, rộng chia đều (57,2 ở 350), bảng rộng hết trừ lề 12, tối đa 524, cao 260 | `currency_panel.dart` |

@@ -2,6 +2,7 @@ import 'package:bitcoin_ticker/features/settings/presentation/widgets/console_le
 import 'package:bitcoin_ticker/features/settings/presentation/widgets/log_level_picker.dart';
 import 'package:bitcoin_ticker/features/settings/presentation/widgets/settings_button.dart';
 import 'package:bitcoin_ticker/features/settings/presentation/widgets/settings_panel.dart';
+import 'package:bitcoin_ticker/features/settings/presentation/widgets/theme_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +15,12 @@ final Finder consoleLevelPanel = find.byType(ConsoleLevelPanel);
 /// The segment of level [name] in the open panel.
 Finder levelSegment(String name) => find.descendant(
   of: find.byType(LogLevelPicker),
+  matching: find.widgetWithText(InkWell, name),
+);
+
+/// The segment of theme [name] in the open `Settings` panel.
+Finder themeSegment(String name) => find.descendant(
+  of: find.byType(ThemePicker),
   matching: find.widgetWithText(InkWell, name),
 );
 
@@ -30,6 +37,12 @@ Future<void> openSettings(WidgetTester tester) async {
 /// Picks [name] in the open panel.
 Future<void> pickLogLevel(WidgetTester tester, String name) async {
   await tester.tap(levelSegment(name));
+  await tester.pump();
+}
+
+/// Picks the theme [name] in the open panel.
+Future<void> pickTheme(WidgetTester tester, String name) async {
+  await tester.tap(themeSegment(name));
   await tester.pump();
 }
 

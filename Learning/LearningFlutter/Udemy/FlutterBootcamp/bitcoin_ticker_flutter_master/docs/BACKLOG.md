@@ -321,7 +321,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - Ý "Bản Sáng" của F18 có test xanh ở cả hai bảng; dòng "Bản Sáng" của F14 đã sửa theo bảng của F18.
     - Mọi màu của bản Tối không đổi, có test; app chạy y như 1.3.0.
     - Các dòng F12 và F13 (Màu) trong REQUIREMENTS đã sửa theo bảng của F14; UI_GUIDELINES có cả hai bộ màu; ARCHITECTURE đã cập nhật; cổng xanh.
-- [ ] **B50 — F14: Công tắc giao diện, nhớ và theo hệ thống** · thiết kế + cài đặt · cần architect
+- [x] **B50 — F14: Công tắc giao diện, nhớ và theo hệ thống** · thiết kế + cài đặt · cần architect
   - Xong khi:
     - Tiêu chí "Công tắc", "Bàn phím và trình đọc màn hình", "Theo hệ thống", "Nhớ lựa chọn", "Độc lập với việc tải giá" của F14 có test xanh, kể cả bảng `Settings` ở 350 × 470; mọi tiêu chí của F8, F10, F11, F13, F16 vẫn có test xanh.
     - Dòng F13 (Cố ý không làm) trong REQUIREMENTS đã sửa theo bảng của F14.

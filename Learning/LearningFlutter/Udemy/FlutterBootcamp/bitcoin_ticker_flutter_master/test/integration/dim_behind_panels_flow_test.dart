@@ -17,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 import '../helpers/currency_panel.dart';
 import '../helpers/segoe_ui.dart';
 import '../helpers/settings_panel.dart';
+import '../helpers/windows_theme.dart';
 
 /// F18 (dim behind the two settings panels) from the user's side: real DI
 /// graph from `init()`, only `http.Client` and `FileSystem` are replaced. What
@@ -94,6 +95,7 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     MyApp? app;
+    setWindowsTheme(tester, Brightness.dark);
     unawaited(createApp().then((value) => app = value));
     await settle(tester);
     expect(app, isNotNull, reason: 'the app did not open');

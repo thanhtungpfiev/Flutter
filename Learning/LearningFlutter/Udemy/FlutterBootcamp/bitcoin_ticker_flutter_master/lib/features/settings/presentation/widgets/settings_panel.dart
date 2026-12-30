@@ -3,18 +3,21 @@ import 'dart:math';
 
 import 'package:bitcoin_ticker/core/ui/app_colors.dart';
 import 'package:bitcoin_ticker/core/ui/glass_panel.dart';
+import 'package:bitcoin_ticker/core/utils/theme_choice.dart';
 import 'package:bitcoin_ticker/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:bitcoin_ticker/features/settings/presentation/cubit/theme_cubit.dart';
 import 'package:bitcoin_ticker/features/settings/presentation/formatters/settings_formatter.dart';
 import 'package:bitcoin_ticker/features/settings/presentation/widgets/log_level_picker.dart';
 import 'package:bitcoin_ticker/features/settings/presentation/widgets/panel_frame.dart';
+import 'package:bitcoin_ticker/features/settings/presentation/widgets/theme_picker.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _cannotWrite = 'Cannot write to the log folder';
 
-/// The settings of the app (F16): the level of the log file, and what there is
-/// to know about the files.
+/// The settings of the app (F16): the theme (F14), the level of the log file,
+/// and what there is to know about the files.
 class SettingsPanel extends StatefulWidget {
   const SettingsPanel({
     super.key,
@@ -69,6 +72,14 @@ class _SettingsPanelState extends State<SettingsPanel> {
         showsRing: widget.showsRing,
         onClosed: widget.onClosed,
         children: [
+          BlocBuilder<ThemeCubit, ThemeChoice>(
+            builder: (context, theme) => ThemePicker(
+              selected: theme,
+              isSmall: widget.isSmall,
+              showsRing: widget.showsRing,
+              onSelected: context.read<ThemeCubit>().select,
+            ),
+          ),
           LogLevelPicker(
             name: 'Log level',
             showsLabel: true,
@@ -115,7 +126,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
       ),
     ];
     // Too large for one row of levels is too large for two columns here.
-    final isStacked = stacksSegments(context, isSmall: widget.isSmall);
+    final isStacked = stacksLogLevels(context, isSmall: widget.isSmall);
     final labelWidth = isStacked
         ? null
         : _widestOf(context, colors, [for (final (label, _) in lines) label]);
