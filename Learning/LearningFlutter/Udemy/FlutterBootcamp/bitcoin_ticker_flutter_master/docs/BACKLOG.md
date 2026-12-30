@@ -472,7 +472,7 @@ Tiêu chí chấp nhận của F6–F8, F12, F13, F14, F15, F16 và F17: xem b�
     - Cả hai trường hợp hiện `Unexpected response from CoinGecko`: unit test ở data source, và một bài integration thấy câu đó trên màn hình. Unit test `keeps the message of a 200 whose … cannot be decoded` đang giữ hành vi cũ, sửa theo hành vi mới.
     - Log vẫn có đúng một dòng lỗi cho mỗi lần tải, kèm lỗi gốc, status, loại nội dung, độ dài và đoạn đầu như F15.
     - ARCHITECTURE mục 5 (bảng lỗi, đoạn phân biệt lỗi gốc của `Failed to load coin rates`) và CHANGELOG đã cập nhật; cổng xanh.
-  - [ ] **người dùng** — Sanity: ST-F2-01, ST-F5-01, ST-F15-02
+  - [x] **người dùng** — Sanity: ST-F2-01, ST-F5-01, ST-F15-02 — đạt cả 3 (2026-12-30)
 - [ ] **B59 — F16: `Open log folder` khi đĩa treo, và focus của bảng `Settings` khi cửa sổ ở phía sau** · thiết kế + cài đặt
   - Người dùng chốt ngày 2026-12-30: làm sau 1.4.0.
   - Hai phát hiện Low khi review B56, hiếm gặp, chỉ suy ra từ code, chưa tái hiện.
