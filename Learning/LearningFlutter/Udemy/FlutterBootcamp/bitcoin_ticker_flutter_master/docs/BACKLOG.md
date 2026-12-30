@@ -327,12 +327,12 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - Dòng F13 (Cố ý không làm) trong REQUIREMENTS đã sửa theo bảng của F14.
     - ST-F14-04 chuyển sang `Áp dụng` và được dời lên mục 6. Các ca cũ lệch với giao diện mới được sửa, ít nhất ST-F13-01 (ghi "Nền tối") và ST-F16-01 (chưa kể phần `Theme`).
     - UI_GUIDELINES, ARCHITECTURE, USER_MANUAL (đang ghi "chỉ có nền tối") và CHANGELOG đã cập nhật; cổng xanh.
-- [ ] **B51 — F14: Thanh tiêu đề Windows và hiệu ứng chuyển màu** · thiết kế + cài đặt · cần architect
+- [ ] **B51 — F14: Thanh tiêu đề Windows** · thiết kế + cài đặt · cần architect
   - Thanh tiêu đề hiện chỉ theo chế độ của Windows (`UpdateTheme` trong `windows/runner/win32_window.cpp`). Sửa `windows/` phải hỏi người dùng (CLAUDE.md).
   - Xong khi:
-    - Tiêu chí "Thanh tiêu đề Windows" và "Chuyển màu" của F14 đạt. Phần Dart có test xanh; phần nằm trong runner kiểm bằng ST-F14-01, ST-F14-02, ST-F14-03.
+    - Tiêu chí "Thanh tiêu đề Windows" của F14 đạt. Phần Dart có test xanh; phần nằm trong runner kiểm bằng ST-F14-01, ST-F14-02, ST-F14-03.
     - `cd <đường dẫn tuyệt đối của project> && fvm.bat flutter build windows --debug` thành công.
-    - ST-F14-01, ST-F14-02, ST-F14-03, ST-F14-05 chuyển sang `Áp dụng` và được dời lên mục 6.
+    - ST-F14-01, ST-F14-02, ST-F14-03 chuyển sang `Áp dụng` và được dời lên mục 6.
     - UI_GUIDELINES, ARCHITECTURE, USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
 - [ ] **B52 — Phát hành 1.4.0** · `/release 1.4.0`
   - [ ] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.

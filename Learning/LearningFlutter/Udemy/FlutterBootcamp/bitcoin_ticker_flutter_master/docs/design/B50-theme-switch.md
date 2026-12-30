@@ -4,6 +4,8 @@ Yêu cầu: F14 (dùng khung và cách thao tác của F16; giữ F8, F10, F11, 
 
 ## Quyết định đáng chú ý
 
+> Sau khi cài đặt, ngày 2026-12-30, người dùng bỏ hẳn hiệu ứng chuyển màu 200 ms khỏi F14: cách đổi ngay của B50 là hành vi cuối cùng. Các câu dưới đây nói B51 sẽ bật lại hiệu ứng không còn đúng; B51 chỉ còn thanh tiêu đề Windows.
+
 - **Lần đầu mở bản này, app theo Windows.** Máy đang để chế độ sáng thì thấy bản Sáng ngay, kể cả người nâng từ 1.3.0, vì F14 chọn mặc định `System`. Không thêm package, không đụng `windows/`.
 - **Lựa chọn nằm ở một Cubit riêng, `ThemeCubit`**, đặt trên `MaterialApp`. Không gộp vào `SettingsCubit`: Cubit đó nghe tình trạng ghi log, nên tạo nó lúc mở app thì lần chạy nào cũng có thêm dòng log về bảng `Settings`. Đổi giao diện ghi một dòng `INFO` `State changed to ThemeChoice` theo luật chung của F15; mở app và Windows đổi chế độ thì không có dòng đổi state nào.
 - **Đổi ngay trong một khung hình.** Tắt hiệu ứng 200 ms của `MaterialApp`, và cả hiệu ứng 200 ms riêng của các nút; thiếu vế sau thì chữ, hình và viền của nút đổi màu chậm hơn phần còn lại. Hệ quả: rê chuột vào `Retry`, `Open log folder` thì chữ đổi màu ngay, không mờ dần.

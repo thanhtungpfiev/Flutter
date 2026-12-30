@@ -1175,7 +1175,7 @@ void main() {
       when(
         () => cubit.state,
       ).thenReturn(state ?? CoinRatesLoaded('EUR', eurRates));
-      // Gone first: a change of theme would fade.
+      // Gone first: `startTheme` is read only when the cubit is created.
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(
         MyApp(startCurrency: 'EUR', hasConsole: true, startTheme: mode),

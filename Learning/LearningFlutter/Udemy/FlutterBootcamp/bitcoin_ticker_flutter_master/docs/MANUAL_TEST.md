@@ -109,7 +109,7 @@ Bảng xếp theo thứ tự chạy smoke test, gom theo trạng thái mạng, k
 | ST-F14-02 | Nhớ giao diện đã chọn | F14 | Cao | có | Chờ B51 |
 | ST-F14-03 | Theo chế độ của Windows | F14 | Cao | có | Chờ B51 |
 | ST-F14-04 | Bản Sáng đọc được ở mọi trạng thái | F14 | Trung bình | có | Áp dụng |
-| ST-F14-05 | Hiệu ứng chuyển màu | F14 | Thấp | có | Chờ B51 |
+| ST-F14-05 | Hiệu ứng chuyển màu | F14 | Thấp | có | Đã bỏ: ngày 2026-12-30 người dùng bỏ hiệu ứng khỏi F14; việc màu đổi ngay kiểm ở ST-F14-01 |
 | ST-F6-01 | Nhớ loại tiền đã chọn | F6 | Cao | có | Áp dụng |
 | ST-F15-03 | Chỉ giữ log của 5 ngày | F15 | Trung bình | có | Áp dụng |
 | ST-F15-04 | Không ghi được log thì app vẫn chạy | F15 | Cao | có | Áp dụng |
@@ -795,7 +795,7 @@ Các ca của F14, viết cùng lúc với yêu cầu. Mục làm xong tính nă
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| 1 | Bấm nút bánh răng, bấm `Dark` ở phần `Theme` | Bảng vẫn mở, ngăn `Dark` được tô nền. Nền cửa sổ gần đen, thẻ xám đen, chữ trắng. Thanh tiêu đề Windows chuyển sang tối trong vòng 1 giây |
+| 1 | Bấm nút bánh răng, bấm `Dark` ở phần `Theme` | Bảng vẫn mở, ngăn `Dark` được tô nền. Mọi màu đổi ngay, cùng lúc, không chuyển dần: nền cửa sổ gần đen, thẻ xám đen, chữ trắng. Thanh tiêu đề Windows chuyển sang tối trong vòng 1 giây |
 | 2 | Ghi lại nhãn giờ trên thanh đáy, rồi bấm `Light` ngay | Ngăn `Light` được tô nền. Nền cửa sổ màu kem, thẻ đậm hơn nền một chút, chữ gần đen; Bitcoin tím, Ethereum hồng, Litecoin xanh. Thanh tiêu đề chuyển sang sáng trong vòng 1 giây |
 | 3 | Đóng bảng, nhìn thanh đáy và ba giá ngay | Giá và nhãn giờ như vừa ghi; thanh tiến trình không chạy vì việc đổi giao diện (app vẫn tự tải lại mỗi 60 giây) |
 | 4 | Không dùng chuột: nhấn Tab tới nút bánh răng, nhấn Enter, nhấn Tab tới phần `Theme`, dùng phím mũi tên tới `Dark`, nhấn Enter | Luôn thấy rõ đang đứng ở ngăn nào. Giao diện chỉ đổi sang tối khi nhấn Enter |
@@ -833,19 +833,3 @@ Sau ca này: đóng app, xoá `local_store.json` mới sinh ra và đổi `local
 | 3 | Trong app chọn `Light`, rồi đổi Windows sang `Dark`, đợi 5 giây | App và thanh tiêu đề của app vẫn sáng |
 
 Sau ca này: chọn lại `System` và đưa Windows về chế độ ban đầu.
-
-### ST-F14-05 — Hiệu ứng chuyển màu
-
-| | |
-| --- | --- |
-| Mục tiêu | Màu chuyển êm, và tắt được bằng thiết lập của Windows |
-| Yêu cầu | F14 |
-| Ưu tiên | Thấp |
-| Điều kiện trước | App đang mở, bảng `Settings` đang mở, đang chọn `Light`. Windows đang bật Settings > Accessibility > Visual effects > Animation effects |
-
-| # | Thao tác | Kết quả mong đợi |
-| --- | --- | --- |
-| 1 | Bấm `Dark`, rồi `Light`, vài lần | Mỗi lần, màu chuyển dần rất nhanh (0,2 giây), không chớp trắng hay đen, chữ và thẻ không nhảy chỗ |
-| 2 | Tắt Animation effects trong Windows, quay lại app, bấm `Dark` | Màu đổi ngay lập tức, không chuyển dần |
-
-Sau ca này: bật lại Animation effects.

@@ -103,7 +103,7 @@ class MyApp extends StatelessWidget {
             ThemeChoice.light => ThemeMode.light,
             ThemeChoice.dark => ThemeMode.dark,
           },
-          // One frame until the fade of F14 comes with B51.
+          // All colours change in one frame (F14).
           themeAnimationStyle: AnimationStyle.noAnimation,
           home: MultiBlocProvider(
             providers: [

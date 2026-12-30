@@ -53,7 +53,7 @@ Cố ý không làm:
 
 ## F14 — Chọn giao diện Sáng, Tối hoặc theo hệ thống
 
-Mockup người dùng đã chọn ngày 2026-12-27: [hướng B](../design/mockups/F14-theme.html), mở bằng trình duyệt để bấm thử, không cần mạng; xem nhanh thì có [ảnh chụp](../design/mockups/F14-theme.png). Mockup này còn đúng về màu và hiệu ứng; ngày 2026-12-28 người dùng chuyển công tắc vào bảng `Settings`, xem [mockup F16](../design/mockups/F16-settings.html). Mockup chỉ minh họa; chỗ nào lệch thì các tiêu chí dưới là chuẩn.
+Mockup người dùng đã chọn ngày 2026-12-27: [hướng B](../design/mockups/F14-theme.html), mở bằng trình duyệt để bấm thử, không cần mạng; xem nhanh thì có [ảnh chụp](../design/mockups/F14-theme.png). Mockup này còn đúng về màu; hiệu ứng chuyển màu trong đó người dùng đã bỏ ngày 2026-12-30; ngày 2026-12-28 người dùng chuyển công tắc vào bảng `Settings`, xem [mockup F16](../design/mockups/F16-settings.html). Mockup chỉ minh họa; chỗ nào lệch thì các tiêu chí dưới là chuẩn.
 
 - **Công tắc**
   - Ba ngăn `System`, `Light`, `Dark`, mỗi ngăn có hình và chữ, dưới nhãn `Theme` ở trên cùng trong bảng `Settings` của F16; ngăn đang chọn được tô nền.
@@ -78,15 +78,14 @@ Mockup người dùng đã chọn ngày 2026-12-27: [hướng B](../design/mocku
   - Bố cục, cỡ chữ và chất kính như bản Tối.
   - Nền phía sau bảng `Settings` và `Console log level` cũng tối đi, theo F18.
 - **Chuyển màu**
-  - Đổi giao diện, do bấm công tắc hay do Windows đổi, thì màu trong cửa sổ chuyển dần trong 200 mili giây.
-  - Windows tắt hiệu ứng động (Animation effects) thì đổi ngay, không chuyển dần.
-  - Lúc mở app không có hiệu ứng này.
-  - Thanh tiêu đề không cần chuyển dần.
+  - Đổi giao diện, do bấm công tắc hay do Windows đổi, thì mọi màu trong cửa sổ đổi ngay, cùng lúc, không chuyển dần (người dùng chốt 2026-12-30, thay cho hiệu ứng 200 mili giây đã duyệt trước đó).
+  - Vệt gợn khi bấm chuột vào một ngăn là phản hồi của nút như mọi nút khác, không tính (người dùng chốt 2026-12-30).
 - **Thanh tiêu đề Windows**: tối khi app đang hiện bản Tối, sáng khi app đang hiện bản Sáng, kể cả khi trái với chế độ của Windows; đúng ngay lúc cửa sổ hiện ra, và đổi trong vòng 1 giây sau khi app đổi. Màu cụ thể là màu sáng, tối chuẩn của Windows.
 - **Độc lập với việc tải giá**: đổi được ở mọi trạng thái, kể cả đang tải và đang có lỗi. Đổi giao diện không gửi request, không đếm lại 60 giây của F8, không ẩn thông báo lỗi, không đổi giá và nhãn giờ.
 
 Cố ý không làm:
 
+- Hiệu ứng chuyển màu khi đổi giao diện.
 - Hẹn giờ đổi sáng, tối.
 - Tự chọn màu hoặc thêm bảng màu.
 - Phím tắt riêng.
