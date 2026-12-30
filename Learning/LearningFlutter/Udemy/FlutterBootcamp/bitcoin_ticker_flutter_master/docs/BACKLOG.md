@@ -464,7 +464,8 @@ Tiêu chí chấp nhận của F6–F8, F12, F13, F14, F15, F16 và F17: xem b�
 
 </details>
 
-- [ ] **B57 — F5: Phản hồi 200 không giải mã được phải báo `Unexpected response from CoinGecko`** · cài đặt
+- [x] **B57 — F5: Phản hồi 200 không giải mã được phải báo `Unexpected response from CoinGecko`** · cài đặt
+  - Người dùng quyết ngày 2026-12-30: bản sửa này vào 1.4.0.
   - Phát hiện khi làm B54, lỗi có từ trước, hiếm gặp: phản hồi 200 có nội dung sai bảng mã, hoặc có `content-type` không đọc được, làm `response.body` của `http` ném lỗi. Lỗi đó rơi vào `catch` chung của `coin_rate_remote_data_source.dart` nên màn hình hiện `Failed to load coin rates`. Theo bảng lỗi ở ARCHITECTURE mục 5, phản hồi 200 không dùng được phải hiện `Unexpected response from CoinGecko`.
   - Không đổi câu của các lỗi khác (429, status khác 200, mạng, timeout, lỗi TLS), kể cả khi nội dung của chúng cũng không giải mã được.
   - Xong khi:
@@ -472,6 +473,7 @@ Tiêu chí chấp nhận của F6–F8, F12, F13, F14, F15, F16 và F17: xem b�
     - Log vẫn có đúng một dòng lỗi cho mỗi lần tải, kèm lỗi gốc, status, loại nội dung, độ dài và đoạn đầu như F15.
     - ARCHITECTURE mục 5 (bảng lỗi, đoạn phân biệt lỗi gốc của `Failed to load coin rates`) và CHANGELOG đã cập nhật; cổng xanh.
 - [ ] **B59 — F16: `Open log folder` khi đĩa treo, và focus của bảng `Settings` khi cửa sổ ở phía sau** · thiết kế + cài đặt
+  - Người dùng chốt ngày 2026-12-30: làm sau 1.4.0.
   - Hai phát hiện Low khi review B56, hiếm gặp, chỉ suy ra từ code, chưa tái hiện.
     - `prepareFolder()` không có hạn chờ: đĩa treo lúc bấm `Open log folder` thì các lần bấm sau không có phản ứng gì tới khi đĩa trả lời, và File Explorer có thể bật lên rất muộn.
     - Bấm `Open log folder` bằng bàn phím, File Explorer lên trước, rồi một lần ghi log hỏng: bảng chuyển focus về ✕ và có thể kéo cửa sổ app lên trước. Chưa rõ Windows có làm vậy thật không. Không chỉ thêm điều kiện `hasFocus`: khi quay lại, nút đã khoá không nhận focus nên Esc có thể không chạy.

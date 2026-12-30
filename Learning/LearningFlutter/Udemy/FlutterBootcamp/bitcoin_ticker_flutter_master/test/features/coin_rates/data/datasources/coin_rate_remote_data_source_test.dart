@@ -447,24 +447,28 @@ void main() {
         );
       });
 
-      test(
-        'keeps the message of a 200 whose $name cannot be decoded',
-        () async {
-          final result = await thrownBy(
-            answering(
-              http.Response.bytes(
-                [0xff, 0x41],
-                200,
-                headers: {'content-type': type},
-              ),
+      test('calls a 200 whose $name cannot be decoded unexpected', () async {
+        final result = await thrownBy(
+          answering(
+            http.Response.bytes(
+              [0xff, 0x41],
+              200,
+              headers: {'content-type': type},
             ),
-          );
+          ),
+        );
 
-          expect(result, failed);
-          expect(originOf(result).error, isA<FormatException>());
-          expect(originOf(result).response, startsWith('status 200, '));
-        },
-      );
+        expect(
+          result,
+          const ServerException(message: 'Unexpected response from CoinGecko'),
+        );
+        expect(originOf(result).error, isA<FormatException>());
+        expect('${originOf(result).stackTrace}', contains('.dart'));
+        expect(
+          originOf(result).response,
+          'status 200, content type $type, length 2 bytes, body "\uFFFDA"',
+        );
+      });
     }
 
     CoinRateRemoteDataSourceImpl streaming(

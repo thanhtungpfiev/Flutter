@@ -24,6 +24,10 @@ Quy tắc:
 - Ứng dụng mặc định theo chế độ sáng, tối của Windows: máy đang để chế độ sáng sẽ thấy nền sáng; muốn như bản trước thì chọn `Dark` trong bảng `Settings` (F14).
 - Ổ đĩa không trả lời quá 5 giây lúc mở ứng dụng thì ứng dụng mở bằng `USD` thay vì chờ tiếp; loại tiền đã chọn vẫn còn, mở lại khi ổ đĩa bình thường là có lại (F6, F16).
 
+### Sửa
+
+- CoinGecko trả về dữ liệu không giải mã được thì ứng dụng báo `Unexpected response from CoinGecko` thay vì `Failed to load coin rates` (F5).
+
 ### Giới hạn đã biết
 
 - Đặt cỡ chữ Windows (Settings > Accessibility > Text size) từ khoảng 120% thì ở kích thước cửa sổ nhỏ nhất có thể phải cuộn mới thấy đủ ba thẻ. Kéo cửa sổ to ra thì hết (F11, F13).

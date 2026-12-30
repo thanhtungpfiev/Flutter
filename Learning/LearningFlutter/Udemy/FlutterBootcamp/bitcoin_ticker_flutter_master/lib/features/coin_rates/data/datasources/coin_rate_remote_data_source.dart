@@ -80,11 +80,10 @@ class CoinRateRemoteDataSourceImpl implements CoinRateRemoteDataSource {
         );
       }
 
-      // Outside the `try` below: a body that cannot be decoded at all is left
-      // to the last `catch`.
-      final body = received.body;
       try {
-        final json = _decodeObject(body);
+        // `body` throws a FormatException too: wrong encoding, or a content
+        // type that cannot be read.
+        final json = _decodeObject(received.body);
         final rates = [
           for (var i = 0; i < cryptos.length; i++)
             CoinRateModel.fromJson(

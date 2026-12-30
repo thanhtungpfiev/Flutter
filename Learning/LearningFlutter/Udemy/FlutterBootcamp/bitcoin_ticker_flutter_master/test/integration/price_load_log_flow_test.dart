@@ -528,28 +528,43 @@ void main() {
       });
     }
 
-    // The sentence on screen for this case is left to the tests of F5: it
-    // predates F15 (ARCHITECTURE section 5).
-    testWidgets('logs a 200 response whose body cannot be decoded', (
-      tester,
-    ) async {
-      final bytes = [...utf8.encode('probe '), 0xff, 0xfe];
-      answerAfter(812, bytes);
+    final undecodable =
+        <({String name, List<int> bytes, String type, String error})>[
+          (
+            name: 'body',
+            bytes: [...utf8.encode('probe '), 0xff, 0xfe],
+            type: 'application/json; charset=utf-8',
+            error: 'FormatException: ',
+          ),
+          (
+            name: 'content type',
+            bytes: utf8.encode('probe'),
+            type: 'no type at all;;',
+            error: 'Invalid media type',
+          ),
+        ];
 
-      await openApp(tester);
+    for (final c in undecodable) {
+      testWidgets('logs a 200 response whose ${c.name} cannot be decoded, and '
+          'shows only the sentence of F5', (tester) async {
+        answerAfter(812, c.bytes, contentType: c.type);
 
-      final event = failedLoad();
-      expect(event.level, 'ERROR');
-      expect(
-        event.message,
-        startsWith(
-          'Loading USD failed after 812 ms, status 200, content type '
-          'application/json; charset=utf-8, length 8 bytes, body "probe ',
-        ),
-      );
-      expect(event.message, contains('": FormatException: '));
-      expectStackTraceBelow(event);
-    });
+        await openApp(tester);
+
+        expectOnlyMessage('Unexpected response from CoinGecko');
+        final event = failedLoad();
+        expect(event.level, 'ERROR');
+        expect(
+          event.message,
+          startsWith(
+            'Loading USD failed after 812 ms, status 200, content type '
+            '${c.type}, length ${c.bytes.length} bytes, body "probe',
+          ),
+        );
+        expect(event.message, contains(c.error));
+        expectStackTraceBelow(event);
+      });
+    }
 
     testWidgets('says the content type is unknown when there is none', (
       tester,
