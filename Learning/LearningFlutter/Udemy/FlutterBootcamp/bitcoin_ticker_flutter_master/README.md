@@ -48,8 +48,10 @@ Script chạy lần lượt: format, analyze (`--fatal-infos`), test unit + widg
 | [bugs/](docs/bugs/README.md) | Quy trình sửa bug và các debug log |
 | [design/](docs/design/README.md) | Bản thiết kế của từng mục backlog |
 | [REQUIREMENTS.md](docs/REQUIREMENTS.md) | App phải làm gì và ngưỡng chất lượng |
+| [requirements/](docs/requirements/) | Tiêu chí chấp nhận của từng yêu cầu, theo chủ đề |
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Các layer, luồng dữ liệu, xử lý lỗi, lý do thiết kế |
 | [BACKLOG.md](docs/BACKLOG.md) | Việc tiếp theo, làm từ trên xuống, mỗi mục một commit |
+| [todo/](docs/todo/README.md) | Ý tưởng chưa chốt, ghi nhanh |
 | [CLAUDE.md](CLAUDE.md) | Quy tắc làm việc và định dạng commit |
 | [AUDIT_CHECKLIST.md](docs/AUDIT_CHECKLIST.md) | Tiêu chí rà soát và các quyết định có chủ đích |
 | [AUDIT_REPORT.md](docs/AUDIT_REPORT.md) | Kết quả audit và trạng thái từng phát hiện |

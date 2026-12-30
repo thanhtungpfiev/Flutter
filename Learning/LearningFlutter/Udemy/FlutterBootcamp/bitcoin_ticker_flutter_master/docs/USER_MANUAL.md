@@ -10,7 +10,7 @@ Coin Ticker là ứng dụng Windows hiển thị giá hiện tại của Bitcoi
 2. Chạy `bitcoin_ticker.exe`. Giữ nguyên các file và thư mục `data` nằm cạnh nó; thiếu chúng thì ứng dụng không mở được.
 3. Máy cần có kết nối Internet. Không cần cài thêm gì.
 
-Gỡ bỏ: đóng ứng dụng rồi xoá thư mục đã giải nén. Muốn xoá cả loại tiền ứng dụng đã nhớ, giá đã lưu và các file log thì xoá thêm thư mục `%LOCALAPPDATA%\bitcoin_ticker`.
+Gỡ bỏ: đóng ứng dụng rồi xoá thư mục đã giải nén. Muốn xoá cả loại tiền, giao diện, mức log ứng dụng đã nhớ, giá đã lưu và các file log thì xoá thêm thư mục `%LOCALAPPDATA%\bitcoin_ticker`.
 
 ## 2. Màn hình
 
@@ -140,7 +140,7 @@ Không ghi được log (ví dụ ổ đĩa đầy hay không có quyền) thì 
 - Chỉ chạy trên Windows.
 - Chỉ ba coin BTC, ETH, LTC; không thêm bớt được.
 - Dùng gói miễn phí của CoinGecko nên có lúc bị giới hạn lượt hỏi giá.
-- Loại tiền đã chọn và giá đã lưu gắn với tài khoản Windows trên máy này, không theo thư mục giải nén: mọi bản giải nén trên cùng máy dùng chung. Chúng không đi theo sang máy khác.
+- Loại tiền, giao diện, mức log đã chọn và giá đã lưu gắn với tài khoản Windows trên máy này, không theo thư mục giải nén: mọi bản giải nén trên cùng máy dùng chung. Chúng không đi theo sang máy khác.
 - Giá đã lưu không có hạn dùng: để lâu không tải được thì vẫn hiện giá cũ. Xem ngày, giờ và màu của nhãn.
 - Chu kỳ tự cập nhật là 60 giây, không đổi và không tắt được.
 - Đóng ứng dụng ngay khi giá vừa hiện, hoặc mở hai cửa sổ ứng dụng cùng lúc, thì có thể mất một lần lưu.
