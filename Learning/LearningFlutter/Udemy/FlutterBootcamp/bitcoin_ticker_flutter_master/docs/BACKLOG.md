@@ -482,3 +482,13 @@ Tiêu chí chấp nhận của F6–F8, F12, F13, F14, F15, F16 và F17: xem b�
     - Đĩa treo thì `Open log folder` ngừng chờ sau một hạn đã chốt ở bản thiết kế, bảng thành trạng thái không ghi được log, kết quả về muộn không mở File Explorer, và đĩa chạy lại thì bấm được; có test.
     - Log hỏng lúc cửa sổ app ở phía sau thì app không xin focus; quay lại app thì Tab và Esc chạy đúng trong bảng; có test.
     - ARCHITECTURE đã cập nhật; cổng xanh.
+- [ ] **B62 — Đóng các phát hiện Low của audit 2026-12-30** (2.1, 7.1, 9.1) · cài đặt · không chặn B52
+  - `test/main_test.dart` (7.1): thêm bài cho ổ đĩa treo từ lượt đọc thiết lập thứ ba (hai lượt đầu đọc được), app vẫn mở sau 5 giây. Bài đang có cho treo từ lượt đầu nên không thấy được một thiết lập bị đọc ngoài hạn 5 giây.
+  - ARCHITECTURE.md mục 8 (2.1): thêm dòng cho việc thêm phím tắt, bảng hay một chỗ nhận focus vào `price_screen.dart`: tách phần focus và phím (`_onKey`, `_onState`, `_focusAfterLoad`, `_movedSinceLock`, `_lastInputWasKey`) ra một lớp riêng trước, không đổi hành vi. Không tách trong mục này.
+  - Câu đã cũ (9.1):
+    - WORKFLOW.md mục 3.2: "Thêm feature thứ hai" thành "Thêm feature mới".
+    - LESSONS.md, câu giới thiệu trước mục đầu tiên: mục mới lấy nguồn từ debug log, mục backlog hoặc review, không phải lúc nào cũng có debug log.
+    - BACKLOG.md, Mục lục, Giai đoạn 2: "F12–F18".
+    - REQUIREMENTS.md mục 2, câu cuối: bảng "Đang ghi → Thành" được bỏ ở `/release tag`, sau khi mọi dòng đã áp dụng. Người dùng duyệt trước khi sửa.
+    - `pubspec.yaml`: `description` mô tả đúng app thay cho câu mẫu `A new Flutter application.`
+  - Xong khi: tạm bỏ `savedTheme` khỏi `Future.wait` trong `createApp()` thì bài mới đỏ, rồi hoàn tác; `grep -n "feature thứ hai" docs/WORKFLOW.md` và `grep -n "A new Flutter application" pubspec.yaml` không còn kết quả; ARCHITECTURE mục 8 có dòng trên; cổng xanh.
