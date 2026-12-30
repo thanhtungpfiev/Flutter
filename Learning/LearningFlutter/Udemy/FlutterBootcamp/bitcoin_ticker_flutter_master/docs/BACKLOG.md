@@ -335,7 +335,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - `cd <đường dẫn tuyệt đối của project> && fvm.bat flutter build windows --debug` thành công.
     - ST-F14-01, ST-F14-02, ST-F14-03 chuyển sang `Áp dụng` và được dời lên mục 6.
     - UI_GUIDELINES, ARCHITECTURE, USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
-  - [ ] **người dùng** — Sanity: ST-F11-01, ST-F14-01, ST-F14-02, ST-F14-03
+  - [x] **người dùng** — Sanity: ST-F11-01, ST-F14-01, ST-F14-02, ST-F14-03 — đạt cả 4 (2026-12-30)
 - [ ] **B52 — Phát hành 1.4.0** · `/release 1.4.0`
   - [ ] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
   - [ ] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F14-*`, `ST-F15-*`, `ST-F16-*`, `ST-F17-*` và `ST-F18-*`) trên bản giải nén từ file zip.
