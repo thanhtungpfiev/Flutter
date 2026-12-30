@@ -754,15 +754,16 @@ Sau ca này: đóng app, xoá `local_store.json` mới sinh ra và đổi `local
 | Mục tiêu | Chọn `System` thì app đổi cùng Windows |
 | Yêu cầu | F14 |
 | Ưu tiên | Cao |
-| Điều kiện trước | App đang mở, bảng `Settings` đang mở, đang chọn `System`. Windows đang ở chế độ sáng. Cửa sổ Settings > Personalization > Colors mở cạnh app |
+| Điều kiện trước | App đang mở, bảng `Settings` đang mở, đang chọn `System`. Windows đang ở chế độ sáng. Cửa sổ Settings > Personalization > Colors mở cạnh app, trong đó "Show accent color on title bars and windows borders" đang tắt (bật thì thanh tiêu đề mang màu nhấn, là việc của Windows) |
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
 | 1 | Trong Settings của Windows, đổi Choose your mode sang `Dark` | Trong vòng 1 giây, app và thanh tiêu đề của app cùng chuyển sang tối; ngăn `System` vẫn được tô nền |
 | 2 | Đổi Choose your mode về `Light` | Trong vòng 1 giây, app và thanh tiêu đề cùng chuyển sang sáng |
 | 3 | Trong app chọn `Light`, rồi đổi Windows sang `Dark`, đợi 5 giây | App và thanh tiêu đề của app vẫn sáng |
+| 4 | Trong cùng cửa sổ Settings > Personalization > Colors, ghi nhớ Accent color đang dùng rồi chọn một màu nhấn khác | Thanh tiêu đề của app vẫn sáng, không nháy sang tối |
 
-Sau ca này: chọn lại `System` và đưa Windows về chế độ ban đầu.
+Sau ca này: chọn lại `System`, đưa màu nhấn về như cũ và đưa Windows về chế độ ban đầu.
 
 ### ST-F14-04 — Bản Sáng đọc được ở mọi trạng thái
 

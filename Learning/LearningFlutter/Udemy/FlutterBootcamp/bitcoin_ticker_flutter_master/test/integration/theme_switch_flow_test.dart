@@ -28,7 +28,7 @@ import '../helpers/windows_theme.dart';
 /// F14 (the `Theme` switch, following Windows, remembering the choice) from the
 /// user's side: real DI graph from `init()`, only `http.Client`, `FileSystem`
 /// and `Clock` are replaced. The colors of the light theme are in the
-/// `light_theme_*` tests; the title bar is B51.
+/// `light_theme_*` tests; the title bar is in `title_bar_flow_test.dart`.
 void main() {
   final localAppData = Platform.environment['LOCALAPPDATA']!;
   final appFolder = '$localAppData\\bitcoin_ticker';
