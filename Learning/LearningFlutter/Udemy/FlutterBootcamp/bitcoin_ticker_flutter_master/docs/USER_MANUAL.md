@@ -61,7 +61,7 @@ Trong lúc đang tải, dù là tự tải hay do bạn bấm, thanh tiến trì
 
 Bấm nút bánh răng ở góc trên bên phải thì bảng `Settings` mở ra giữa cửa sổ, phần còn lại của cửa sổ tối đi cho tới khi đóng bảng. Đóng bằng nút **✕**, phím **Esc** hoặc bấm ra ngoài bảng. Dùng bàn phím: nhấn **Tab** tới nút bánh răng rồi **Enter** hoặc **Space**; trong bảng, **Tab** đi giữa các nhóm, phím mũi tên đi giữa các ngăn, **Enter** hoặc **Space** để chọn.
 
-**Theme** chọn giao diện: `System` (theo chế độ sáng, tối của Windows, kể cả khi Windows đổi lúc ứng dụng đang mở), `Light` hoặc `Dark`. Bấm là đổi ngay, bảng vẫn mở, và lựa chọn được nhớ cho lần mở sau. Chưa chọn lần nào, hoặc không đọc được lựa chọn đã lưu, thì là `System`.
+**Theme** chọn giao diện: `System` (theo chế độ sáng, tối của Windows, kể cả khi Windows đổi lúc ứng dụng đang mở), `Light` hoặc `Dark`. Bấm là đổi ngay, bảng vẫn mở, và lựa chọn được nhớ cho lần mở sau. Chưa chọn lần nào, hoặc không đọc được lựa chọn đã lưu, thì là `System`. Thanh tiêu đề Windows cũng sáng, tối theo ứng dụng; nếu Windows đang bật "Show accent color on title bars and windows borders" thì thanh của cửa sổ đang dùng mang màu nhấn của Windows.
 
 **Log level** quyết định file log (mục 4) ghi nhiều hay ít. Mức mới có hiệu lực ngay và được nhớ cho lần mở sau. Ngay dưới năm mức là một câu nói mức đang chọn ghi những gì; cả câu có màu theo mức: `Info` xanh lá, `Warning` cam (bản Sáng: nâu cam), `Error` đỏ (bản Sáng: đỏ sẫm), `Debug` và `Off` xám nhạt (bản Sáng: xám nâu).
 

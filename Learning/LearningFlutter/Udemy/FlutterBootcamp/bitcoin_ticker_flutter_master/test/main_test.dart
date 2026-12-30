@@ -28,6 +28,7 @@ import 'helpers/currency_panel.dart';
 import 'helpers/faulty_file_system.dart';
 import 'helpers/log_disk.dart';
 import 'helpers/settings_panel.dart';
+import 'helpers/title_bar.dart';
 import 'helpers/windows_theme.dart';
 
 class MockSettingsRepository extends Mock implements SettingsRepository {}
@@ -440,6 +441,52 @@ void f14Theme() {
     expect(await switching(), [Brightness.dark, Brightness.dark]);
     await pickTheme(tester, 'System');
     expect(await switching(), [Brightness.dark, Brightness.light]);
+  });
+
+  for (final choice in ThemeChoice.values) {
+    for (final windows in Brightness.values) {
+      testWidgets('opens with the title bar of the theme on screen: '
+          '${choice.name} with Windows ${windows.name}', (tester) async {
+        setWindowsTheme(tester, windows);
+        save('{"theme":"${choice.name}"}');
+        final titleBar = recordTitleBar(tester);
+
+        await open(tester);
+        await wait(tester);
+
+        expect(titleBar, [shown(tester) == Brightness.dark]);
+      });
+    }
+  }
+
+  testWidgets('keeps the title bar when Windows changes under Light or Dark, '
+      'follows it on System', (tester) async {
+    setWindowsTheme(tester, Brightness.light);
+    final titleBar = recordTitleBar(tester);
+    await open(tester);
+    await wait(tester);
+    await openSettings(tester);
+
+    Future<List<bool>> switching() async {
+      titleBar.clear();
+      for (final windows in const [Brightness.dark, Brightness.light]) {
+        setWindowsTheme(tester, windows);
+        await tester.pump();
+      }
+      return [...titleBar];
+    }
+
+    expect(await switching(), [true, false]);
+    await pickTheme(tester, 'Light');
+    expect(await switching(), isEmpty);
+    titleBar.clear();
+    await pickTheme(tester, 'Dark');
+    expect(titleBar, [true]);
+    expect(await switching(), isEmpty);
+    titleBar.clear();
+    await pickTheme(tester, 'System');
+    expect(titleBar, [false]);
+    expect(await switching(), [true, false]);
   });
 
   testWidgets('opening the app writes no line about the theme', (tester) async {

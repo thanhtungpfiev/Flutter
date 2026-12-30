@@ -13,7 +13,7 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
   | `error/`, `usecase/`, `utils/` | Dart thuần: không Flutter, không `dart:io` | mọi lớp |
   | `logging/` | Biết tới file | `data`, `presentation`, `core/storage/` |
   | `storage/` | Biết tới file | `data` |
-  | `platform/` | Gọi chương trình của Windows | `presentation` |
+  | `platform/` | Nói chuyện với Windows: chạy chương trình, báo cho cửa sổ ở `windows/runner/` | `presentation` |
   | `ui/` | Theme, màu, và widget mà nhiều feature cùng dùng | `presentation` |
 
 - Thư mục con cố định:
@@ -107,8 +107,9 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 - Đổi một lỗi thành exception của app thì không được bỏ lỗi gốc, và chỉ một nơi ghi nó vào log. Chỗ bắt biết mức log thì ghi ngay và ném exception không có `origin`. Không biết (mức tuỳ ai gọi) thì gắn `origin` gồm lỗi, stack trace và mô tả phản hồi nếu có, để lớp biết mức ghi; `fromException` của `Failure` chép `origin` sang. Bắt bằng `catch (e, stackTrace)`; lỗi do app tự phát hiện thì dùng `StackTrace.current`.
 - `origin` chỉ để ghi log: không đưa vào `props`, state hay UI. Vì `==` không thấy nó, mỗi chỗ gắn hoặc chép nó cần một test đọc thẳng `origin`. Lý do: ARCHITECTURE mục 5, mục 7.
 - Không dùng status code giả. `statusCode` chỉ có giá trị khi server thật sự trả về.
-- Lỗi lập trình (cấu hình sai, hai danh sách lệch nhau) phải bị một test bắt trước khi chạy app, không chỉ dựa vào xử lý lúc chạy.
+- Lỗi lập trình (cấu hình sai, hai danh sách lệch nhau, tên kênh lệch giữa Dart và runner) phải bị một test bắt trước khi chạy app, không chỉ dựa vào xử lý lúc chạy.
 - Khối `catch` chung chỉ đặt ở ranh giới với bên ngoài (data source remote, `LocalStore`, chỗ `SettingsCubit` gọi `FolderOpener`), để UI không kẹt ở trạng thái đang tải hay đang mở.
+- Bỏ hẳn một lỗi, tức không có `Failure` và không có dòng log, chỉ khi F15 không đòi ghi nó và ARCHITECTURE mục 5 có dòng nói xử lý thế nào. Khi đó kết thúc lời gọi bằng `.ignore()`, không bằng `unawaited`: `unawaited` để lỗi vào log như một lỗi không ai bắt.
 
 ## 4. Comment và tài liệu
 

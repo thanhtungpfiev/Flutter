@@ -14,4 +14,28 @@ void main() {
 
     expect(titles, ['Coin Ticker']);
   });
+
+  // A title bar message under a wrong name is dropped in silence (F14), so
+  // only reading the source catches a typo.
+  test('listens to the title bar channel of the app', () {
+    final runner = File('windows/runner/flutter_window.cpp').readAsStringSync();
+
+    expect(runner, contains('"bitcoin_ticker/title_bar"'));
+    expect(runner, contains('"setDark"'));
+  });
+
+  // Left to the base class, a new accent colour or wallpaper would put the
+  // title bar back on the mode of Windows, over Light or Dark (F14).
+  test('keeps the title bar when Windows changes its colours', () {
+    final runner = File('windows/runner/flutter_window.cpp').readAsStringSync();
+
+    expect(
+      runner,
+      matches(
+        RegExp(
+          r'case WM_DWMCOLORIZATIONCOLORCHANGED:\s*(//[^\n]*\n\s*)*return 0;',
+        ),
+      ),
+    );
+  });
 }

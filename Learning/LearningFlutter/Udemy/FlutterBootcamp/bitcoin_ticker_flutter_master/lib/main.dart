@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bitcoin_ticker/core/logging/app_logger.dart';
 import 'package:bitcoin_ticker/core/logging/uncaught_errors.dart';
+import 'package:bitcoin_ticker/core/platform/title_bar.dart';
 import 'package:bitcoin_ticker/core/ui/app_theme.dart';
 import 'package:bitcoin_ticker/core/usecase/usecase.dart';
 import 'package:bitcoin_ticker/core/utils/log_threshold.dart';
@@ -105,16 +106,19 @@ class MyApp extends StatelessWidget {
           },
           // All colours change in one frame (F14).
           themeAnimationStyle: AnimationStyle.noAnimation,
-          home: MultiBlocProvider(
-            providers: [
-              BlocProvider(
-                create: (_) => sl<CoinRatesCubit>()..fetchRates(startCurrency),
-              ),
-              // Lazy: built only when a panel is opened, so a run without one
-              // writes no line about its state.
-              BlocProvider(create: (_) => sl<SettingsCubit>()),
-            ],
-            child: PriceScreen(hasConsole: hasConsole),
+          home: TitleBarSync(
+            child: MultiBlocProvider(
+              providers: [
+                BlocProvider(
+                  create: (_) =>
+                      sl<CoinRatesCubit>()..fetchRates(startCurrency),
+                ),
+                // Lazy: built only when a panel is opened, so a run without one
+                // writes no line about its state.
+                BlocProvider(create: (_) => sl<SettingsCubit>()),
+              ],
+              child: PriceScreen(hasConsole: hasConsole),
+            ),
           ),
         ),
       ),

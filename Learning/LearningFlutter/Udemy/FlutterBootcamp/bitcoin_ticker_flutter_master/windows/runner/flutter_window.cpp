@@ -1,8 +1,18 @@
 #include "flutter_window.h"
 
+#include <dwmapi.h>
+#include <flutter/method_channel.h>
+#include <flutter/standard_method_codec.h>
+
 #include <optional>
 
 #include "flutter/generated_plugin_registrant.h"
+
+// Redefined in case the developer's machine has a Windows SDK older than
+// version 10.0.22000.0, as in win32_window.cpp.
+#ifndef DWMWA_USE_IMMERSIVE_DARK_MODE
+#define DWMWA_USE_IMMERSIVE_DARK_MODE 20
+#endif
 
 namespace {
 
@@ -45,6 +55,27 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+
+  // F14: the app says whether its title bar is dark or light; see
+  // lib/core/platform/title_bar.dart. The handler stays with the messenger of
+  // the engine after |title_bar| goes away.
+  flutter::MethodChannel<> title_bar(
+      flutter_controller_->engine()->messenger(), "bitcoin_ticker/title_bar",
+      &flutter::StandardMethodCodec::GetInstance());
+  title_bar.SetMethodCallHandler([this](const auto& call, auto result) {
+    const auto* dark = std::get_if<bool>(call.arguments());
+    if (call.method_name() != "setDark" || !dark) {
+      result->NotImplemented();
+      return;
+    }
+    // BOOL, 4 bytes: Windows refuses a bool without saying so. The HRESULT is
+    // ignored: a window that does not take it keeps the title bar it has.
+    BOOL value = *dark ? TRUE : FALSE;
+    DwmSetWindowAttribute(GetHandle(), DWMWA_USE_IMMERSIVE_DARK_MODE, &value,
+                          sizeof(value));
+    result->Success();
+  });
+
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
@@ -85,6 +116,10 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
     case WM_FONTCHANGE:
       flutter_controller_->engine()->ReloadSystemFonts();
       break;
+    case WM_DWMCOLORIZATIONCOLORCHANGED:
+      // The base class would set the title bar back to the mode of Windows,
+      // over the Light or Dark the app asked for (F14).
+      return 0;
     case WM_GETMINMAXINFO: {
       // Sent before every resize (drag, snap, SetWindowPos, DPI change), so
       // the limit follows the DPI of the monitor the window is on.

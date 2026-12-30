@@ -2,7 +2,7 @@
 
 File này ghi giao diện **đang có** của app; agent `ui-designer` làm chủ. Đổi một giá trị trong code thì sửa ở đây trong cùng commit.
 
-Cột Nguồn: `price_screen.dart`, `crypto_card.dart`, `bottom_bar.dart`, `currency_panel.dart`, `error_notice.dart`, `coin_rate_remote_data_source.dart` nằm trong `lib/features/coin_rates/`; `settings_button.dart`, `settings_panel.dart`, `panel_frame.dart`, `log_level_picker.dart`, `segment_picker.dart`, `theme_picker.dart` nằm trong `lib/features/settings/presentation/widgets/`; `app_theme.dart`, `app_colors.dart`, `glass_panel.dart`, `dracula_colors.dart`, `alucard_colors.dart` nằm trong `lib/core/ui/`. "theme" là giá trị mặc định của `ThemeData` dựng trong `app_theme.dart`, không viết trong code app; đo ngày 2026-12-25 với `material_ui` 1.14.0, nâng package thì đo lại. Số đầy đủ của nút bánh răng và hai bảng `Settings`, `Console log level` ở [bản thiết kế B56](design/B56-settings-panel.md); lớp phủ phía sau hai bảng và tương phản trong bảng ở [B60](design/B60-dim-behind-panels.md); màu câu mô tả mức log và cách tính tương phản ở [B61](design/B61-log-level-colors.md); phần `Theme` ở [B50](design/B50-theme-switch.md).
+Cột Nguồn: `price_screen.dart`, `crypto_card.dart`, `bottom_bar.dart`, `currency_panel.dart`, `error_notice.dart`, `coin_rate_remote_data_source.dart` nằm trong `lib/features/coin_rates/`; `settings_button.dart`, `settings_panel.dart`, `panel_frame.dart`, `log_level_picker.dart`, `segment_picker.dart`, `theme_picker.dart` nằm trong `lib/features/settings/presentation/widgets/`; `app_theme.dart`, `app_colors.dart`, `glass_panel.dart`, `dracula_colors.dart`, `alucard_colors.dart` nằm trong `lib/core/ui/`; `title_bar.dart` nằm trong `lib/core/platform/`. "theme" là giá trị mặc định của `ThemeData` dựng trong `app_theme.dart`, không viết trong code app; đo ngày 2026-12-25 với `material_ui` 1.14.0, nâng package thì đo lại. Số đầy đủ của nút bánh răng và hai bảng `Settings`, `Console log level` ở [bản thiết kế B56](design/B56-settings-panel.md); lớp phủ phía sau hai bảng và tương phản trong bảng ở [B60](design/B60-dim-behind-panels.md); màu câu mô tả mức log và cách tính tương phản ở [B61](design/B61-log-level-colors.md); phần `Theme` ở [B50](design/B50-theme-switch.md).
 
 ## Màu
 
@@ -120,6 +120,7 @@ Nét của hình ký hiệu luôn nằm trọn trong thẻ. Hộp chữ không p
 | --- | --- | --- |
 | Cỡ mở app | 1280 × 720, tính cả khung cửa sổ | `windows/runner/main.cpp` |
 | Cỡ tối thiểu | 350 × 470, chỉ vùng nội dung | `windows/runner/flutter_window.cpp` |
+| Thanh tiêu đề | thanh chuẩn của Windows, kiểu sáng hoặc tối theo bản màu app đang hiện, kể cả khi trái với Windows; màu cụ thể, chữ nhạt đi khi cửa sổ không ở phía trước và khoảng 0,3 giây chuyển màu là của Windows, app không đặt ([B51](design/B51-title-bar.md)) | `title_bar.dart`, `windows/runner/flutter_window.cpp` |
 | Rộng: ba cột | từ 212 + 948 × cỡ chữ Windows (1160 ở 100%) | `price_screen.dart` |
 | Vừa: ba hàng, giá 36 | giữa hai ngưỡng (540–1159 ở 100%) | `price_screen.dart` |
 | Nhỏ: ba hàng, giá 26 | hẹp hơn 230 + 310 × cỡ chữ Windows (540 ở 100%) | `price_screen.dart` |
