@@ -18,7 +18,7 @@ App một màn hình hiển thị giá của **BTC, ETH, LTC** theo một loại
 | Kết quả có lỗi | `Either<Failure, T>` |
 | DI | Service locator `sl`, composition root ở `injection_container.dart` |
 | Phím tắt cho dev | `Ctrl + Shift + L` mở, đóng bảng `Console log level`. Chỉ có ở bản chạy từ mã nguồn, không nhắc trong giao diện hay USER_MANUAL (mục 4) |
-| Test | 1474 test trong cổng `tool/check.sh` (851 unit + widget cho data, domain, cubit, page, widget, formatter, log, file lưu, phiên bản app, `main()` và `createApp()`, tiêu đề cửa sổ; 623 integration); 1 test end-to-end ngoài cổng (`integration_test/`) |
+| Test | 1526 test trong cổng `tool/check.sh` (851 unit + widget cho data, domain, cubit, page, widget, formatter, log, file lưu, phiên bản app, `main()` và `createApp()`, tiêu đề cửa sổ; 675 integration); 1 test end-to-end ngoài cổng (`integration_test/`) |
 
 ### Tech stack
 

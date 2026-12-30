@@ -85,8 +85,9 @@ void main() {
       const Color(0xFF21222C),
       const Color(0xFF0F0F14).withValues(alpha: 0.45),
       lightest,
-      // How far apart the two sides of a blurred edge may be in luminance.
-      0.04,
+      // How far apart the two sides of a blurred edge may be in luminance: the
+      // app measures 0.010, an edge that is not blurred 0.031.
+      0.015,
       // Name, text, and the fill of a button under it.
       const [
         ('the time label and the error', lightest, 0.0),
@@ -101,7 +102,7 @@ void main() {
       ink.withValues(alpha: 0.16),
       ink,
       // Light glass spreads the same blur over a wider range: a sharp edge
-      // would leave about 0.4 here.
+      // would leave about 0.34; the app measures 0.118.
       0.14,
       const [
         ('the time label and the error', ink, 0.0),
