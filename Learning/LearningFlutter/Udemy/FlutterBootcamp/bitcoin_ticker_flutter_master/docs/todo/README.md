@@ -25,6 +25,7 @@ ghi log (F15, F16) và F14 → phát hành 1.4.0 → B12 → đa ngôn ngữ →
 | --- | --- | --- | --- |
 | Đa ngôn ngữ Anh/Việt | 2026-12-27 | Mới có đề xuất | [localization.md](localization.md) |
 | Chạy trên Android, co giãn theo nhiều cỡ màn hình | 2026-12-27 | Mới có đề xuất | [android-responsive.md](android-responsive.md) |
+| Hướng dẫn sử dụng (`USER_MANUAL`) song ngữ Anh–Việt, cả trong file zip | 2026-12-31 | Mới ghi | Chưa bàn: một file hai ngôn ngữ hay hai file; làm riêng hay cùng đa ngôn ngữ |
 
 ## Cách dùng
 
