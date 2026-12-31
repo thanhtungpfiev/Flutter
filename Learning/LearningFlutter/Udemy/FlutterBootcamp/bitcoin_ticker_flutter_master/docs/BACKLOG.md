@@ -336,10 +336,10 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - ST-F14-01, ST-F14-02, ST-F14-03 chuyển sang `Áp dụng` và được dời lên mục 6.
     - UI_GUIDELINES, ARCHITECTURE, USER_MANUAL và CHANGELOG đã cập nhật; cổng xanh.
   - [x] **người dùng** — Sanity: ST-F11-01, ST-F14-01, ST-F14-02, ST-F14-03 — đạt cả 4 (2026-12-30)
-- [ ] **B52 — Phát hành 1.4.0** · `/release 1.4.0`
-  - [ ] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
-  - [ ] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F14-*`, `ST-F15-*`, `ST-F16-*`, `ST-F17-*` và `ST-F18-*`) trên bản giải nén từ file zip.
-  - [ ] Smoke đạt: `/release tag`.
+- [x] **B52 — Phát hành 1.4.0** · `/release 1.4.0`
+  - [x] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
+  - [x] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F14-*`, `ST-F15-*`, `ST-F16-*`, `ST-F17-*` và `ST-F18-*`) trên bản giải nén từ file zip. — đạt 43/43 (2026-12-31)
+  - [x] Smoke đạt: `/release tag`.
 - [ ] **B12 — Rút template cho các app khác vào `docs/` ở gốc repo (song ngữ)** · thiết kế
   - Gồm bộ tài liệu trong `docs/`, `CLAUDE.md`, `tool/check*`, và `.claude/` (agent, skill, hook) đã được dùng thật qua ít nhất một bản phát hành.
   - Ngoại lệ: `ui-designer` (B40) được đưa vào với nhãn "thử nghiệm", tới khi có app dùng nó thật qua một bản phát hành.
