@@ -340,11 +340,28 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
   - [x] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
   - [x] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F14-*`, `ST-F15-*`, `ST-F16-*`, `ST-F17-*` và `ST-F18-*`) trên bản giải nén từ file zip. — đạt 43/43 (2026-12-31)
   - [x] Smoke đạt: `/release tag`.
-- [ ] **B12 — Rút template cho các app khác vào `docs/` ở gốc repo (song ngữ)** · thiết kế
-  - Gồm bộ tài liệu trong `docs/`, `CLAUDE.md`, `tool/check*`, và `.claude/` (agent, skill, hook) đã được dùng thật qua ít nhất một bản phát hành.
-  - Ngoại lệ: `ui-designer` (B40) được đưa vào với nhãn "thử nghiệm", tới khi có app dùng nó thật qua một bản phát hành.
+- [ ] **B12 — Rút template cho các app khác vào `docs/` ở gốc repo: thiết kế chung và phần quy trình** · thiết kế
+  - Người dùng chốt ngày 2026-12-31:
+    - Template là bộ file chép dùng ngay, có chỗ trống (ví dụ `<app_name>`), kèm một file hướng dẫn.
+    - Chỉ file hướng dẫn có hai bản Anh–Việt; các file để chép chỉ có tiếng Việt. Ghi ngoại lệ này vào `CLAUDE.md` và `CLAUDE_vi.md` ở gốc repo.
+    - Tách hai mục: mục này làm thiết kế chung cho cả template và phần quy trình; phần kỹ thuật Flutter ở B63.
+    - `ui-designer` (B40) vào template không cần nhãn "thử nghiệm": đã dùng thật qua 1.3.0 và 1.4.0.
+  - Gồm bộ tài liệu trong `docs/`, `CLAUDE.md`, và `.claude/` (agent, skill, hook) đã được dùng thật qua ít nhất một bản phát hành.
   - Phạm vi: chỉ cho các app Flutter trong repo này, không làm bản cho mọi loại app.
-  - Template tách hai phần: **quy trình** (backlog, vai trò, lệnh, mẫu debug log và bản thiết kế, LESSONS, quy ước commit; không chứa chi tiết riêng của Flutter hay bitcoin_ticker) và **kỹ thuật Flutter** (`tool/check*`, `tool/release.sh`, ARCHITECTURE, CONVENTIONS, TESTING, mục kỹ thuật của checklist audit; ghi rõ phần nào chỉ cho Windows desktop). Sau này cần cho loại app khác thì chỉ viết lại phần kỹ thuật.
+  - Phần **quy trình**: backlog, vai trò, lệnh, mẫu debug log và bản thiết kế, LESSONS, quy ước commit. Không chứa chi tiết riêng của Flutter hay bitcoin_ticker; chỗ cần kỹ thuật thì dẫn sang phần kỹ thuật. Sau này cần cho loại app khác thì chỉ viết lại phần kỹ thuật.
+  - Cố ý không làm: áp dụng vào app thật, bản gọn cho portfolio, bản cho web gia phả, đóng gói plugin.
+  - Xong khi:
+    - Bản thiết kế liệt kê mọi file của template (cả hai phần), nguồn của từng file, thuộc phần nào, và danh sách chỗ trống.
+    - `grep -rniE "bitcoin|coingecko|flutter|dart|fvm"` trên thư mục phần quy trình không có kết quả.
+    - Chép phần quy trình vào một thư mục git tạm ngoài repo, chỉ làm theo file hướng dẫn: không còn chỗ trống chưa điền, và hook chặn được `git commit` khi `tool/check.sh` (bản giả) đỏ, cho qua khi xanh.
+    - Hai bản của file hướng dẫn khớp nhau; mọi link tương đối trong template trỏ tới file có thật sau khi chép (link sang file của B63 thì liệt kê trong bản thiết kế); cổng xanh.
+- [ ] **B63 — Template cho các app khác: phần kỹ thuật Flutter** · cài đặt · làm sau B12, theo bản thiết kế của B12
+  - Gồm `tool/check*`, `tool/release.sh`, ARCHITECTURE, CONVENTIONS, TESTING, mục kỹ thuật của checklist audit. Chỉ file hướng dẫn có hai bản, như B12.
+  - Xong khi:
+    - Phần nào chỉ cho Windows desktop thì ghi rõ ngay tại chỗ.
+    - Phần kiến trúc dẫn tới `docs/flutter-clean-architecture-template.md` ở gốc repo, không chép lại nội dung.
+    - Chép cả hai phần vào một app Flutter mới tạo ngoài repo, chỉ làm theo file hướng dẫn: không còn chỗ trống chưa điền, `bash tool/check.sh` xanh, hook chặn được `git commit` khi cố ý làm một test đỏ, và không link tương đối nào hỏng.
+    - Hai bản của file hướng dẫn khớp nhau; cổng xanh.
 
 Tiêu chí chấp nhận của F6–F8, F12–F18: xem bảng ở REQUIREMENTS.md mục 2.
 
