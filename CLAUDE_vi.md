@@ -12,7 +12,7 @@ Bố cục: `Learning/<LearningFlutter|LearningDart>/<Khoá học hoặc tác gi
 
 `dbestech/resources/education_app_code_along-*` là bản copy code mẫu của tác giả khoá học — đọc để so sánh, không sửa.
 
-Tài liệu chung của repo nằm trong `docs/`: `flutter-clean-architecture-template.md` (kiến trúc đích cho mọi app) và `clean-architecture-migration-plan.md` (danh sách app cần refactor theo thứ tự, kèm điểm độ lệch).
+Tài liệu chung của repo nằm trong `docs/`: `flutter-clean-architecture-template.md` (kiến trúc đích cho mọi app) và `clean-architecture-migration-plan.md` (danh sách app cần refactor theo thứ tự, kèm điểm độ lệch), và `app-template/` (bộ tài liệu quy trình và cấu hình Claude Code để chép vào app mới; bắt đầu từ `README_vi.md` của nó).
 
 ## Lệnh
 
@@ -27,4 +27,4 @@ Test: đa số project chỉ có `widget_test.dart` mặc định. Bộ test th�
 ## Quy ước
 
 - Commit message: `<Khoá học/Tác giả> <app> <chủ đề bài học>`, ví dụ `Ranwat blog app Flutter Local Storage | Hive`, `Flutter_Guys ecommerce Improve log`, `dbestech ecomly server checkout`. Mỗi bài học/bước một commit.
-- Tài liệu Markdown chung của repo (`README`, `CLAUDE`, mọi file trong `docs/`) có hai ngôn ngữ: `X.md` là tiếng Anh, `X_vi.md` là tiếng Việt, mỗi file có dòng chuyển ngôn ngữ dưới tiêu đề. Sửa bản nào thì phải sửa bản kia trong cùng commit. README trong từng project (do `flutter create` hoặc tác giả khoá học tạo) không dịch.
+- Tài liệu Markdown chung của repo (`README`, `CLAUDE`, mọi file trong `docs/`) có hai ngôn ngữ: `X.md` là tiếng Anh, `X_vi.md` là tiếng Việt, mỗi file có dòng chuyển ngôn ngữ dưới tiêu đề. Sửa bản nào thì phải sửa bản kia trong cùng commit. README trong từng project (do `flutter create` hoặc tác giả khoá học tạo) không dịch. Ngoại lệ: trong `docs/app-template/` chỉ file hướng dẫn (`README.md`, `README_vi.md`) có hai bản; các file để chép chỉ có tiếng Việt.

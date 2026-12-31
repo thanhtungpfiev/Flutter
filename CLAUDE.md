@@ -12,7 +12,7 @@ Layout: `Learning/<LearningFlutter|LearningDart>/<Course or Author>/<project>/`.
 
 `dbestech/resources/education_app_code_along-*` are copies of the course author's reference code — read them for comparison, don't edit them.
 
-Repo-level docs live in `docs/`: `flutter-clean-architecture-template.md` (the target architecture for every app) and `clean-architecture-migration-plan.md` (ordered checklist of apps to refactor, with deviation scores).
+Repo-level docs live in `docs/`: `flutter-clean-architecture-template.md` (the target architecture for every app) and `clean-architecture-migration-plan.md` (ordered checklist of apps to refactor, with deviation scores), and `app-template/` (copy-ready workflow docs and Claude Code setup for a new app; start at its `README.md`).
 
 ## Commands
 
@@ -27,4 +27,4 @@ Testing: most projects only have the default `widget_test.dart`. Real test suite
 ## Conventions
 
 - Commit messages: `<Course/Author> <app> <topic of the lesson>`, e.g. `Ranwat blog app Flutter Local Storage | Hive`, `Flutter_Guys ecommerce Improve log`, `dbestech ecomly server checkout`. One commit per lesson/step.
-- Repo-level Markdown docs (`README`, `CLAUDE`, everything in `docs/`) exist in two languages: `X.md` is English, `X_vi.md` is Vietnamese, each with a language-switch line under the title. Any edit to one must be applied to the other in the same commit. Per-project READMEs from `flutter create` or course authors are not translated.
+- Repo-level Markdown docs (`README`, `CLAUDE`, everything in `docs/`) exist in two languages: `X.md` is English, `X_vi.md` is Vietnamese, each with a language-switch line under the title. Any edit to one must be applied to the other in the same commit. Per-project READMEs from `flutter create` or course authors are not translated. Exception: in `docs/app-template/` only the guide (`README.md`, `README_vi.md`) is bilingual; the files to copy are Vietnamese only.

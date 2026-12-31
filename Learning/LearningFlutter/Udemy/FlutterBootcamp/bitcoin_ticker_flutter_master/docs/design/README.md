@@ -109,3 +109,4 @@ Cột "Bản thiết kế" của yêu cầu mới ghi `chưa có`; `ui-designer`
 | B49 | [B49-light-palette.md](B49-light-palette.md) | đã cài đặt |
 | B50 | [B50-theme-switch.md](B50-theme-switch.md) | đã cài đặt |
 | B51 | [B51-title-bar.md](B51-title-bar.md) | đã cài đặt |
+| B12 | [B12-app-template.md](B12-app-template.md) | đã cài đặt |

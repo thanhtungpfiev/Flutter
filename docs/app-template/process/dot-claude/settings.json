@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "ask": [
+      "Edit(./tool/check.sh)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Bash(git commit*)",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/pre-commit-gate.sh\"",
+            "timeout": 1800,
+            "onFailure": "block",
+            "statusMessage": "Running tool/check.sh before commit"
+          },
+          {
+            "type": "command",
+            "if": "Bash(git commit*)",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/deny.sh\" 'git +commit[^;&|\\\\]*--no-verify' 'Không dùng --no-verify. Sửa nguyên nhân làm cổng đỏ rồi commit lại.'",
+            "onFailure": "block"
+          },
+          {
+            "type": "command",
+            "if": "Bash(git add*)",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/deny.sh\" 'git +add +(-A|--all|\\.)( |;|&|\\||$)' 'Không stage tất cả (git add -A / --all / .). Stage từng file theo tên, chỉ file của mục đang làm.'",
+            "onFailure": "block"
+          },
+          {
+            "type": "command",
+            "if": "Bash(git push*)",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/ask.sh\" 'git +push' 'Quy trình của project không tự push. Chỉ đồng ý nếu bạn muốn đẩy lên remote ngay bây giờ.'",
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}

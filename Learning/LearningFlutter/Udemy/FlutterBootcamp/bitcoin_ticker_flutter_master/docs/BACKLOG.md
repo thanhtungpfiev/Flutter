@@ -340,7 +340,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
   - [x] Đồng bộ tài liệu (`doc-writer`), audit toàn bộ (`auditor`), end-to-end, build và đóng gói.
   - [x] **người dùng** — Smoke test: chạy toàn bộ ca đang áp dụng của [MANUAL_TEST.md](MANUAL_TEST.md) (lúc đó gồm cả các ca `ST-F14-*`, `ST-F15-*`, `ST-F16-*`, `ST-F17-*` và `ST-F18-*`) trên bản giải nén từ file zip. — đạt 43/43 (2026-12-31)
   - [x] Smoke đạt: `/release tag`.
-- [ ] **B12 — Rút template cho các app khác vào `docs/` ở gốc repo: thiết kế chung và phần quy trình** · thiết kế
+- [x] **B12 — Rút template cho các app khác vào `docs/` ở gốc repo: thiết kế chung và phần quy trình** · thiết kế
   - Người dùng chốt ngày 2026-12-31:
     - Template là bộ file chép dùng ngay, có chỗ trống (ví dụ `<app_name>`), kèm một file hướng dẫn.
     - Chỉ file hướng dẫn có hai bản Anh–Việt; các file để chép chỉ có tiếng Việt. Ghi ngoại lệ này vào `CLAUDE.md` và `CLAUDE_vi.md` ở gốc repo.
@@ -356,7 +356,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - Chép phần quy trình vào một thư mục git tạm ngoài repo, chỉ làm theo file hướng dẫn: không còn chỗ trống chưa điền, và hook chặn được `git commit` khi `tool/check.sh` (bản giả) đỏ, cho qua khi xanh.
     - Hai bản của file hướng dẫn khớp nhau; mọi link tương đối trong template trỏ tới file có thật sau khi chép (link sang file của B63 thì liệt kê trong bản thiết kế); cổng xanh.
 - [ ] **B63 — Template cho các app khác: phần kỹ thuật Flutter** · cài đặt · làm sau B12, theo bản thiết kế của B12
-  - Gồm `tool/check*`, `tool/release.sh`, ARCHITECTURE, CONVENTIONS, TESTING, mục kỹ thuật của checklist audit. Chỉ file hướng dẫn có hai bản, như B12.
+  - Gồm `tool/check*`, `tool/release.sh`, ARCHITECTURE, CONVENTIONS, TESTING, mục kỹ thuật của checklist audit. Chỉ file hướng dẫn có hai bản, như B12; danh sách đủ file: mục 2 của bản thiết kế B12.
   - Xong khi:
     - Phần nào chỉ cho Windows desktop thì ghi rõ ngay tại chỗ.
     - Phần kiến trúc dẫn tới `docs/flutter-clean-architecture-template.md` ở gốc repo, không chép lại nội dung.
