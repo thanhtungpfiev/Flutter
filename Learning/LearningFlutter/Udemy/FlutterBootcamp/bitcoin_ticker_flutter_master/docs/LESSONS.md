@@ -8,7 +8,7 @@ Quy tắc giữ file này:
 - Máy kiểm được thì thêm test hoặc lint, rồi ghi ở đây một dòng trỏ tới nó.
 - Mục nào không còn đúng thì xoá. File dài quá 60 dòng thì gộp hoặc bỏ bớt.
 
-Các mục dưới đây được rút từ lịch sử commit và báo cáo audit tính đến 2026-12-15; từ nay mục mới đi kèm một debug log trong [bugs/](bugs/README.md).
+Các mục dưới đây được rút từ lịch sử commit và báo cáo audit tính đến 2026-12-15; mục mới lấy nguồn từ debug log trong [bugs/](bugs/README.md), mục backlog hoặc review.
 
 ## API CoinGecko
 

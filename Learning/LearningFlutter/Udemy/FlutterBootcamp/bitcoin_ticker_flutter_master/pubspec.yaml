@@ -1,5 +1,5 @@
 name: bitcoin_ticker
-description: A new Flutter application.
+description: A Windows app that shows BTC, ETH and LTC prices from CoinGecko.
 version: 1.4.0+5
 
 environment:

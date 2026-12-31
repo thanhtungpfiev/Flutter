@@ -41,7 +41,7 @@ Trang này cho biết app có gì và yêu cầu nào đang chờ. Tiêu chí ch
 | F17 | Log ghi vị trí trong mã nguồn, console có màu theo mức | Có từ 1.4.0 | [settings-and-log](requirements/settings-and-log.md#f17--log-ghi-vị-trí-trong-mã-nguồn-console-có-màu-theo-mức) |
 | F18 | Tối nền phía sau bảng `Settings` và `Console log level` | Có từ 1.4.0 | [settings-and-log](requirements/settings-and-log.md#f18--tối-nền-phía-sau-bảng-settings-và-console-log-level) |
 
-Yêu cầu đang chờ có thể đổi một yêu cầu đã có. Khi đó mục của nó có bảng "Đang ghi → Thành"; mục backlog nào đổi hành vi thì sửa tiêu chí cũ ở cùng commit. Mọi dòng của bảng đã áp dụng thì bỏ bảng.
+Yêu cầu đang chờ có thể đổi một yêu cầu đã có. Khi đó mục của nó có bảng "Đang ghi → Thành"; mục backlog nào đổi hành vi thì sửa tiêu chí cũ ở cùng commit. Bảng được bỏ ở bước `/release tag`, sau khi mọi dòng của nó đã áp dụng.
 
 ## 3. Yêu cầu phi chức năng
 

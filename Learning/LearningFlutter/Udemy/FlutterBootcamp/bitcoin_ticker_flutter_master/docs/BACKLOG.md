@@ -16,7 +16,7 @@ Dòng có nhãn **người dùng** là việc chỉ người dùng làm được
 - [Phát hành 1.0.0](#phát-hành-100)
 - [Giai đoạn 1b](#giai-đoạn-1b--hạ-tầng-kiểm-thử-và-phát-hành) — hạ tầng kiểm thử và phát hành
 - [Giai đoạn 1c](#giai-đoạn-1c--sửa-trải-nghiệm-sau-smoke-test-100) — F9–F11
-- [Giai đoạn 2](#giai-đoạn-2--tính-năng-mới) — F6–F8, F12–F17, quy trình
+- [Giai đoạn 2](#giai-đoạn-2--tính-năng-mới) — F6–F8, F12–F18, quy trình
 - [Phát hiện review](#phát-hiện-review) — việc phát sinh từ review và audit
 - [Ý tưởng chưa chốt](todo/README.md) — ngoài backlog
 
@@ -482,7 +482,7 @@ Tiêu chí chấp nhận của F6–F8, F12, F13, F14, F15, F16 và F17: xem b�
     - Đĩa treo thì `Open log folder` ngừng chờ sau một hạn đã chốt ở bản thiết kế, bảng thành trạng thái không ghi được log, kết quả về muộn không mở File Explorer, và đĩa chạy lại thì bấm được; có test.
     - Log hỏng lúc cửa sổ app ở phía sau thì app không xin focus; quay lại app thì Tab và Esc chạy đúng trong bảng; có test.
     - ARCHITECTURE đã cập nhật; cổng xanh.
-- [ ] **B62 — Đóng các phát hiện Low của audit 2026-12-30** (2.1, 7.1, 9.1) · cài đặt · không chặn B52
+- [x] **B62 — Đóng các phát hiện Low của audit 2026-12-30** (2.1, 7.1, 9.1) · cài đặt · không chặn B52
   - `test/main_test.dart` (7.1): thêm bài cho ổ đĩa treo từ lượt đọc thiết lập thứ ba (hai lượt đầu đọc được), app vẫn mở sau 5 giây. Bài đang có cho treo từ lượt đầu nên không thấy được một thiết lập bị đọc ngoài hạn 5 giây.
   - ARCHITECTURE.md mục 8 (2.1): thêm dòng cho việc thêm phím tắt, bảng hay một chỗ nhận focus vào `price_screen.dart`: tách phần focus và phím (`_onKey`, `_onState`, `_focusAfterLoad`, `_movedSinceLock`, `_lastInputWasKey`) ra một lớp riêng trước, không đổi hành vi. Không tách trong mục này.
   - Câu đã cũ (9.1):

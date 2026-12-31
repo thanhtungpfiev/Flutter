@@ -83,7 +83,7 @@ Không đạt thì bỏ qua. Thay đổi giao diện nhỏ hơn dùng phác th�
 Gọi `architect` khi thay đổi có ít nhất một trong các dấu hiệu:
 
 - Thêm, bỏ hoặc nâng major một package; đổi phiên bản Flutter.
-- Thêm feature thứ hai, thêm thư mục con mới trong một lớp, hoặc sửa `lib/core/`.
+- Thêm feature mới, thêm thư mục con mới trong một lớp, hoặc sửa `lib/core/`.
 - Đổi cách xử lý lỗi, DI, state, hoặc lần đầu đưa vào một loại hạ tầng (lưu trữ cục bộ, tác vụ định kỳ, logging).
 - Bản thiết kế ghi "Ảnh hưởng kiến trúc: có".
 - Phát hiện audit thuộc về cấu trúc.

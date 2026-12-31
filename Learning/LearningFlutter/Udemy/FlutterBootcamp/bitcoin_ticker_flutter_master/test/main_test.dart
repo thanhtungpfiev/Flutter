@@ -33,6 +33,20 @@ import 'helpers/windows_theme.dart';
 
 class MockSettingsRepository extends Mock implements SettingsRepository {}
 
+/// A disk that answers two reads of the settings file and hangs from the third
+/// on. `LocalStore` asks for its file once a read.
+class HangsFromThirdRead extends FaultyFileSystem {
+  HangsFromThirdRead(super.delegate, {required super.folder});
+
+  int reads = 0;
+
+  @override
+  File file(dynamic path) {
+    if (path == folder && ++reads == 3) fault = DiskFault.hangs;
+    return super.file(path);
+  }
+}
+
 void main() {
   // `main()` cannot run in a test: both error handlers are global and it opens
   // the real disk. So its source is read, as windows_runner_test.dart does.
@@ -137,6 +151,43 @@ void main() {
       expect(app?.startCurrency, defaultCurrency);
       expect(app?.startTheme, ThemeChoice.system);
       expect(disk.file(storePath).readAsStringSync(), saved);
+      expect(
+        'WARNING Could not read local_store.json: TimeoutException'.allMatches(
+          log(),
+        ),
+        hasLength(1),
+      );
+      faulty
+        ..fault = DiskFault.none
+        ..releaseHung();
+      await settle(tester);
+    });
+
+    testWidgets('opens with the defaults after 5 seconds when the store hangs '
+        'from the third read of a setting', (tester) async {
+      final storePath = disk.path.join(
+        root,
+        'bitcoin_ticker',
+        'local_store.json',
+      );
+      disk.file(storePath)
+        ..createSync(recursive: true)
+        ..writeAsStringSync('{"selected_currency":"GBP","theme":"dark"}');
+      final faulty = HangsFromThirdRead(disk, folder: storePath);
+      await build(faulty);
+      MyApp? app;
+
+      unawaited(createApp().then((value) => app = value));
+      await tester.pump(const Duration(milliseconds: 4900));
+      // The third read began, so the first two were answered.
+      expect(faulty.reads, 3);
+      expect(app, isNull);
+      await tester.pump(const Duration(milliseconds: 200));
+      await settle(tester);
+
+      expect(app, isNotNull, reason: 'the window never came');
+      expect(app!.startCurrency, defaultCurrency);
+      expect(app!.startTheme, ThemeChoice.system);
       expect(
         'WARNING Could not read local_store.json: TimeoutException'.allMatches(
           log(),
