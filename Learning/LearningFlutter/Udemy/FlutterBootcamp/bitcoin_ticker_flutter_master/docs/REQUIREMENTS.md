@@ -35,11 +35,11 @@ Trang này cho biết app có gì và yêu cầu nào đang chờ. Tiêu chí ch
 | F11 | Kích thước cửa sổ tối thiểu | Có từ 1.1.0 | [appearance](requirements/appearance.md#f11--kích-thước-cửa-sổ-tối-thiểu) |
 | F12 | Luôn hiện giờ của giá | Có từ 1.2.0 | [prices](requirements/prices.md#f12--luôn-hiện-giờ-của-giá) |
 | F13 | Giao diện Dracula, kính | Có từ 1.3.0 | [appearance](requirements/appearance.md#f13--giao-diện-dracula--kính) |
-| F14 | Chọn giao diện Sáng, Tối hoặc theo hệ thống | Chờ 1.4.0 | [appearance](requirements/appearance.md#f14--chọn-giao-diện-sáng-tối-hoặc-theo-hệ-thống) |
-| F15 | Ghi log ra file để chẩn đoán lỗi | Chờ 1.4.0 | [settings-and-log](requirements/settings-and-log.md#f15--ghi-log-ra-file-để-chẩn-đoán-lỗi) |
-| F16 | Bảng cài đặt và chọn mức log | Chờ 1.4.0 | [settings-and-log](requirements/settings-and-log.md#f16--bảng-cài-đặt-và-chọn-mức-log) |
-| F17 | Log ghi vị trí trong mã nguồn, console có màu theo mức | Chờ 1.4.0 | [settings-and-log](requirements/settings-and-log.md#f17--log-ghi-vị-trí-trong-mã-nguồn-console-có-màu-theo-mức) |
-| F18 | Tối nền phía sau bảng `Settings` và `Console log level` | Chờ 1.4.0 | [settings-and-log](requirements/settings-and-log.md#f18--tối-nền-phía-sau-bảng-settings-và-console-log-level) |
+| F14 | Chọn giao diện Sáng, Tối hoặc theo hệ thống | Có từ 1.4.0 | [appearance](requirements/appearance.md#f14--chọn-giao-diện-sáng-tối-hoặc-theo-hệ-thống) |
+| F15 | Ghi log ra file để chẩn đoán lỗi | Có từ 1.4.0 | [settings-and-log](requirements/settings-and-log.md#f15--ghi-log-ra-file-để-chẩn-đoán-lỗi) |
+| F16 | Bảng cài đặt và chọn mức log | Có từ 1.4.0 | [settings-and-log](requirements/settings-and-log.md#f16--bảng-cài-đặt-và-chọn-mức-log) |
+| F17 | Log ghi vị trí trong mã nguồn, console có màu theo mức | Có từ 1.4.0 | [settings-and-log](requirements/settings-and-log.md#f17--log-ghi-vị-trí-trong-mã-nguồn-console-có-màu-theo-mức) |
+| F18 | Tối nền phía sau bảng `Settings` và `Console log level` | Có từ 1.4.0 | [settings-and-log](requirements/settings-and-log.md#f18--tối-nền-phía-sau-bảng-settings-và-console-log-level) |
 
 Yêu cầu đang chờ có thể đổi một yêu cầu đã có. Khi đó mục của nó có bảng "Đang ghi → Thành"; mục backlog nào đổi hành vi thì sửa tiêu chí cũ ở cùng commit. Mọi dòng của bảng đã áp dụng thì bỏ bảng.
 

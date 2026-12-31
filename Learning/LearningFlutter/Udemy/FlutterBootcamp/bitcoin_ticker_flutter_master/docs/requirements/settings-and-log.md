@@ -42,12 +42,6 @@ Vì sao: bản release không có console và app bỏ mất lỗi gốc, nên k
   - Người dùng vẫn chỉ thấy các câu của F5.
   - USER_MANUAL có cách tìm file log, và lời nhắc xem lại nội dung trước khi gửi cho người khác.
 
-F15 đổi dòng đã duyệt sau. Mục backlog nào đổi hành vi thì sửa dòng tương ứng ở cùng commit:
-
-| Chỗ | Đang ghi | Thành |
-| --- | --- | --- |
-| REQUIREMENTS mục 3, Bảo mật | Chỉ lưu loại tiền đã chọn, giá và thời điểm tải | Thêm log chẩn đoán theo F15; log chỉ nằm trên máy, app không tự gửi đi |
-
 Cố ý không làm:
 
 - Màn hình xem log.
@@ -103,14 +97,6 @@ Mockup người dùng đã chọn ngày 2026-12-28: [HTML](../design/mockups/F16
   - Trình đọc màn hình biết tên nút, tên từng ngăn và ngăn nào đang chọn.
 - **Độc lập với việc tải giá**: mở, đóng bảng hay đổi mức log không gửi request, không đếm lại 60 giây của F8, không ẩn thông báo lỗi, không đổi giá và nhãn giờ. App tự làm mới trong lúc bảng mở thì bảng vẫn mở.
 
-F16 đổi các dòng đã duyệt sau, người dùng duyệt ngày 2026-12-28. Mục backlog nào đổi hành vi thì sửa dòng tương ứng ở cùng commit:
-
-| Chỗ | Đang ghi | Thành |
-| --- | --- | --- |
-| F11 | Ba thẻ giá và thanh đáy nằm trọn trong cửa sổ | Thêm nút cài đặt; con số 350 × 470 không đổi |
-| F13, Kính | Chỉ thanh đáy, bảng chọn và thông báo lỗi là kính | Thêm bảng `Settings` và bảng `Console log level` |
-| REQUIREMENTS mục 3, Bảo mật | Chỉ lưu loại tiền đã chọn, giá và thời điểm tải | Thêm mức log đã chọn của file và của console |
-
 Cố ý không làm:
 
 - Phím tắt để mở bảng `Settings`.
@@ -139,13 +125,6 @@ Vì sao: đọc một dòng log thì chưa biết nó đến từ đâu trong co
   - Bỏ phần màu đi thì nội dung giống hệt trong file. File log không chứa mã màu.
 - Mọi tiêu chí khác của F15 và F16 giữ nguyên, kể cả 10 MB, 50 MB, việc thay `%LOCALAPPDATA%`, và việc không ghi giá.
 
-F17 đổi các dòng đã duyệt sau. Mục backlog nào đổi hành vi thì sửa dòng tương ứng ở cùng commit:
-
-| Chỗ | Đang ghi | Thành |
-| --- | --- | --- |
-| F15, Dạng dòng | Mỗi sự kiện bắt đầu bằng ngày, giờ, độ lệch GMT và mức | Thêm vị trí ngay sau mức, theo F17 |
-| F16, Console | In ra console cùng nội dung như trong file | Thêm màu theo mức ở console, theo F17 |
-
 Cố ý không làm:
 
 - Tô màu lỗi không ai bắt trên console: Flutter tự in lỗi đó, như F16.
@@ -169,13 +148,6 @@ Vì sao: khi bảng mở, giá và ký hiệu coin phía sau vẫn sáng, bị c
 - **Tương phản**: mọi chữ trong hai bảng vẫn từ 4,5:1 trở lên như F13. Chữ bị lớp phủ che ở phía sau không tính, vì lúc đó không dùng được.
 - **Bản Sáng của F14**: nền phía sau cũng tối đi; câu mô tả cũng có màu theo mức, `Debug` và `Off` dùng màu của nhãn. Màu câu mô tả, màu và độ đậm lớp phủ do `ui-designer` đo và chốt ở B49, sao cho mọi chữ trong bảng vẫn từ 4,5:1 trở lên.
 - Mọi tiêu chí khác của F16 giữ nguyên, gồm cách mở, đóng, bấm ra ngoài, bàn phím, trình đọc màn hình và việc bảng nằm trọn trong cửa sổ 350 × 470.
-
-F18 đổi các dòng đã duyệt sau. Mục backlog nào đổi hành vi thì sửa dòng tương ứng ở cùng commit:
-
-| Chỗ | Đang ghi | Thành |
-| --- | --- | --- |
-| F14, Bản Tối | Mọi màu giữ nguyên như F13 ở 1.3.0; chỉ thêm công tắc trong bảng `Settings` | Thêm lớp phủ phía sau hai bảng, theo F18 |
-| F14, Bản Sáng | Chưa nói tới nền phía sau bảng | Nền phía sau hai bảng cũng tối đi, theo F18 |
 
 Cố ý không làm:
 
