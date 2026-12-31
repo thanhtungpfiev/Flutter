@@ -170,9 +170,10 @@ void main() {
         'bitcoin_ticker',
         'local_store.json',
       );
+      const saved = '{"selected_currency":"GBP","theme":"dark"}';
       disk.file(storePath)
         ..createSync(recursive: true)
-        ..writeAsStringSync('{"selected_currency":"GBP","theme":"dark"}');
+        ..writeAsStringSync(saved);
       final faulty = HangsFromThirdRead(disk, folder: storePath);
       await build(faulty);
       MyApp? app;
@@ -188,6 +189,7 @@ void main() {
       expect(app, isNotNull, reason: 'the window never came');
       expect(app!.startCurrency, defaultCurrency);
       expect(app!.startTheme, ThemeChoice.system);
+      expect(disk.file(storePath).readAsStringSync(), saved);
       expect(
         'WARNING Could not read local_store.json: TimeoutException'.allMatches(
           log(),
