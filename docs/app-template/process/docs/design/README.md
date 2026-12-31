@@ -24,7 +24,7 @@ Chỉ khi mục đụng giao diện. `ui-designer` viết, agent khác không s�
 - Chữ: nguyên văn mọi chuỗi mới hoặc đổi.
 - Màu: mã màu, màu nền, tỉ lệ tương phản.
 - Bàn phím: thứ tự Tab, phím kích hoạt, focus nằm đâu sau thao tác.
-- Cỡ chữ lớn (tới 225%): cái gì phải đọc trọn, cái gì được rút gọn.
+- Cỡ chữ lớn (tới mức lớn nhất của nền tảng phát hành): cái gì phải đọc trọn, cái gì được rút gọn.
 - Người dùng quyết: từng điểm, `chờ người dùng` hoặc `người dùng chọn <phương án>, <ngày>`; phương án đã loại; chỗ khác mockup và lý do, nếu yêu cầu có mockup.
 
 ## Thay đổi theo lớp

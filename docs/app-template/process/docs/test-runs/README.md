@@ -12,7 +12,7 @@ Mỗi lần chạy smoke test (toàn bộ ca đang áp dụng của [MANUAL_TEST
 | | |
 | --- | --- |
 | Bản build | `dist/<tên gói>` (quy tắc tên ở `docs/TECHNICAL.md` mục 7), build từ commit `<mã>` |
-| Môi trường | <hệ điều hành và phiên bản>, mạng <công ty qua proxy / nhà> |
+| Môi trường | <hệ điều hành và phiên bản>, mạng <loại mạng> |
 | Người chạy | |
 | Đặc tả | MANUAL_TEST.md tại commit `<mã>` |
 

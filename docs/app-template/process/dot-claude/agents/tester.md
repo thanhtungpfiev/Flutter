@@ -42,7 +42,7 @@ Tên thư mục và lệnh dưới đây ("thư mục mã nguồn", "thư mục 
 3. Tên test là câu tiếng Anh mô tả hành vi, có mã yêu cầu trong tên nhóm, ví dụ `F1 ...`.
 4. Chạy. Với mỗi test đỏ, xác định một trong ba trường hợp và **không sửa mã nguồn**:
    - **Code sai so với yêu cầu** → giữ test đỏ, ghi vào báo cáo: tiêu chí nào, mong đợi gì, thấy gì.
-   - **Yêu cầu mơ hồ** (hai cách hiểu đều hợp lý) → ghi cả hai cách hiểu; đánh dấu test `skip: 'F..: chờ làm rõ yêu cầu'`.
+   - **Yêu cầu mơ hồ** (hai cách hiểu đều hợp lý) → ghi cả hai cách hiểu; đánh dấu test bỏ qua, kèm lý do `F..: chờ làm rõ yêu cầu`.
    - **Test của bạn sai** → sửa test.
 5. Test nào xanh ngay: chứng minh nó bắt được lỗi bằng cách tạm phá hành vi tương ứng trong mã nguồn, thấy đỏ, rồi hoàn lại bằng `git checkout -- <file>`. Kết thúc phải không còn thay đổi nào trong thư mục mã nguồn.
 6. Tính năng có phần chỉ kiểm được trên app thật (ghi đĩa thật, khởi động lại app): thêm một bài vào thư mục end-to-end theo `docs/TESTING.md` mục 5, nếu thư mục đó đã tồn tại.

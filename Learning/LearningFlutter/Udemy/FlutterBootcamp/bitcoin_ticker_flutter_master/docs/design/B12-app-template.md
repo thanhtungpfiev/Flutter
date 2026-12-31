@@ -112,13 +112,13 @@ Kiểm sót, chạy ở gốc app: `grep -rnE '<[a-z]+(_[a-z]+)+>' CLAUDE.md REA
 
 Hợp đồng gồm hai script và một file: `bash tool/check.sh` (thoát 0 là xanh), `bash tool/release.sh <phiên bản>` (đặt gói vào `dist/`), và `docs/TECHNICAL.md` với đúng các mục:
 
-1. **Lệnh**: bảng tên → lệnh: cổng; chuẩn bị cây (`pub get`); chạy app; test một file; kiểm một file (format, analyze); test end-to-end; xem thư viện lỗi thời; đóng gói. Kèm `fvm.bat` trong Git Bash.
-2. **Thư mục**: mã nguồn, unit test, integration test, end-to-end, file dựng app, thư mục không đọc.
-3. **File phải hỏi**, và khối JSON `permissions` đầy đủ để thay khối trong `.claude/settings.json`.
+1. **Lệnh**: bảng tên → lệnh: cổng; chuẩn bị cây (`pub get`); chạy app; chạy toàn bộ test (để lấy số test); test một file; kiểm một file (format, analyze); test end-to-end; xem thư viện lỗi thời; đóng gói. Kèm `fvm.bat` trong Git Bash.
+2. **Thư mục**: mã nguồn, unit test, integration test, end-to-end, file dựng app, code giao diện và chỗ đặt hằng cỡ cửa sổ, thư mục không đọc.
+3. **File phải hỏi** (gồm file cấu hình phân tích), và khối JSON `permissions` đầy đủ để thay khối trong `.claude/settings.json`.
 4. **Quy tắc kỹ thuật bắt buộc**: hướng phụ thuộc, DI, xử lý lỗi, dữ liệu ngoài, import.
 5. **Dấu hiệu cần `architect`** và điều kiện chọn thư viện.
-6. **Điều `reviewer`, `tester` phải soát riêng**: bất đồng bộ, `emit` sau khi đóng, timer, cách dựng app trong test.
-7. **Đóng gói**: file khai phiên bản, tên và nội dung gói, dòng `.gitignore` (`/coverage/`, `/dist/`, `.fvm/`), xử lý `C1083`. `(chỉ Windows desktop)`.
+6. **Điều `reviewer`, `tester` phải soát riêng**: bất đồng bộ, `emit` sau khi đóng, timer, cách dựng và dọn app trong test.
+7. **Đóng gói**: file khai phiên bản, file khai dependency, file khoá dependency, file ghim SDK, cách tăng phiên bản (`version: <phiên bản>+<số build tăng 1>`), tên và nội dung gói, dòng `.gitignore` (`/coverage/`, `/dist/`, `.fvm/`), xử lý `C1083`. `(chỉ Windows desktop)`.
 8. **Bẫy đã biết**: các bài của LESSONS về Dart, Flutter, công cụ không phụ thuộc app: `fvm.bat`, chữ ổ đĩa và `C1083`, đường dẫn 260 ký tự, `dart format` ghi file, nhiều `flutter test` cùng lúc, lcov và constructor `const`, `pumpAndSettle`, plugin kéo FFI bắc cầu, `material_ui`, ép `as`.
 
 Link Markdown từ phần quy trình sang file của B63, tính theo đường dẫn sau khi chép. Đủ 24 cặp, không thêm cặp khác:
@@ -149,7 +149,7 @@ Link Markdown từ phần quy trình sang file của B63, tính theo đường d
    cp "$T/process/CLAUDE.template.md" CLAUDE.md
    cp "$T/process/README.template.md" README.md
    ```
-4. **Phần kỹ thuật**: B12 ghi "chưa có, sẽ bổ sung; tới lúc đó tự viết `tool/check.sh`, và các link ở bảng này chưa có đích" kèm bảng ở mục 4. B63 thay bằng: `cp -r "$T/technical/." .`; thay khối `permissions` bằng khối ở TECHNICAL mục 3; thêm dòng `.gitignore`; `fvm.bat flutter pub get`; `fvm.bat dart fix --apply`; `fvm.bat dart format .`.
+4. **Phần kỹ thuật**: B12 ghi "chưa có, sẽ bổ sung; tới lúc đó tự viết `tool/check.sh`, và các link ở bảng này chưa có đích" kèm bảng ở mục 4, lệnh nào chưa dùng được khi chưa có `docs/TECHNICAL.md` (`/next-item`, `/fix-bug`, `/release`, `/audit`; `/requirement` dùng được), tám mục của TECHNICAL, và số mục của ARCHITECTURE, TESTING, AUDIT_CHECKLIST_TECHNICAL mà agent trỏ tới. B63 thay bằng: `cp -r "$T/technical/." .`; thay khối `permissions` bằng khối ở TECHNICAL mục 3; thêm dòng `.gitignore`; `fvm.bat flutter pub get`; `fvm.bat dart fix --apply`; `fvm.bat dart format .`.
 5. **Điền chỗ trống**: bảng ở mục 3, hàm dưới đây, rồi lệnh kiểm sót. Giá trị không được chứa `|`, `&`, `\`.
 
    ```bash
@@ -161,7 +161,7 @@ Link Markdown từ phần quy trình sang file của B63, tính theo đường d
    ```bash
    printf '{"tool_input":{"command":"git commit -F m.txt"}}' | CLAUDE_PROJECT_DIR="$PWD" bash .claude/hooks/pre-commit-gate.sh; echo $?
    ```
-7. **Commit đầu tiên và bắt đầu**: stage từng file, commit, mở phiên Claude Code **tại thư mục app** (mở ở gốc repo thì hook và luật quyền không nạp), gõ `/requirement <ý tưởng>`.
+7. **Commit đầu tiên và bắt đầu**: stage từng file, commit, mở phiên Claude Code **tại thư mục app** (mở ở gốc repo thì hook và luật quyền không nạp), gõ `/requirement <ý tưởng>`; `/next-item` chờ tới khi có `docs/TECHNICAL.md` (bước 4).
 8. **Giới hạn**: `git -C <dir> commit` và commit gõ ngoài Claude Code không qua hook.
 
 `CLAUDE.md` gốc, đoạn "Repo-level docs live in `docs/`": thêm `` `app-template/` (copy-ready workflow docs and Claude Code setup for a new app; start at its `README.md`) ``. Cuối ý "Repo-level Markdown docs": thêm `Exception: in docs/app-template/ only the guide (README.md, README_vi.md) is bilingual; the files to copy are Vietnamese only.` `CLAUDE_vi.md` sửa hai chỗ tương ứng: `` `app-template/` (bộ tài liệu quy trình và cấu hình Claude Code để chép vào app mới; bắt đầu từ `README_vi.md` của nó) `` và `Ngoại lệ: trong docs/app-template/ chỉ file hướng dẫn (README.md, README_vi.md) có hai bản; các file để chép chỉ có tiếng Việt.`

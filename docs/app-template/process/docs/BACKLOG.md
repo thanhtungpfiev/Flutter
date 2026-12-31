@@ -18,7 +18,7 @@ Dòng có nhãn **người dùng** là việc chỉ người dùng làm được
 | Phiên bản | Tính năng → mục | Mục phát hành |
 | --- | --- | --- |
 
-Quy tắc trình bày: mục đang mở luôn nằm ngoài khối gập. Phát hành xong thì chuyển các mục đã tick vào khối "Đã xong" của phần đó và thêm mã vào dòng `<summary>`. Thêm yêu cầu `F..` thì thêm vào bảng trên.
+Quy tắc trình bày: mục đang mở luôn nằm ngoài khối gập. Phát hành xong thì chuyển các mục đã tick vào khối "Đã xong" của phần đó và thêm mã vào dòng `<summary>`; phần đó chưa có khối thì tạo `<details><summary>Đã xong: …</summary>`, đóng bằng `</details>`. Thêm yêu cầu `F..` thì thêm vào bảng trên.
 
 ## Đang mở
 

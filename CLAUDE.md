@@ -12,7 +12,7 @@ Layout: `Learning/<LearningFlutter|LearningDart>/<Course or Author>/<project>/`.
 
 `dbestech/resources/education_app_code_along-*` are copies of the course author's reference code — read them for comparison, don't edit them.
 
-Repo-level docs live in `docs/`: `flutter-clean-architecture-template.md` (the target architecture for every app) and `clean-architecture-migration-plan.md` (ordered checklist of apps to refactor, with deviation scores), and `app-template/` (copy-ready workflow docs and Claude Code setup for a new app; start at its `README.md`).
+Repo-level docs live in `docs/`: `flutter-clean-architecture-template.md` (the target architecture for every app), `clean-architecture-migration-plan.md` (ordered checklist of apps to refactor, with deviation scores), and `app-template/` (copy-ready workflow docs and Claude Code setup for a new app; start at its `README.md`).
 
 ## Commands
 

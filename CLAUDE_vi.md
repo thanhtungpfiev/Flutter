@@ -12,7 +12,7 @@ Bố cục: `Learning/<LearningFlutter|LearningDart>/<Khoá học hoặc tác gi
 
 `dbestech/resources/education_app_code_along-*` là bản copy code mẫu của tác giả khoá học — đọc để so sánh, không sửa.
 
-Tài liệu chung của repo nằm trong `docs/`: `flutter-clean-architecture-template.md` (kiến trúc đích cho mọi app) và `clean-architecture-migration-plan.md` (danh sách app cần refactor theo thứ tự, kèm điểm độ lệch), và `app-template/` (bộ tài liệu quy trình và cấu hình Claude Code để chép vào app mới; bắt đầu từ `README_vi.md` của nó).
+Tài liệu chung của repo nằm trong `docs/`: `flutter-clean-architecture-template.md` (kiến trúc đích cho mọi app), `clean-architecture-migration-plan.md` (danh sách app cần refactor theo thứ tự, kèm điểm độ lệch), và `app-template/` (bộ tài liệu quy trình và cấu hình Claude Code để chép vào app mới; bắt đầu từ `README_vi.md` của nó).
 
 ## Lệnh
 

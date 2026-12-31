@@ -53,6 +53,27 @@ cp "$T/process/README.template.md" README.md
 
 Not available yet; it will be added. Until then write `tool/check.sh` yourself (exit code 0 means green): the commit hook blocks every commit without it. `/release` also needs `tool/release.sh <version>`, which puts the package in `dist/`.
 
+Without `docs/TECHNICAL.md`, `/next-item`, `/fix-bug`, `/release` and `/audit` cannot be used yet: they and their agents take commands, folders and rules from it. `/requirement` works.
+
+`docs/TECHNICAL.md` has these eight sections, with these numbers:
+
+1. Commands: gate, prepare the tree, run the app, run all tests, test one file, check one file, end-to-end test, outdated libraries, package. How to call them in Git Bash.
+2. Folders: source, unit tests, integration tests, end-to-end, the file that builds the app, UI code and window size constants, folders not to read.
+3. Files to ask before editing (including the analysis configuration), and the full `permissions` block for `.claude/settings.json`.
+4. Mandatory technical rules: dependency direction, DI, error handling, external data, imports.
+5. Signs that `architect` is needed, and how to choose a library.
+6. What `reviewer` and `tester` must check: async, timers, how a test builds and cleans up the app.
+7. Packaging: the files that declare the version and the dependencies, the dependency lock file, the SDK pin file, how to raise the version, package name and content, `.gitignore` lines, known build tool errors.
+8. Known traps of the language and the tools.
+
+If you write `ARCHITECTURE.md`, `TESTING.md` or `AUDIT_CHECKLIST_TECHNICAL.md` yourself, keep the section numbers the agents point to:
+
+| File (in `docs/`) | Sections |
+| --- | --- |
+| `ARCHITECTURE.md` | 1 overview and tech stack, 2 layers and dependency direction, 4 state, 5 error handling, 8 extension, 9 testing (test table) |
+| `TESTING.md` | 4 integration tests, 5 end-to-end, 6 rules for writing tests |
+| `AUDIT_CHECKLIST_TECHNICAL.md` | 1 architecture, 2 design, 3 coding conventions, 4 error handling, 5 state, 6 UI/UX, 7 testing, 8 dependencies and security; then the audit commands at the end |
+
 These links in the copied files have no target until the technical part exists, or until you write the files yourself:
 
 | From | To (in `docs/`) |
@@ -116,7 +137,7 @@ git commit -m "Add the workflow template"
 claude
 ```
 
-Open the Claude Code session **in the app's folder**. A session opened in the repository root does not load the app's hooks and permission rules. Then type `/requirement <idea>`.
+Open the Claude Code session **in the app's folder**. A session opened in the repository root does not load the app's hooks and permission rules. Then type `/requirement <idea>`. Use `/next-item` only after `docs/TECHNICAL.md` exists (step 4).
 
 ## 8. Limits
 
