@@ -226,8 +226,8 @@ B63 chạy lại 3–6 với cả hai phần trên app `fvm flutter create` ngo�
 
 Sau review B63:
 
-- Cổng đòi integration test trước lúc `tester` ghép, trong khi `implementer` bị cấm tạo file ở đó. Giữ cổng, thêm ngoại lệ: một file khởi đầu `test/integration/app_start_test.dart` do `implementer` viết (cả `process/` và `technical/`), về sau bổ sung vào chính file đó.
-- `check_coverage.dart`: `domain`, `data` chỉ có khai báo thì qua. Cả hai script đỏ khi có thư mục `domain`, `data` ngoài `lib/features/<feature>/`.
+- Cổng đòi integration test trước lúc `tester` ghép, trong khi `implementer` bị cấm tạo file ở đó. Giữ cổng, thêm ngoại lệ: một file khởi đầu `test/integration/app_start_test.dart` do `implementer` viết (cả `process/` và `technical/`). Báo cáo integration đỏ trước lượt ghép (tụt dưới ngưỡng hoặc có file chưa được test) thì thêm bài vào file đó, chưa có thì tạo, không tạo file khác. Bài trong đó không mang mã `F..`, không tính là phủ tiêu chí, và `tester` không lấy khẳng định từ nó.
+- `check_coverage.dart`: `domain`, `data` chỉ có khai báo thì qua. Cả hai script đỏ khi có thư mục `domain`, `data` ngoài `lib/features/<feature>/{domain,data,presentation}/`.
 - TECHNICAL mục 7 bỏ nhãn Windows ở tiêu đề, gắn vào từng dòng; hướng dẫn bảo thay lệnh và gói theo nền tảng thay vì bỏ.
 - ARCHITECTURE mục 2 kể các chỗ khuôn kiến trúc chung trái quy tắc; khuôn không sửa. CONVENTIONS thêm quy tắc `.empty()`, TESTING mục 4 thêm quy tắc tên file.
 

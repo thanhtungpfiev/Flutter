@@ -26,7 +26,7 @@ Chạy trong thư mục app. `flutter` và `dart` gọi qua FVM. Trong Git Bash 
 | Thư mục test | `test/`, gồm unit test, widget test và integration test |
 | Thư mục unit test | `test/`, mirror `lib/`, trừ `test/integration/` |
 | Thư mục integration test | `test/integration/` |
-| File integration test khởi đầu | `test/integration/app_start_test.dart`, do `implementer` viết khi thư mục chưa có bài nào; `tester` không dùng tên này |
+| File integration test khởi đầu | `test/integration/app_start_test.dart`, của `implementer`: báo cáo integration đỏ trước lượt ghép (tụt dưới ngưỡng hoặc có file chưa được test) thì thêm bài vào file khởi đầu; chưa có file đó thì tạo; không tạo file khác. `tester` không dùng tên này |
 | Thư mục end-to-end | `integration_test/` |
 | File dựng app | `lib/injection_container.dart` (`init()`) và `lib/main.dart` (hàm dựng widget gốc) |
 | Code giao diện | `lib/features/*/presentation/`, `lib/core/ui/` |
@@ -63,7 +63,7 @@ Khối `permissions` của `.claude/settings.json`, thay nguyên khối đang c�
 - **Lỗi**: data source ném exception, repository đổi sang `Failure`, UI chỉ hiện `Failure.message`. Không đưa `e.toString()` hay status code ra UI.
 - **Dữ liệu ngoài** (API, file, dữ liệu đã lưu): kiểm tra kiểu tường minh, không ép `as` trực tiếp.
 - **Import**: `package:<app_name>/...` trong `lib/`.
-- **Feature-first**: code `domain` và `data` chỉ nằm trong `lib/features/<feature>/domain/` và `.../data/`. Thư mục tên `domain` hoặc `data` ở chỗ khác trong `lib/` (chia theo layer, gom nhóm feature, `core/`) làm cổng đỏ, vì độ phủ không đo tới.
+- **Feature-first**: code `domain` và `data` chỉ nằm trong `lib/features/<feature>/domain/` và `.../data/`. Thư mục tên `domain` hoặc `data` trong `lib/` mà nằm ngoài `lib/features/<feature>/{domain,data,presentation}/` (chia theo layer, gom nhóm feature, `core/`) làm cổng đỏ, vì độ phủ không đo tới.
 
 Chi tiết từng lớp: [CONVENTIONS.md](CONVENTIONS.md).
 

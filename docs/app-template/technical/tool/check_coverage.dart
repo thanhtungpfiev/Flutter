@@ -28,7 +28,8 @@
 //
 // A project with no .dart file in those folders yet (a new app) passes, and so
 // does one whose files there are all declaration-only. A .dart file in a domain
-// or data folder anywhere else under lib/ fails: it would never be measured.
+// or data folder under lib/ but outside a feature's domain, data and
+// presentation folders fails: it would never be measured.
 //
 // Exit codes: 0 pass, 1 below threshold, untested or misplaced code found,
 // 2 lcov file missing, 64 bad argument.
@@ -214,7 +215,7 @@ List<String> _misplacedFiles(Directory root) {
   final lib = Directory('${root.path}/lib');
   if (!lib.existsSync()) return [];
   final layer = RegExp('/(domain|data)/');
-  final allowed = RegExp('^lib/features/[^/]+/(domain|data)/');
+  final allowed = RegExp('^lib/features/[^/]+/(domain|data|presentation)/');
   return lib
       .listSync(recursive: true)
       .whereType<File>()

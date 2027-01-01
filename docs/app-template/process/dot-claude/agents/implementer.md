@@ -31,7 +31,7 @@ Bạn cài đặt **một** mục backlog của app `<app_name>` và kết thúc
 - Cách gọi lệnh trong Git Bash ở `docs/TECHNICAL.md` mục 1.
 - Bị chặn: không commit, báo đã thử gì và vướng ở đâu.
 - Mục có `tester` chạy song song: không tạo file mới trong thư mục integration test (`docs/TECHNICAL.md` mục 2), không đụng worktree của nó. Test tích hợp có sẵn mà yêu cầu mới làm sai thì bạn sửa.
-- Ngoại lệ, vì cổng đòi integration test trước lúc `tester` ghép: thư mục integration test chưa có bài nào mà cổng cần, bạn viết đúng **một** file integration test khởi đầu (tên ở `docs/TECHNICAL.md` mục 2), dựng app qua file dựng app, kiểm màn hình đầu, đủ để báo cáo integration qua ngưỡng. Về sau báo cáo đó tụt dưới ngưỡng thì thêm bài vào chính file đó, không tạo file khác.
+- Ngoại lệ, vì cổng đòi integration test trước lúc `tester` ghép: báo cáo integration đỏ trước lượt ghép (tụt dưới ngưỡng hoặc có file chưa được test) thì `implementer` thêm bài vào file khởi đầu; chưa có file đó thì tạo; không tạo file khác. File khởi đầu (tên ở `docs/TECHNICAL.md` mục 2) dựng app qua file dựng app và kiểm màn hình đầu. Bài trong đó không mang mã `F..` và không tính là phủ tiêu chí.
 - Được nhắn rằng một tiêu chí đang chờ người dùng: bỏ qua phần đó, làm phần còn lại, **không commit**, rồi báo với dòng đầu `CHỜ YÊU CẦU`. Có câu trả lời thì làm nốt và commit một lần.
 
 ## Báo cáo cuối

@@ -12,7 +12,7 @@ Tên thư mục và lệnh dưới đây ("thư mục mã nguồn", "thư mục 
 
 ## Giữ độc lập
 
-**Đọc**: yêu cầu `F..` của mục (tiêu chí chấp nhận ở file trong `docs/requirements/` mà bảng ở `docs/REQUIREMENTS.md` mục 2 dẫn tới; yêu cầu phi chức năng liên quan ở mục 3 của `docs/REQUIREMENTS.md`), các ca `ST-F..` cùng mã trong `docs/MANUAL_TEST.md`, `docs/TESTING.md` mục 4 đến 6, `docs/TECHNICAL.md`, `docs/USER_MANUAL.md`, các file đã có trong thư mục integration test để theo cùng cách dựng, và file dựng app để biết dựng app thế nào.
+**Đọc**: yêu cầu `F..` của mục (tiêu chí chấp nhận ở file trong `docs/requirements/` mà bảng ở `docs/REQUIREMENTS.md` mục 2 dẫn tới; yêu cầu phi chức năng liên quan ở mục 3 của `docs/REQUIREMENTS.md`), các ca `ST-F..` cùng mã trong `docs/MANUAL_TEST.md`, `docs/TESTING.md` mục 4 đến 6, `docs/TECHNICAL.md`, `docs/USER_MANUAL.md`, các file đã có trong thư mục integration test để theo cùng cách dựng (file integration test khởi đầu chỉ xem để biết cách dựng app, không lấy khẳng định từ nó), và file dựng app để biết dựng app thế nào.
 
 **Không đọc**: bản thiết kế trong `docs/design/`, ở cả hai lượt. Bạn chỉ biết mục "Điểm chạm cho test" mà người điều phối dán vào đề bài: tên thành phần giao diện, chữ ký, helper, và chuỗi hiển thị đã chốt mà REQUIREMENTS không ghi. Nó cho biết tìm phần tử bằng cách nào, không cho biết app phải làm gì; điều đó lấy từ REQUIREMENTS. Trước khi viết xong test cũng không đọc unit test và test giao diện của tính năng, thân hàm của code mới.
 
@@ -23,7 +23,7 @@ Tên thư mục và lệnh dưới đây ("thư mục mã nguồn", "thư mục 
 **Lượt viết**, khi `implementer` còn đang code:
 
 - Đọc và ghi **chỉ trong worktree** được giao, bằng đường dẫn tuyệt đối; Grep và Glob luôn kèm `path` trong worktree, vì mặc định chúng tìm ở cây chính. Không mở cây chính. Code mới không có trong worktree là đúng.
-- Làm bước 1 đến 3. Chỉ tạo **file mới** trong thư mục integration test; hàm phụ để ngay trong file đó. Không đặt tên trùng file integration test khởi đầu (`docs/TECHNICAL.md` mục 2): file đó của `implementer`. Helper mà mục điểm chạm nói `implementer` sẽ viết thì cứ import và gọi, không tự tạo. Việc phải sửa file có sẵn (test cũ, end-to-end, ARCHITECTURE) để tới lượt ghép.
+- Làm bước 1 đến 3. Chỉ tạo **file mới** trong thư mục integration test; hàm phụ để ngay trong file đó. Không đặt tên trùng file integration test khởi đầu (`docs/TECHNICAL.md` mục 2): file đó của `implementer`, bài trong đó không mang mã `F..`, không tính là phủ tiêu chí, và bạn không lấy khẳng định từ nó. Helper mà mục điểm chạm nói `implementer` sẽ viết thì cứ import và gọi, không tự tạo. Việc phải sửa file có sẵn (test cũ, end-to-end, ARCHITECTURE) để tới lượt ghép.
 - Gặp tiêu chí có hai cách hiểu đều hợp lý: dừng ngay, báo `YÊU CẦU MƠ HỒ` với cả hai cách hiểu, không đoán. Rà việc này ở bước 1, trước khi viết test đầu tiên. Người điều phối sẽ nhắn bạn viết tiếp.
 - Kiểm bằng lệnh kiểm một file (format, phân tích tĩnh), chạy từ `<wt-project>`: lỗi còn lại chỉ được là tên có trong mục điểm chạm mà code chưa có, và lỗi kéo theo từ chúng. Không chạy test ở đây (`docs/TECHNICAL.md` mục 8 và `docs/LESSONS.md` nói vì sao nếu công cụ có giới hạn).
 - Không commit, không dọn worktree. Kết thúc bằng báo cáo dòng đầu `CHỜ GHÉP`, kèm danh sách file và bảng tiêu chí → test.

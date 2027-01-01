@@ -51,7 +51,7 @@ Mục đích: bắt lỗi ở chỗ nối giữa các lớp mà unit test không
 - Mỗi luồng chính một bài, viết theo hành động của người dùng. Khẳng định thứ người dùng thấy.
 - Không gọi mạng thật, không đọc ghi đĩa thật, không chờ thời gian thật.
 - Tên file: `<tính_năng>_flow_test.dart`, ví dụ `notes_flow_test.dart`.
-- **File khởi đầu** `app_start_test.dart`. Cổng đòi integration test ngay khi có code `domain` hoặc `data`, trước lúc test của `tester` được ghép. Vì vậy khi thư mục này chưa có bài nào, `implementer` viết đúng một file đó, kể cả khi mục có `tester` chạy song song: dựng app qua file dựng app, kiểm màn hình đầu, đi đủ đường để báo cáo `integration` qua ngưỡng. Về sau, báo cáo đó tụt dưới ngưỡng trước khi test của `tester` được ghép thì thêm bài vào chính file này, không tạo file khác. `tester` không dùng tên này.
+- **File khởi đầu** `app_start_test.dart`. Cổng đòi integration test ngay khi có code `domain` hoặc `data`, trước lúc test của `tester` được ghép. Vì vậy, kể cả khi mục có `tester` chạy song song: báo cáo integration đỏ trước lượt ghép (tụt dưới ngưỡng hoặc có file chưa được test) thì `implementer` thêm bài vào file khởi đầu; chưa có file đó thì tạo; không tạo file khác. File này dựng app qua file dựng app và kiểm màn hình đầu. Bài trong đó không mang mã `F..` và không tính là phủ tiêu chí. `tester` không dùng tên này, chỉ xem file để biết cách dựng app, không lấy khẳng định từ nó.
 - Với tính năng mới, tầng này do agent `tester` viết, không phải người cài đặt: đi từ tiêu chí chấp nhận trong REQUIREMENTS, không đọc unit test, và chỉ biết mục "Điểm chạm cho test" của bản thiết kế. Mỗi tiêu chí chấp nhận có ít nhất một bài; tên nhóm mang mã yêu cầu (`group('F1 ...', ...)`). Cách ghép: [WORKFLOW.md](WORKFLOW.md) mục 3.5.
 
 ## 5. End-to-end (`integration_test/`)
@@ -88,7 +88,7 @@ Mục đích: bắt lỗi ở chỗ nối giữa các lớp mà unit test không
 
 - Tách hai báo cáo để integration test không che việc thiếu unit test.
 - App chưa có file `.dart` nào trong hai thư mục đó, hoặc chỉ có file thuần khai báo, thì không có gì để đo và cổng qua. Chưa có code ở đó và chưa có integration test thì bỏ qua bước integration.
-- Thư mục tên `domain` hoặc `data` ở ngoài `lib/features/<feature>/` làm cổng đỏ ([TECHNICAL.md](TECHNICAL.md) mục 4).
+- Thư mục tên `domain` hoặc `data` ở ngoài `lib/features/<feature>/{domain,data,presentation}/` làm cổng đỏ ([TECHNICAL.md](TECHNICAL.md) mục 4).
 - Độ phủ dòng không phân biệt được hai nhánh chỉ có hằng của `? :`, không đo nhánh `catch` chỉ gồm `throw const ...`, và không ổn định với constructor chỉ gọi dạng `const`. Vì vậy vẫn cần test cho từng nhánh.
 - `tool/check.sh` chạy test unit + widget tuần tự (`--concurrency=1`) để số đo lặp lại được.
 - File trong hai thư mục đó không xuất hiện trong lcov được bỏ qua nếu thuần khai báo (interface trừu tượng, hằng số `const`); file vắng mặt khác làm cổng đỏ, bất kể tỉ lệ. Quy tắc nhận diện ghi ở đầu `tool/check_coverage.dart`.

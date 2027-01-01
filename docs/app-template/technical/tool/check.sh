@@ -27,11 +27,12 @@ step 'Analyze'
 "$fvm" flutter analyze --fatal-infos
 
 # The gate and check_coverage.dart only measure lib/features/<feature>/domain and
-# .../data. Code in a domain or data folder anywhere else (layer-first, grouped
-# features) would never be measured, so it fails here instead.
+# .../data. A domain or data folder outside a feature's domain, data and
+# presentation folders (layer-first, grouped features) holds code that would
+# never be measured, so it fails here instead.
 mapfile -t misplaced < <(
   find lib -name '*.dart' \( -path '*/domain/*' -o -path '*/data/*' \) |
-    grep -vE '^lib/features/[^/]+/(domain|data)/' | sort
+    grep -vE '^lib/features/[^/]+/(domain|data|presentation)/' | sort
 )
 if [ "${#misplaced[@]}" -gt 0 ]; then
   echo >&2
