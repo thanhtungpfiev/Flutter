@@ -217,6 +217,12 @@ B63 chạy lại 3–6 với cả hai phần trên app `fvm flutter create` ngo�
 - `.gitignore` của repo không bỏ qua file nào của template (đã thử `git check-ignore`).
 - Không xoá file nào của repo.
 
+## Lệch khi cài đặt B63
+
+- Các lệnh `fvm.bat flutter pub get`, `dart fix`, `dart format` của mục 5 bước 4 chuyển xuống đầu bước 6: `.fvmrc` còn chỗ trống cho tới hết bước 5 nên FVM chưa chạy được.
+- Bước 7 thêm `git add -u .` để lấy các file được sinh mà bước 4 và 6 sửa, khỏi phải liệt kê từng file thay đổi theo phiên bản Flutter. Bước 2 liệt kê thêm `tool`, `.fvmrc`.
+- Flutter 3.50.1 tự thêm các thư mục nền tảng vào `exclude` của `analysis_options.yaml` khi `pub get`, và `.gitignore` của nó đã có sẵn `/coverage/`: giữ nguyên cả hai, vô hại.
+
 ## Ngoài phạm vi
 
 Áp dụng vào app thật; bản cho portfolio, web gia phả; plugin; script cài đặt; đồng bộ template về app; sửa `.claude/` của bitcoin_ticker; code mẫu Dart trong template.

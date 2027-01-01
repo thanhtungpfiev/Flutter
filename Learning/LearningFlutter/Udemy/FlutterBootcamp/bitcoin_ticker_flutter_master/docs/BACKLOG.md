@@ -355,7 +355,7 @@ Mỗi mục một phiên (`/next-item B08`, …). Mỗi tính năng có bản th
     - `grep -rniE "bitcoin|coingecko|flutter|dart|fvm"` trên thư mục phần quy trình không có kết quả.
     - Chép phần quy trình vào một thư mục git tạm ngoài repo, chỉ làm theo file hướng dẫn: không còn chỗ trống chưa điền, và hook chặn được `git commit` khi `tool/check.sh` (bản giả) đỏ, cho qua khi xanh.
     - Hai bản của file hướng dẫn khớp nhau; mọi link tương đối trong template trỏ tới file có thật sau khi chép (link sang file của B63 thì liệt kê trong bản thiết kế); cổng xanh.
-- [ ] **B63 — Template cho các app khác: phần kỹ thuật Flutter** · cài đặt · làm sau B12, theo bản thiết kế của B12
+- [x] **B63 — Template cho các app khác: phần kỹ thuật Flutter** · cài đặt · làm sau B12, theo bản thiết kế của B12
   - Gồm `tool/check*`, `tool/release.sh`, ARCHITECTURE, CONVENTIONS, TESTING, mục kỹ thuật của checklist audit. Chỉ file hướng dẫn có hai bản, như B12; danh sách đủ file: mục 2 của bản thiết kế B12.
   - Xong khi:
     - Phần nào chỉ cho Windows desktop thì ghi rõ ngay tại chỗ.
