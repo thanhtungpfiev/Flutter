@@ -66,7 +66,7 @@ Lệnh này thêm `docs/` (`TECHNICAL.md`, kiến trúc, quy ước code, test, 
 
 Rồi mở `.claude/settings.json` và thay khối `permissions` bằng khối ở `docs/TECHNICAL.md` mục 3. File phải còn là JSON hợp lệ.
 
-App không phát hành trên Windows desktop thì bỏ các phần ghi `(chỉ Windows desktop)`; `tool/release.sh` chỉ dành cho Windows.
+App không phát hành trên Windows desktop thì xem từng chỗ ghi `(chỉ Windows desktop)`. Lệnh và các dòng về gói phát hành thì thay bằng bản của nền tảng mình, giữ tên và số mục: agent gọi chúng bằng tên. Các chỗ ghi nhãn còn lại thì bỏ. `tool/release.sh` chỉ dành cho Windows, nên khi đó `/release` cần một `tool/release.sh` bạn tự viết: cùng cách gọi, đặt gói vào `dist/`.
 
 Về kiến trúc, app theo `docs/flutter-clean-architecture-template.md` ở gốc repo này. `docs/ARCHITECTURE.md` vừa chép là khung rỗng, điền dần khi có code.
 

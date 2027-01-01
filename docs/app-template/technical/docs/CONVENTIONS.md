@@ -38,6 +38,7 @@ Chỉ ghi những gì máy **không** tự kiểm được. Format do `dart form
 
 - Dart thuần. Chỉ được import `equatable`, `fpdart`, `domain` của feature khác theo chiều ở mục 1, và phần Dart thuần của `core/`.
 - Entity bất biến, `const` constructor, `Equatable`.
+- Không thêm constructor chỉ để test gọi (ví dụ `.empty()`): [TECHNICAL.md](TECHNICAL.md) mục 8.
 - Repository là `abstract interface class`, mọi hàm trả `Either<Failure, T>`.
 - Use case có đúng một hàm `call`. Từ hai tham số trở lên thì gom vào một lớp `Params` (`Equatable`); không có tham số thì `NoParams`; đúng một tham số mà kiểu có sẵn đã so sánh theo giá trị thì nhận thẳng giá trị đó. Không bao giờ `dynamic` hay nullable.
 - Thời gian hiện tại không lấy bằng `DateTime.now()` bên trong domain; nhận từ ngoài vào.

@@ -25,6 +25,16 @@ Thư viện của app: Chưa có. Thêm thư viện thì ghi một dòng ở đ�
 
 Khuôn: `docs/flutter-clean-architecture-template.md` ở gốc repo (gói, cấu trúc thư mục, mẫu từng lớp). Lệch khỏi khuôn thì ghi lý do ở mục 7. Hướng phụ thuộc: `presentation → domain ← data`; quy tắc từng lớp ở [CONVENTIONS.md](CONVENTIONS.md).
 
+Khuôn khác [TECHNICAL.md](TECHNICAL.md) mục 4 hoặc [CONVENTIONS.md](CONVENTIONS.md) thì theo hai file này, không cần ghi lý do. Các chỗ mẫu code của khuôn làm khác:
+
+- `errorMessage` ghép status code vào message rồi đưa ra UI: UI chỉ hiện `Failure.message`.
+- `message: e.toString()`: không đưa `e.toString()` vào message.
+- `json['id'] as String`: dữ liệu ngoài kiểm kiểu tường minh, không ép `as`.
+- Import tương đối (`import '../...'`): trong `lib/` chỉ import dạng `package:`.
+- Constructor `.empty()` cho test: không thêm constructor chỉ để test gọi.
+
+Code `domain` và `data` chỉ nằm trong `lib/features/<feature>/`; cách chia theo layer mà khuôn cho phép ở app nhỏ làm cổng đỏ.
+
 Sơ đồ lớp: Chưa có.
 
 ### Cấu trúc thư mục

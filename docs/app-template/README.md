@@ -66,7 +66,7 @@ This adds `docs/` (`TECHNICAL.md`, architecture, conventions, testing, the techn
 
 Then open `.claude/settings.json` and replace its `permissions` block with the one in `docs/TECHNICAL.md` section 3. The file must stay valid JSON.
 
-Without Windows desktop, drop the parts marked `(chỉ Windows desktop)`; `tool/release.sh` is for Windows only.
+If the app does not ship on Windows desktop, look at every part marked `(chỉ Windows desktop)`. Replace the commands and the package lines with the ones for your platform, keeping their names and section numbers: the agents call them by name. Drop the other marked parts. `tool/release.sh` is for Windows only, so `/release` then needs a `tool/release.sh` that you write yourself: same call, package in `dist/`.
 
 For the architecture the app follows `docs/flutter-clean-architecture-template.md` in this repo's root. The copied `docs/ARCHITECTURE.md` is an empty frame that you fill as code arrives.
 

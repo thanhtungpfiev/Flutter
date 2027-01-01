@@ -222,6 +222,14 @@ B63 chạy lại 3–6 với cả hai phần trên app `fvm flutter create` ngo�
 - Các lệnh `fvm.bat flutter pub get`, `dart fix`, `dart format` của mục 5 bước 4 chuyển xuống đầu bước 6: `.fvmrc` còn chỗ trống cho tới hết bước 5 nên FVM chưa chạy được.
 - Bước 7 thêm `git add -u .` để lấy các file được sinh mà bước 4 và 6 sửa, khỏi phải liệt kê từng file thay đổi theo phiên bản Flutter. Bước 2 liệt kê thêm `tool`, `.fvmrc`.
 - Flutter 3.50.1 tự thêm các thư mục nền tảng vào `exclude` của `analysis_options.yaml` khi `pub get`, và `.gitignore` của nó đã có sẵn `/coverage/`: giữ nguyên cả hai, vô hại.
+- Comment trong `check.sh` dẫn sang TECHNICAL mục 8 và TESTING mục 6, thay cho LESSONS và AUDIT_REPORT mà app mới không có bài tương ứng.
+
+Sau review B63:
+
+- Cổng đòi integration test trước lúc `tester` ghép, trong khi `implementer` bị cấm tạo file ở đó. Giữ cổng, thêm ngoại lệ: một file khởi đầu `test/integration/app_start_test.dart` do `implementer` viết (cả `process/` và `technical/`), về sau bổ sung vào chính file đó.
+- `check_coverage.dart`: `domain`, `data` chỉ có khai báo thì qua. Cả hai script đỏ khi có thư mục `domain`, `data` ngoài `lib/features/<feature>/`.
+- TECHNICAL mục 7 bỏ nhãn Windows ở tiêu đề, gắn vào từng dòng; hướng dẫn bảo thay lệnh và gói theo nền tảng thay vì bỏ.
+- ARCHITECTURE mục 2 kể các chỗ khuôn kiến trúc chung trái quy tắc; khuôn không sửa. CONVENTIONS thêm quy tắc `.empty()`, TESTING mục 4 thêm quy tắc tên file.
 
 ## Ngoài phạm vi
 

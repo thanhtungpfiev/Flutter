@@ -26,6 +26,7 @@ Chạy trong thư mục app. `flutter` và `dart` gọi qua FVM. Trong Git Bash 
 | Thư mục test | `test/`, gồm unit test, widget test và integration test |
 | Thư mục unit test | `test/`, mirror `lib/`, trừ `test/integration/` |
 | Thư mục integration test | `test/integration/` |
+| File integration test khởi đầu | `test/integration/app_start_test.dart`, do `implementer` viết khi thư mục chưa có bài nào; `tester` không dùng tên này |
 | Thư mục end-to-end | `integration_test/` |
 | File dựng app | `lib/injection_container.dart` (`init()`) và `lib/main.dart` (hàm dựng widget gốc) |
 | Code giao diện | `lib/features/*/presentation/`, `lib/core/ui/` |
@@ -62,6 +63,7 @@ Khối `permissions` của `.claude/settings.json`, thay nguyên khối đang c�
 - **Lỗi**: data source ném exception, repository đổi sang `Failure`, UI chỉ hiện `Failure.message`. Không đưa `e.toString()` hay status code ra UI.
 - **Dữ liệu ngoài** (API, file, dữ liệu đã lưu): kiểm tra kiểu tường minh, không ép `as` trực tiếp.
 - **Import**: `package:<app_name>/...` trong `lib/`.
+- **Feature-first**: code `domain` và `data` chỉ nằm trong `lib/features/<feature>/domain/` và `.../data/`. Thư mục tên `domain` hoặc `data` ở chỗ khác trong `lib/` (chia theo layer, gom nhóm feature, `core/`) làm cổng đỏ, vì độ phủ không đo tới.
 
 Chi tiết từng lớp: [CONVENTIONS.md](CONVENTIONS.md).
 
@@ -93,7 +95,7 @@ Gọi `architect` khi thay đổi làm một trong các việc:
 - **Dọn**: `testWidgets` gỡ cây widget thì Cubit được đóng; bài đo thời gian dùng thời gian giả (`tester.pump(duration)`), không chờ thật. Cubit dựng tay thì tự `close` trước khi hết thân.
 - **Không** mạng thật, đĩa thật, thời gian thật trong unit, widget và integration test.
 
-## 7. Đóng gói (chỉ Windows desktop)
+## 7. Đóng gói
 
 | Thứ | Giá trị |
 | --- | --- |
@@ -102,11 +104,11 @@ Gọi `architect` khi thay đổi làm một trong các việc:
 | File khoá dependency | `pubspec.lock` |
 | File ghim SDK | `.fvmrc` (ràng buộc `environment.sdk` trong `pubspec.yaml` phải khớp) |
 | Cách tăng phiên bản | `version: <phiên bản>+<số build tăng 1>` |
-| Gói phát hành | `dist/<app_name>-<phiên bản>-windows.zip` |
-| Nội dung gói | Toàn bộ `build/windows/x64/runner/Release/` (`<app_name>.exe`, `flutter_windows.dll`, `data/`, các `.dll` của plugin), cùng `USER_MANUAL.md` và `RELEASE_NOTES.md` ở gốc gói |
+| Gói phát hành | `dist/<app_name>-<phiên bản>-windows.zip` (chỉ Windows desktop) |
+| Nội dung gói | Toàn bộ `build/windows/x64/runner/Release/` (`<app_name>.exe`, `flutter_windows.dll`, `data/`, các `.dll` của plugin), cùng `USER_MANUAL.md` và `RELEASE_NOTES.md` ở gốc gói (chỉ Windows desktop) |
 
 - `.gitignore` phải có: `/coverage/`, `/dist/`, `.fvm/`.
-- Build đỏ với `C1083` là lỗi của công cụ (mục 8): chạy lại đúng một lần.
+- Build đỏ với `C1083` là lỗi của công cụ (mục 8): chạy lại đúng một lần (chỉ Windows desktop).
 
 ## 8. Bẫy đã biết
 

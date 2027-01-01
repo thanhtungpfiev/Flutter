@@ -26,6 +26,21 @@ step 'Format'
 step 'Analyze'
 "$fvm" flutter analyze --fatal-infos
 
+# The gate and check_coverage.dart only measure lib/features/<feature>/domain and
+# .../data. Code in a domain or data folder anywhere else (layer-first, grouped
+# features) would never be measured, so it fails here instead.
+mapfile -t misplaced < <(
+  find lib -name '*.dart' \( -path '*/domain/*' -o -path '*/data/*' \) |
+    grep -vE '^lib/features/[^/]+/(domain|data)/' | sort
+)
+if [ "${#misplaced[@]}" -gt 0 ]; then
+  echo >&2
+  echo 'check.sh: domain and data code must be under' \
+    'lib/features/<feature>/domain or lib/features/<feature>/data:' >&2
+  printf '  %s\n' "${misplaced[@]}" >&2
+  exit 1
+fi
+
 # Two coverage reports, so integration tests walking a branch cannot hide a
 # deleted unit test: unit + widget is everything in test/ except
 # test/integration/.

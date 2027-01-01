@@ -26,9 +26,11 @@
 // instruments, and rejects anything that could run code. It errs on the side
 // of failing: any other missing file fails the gate, whatever the percentage.
 //
-// A project with no .dart file in those folders yet (a new app) passes.
+// A project with no .dart file in those folders yet (a new app) passes, and so
+// does one whose files there are all declaration-only. A .dart file in a domain
+// or data folder anywhere else under lib/ fails: it would never be measured.
 //
-// Exit codes: 0 pass, 1 below threshold or untested code found,
+// Exit codes: 0 pass, 1 below threshold, untested or misplaced code found,
 // 2 lcov file missing, 64 bad argument.
 import 'dart:io';
 
@@ -67,6 +69,18 @@ void main(List<String> args) {
 
   final hits = _parseLcov(lcov.readAsLinesSync());
   final targets = _targetFiles(root);
+  final misplaced = _misplacedFiles(root);
+  if (misplaced.isNotEmpty) {
+    stderr.writeln(
+      'Domain and data code must be under lib/features/<feature>/domain or '
+      'lib/features/<feature>/data:',
+    );
+    for (final path in misplaced) {
+      stderr.writeln('  $path');
+    }
+    stderr.writeln('Coverage gate ($label) FAILED.');
+    exit(1);
+  }
   if (targets.isEmpty) {
     stdout.writeln('No domain or data code yet ($label): nothing to measure.');
     return;
@@ -89,6 +103,14 @@ void main(List<String> args) {
     covered += fileCovered;
     total += lines.length;
     perFile.add((path: path, covered: fileCovered, total: lines.length));
+  }
+
+  if (total == 0 && untested.isEmpty) {
+    stdout.writeln(
+      'Line coverage, $label (domain + data): only declarations, nothing to '
+      'measure.',
+    );
+    return;
   }
 
   final percent = total == 0 ? 0.0 : covered * 100 / total;
@@ -186,6 +208,22 @@ List<String> _targetFiles(Directory root) {
     }
   }
   return files..sort();
+}
+
+List<String> _misplacedFiles(Directory root) {
+  final lib = Directory('${root.path}/lib');
+  if (!lib.existsSync()) return [];
+  final layer = RegExp('/(domain|data)/');
+  final allowed = RegExp('^lib/features/[^/]+/(domain|data)/');
+  return lib
+      .listSync(recursive: true)
+      .whereType<File>()
+      .map((f) => _relative(f.absolute.path))
+      .where(
+        (p) => p.endsWith('.dart') && layer.hasMatch(p) && !allowed.hasMatch(p),
+      )
+      .toList()
+    ..sort();
 }
 
 bool _isDeclarationOnly(String source) {
